@@ -79,9 +79,9 @@ and the fake in `fakes.rs`.
 
 The catalog knows `cloud.ai.max.monthly` and `.yearly`; its price is only in
 `catalog.rs` (`cloud_cents`) and `contracts/purchases.md`. Since 2026-12-16
-both stores have it, in review with 1.0.7: the App Store's two at level 1
-with the bundles and Plus one level down (`levels` applied), Play's
-`cloud.ai.max` active in 174 regions. Stripe doesn't have it yet, and a price
+both stores have it: on sale on Google Play, in App Review with 1.0.7. The
+App Store's two are at level 1 with the bundles and Plus one level down
+(`levels` applied); Play's `cloud.ai.max` is active in 174 regions. Stripe doesn't have it yet, and a price
 Stripe doesn't have is left out of `GET /v1/plans/stripe/prices`. What each
 run changes:
 

@@ -11,7 +11,7 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.7 (35) | 2026-12-16 | In review at the App Store (released by hand after approval) and at Google Play (live by itself when approved), with Cloud AI Max. Not in the downloads yet. The production cloud runs its code |
+| 1.0.7 (35) | 2026-12-16 | On Google Play since 2026-12-16, with Cloud AI Max. In review at the App Store (released by hand after approval). Not in the downloads yet. The production cloud runs its code |
 | 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on mycamstead.com, and on Google Play since 2026-12-16 (the first production release). Not on the App Store: 1.0.7 took its place in App Review |
 | 1.0.5 (29; iPhone 28) | 2026-12-10 | Downloads, Play internal testing, TestFlight |
 | 1.0.4 (28) | 2026-12-10 | The same |
@@ -29,10 +29,11 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 - **1.0.7 adds** quick settings on the camera page, Cloud AI by scenes, "Tune
   this camera", Cloud AI Max and "My Camstead" on the home screen. On
   2026-12-16 it replaced 1.0.6 in App Review (the same version, renamed) and
-  went to Google Play as an update. Its full check passed (3,511 app tests);
-  37 of 38 journeys passed and the 38th, `history-open-clip`, froze the Linux
-  app now and then (fixed for the downloads; the phones never run that
-  code). Left for the downloads: Cloud AI Max in Stripe.
+  went to Google Play as an update, live there the same afternoon. Its full
+  check passed (3,511 app tests); 37 of 38 journeys passed and the 38th,
+  `history-open-clip`, froze the Linux app now and then (fixed for the
+  downloads; the phones never run that code). Left for the downloads: Cloud
+  AI Max in Stripe.
 - **1.0.6 added** alerts per camera and kind for Home and Away, Snooze, the
   iPhone Duo layout, linking the hub where a plan needs it, plans that reach a
   linked hub in seconds, deletion of personal data when a plan or account ends,
@@ -276,9 +277,10 @@ released; 1.0.6 doesn't have them.
   and spend, with older hubs too. The limits come from the plan. Events nobody
   described still count in summaries and in Ask.
 - **Cloud AI Max** (2,000 descriptions and 200 questions a day, $24.99 a month
-  or $249.99 a year) is in both stores since 2026-12-16, in review with 1.0.7,
-  and not in Stripe yet ([how](../cloud/agent-notes/purchases.md)). Apps up to 1.0.6
-  show it as Cloud AI.
+  or $249.99 a year) is on sale on Google Play since 2026-12-16 and in App
+  Review with 1.0.7, and not in Stripe yet
+  ([how](../cloud/agent-notes/purchases.md)). Apps up to 1.0.6 show it as
+  Cloud AI.
 - A sandbox purchase gets 20 descriptions a day.
 
 **"Tune this camera"** ([ADR 0123](decisions/0123-ai-where-it-counts.md), in
