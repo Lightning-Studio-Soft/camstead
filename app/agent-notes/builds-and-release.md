@@ -332,6 +332,12 @@ hub").
   flutter_webrtc must come after that check. `headless.sh` starts a
   PulseAudio null sink; `NO_SOUND=1` leaves it out
   (`docs/qa/2026-12-05-v1-final/linux-audio`).
+- **No PipeWire server: opening a clip could freeze the Linux app for good**
+  (2026-12-16, `history-open-clip` hung about 1 run in 30): mpv 0.41's
+  PipeWire output fails, `pw_thread_loop_stop` never returns and media_kit
+  waits for mpv on the UI thread; `LinuxSound.prepare` sets
+  `SPA_PLUGIN_DIR=/dev/null` when no PipeWire socket answers, and
+  `headless.sh` always (journeys run the app as a phone, so skip that).
 - **Anything awaited at launch that reads a secret** stops the app on a
   Linux without a keyring (App lock did: "Unhandled Exception:
   PlatformException(Libsecret error …)"). `prepareApp` loads App lock,

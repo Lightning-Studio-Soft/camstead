@@ -6,6 +6,7 @@ import 'dart:isolate';
 import 'package:camstead/core/logging/log.dart';
 import 'package:camstead/core/platform/pulse_stand_in.dart';
 import 'package:ffi/ffi.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 /// Whether this computer plays sound. False on a Linux with no sound
 /// server (no PulseAudio, no PipeWire's): live view plays video only and
@@ -23,9 +24,13 @@ class ComputerSound {
 /// ([PulseStandIn]) and points `PULSE_SERVER` at it: live video plays,
 /// with no sound. With a server, nothing changes. Checked once a run: a
 /// server that comes back is used from the next start.
+///
+/// With no PipeWire server, libpipewire gets no plugins ([noPipeWire]):
+/// libmpv's PipeWire output, which clips try first, could freeze the app.
 class LinuxSound {
   LinuxSound({
     required this.reachable,
+    required this.pipeWireAnswers,
     required this.startStandIn,
     required this.setEnv,
   });
@@ -37,6 +42,7 @@ class LinuxSound {
       _probeTimeout + const Duration(seconds: 1),
       onTimeout: () => false,
     ),
+    pipeWireAnswers: _pipeWireAnswers,
     startStandIn: _startStandIn,
     setEnv: _setenv,
   );
@@ -44,13 +50,20 @@ class LinuxSound {
   /// Whether a sound server answers, the way libwebrtc looks for one.
   final Future<bool> Function() reachable;
 
+  /// Whether a PipeWire server answers on this session's socket.
+  final Future<bool> Function() pipeWireAnswers;
+
   /// Starts the stand-in; its address for `PULSE_SERVER`.
   final Future<String> Function() startStandIn;
   final void Function(String name, String value) setEnv;
 
   static const _probeTimeout = Duration(seconds: 2);
 
+  /// `SPA_PLUGIN_DIR` with no PipeWire server: a path with no plugins.
+  static const noPipeWire = '/dev/null';
+
   Future<ComputerSound> prepare() async {
+    await _pipeWireOrNone();
     try {
       if (await reachable()) return const ComputerSound();
     } on Object catch (e) {
@@ -63,6 +76,54 @@ class LinuxSound {
       Log.w('sound', 'no sound server, and no stand-in', e);
     }
     return const ComputerSound(available: false);
+  }
+
+  /// No PipeWire server: libmpv's PipeWire output fails to connect, and
+  /// stopping its thread right after can wait forever (mpv 0.41, PipeWire
+  /// 1.6: `pw_thread_loop_stop` joins a loop that never wakes, a race).
+  /// mpv's core keeps its lock meanwhile, so media_kit's next call, on the
+  /// UI thread, freezes the app; a new player listing the audio devices is
+  /// enough. With no plugins libpipewire fails before it starts that
+  /// thread, and mpv goes on to PulseAudio or ALSA. Set before libmpv or
+  /// libwebrtc starts libpipewire, which reads it once.
+  Future<void> _pipeWireOrNone() async {
+    try {
+      if (await pipeWireAnswers()) return;
+    } on Object catch (e) {
+      Log.w('sound', 'PipeWire check failed', e);
+    }
+    setEnv('SPA_PLUGIN_DIR', noPipeWire);
+    Log.i('sound', 'no PipeWire server: clips play through PulseAudio or ALSA');
+  }
+
+  /// libpipewire's own socket: `PIPEWIRE_REMOTE` (a name or a path), in
+  /// `PIPEWIRE_RUNTIME_DIR` or the session's runtime folder.
+  static Future<bool> _pipeWireAnswers() async {
+    final env = Platform.environment;
+    final remote = env['PIPEWIRE_REMOTE'] ?? 'pipewire-0';
+    final dir = env['PIPEWIRE_RUNTIME_DIR'] ?? env['XDG_RUNTIME_DIR'];
+    final path = remote.startsWith('/')
+        ? remote
+        : dir == null
+        ? null
+        : '$dir/$remote';
+    return path != null && await pipeWireAt(path);
+  }
+
+  /// Whether a server answers on the unix socket at [path].
+  @visibleForTesting
+  static Future<bool> pipeWireAt(String path) async {
+    try {
+      final socket = await Socket.connect(
+        InternetAddress(path, type: InternetAddressType.unix),
+        0,
+        timeout: _probeTimeout,
+      );
+      socket.destroy();
+      return true;
+    } on Object {
+      return false;
+    }
   }
 
   static Future<String> _startStandIn() async {

@@ -62,6 +62,11 @@ fi
 # The app's GTK, libmpv and GL (flake.nix, APP_LD_LIBRARY_PATH).
 export LD_LIBRARY_PATH="$APP_LD_LIBRARY_PATH:/run/opengl-driver/lib"
 export LIBGL_ALWAYS_SOFTWARE=1
+# No PipeWire server here: libpipewire gets no plugins, or libmpv's
+# PipeWire output can freeze the app (app/agent-notes/builds-and-release.md
+# "Traps: desktop builds"). The app does the same with no server, but
+# journeys run it as a phone.
+export SPA_PLUGIN_DIR=/dev/null
 status=0
 "$@" || status=$?
 [ -n "$keyring" ] && kill "$keyring" 2>/dev/null

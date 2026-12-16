@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-15. What is true now, by area. Why it is so:
+Last updated: 2026-12-16. What is true now, by area. Why it is so:
 [`decisions/`](decisions/). What was run, and on what: [`qa/`](qa/). The exact
 behaviour: [`../contracts/`](../contracts/).
 
@@ -231,7 +231,9 @@ Open points that only real hardware answers:
   [ADR 0031](decisions/0031-camera-bluetooth-setup.md)).
 - **App lock** with PIN, pattern or biometrics.
 - **Linux with no sound server** plays live video, silent
-  ([QA](qa/2026-12-05-v1-final/linux-audio/README.md)).
+  ([QA](qa/2026-12-05-v1-final/linux-audio/README.md)). With no PipeWire
+  server, clips skip libmpv's PipeWire output, which could freeze the app
+  (2026-12-16).
 
 Known, not fixed:
 - The recent-events strip under the video overflows by 12 px at 2x text.
