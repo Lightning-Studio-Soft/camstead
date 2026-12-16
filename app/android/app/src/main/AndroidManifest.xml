@@ -38,7 +38,7 @@
         android:maxSdkVersion="29" />
 
     <application
-        android:label="Camstead"
+        android:label="My Camstead"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
