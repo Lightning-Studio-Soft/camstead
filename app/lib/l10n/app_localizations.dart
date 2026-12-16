@@ -160,24 +160,6 @@ abstract class AppLocalizations {
   /// **'Continue with email'**
   String get accountContinueEmail;
 
-  /// No description provided for @accountLegalNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Continuing means you accept our terms.'**
-  String get accountLegalNote;
-
-  /// No description provided for @accountTerms.
-  ///
-  /// In en, this message translates to:
-  /// **'Terms'**
-  String get accountTerms;
-
-  /// No description provided for @accountPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy'**
-  String get accountPrivacy;
-
   /// No description provided for @accountEmailTitle.
   ///
   /// In en, this message translates to:
@@ -17793,6 +17775,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Changed elsewhere. Showing the latest'**
   String get soundsChanged;
+
+  /// Directly above the button it names. {terms} is termsLinkTerms, shown as a link.
+  ///
+  /// In en, this message translates to:
+  /// **'By tapping {button}, you agree to the {terms}.'**
+  String termsLine(String button, String terms);
+
+  /// No description provided for @termsLinkTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsLinkTerms;
+
+  /// {policy} is termsLinkPrivacy, shown as a link.
+  ///
+  /// In en, this message translates to:
+  /// **'How we use your data: {policy}.'**
+  String termsPrivacyLine(String policy);
+
+  /// No description provided for @termsLinkPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get termsLinkPrivacy;
+
+  /// No description provided for @termsAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get termsAgree;
+
+  /// No description provided for @termsNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get termsNotNow;
+
+  /// No description provided for @termsFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get termsFirstTitle;
+
+  /// No description provided for @termsUpdatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve updated our terms'**
+  String get termsUpdatedTitle;
 
   /// Settings → Hub row and page: the hub keeps cameras' time zone and clock (ADR 0043)
   ///

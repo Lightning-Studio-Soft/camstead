@@ -18,6 +18,7 @@ import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/core/theme/appearance.dart';
 import 'package:camstead/core/theme/theme_cubit.dart';
 import 'package:camstead/core/widgets/hub_status.dart';
+import 'package:camstead/features/account/presentation/widgets/terms_line.dart';
 import 'package:camstead/features/alerts/alerts_paths.dart';
 import 'package:camstead/features/cameras/domain/camera_to_open.dart';
 import 'package:camstead/features/cameras/presentation/cubit/cameras_cubit.dart';
@@ -224,7 +225,22 @@ class _CamerasViewState extends State<CamerasView> with WidgetsBindingObserver {
   /// once, and only while this list is in front (not under Add camera,
   /// which Phone only opens right away), never in demo mode.
   var _lockOffered = false;
-  void _maybeOfferLock() {
+  void _maybeOfferLock() => unawaited(_calmMoment());
+
+  bool get _inFront =>
+      mounted && _shown && (ModalRoute.of(context)?.isCurrent ?? true);
+
+  /// The home screen in front is a calm moment: "We've updated our terms"
+  /// when due (never over live view, a doorbell, talk or an alert just
+  /// opened, which cover this list), then the App lock offer.
+  var _termsAsking = false;
+  Future<void> _calmMoment() async {
+    if (!_inFront || context.read<CamerasCubit>().isDemo) return;
+    if (!_termsAsking) {
+      _termsAsking = true;
+      await askTermsIfDue(context, inFront: () => _inFront);
+      _termsAsking = false;
+    }
     if (_lockOffered || !mounted || !_shown) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     if (context.read<CamerasCubit>().isDemo) return;

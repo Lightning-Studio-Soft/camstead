@@ -1,4 +1,5 @@
 import 'package:camstead/core/errors/result.dart';
+import 'package:camstead/core/legal/terms.dart';
 import 'package:camstead/features/account/domain/account.dart';
 
 /// How a sign-in attempt ended.
@@ -53,6 +54,10 @@ abstract interface class AccountRepository {
 
   /// Re-reads `GET /v1/me`.
   Future<Result<Account>> refreshAccount();
+
+  /// Records that the signed-in account agreed to the terms [version]
+  /// (`POST /v1/me/terms`); the answer is the account's new record.
+  Future<Result<TermsRecord>> acceptTerms(String version);
 
   /// The phones signed in to this account, most recent first.
   Future<Result<List<AccountDevice>>> devices();

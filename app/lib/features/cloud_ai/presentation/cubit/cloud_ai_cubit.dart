@@ -1,6 +1,7 @@
 import 'package:camstead/core/api/dto/local_ai_dto.dart' show CloudAiSwitch;
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
+import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
 import 'package:camstead/features/cloud_ai/domain/ai_cloud.dart';
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
@@ -141,6 +142,7 @@ class CloudAiCubit extends Cubit<CloudAiState> {
     required Clock clock,
     bool owner = false,
     HubRepository? hub,
+    this.agreeFirst = agreeToTermsFirst,
   }) : _cloud = cloud,
        _clock = clock,
        _hub = hub,
@@ -151,6 +153,9 @@ class CloudAiCubit extends Cubit<CloudAiState> {
 
   /// The hub, for its own switch (Settings → Cloud AI); none elsewhere.
   final HubRepository? _hub;
+
+  /// Cloud AI settings wait for the terms when they changed.
+  final Future<bool> Function() agreeFirst;
 
   /// How far back History asks for captions (the contract's most).
   static const captionDays = 7;
@@ -223,6 +228,7 @@ class CloudAiCubit extends Cubit<CloudAiState> {
   Future<void> setEnabled({required bool on}) async {
     if (!state.owner || state.busy) return;
     if (on) {
+      if (!await agreeFirst() || isClosed) return;
       emit(state.copyWith(effect: CloudAiEffect.askConsent));
       return;
     }

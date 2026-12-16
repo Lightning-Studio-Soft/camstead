@@ -43,15 +43,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountContinueEmail => 'Continue with email';
 
   @override
-  String get accountLegalNote => 'Continuing means you accept our terms.';
-
-  @override
-  String get accountTerms => 'Terms';
-
-  @override
-  String get accountPrivacy => 'Privacy';
-
-  @override
   String get accountEmailTitle => 'Sign in with email';
 
   @override
@@ -9998,6 +9989,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundsChanged => 'Changed elsewhere. Showing the latest';
+
+  @override
+  String termsLine(String button, String terms) {
+    return 'By tapping $button, you agree to the $terms.';
+  }
+
+  @override
+  String get termsLinkTerms => 'Terms of Service';
+
+  @override
+  String termsPrivacyLine(String policy) {
+    return 'How we use your data: $policy.';
+  }
+
+  @override
+  String get termsLinkPrivacy => 'Privacy Policy';
+
+  @override
+  String get termsAgree => 'Agree';
+
+  @override
+  String get termsNotNow => 'Not now';
+
+  @override
+  String get termsFirstTitle => 'Before you start';
+
+  @override
+  String get termsUpdatedTitle => 'We\'ve updated our terms';
 
   @override
   String get timeP2pHubTitle => 'Camera time';

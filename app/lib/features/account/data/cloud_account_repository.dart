@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:camstead/core/api/api_errors.dart';
 import 'package:camstead/core/errors/result.dart';
+import 'package:camstead/core/legal/terms.dart';
 import 'package:camstead/core/logging/log.dart';
 import 'package:camstead/features/account/data/account_tokens.dart';
 import 'package:camstead/features/account/data/browser_sign_in.dart';
@@ -186,6 +187,24 @@ class CloudAccountRepository implements AccountRepository {
       final s = await _tokens.current();
       if (s != null) await _tokens.save(s.withAccount(account));
       return Ok(account);
+    } on DioException catch (e) {
+      return Err(failureFromDio(e));
+    }
+  }
+
+  @override
+  Future<Result<TermsRecord>> acceptTerms(String version) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        '/v1/me/terms',
+        data: {'version': version},
+      );
+      final terms = TermsRecord.fromJson(res.data!);
+      final s = await _tokens.current();
+      if (s != null) {
+        await _tokens.save(s.withAccount(s.account.withTerms(terms)));
+      }
+      return Ok(terms);
     } on DioException catch (e) {
       return Err(failureFromDio(e));
     }

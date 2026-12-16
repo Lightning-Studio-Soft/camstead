@@ -1,3 +1,4 @@
+import 'package:camstead/core/legal/terms.dart';
 import 'package:equatable/equatable.dart';
 
 /// How someone signs in to their Camstead account.
@@ -23,6 +24,7 @@ class Account extends Equatable {
     this.email,
     this.providers = const [],
     this.displayName,
+    this.terms,
   });
 
   factory Account.fromJson(Map<String, dynamic> j) => Account(
@@ -34,6 +36,10 @@ class Account extends Equatable {
     ],
     displayName: j['displayName'] as String?,
     createdAt: DateTime.parse(j['createdAt'] as String).toUtc(),
+    terms: switch (j['terms']) {
+      final Map<dynamic, dynamic> t => TermsRecord.fromJson(t.cast()),
+      _ => null,
+    },
   );
 
   final String id;
@@ -42,6 +48,19 @@ class Account extends Equatable {
   final String? displayName;
   final DateTime createdAt;
 
+  /// The terms in force and this account's agreement; null from a cloud
+  /// older than "Accepting the terms" (contracts/accounts.md).
+  final TermsRecord? terms;
+
+  Account withTerms(TermsRecord t) => Account(
+    id: id,
+    createdAt: createdAt,
+    email: email,
+    providers: providers,
+    displayName: displayName,
+    terms: t,
+  );
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'kind': 'member',
@@ -49,10 +68,18 @@ class Account extends Equatable {
     'providers': [for (final p in providers) p.name],
     'displayName': displayName,
     'createdAt': createdAt.toUtc().toIso8601String(),
+    'terms': ?terms?.toJson(),
   };
 
   @override
-  List<Object?> get props => [id, email, providers, displayName, createdAt];
+  List<Object?> get props => [
+    id,
+    email,
+    providers,
+    displayName,
+    createdAt,
+    terms,
+  ];
 }
 
 /// A phone signed in to the account (`GET /v1/auth/sessions`).

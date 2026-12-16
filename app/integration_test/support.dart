@@ -10,6 +10,7 @@ import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/phone_hub_key.dart';
+import 'package:camstead/core/legal/terms.dart';
 import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/core/share/sharer.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
@@ -33,6 +34,9 @@ const demoLatency = Duration(milliseconds: 280);
 /// - [sharer] stands in for the system share sheet.
 /// - [offerLock] lets the once-only App lock offer show (it's marked as
 ///   shown otherwise).
+/// - [termsAgreed] false leaves the terms to agree to (agreed to this build's
+///   version otherwise, so "Before you start" and "We've updated our terms"
+///   stay out of tests about something else).
 Future<void> launchApp(
   WidgetTester tester, {
   Env? env,
@@ -41,6 +45,7 @@ Future<void> launchApp(
   HubRepository Function()? openDemo,
   Sharer? sharer,
   bool offerLock = false,
+  bool termsAgreed = true,
   SecretStore? secrets,
   HubKeyVault? hubKeyVault,
   DesktopShell? desktopShell,
@@ -55,6 +60,12 @@ Future<void> launchApp(
     await (await SharedPreferences.getInstance()).setBool(
       LocalPrefs.kLockOffered,
       true,
+    );
+  }
+  if (termsAgreed) {
+    await (await SharedPreferences.getInstance()).setString(
+      LocalPrefs.kTermsVersion,
+      kTermsVersion,
     );
   }
   final role = demoRole;

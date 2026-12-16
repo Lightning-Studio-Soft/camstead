@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/logging/log.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
+import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
 import 'package:camstead/features/plans/domain/browser_checkout.dart';
 import 'package:camstead/features/plans/domain/entitlements.dart';
 import 'package:camstead/features/plans/domain/plan_products.dart';
@@ -272,6 +273,7 @@ class PlansCubit extends Cubit<PlansState> {
     required PlanPurchases purchases,
     required AccountCubit account,
     List<Duration>? linkRetries,
+    this.agreeFirst = agreeToTermsFirst,
   }) : _repo = repository,
        _purchases = purchases,
        _account = account,
@@ -281,6 +283,10 @@ class PlansCubit extends Cubit<PlansState> {
   final PlansRepository _repo;
   final PlanPurchases _purchases;
   final AccountCubit _account;
+
+  /// Before a purchase (a store's sheet or Stripe Checkout): the terms,
+  /// when the account hasn't agreed to the version in force.
+  final Future<bool> Function() agreeFirst;
 
   /// After the done page's link, Stripe's webhook may still be on its way
   /// to the cloud: asked again after each of these.
@@ -464,6 +470,7 @@ class PlansCubit extends Cubit<PlansState> {
       return;
     }
     if (state.buying || state.restoring || state.refreshing) return;
+    if (!await agreeFirst() || isClosed) return;
     if (_browser case final browser?) {
       await _checkout(browser, productId);
       return;

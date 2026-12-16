@@ -6,6 +6,7 @@ import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/phone_hub.dart';
 import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/router/routes.dart';
+import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
 import 'package:camstead/features/homes/homes_paths.dart';
 import 'package:camstead/features/hub_setup/hub_setup_paths.dart';
 import 'package:camstead/features/onboarding/presentation/widgets/os_prompts.dart';
@@ -262,7 +263,10 @@ class _GetStarted extends StatelessWidget {
     // No hub here: Set up a hub, and no setup cubit to read.
     if (!thisDevice) {
       return column(
-        onPressed: () => unawaited(context.push(HubSetupPaths.root)),
+        onPressed: () async {
+          if (!await agreeToTermsBeforeSetup() || !context.mounted) return;
+          unawaited(context.push(HubSetupPaths.root));
+        },
       );
     }
     return BlocConsumer<PhoneSetupCubit, PhoneSetupState>(
@@ -287,6 +291,7 @@ class _GetStarted extends StatelessWidget {
         loading: s.status == PhoneSetupStatus.working,
         onPressed: () async {
           final cubit = context.read<PhoneSetupCubit>();
+          if (!await agreeToTermsBeforeSetup() || !context.mounted) return;
           // A computer becomes the hub: say why before the system asks.
           if (computer && !await explainOsPrompt(context)) return;
           unawaited(cubit.setUp());

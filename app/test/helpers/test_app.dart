@@ -8,6 +8,7 @@ import 'package:camstead/core/env/env.dart';
 import 'package:camstead/core/gallery/gallery_saver.dart';
 import 'package:camstead/core/hub/device_identity.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
+import 'package:camstead/core/legal/terms.dart';
 import 'package:camstead/core/share/sharer.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/core/storage/secret_store.dart';
@@ -36,7 +37,11 @@ Future<Widget> buildTestApp({
 }) async {
   CsToastController.global.reset();
   await GetIt.I.reset();
-  SharedPreferences.setMockInitialValues(prefs);
+  // The terms were agreed to (a test about them passes its own value).
+  SharedPreferences.setMockInitialValues({
+    LocalPrefs.kTermsVersion: kTermsVersion,
+    ...prefs,
+  });
   final kept = secrets ?? MemorySecretStore();
   GetIt.I
     ..registerSingleton<ScannerBuilder>(
