@@ -334,6 +334,7 @@ async fn hooks_scenario(h: Harness) {
             display_name: None,
             providers: vec![],
             created_at: chrono::Utc::now(),
+            terms: None,
         },
         sessions: vec![],
         sections: serde_json::Map::new(),

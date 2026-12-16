@@ -2,12 +2,12 @@
 //!
 //! | pk | sk | |
 //! |---|---|---|
-//! | `USER#<uid>` | `PROFILE` | kind, email, providers, idps, displayName, createdAt, deleted |
+//! | `USER#<uid>` | `PROFILE` | kind, email, providers, idps, displayName, createdAt, deleted, termsAccepted, termsAcceptedAt |
 //! | `IDP#<provider>#<subject>` | `IDP` | uid (+ secretHash for guests); unique by conditional put |
 
 use aws_sdk_dynamodb::types::{Put, TransactWriteItem, Update};
 use camstead_aws::ddb::{self, Item};
-use camstead_domain::auth::{Provider, User, UserKind};
+use camstead_domain::auth::{Provider, TERMS_VERSION, Terms, User, UserKind};
 use camstead_platform::error::ApiError;
 use chrono::{DateTime, Utc};
 
@@ -68,6 +68,9 @@ pub struct Profile {
     /// The Services ID that token was issued to (the browser, ADR 0111);
     /// `None`: the bundle id (native sign-in).
     pub apple_refresh_client: Option<String>,
+    /// The terms version this account accepted, and when (first time).
+    pub terms_accepted: Option<String>,
+    pub terms_accepted_at: Option<DateTime<Utc>>,
 }
 
 fn provider_str(p: Provider) -> &'static str {
@@ -96,6 +99,11 @@ impl Profile {
             providers: self.providers.clone(),
             display_name: self.display_name.clone(),
             created_at: self.created_at,
+            terms: Some(Terms {
+                current: TERMS_VERSION.to_string(),
+                accepted: self.terms_accepted.clone(),
+                accepted_at: self.terms_accepted_at,
+            }),
         }
     }
 
@@ -121,6 +129,10 @@ impl Profile {
             deleted: ddb::get_bool(item, "deleted"),
             apple_refresh_token: ddb::get_s(item, "appleRefreshToken").map(str::to_string),
             apple_refresh_client: ddb::get_s(item, "appleRefreshClient").map(str::to_string),
+            terms_accepted: ddb::get_s(item, "termsAccepted").map(str::to_string),
+            terms_accepted_at: ddb::get_s(item, "termsAcceptedAt")
+                .and_then(|t| DateTime::parse_from_rfc3339(t).ok())
+                .map(|t| t.with_timezone(&Utc)),
         })
     }
 
@@ -158,6 +170,13 @@ impl Profile {
             if let Some(c) = &self.apple_refresh_client {
                 item.insert("appleRefreshClient".into(), ddb::s(c));
             }
+        }
+        if let (Some(v), Some(at)) = (&self.terms_accepted, self.terms_accepted_at) {
+            item.insert("termsAccepted".into(), ddb::s(v));
+            item.insert(
+                "termsAcceptedAt".into(),
+                ddb::s(camstead_platform::clock::rfc3339(at)),
+            );
         }
         item
     }
@@ -338,4 +357,37 @@ pub async fn delete_identities(state: &AuthState, tags: &[String]) -> Result<(),
             .map_err(ddb::sdk_err("delete identity"))?;
     }
     Ok(())
+}
+
+/// Records `version` as accepted at `at`, unless the account already
+/// accepted that version (the first `acceptedAt` stays, also when two
+/// requests race). Returns the profile as stored.
+pub async fn accept_terms(
+    state: &AuthState,
+    profile: &Profile,
+    version: &str,
+    at: DateTime<Utc>,
+) -> Result<Profile, ApiError> {
+    let result = state
+        .ddb
+        .update_item()
+        .table_name(&state.tables.identity)
+        .set_key(Some(ddb::key(user_pk(&profile.id), PROFILE_SK)))
+        .condition_expression(
+            "attribute_exists(pk) AND deleted = :f \
+             AND (attribute_not_exists(termsAccepted) OR termsAccepted <> :v)",
+        )
+        .update_expression("SET termsAccepted = :v, termsAcceptedAt = :at")
+        .expression_attribute_values(":f", ddb::b(false))
+        .expression_attribute_values(":v", ddb::s(version))
+        .expression_attribute_values(":at", ddb::s(camstead_platform::clock::rfc3339(at)))
+        .send()
+        .await;
+    match result {
+        Ok(_) => {}
+        // Already accepted by a concurrent request, or the account is gone.
+        Err(e) if ddb::is_conditional_failure(&e) => {}
+        Err(e) => return Err(ddb::sdk_err("accept terms")(e)),
+    }
+    require_profile(state, &profile.id).await
 }

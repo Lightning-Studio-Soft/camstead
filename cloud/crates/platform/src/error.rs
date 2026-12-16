@@ -49,10 +49,13 @@ pub enum ErrorCode {
     AiUnavailable,
     /// The account has no email address (`contracts/homes.md` §8).
     NoEmail,
+    /// `POST /v1/me/terms` with a version that isn't the current one
+    /// (`contracts/accounts.md`).
+    TermsVersion,
 }
 
 impl ErrorCode {
-    pub const ALL: [ErrorCode; 27] = [
+    pub const ALL: [ErrorCode; 28] = [
         ErrorCode::BadRequest,
         ErrorCode::InvalidEmail,
         ErrorCode::InvalidCode,
@@ -80,6 +83,7 @@ impl ErrorCode {
         ErrorCode::RecordingUnavailable,
         ErrorCode::AiUnavailable,
         ErrorCode::NoEmail,
+        ErrorCode::TermsVersion,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -111,6 +115,7 @@ impl ErrorCode {
             ErrorCode::RecordingUnavailable => "recording_unavailable",
             ErrorCode::AiUnavailable => "ai_unavailable",
             ErrorCode::NoEmail => "no_email",
+            ErrorCode::TermsVersion => "terms_version",
         }
     }
 
@@ -119,7 +124,8 @@ impl ErrorCode {
             ErrorCode::BadRequest
             | ErrorCode::InvalidEmail
             | ErrorCode::InvalidCode
-            | ErrorCode::InvalidToken => StatusCode::BAD_REQUEST,
+            | ErrorCode::InvalidToken
+            | ErrorCode::TermsVersion => StatusCode::BAD_REQUEST,
             ErrorCode::PayloadTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
             ErrorCode::Unauthorized
             | ErrorCode::TokenExpired
@@ -175,6 +181,7 @@ impl ErrorCode {
             ErrorCode::RecordingUnavailable => "Cloud recording isn't available here",
             ErrorCode::AiUnavailable => "Cloud AI isn't available right now",
             ErrorCode::NoEmail => "Your account has no email",
+            ErrorCode::TermsVersion => "These aren't the current terms",
         }
     }
 }

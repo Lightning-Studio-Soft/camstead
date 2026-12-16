@@ -43,6 +43,7 @@ pub fn router(state: Arc<AuthState>) -> Router<AuthState> {
         .get("/v1/me", get_me)
         .patch("/v1/me", patch_me)
         .delete("/v1/me", delete_me)
+        .post("/v1/me/terms", accept_terms)
         .get("/v1/me/export", export)
         .get("/.well-known/jwks.json", jwks)
 }
@@ -104,6 +105,8 @@ async fn guest(ctx: C) -> R {
             deleted: false,
             apple_refresh_token: None,
             apple_refresh_client: None,
+            terms_accepted: None,
+            terms_accepted_at: None,
         };
         if profile::create_user(st, &p, &key, Some(&secret_hash)).await? {
             return json(&sessions::issue(st, &p, &device, true).await?);
@@ -193,6 +196,8 @@ pub(crate) async fn sign_in(ctx: &C, id: Verified) -> R {
                         .apple_refresh_token
                         .as_ref()
                         .and(id.apple_refresh_client.clone()),
+                    terms_accepted: None,
+                    terms_accepted_at: None,
                 };
                 if profile::create_user(st, &p, &id.key, None).await? {
                     return issue(st, &p, &device, true, &id).await;
@@ -553,6 +558,24 @@ async fn patch_me(ctx: C) -> R {
     };
     profile::put_profile(&ctx.state, &p).await?;
     json(&p.to_user())
+}
+
+/// `POST /v1/me/terms`: records the current version. Only the current one
+/// is accepted; the first `acceptedAt` of a version is kept.
+async fn accept_terms(ctx: C) -> R {
+    let me = auth(&ctx)?;
+    let req: AcceptTermsRequest = ctx.json()?;
+    if req.version != TERMS_VERSION {
+        return Err(ApiError::new(ErrorCode::TermsVersion));
+    }
+    let st = &ctx.state;
+    let p = profile::require_profile(st, &me.user_id).await?;
+    let p = if p.terms_accepted.as_deref() == Some(TERMS_VERSION) {
+        p
+    } else {
+        profile::accept_terms(st, &p, TERMS_VERSION, st.clock.now()).await?
+    };
+    json(&p.to_user().terms)
 }
 
 async fn delete_me(ctx: C) -> R {
