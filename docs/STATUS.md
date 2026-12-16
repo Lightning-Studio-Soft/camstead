@@ -12,7 +12,7 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 | Version | Date | State |
 |---|---|---|
 | 1.0.7 (34) | 2026-12-15 | In internal testing on TestFlight, not released. The production cloud runs its code |
-| 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on mycamstead.com. In review at the App Store (released by hand after approval) and at Google Play (first production release; it goes live by itself when approved) |
+| 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on mycamstead.com, and on Google Play since 2026-12-16 (the first production release). In review at the App Store (released by hand after approval) |
 | 1.0.5 (29; iPhone 28) | 2026-12-10 | Downloads, Play internal testing, TestFlight |
 | 1.0.4 (28) | 2026-12-10 | The same |
 | 1.0.3 (27), 1.0.2 (26) | 2026-12-09 | The same |
@@ -24,10 +24,11 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   "My Camstead"; the app, the site and the code keep "Camstead".
 - **Google Play** sent 1.0.6 back on 2026-12-16: the privacy policy didn't say
   how the app uses location. The policy now has a "Location" paragraph, and
-  it went back for review the same day.
+  it went back for review the same day. Play approved it, and 1.0.6 has been
+  live on Google Play since 2026-12-16.
 - **1.0.7 adds** quick settings on the camera page, Cloud AI by scenes, "Tune
   this camera" and the code for Cloud AI Max (not on sale). Left before its
-  release: the stores' answers on 1.0.6, one full check with the journeys, and
+  release: Apple's answer on 1.0.6, one full check with the journeys, and
   Cloud AI Max in the stores.
 - **1.0.6 added** alerts per camera and kind for Home and Away, Snooze, the
   iPhone Duo layout, linking the hub where a plan needs it, plans that reach a
