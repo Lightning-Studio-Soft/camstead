@@ -18,7 +18,7 @@ variable "oidc_subject_prefix" {
     `gh api repos/<owner>/<repo>/actions/oidc/customization/sub`.
   EOT
   type        = string
-  default     = "repo:Lightning-Studio-Soft@342530509/camstead@1491848190"
+  default     = "repo:Lightning-Studio-Soft@342530509/camstead@1499322135"
 }
 
 variable "inbound_rule_set" {
