@@ -17,9 +17,9 @@ import '../helpers/fakes.dart';
 import '../helpers/themed.dart';
 
 /// Settings → Camstead Plus for a free account while the cloud offers
-/// Cloud AI, open on each cloud bundle's tab (ADR 0118): the App Review
-/// screenshots of the bundles are cut from these
-/// (docs/qa/2026-10-13-store-review/README.md).
+/// Cloud AI, open on each cloud bundle's tab (ADR 0118; Cloud AI Max where
+/// the store sells it, ADR 0123): the App Review screenshots of the bundles
+/// are cut from these (docs/qa/2026-10-13-store-review/README.md).
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -41,7 +41,13 @@ void main() {
   });
   tearDownAll(GetIt.I.reset);
 
-  for (final tab in [PlanTab.unlimited30, PlanTab.unlimited180, PlanTab.ai]) {
+  for (final tab in [
+    PlanTab.unlimited30,
+    PlanTab.unlimited180,
+    PlanTab.ai,
+    PlanTab.aiMax,
+  ]) {
+    final products = tab == PlanTab.aiMax ? usProductsWithMax : null;
     screenGolden(
       'plans review ${tab.name}',
       (spec, scale) => phone(
@@ -49,7 +55,9 @@ void main() {
         scale: scale,
         size: const Size(390, 844),
         providers: [
-          BlocProvider<PlansCubit>(create: (_) => SeededPlans(plansState())),
+          BlocProvider<PlansCubit>(
+            create: (_) => SeededPlans(plansState(products: products)),
+          ),
         ],
         const PlusView(),
       ),
