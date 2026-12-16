@@ -35,9 +35,14 @@
         <li>Cloud recording and Cloud AI are optional and off until you choose them. With cloud recording, clips from your
           hub are encrypted by your hub, so we can't watch them. A camera that records without a hub can't encrypt its
           clips, so we store them as they arrive, unless you turn on Encrypt with your key.</li>
-        <li>With Cloud AI, your hub sends pictures from your alerts to Anthropic to be described. We don't keep the
+        <li>With Cloud AI (the Cloud AI and Cloud AI Max plans), your hub sends up to 3 pictures from each alert it
+          describes, through our cloud, to Anthropic and no other AI company, to be described. We don't keep the
           pictures. We keep the descriptions for 30 days. Anthropic doesn't use them to train its models.</li>
         <li>Local AI on your hub is free and doesn't use Anthropic.</li>
+        <li>If you connect other services (email alerts, FTP, MQTT, Home Assistant, a NAS or storage bucket) or a camera
+          that needs its maker's cloud, your hub sends data straight to them, not to us. Where it goes is your choice
+          and your responsibility.</li>
+        <li>The app lock's PIN or pattern, and Face ID or fingerprint unlock, stay on your phone.</li>
         <li>Payments go through the App Store, Google Play or, outside the app stores, Link (Stripe), which sells those
           purchases. We never see your card.</li>
         <li>We don't sell your data, show ads, or put analytics or tracking in the app.</li>
@@ -49,7 +54,7 @@
         clips, snapshots, the phones paired with it, and your Home and Away settings. This data is stored on your hub,
         or in the NAS folder or S3 bucket you choose for clips, and is not sent to us, except what section 2 lists, such
         as your cameras' names if you link the hub to an account, and what hub backup, cloud recording or Cloud AI send
-        if you turn them on. When your phone is away, video travels encrypted from your hub to your phone (see section
+        if you turn them on. Your hub also sends data to the services you connect it to, as below. When your phone is away, video travels encrypted from your hub to your phone (see section
         3).</p>
       <p><strong>Location.</strong> The app uses your phone's location only for two things, and only when you use
         them:</p>
@@ -66,6 +71,34 @@
       </ul>
       <p>Your phone's own location service (Apple's or Google's) does the watching, under its own terms. We never
         receive your location, and we don't sell or share it.</p>
+      <p><strong>Services you connect your hub to.</strong> These are off until you set them up. Their data goes
+        straight from your hub, or your camera, to the service you name, never through Camstead's cloud, and that
+        service's own terms and privacy policy apply to it. Where you point it is your choice and your
+        responsibility.</p>
+      <ul>
+        <li><strong>Email alerts:</strong> your hub sends an email with the camera's and the hub's names, what it detected, when, and
+          the event's picture, through the mail server and to the addresses you give it. For a camera that emails or
+          uploads by FTP itself, your hub saves your choices on the camera, which then sends them itself.</li>
+        <li><strong>MQTT and Home Assistant:</strong> your hub keeps your cameras, their detections, event pictures
+          and your Home or Away mode on the MQTT broker you give it, where Home Assistant and anything else allowed on
+          that broker can read them, and can control your hub.</li>
+        <li><strong>Storage for clips:</strong> the NAS folder or S3 bucket you choose.</li>
+      </ul>
+      <p><strong>Cameras that use their maker's cloud.</strong> Some cameras work only with their maker's online
+        service (for example Ring, Google Nest, Arlo, Blink, Wyze, Xiaomi and eufy). If you add one and turn that on
+        (it's off until you do), your hub signs in to your account with that maker, from your home's internet address,
+        to get the camera's keys or connection details. For some cameras, and only after you say yes for that camera,
+        it also gets the video through the maker's cloud. The maker then handles your sign-in and, where video goes
+        through it, your video, under its own privacy policy. Your login to the maker, and what the maker gives back,
+        stay on your hub like your camera passwords (and in your hub backup, encrypted, if you turn it on). We never
+        receive them.</p>
+      <p><strong>Local AI models.</strong> When you turn on a local AI task, your hub downloads its model once from
+        GitHub or Hugging Face (or a mirror you set), which see your hub's internet address. No pictures or data about
+        you go with the download, and the AI then runs on your hub.</p>
+      <p><strong>App lock.</strong> If you turn on the app lock, your PIN or pattern is kept only on your phone, as a
+        one-way hash in its secure storage (Keychain or Keystore). Face ID, Touch ID and fingerprint unlock are done by
+        your phone's operating system: the app learns only whether they succeeded, and neither the app nor we ever
+        receive your face or fingerprint data.</p>
 
       <h2>2. What Camstead's cloud keeps</h2>
       <div class="table-wrap">
@@ -182,7 +215,8 @@
                 After you delete the account: deleted right away, within a day at most</td>
             </tr>
             <tr>
-              <td>Cloud AI, if you turn it on: up to 3 pictures from each alert, with the camera's name, what it
+              <td>Cloud AI (the Cloud AI and Cloud AI Max plans), if you turn it on: up to 3 pictures from each alert
+                it sends to be described, with the camera's name, what it
                 detected and the local time. Your hub sends them over TLS (encrypted in transit, not end-to-end)</td>
               <td>To have Anthropic, PBC describe them</td>
               <td>We don't keep them. We pass them to Anthropic and drop them. Anthropic may keep them for a short time
@@ -263,12 +297,15 @@
           buying; Stripe tells us what you bought and whether it's paid, renewing, refunded or disputed. Stripe's billing
           portal and your Link account, where you cancel or change a plan, are Stripe's too.</li>
         <li><strong>Cloud AI (optional)</strong>: if you turn it on, pictures from your alerts are sent to Anthropic, PBC,
-          our AI provider, to be described. Anthropic doesn't use them to train its models.</li>
+          our only AI provider, to be described, and for the daily summary and Ask, the descriptions and your
+          questions (section 2). Anthropic doesn't use them to train its models.</li>
       </ul>
       <p>They process data only to provide these services to us, except that Apple, Google and Stripe also handle
         purchases under their own privacy policies (Stripe's: <a href="https://stripe.com/privacy">stripe.com/privacy</a>;
         Link's: <a href="https://link.com/privacy">link.com/privacy</a>). We don't share your data with anyone else,
         except when the law requires it.</p>
+      <p>Camera makers and the services you connect your hub to (section 1) don't work for us: your hub deals with them
+        for you, at your request, and they handle your data under their own terms and privacy policies.</p>
 
       <h2>5. What we don't do</h2>
       <ul>
@@ -335,8 +372,12 @@
         undue delay if a breach affects your data.</p>
 
       <h2>9. Children</h2>
-      <p>Camstead isn't directed at children under 13, and we don't knowingly collect their data. If you believe a child gave
-        us personal data, contact us and we'll delete it.</p>
+      <p>You must be at least 13 to use Camstead, and under 18 only with a parent's or guardian's permission (our Terms,
+        section 8). We don't knowingly collect personal data from anyone under 13. If we learn that an account belongs to
+        someone under 13, we close it and delete its data; if you believe a child under 13 gave us personal data,
+        contact us and we'll delete it. Your cameras may
+        record children in your home; that video is handled as sections 1 to 3 say, and what you record is your
+        responsibility (Terms, section 5).</p>
 
       <h2>10. International transfers</h2>
       <p>Camstead's cloud runs in the United States. If you use it from elsewhere, your data is transferred there, with the
@@ -344,7 +385,7 @@
 
       <h2>11. Changes</h2>
       <p>We'll update this page when our practices change and change the date at the top. For important changes, we'll
-        also tell you in the app.</p>
+        also tell you in the app and, where we have your email, by email, before they take effect.</p>
 
       <h2>12. Contact</h2>
       <p>Lightning Studio LLC (Florida, USA), <a href="mailto:support@mycamstead.com">support@mycamstead.com</a>.</p>
