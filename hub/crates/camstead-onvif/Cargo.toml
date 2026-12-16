@@ -1,0 +1,35 @@
+[package]
+name = "camstead-onvif"
+description = "ONVIF camera driver (Profile S): live streams, snapshots, PTZ and motion events from any ONVIF camera, and WS-Discovery."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core.workspace = true
+camstead-presets.workspace = true
+# The ONVIF talk back-channel (`talk.rs`), shared with the Reolink driver.
+camstead-rtsp.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+reqwest.workspace = true
+base64.workspace = true
+hex.workspace = true
+roxmltree = "=0.21.1"
+aws-lc-rs = "1.18.1"
+
+[dev-dependencies]
+tracing-subscriber.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+# The fake camera in `tests/fake_camera.rs`.
+axum.workspace = true

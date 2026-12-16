@@ -1,0 +1,96 @@
+#!/bin/sh
+# The AppImage's entry point (app/release/README.md, "Linux"): registers the
+# AppImage with the desktop, then starts the app.
+#
+# Each start, when it runs as an AppImage ($APPIMAGE), it writes a launcher
+# for it into $XDG_DATA_HOME/applications/com.mycamstead.app.desktop (with
+# its icon), so Camstead shows in the desktop's app list and camstead://
+# links open it (pairing links, ADR 0109). It rewrites it only when the
+# AppImage moved; a com.mycamstead.app.desktop it didn't write is left
+# alone. The XDG autostart file the desktop hub writes names $APPIMAGE too
+# (lib/core/desktop/desktop_shell.dart).
+#
+#   Camstead.AppImage --remove-desktop-file    removes the launcher and icon, then exits
+#   CAMSTEAD_NO_DESKTOP_FILE=1                 never writes them
+#
+# Clips play through the libmpv inside the AppImage (media_kit reads
+# LIBMPV_LIBRARY_PATH): never the system's, which could be another
+# version than the one the app's video plugin links.
+HERE=$(dirname "$(readlink -f "$0")")
+BIN="$HERE/usr/lib/camstead/camstead"
+ID=com.mycamstead.app
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+DESKTOP="$DATA/applications/$ID.desktop"
+ICON="$DATA/icons/hicolor/256x256/apps/$ID.png"
+MARK=X-Camstead-AppImage
+
+# A desktop entry's Exec argument: quoted, with \ " ` $ escaped, and every
+# backslash doubled again for the file's string value (Desktop Entry spec).
+exec_arg() {
+  printf '"%s"' "$(printf '%s' "$1" | sed -e 's/\\/\\\\\\\\/g' -e 's/"/\\\\"/g' -e 's/`/\\\\`/g' -e 's/\$/\\\\$/g' -e 's/%/%%/g')"
+}
+
+refresh() {
+  if command -v update-desktop-database > /dev/null 2>&1; then
+    update-desktop-database -q "$DATA/applications" 2> /dev/null || true
+  fi
+}
+
+install_desktop_file() {
+  image=$1
+  if [ -f "$DESKTOP" ]; then
+    # Someone else's (a package's, or the user's own): leave it.
+    grep -q "^$MARK=" "$DESKTOP" || return 0
+    # Ours, for this AppImage already.
+    grep -qxF "$MARK=$image" "$DESKTOP" && [ -f "$ICON" ] && return 0
+  fi
+  mkdir -p "$DATA/applications" "$(dirname "$ICON")" || return 0
+  cp -f "$HERE/$ID.png" "$ICON" 2> /dev/null || true
+  tmp="$DESKTOP.tmp.$$"
+  {
+    echo "[Desktop Entry]"
+    echo "Type=Application"
+    echo "Name=Camstead"
+    echo "Comment=Your own cameras, from your home hub"
+    echo "Exec=$(exec_arg "$image") %u"
+    echo "Icon=$ID"
+    echo "Terminal=false"
+    echo "Categories=AudioVideo;Video;"
+    echo "StartupWMClass=$ID"
+    echo "MimeType=x-scheme-handler/camstead;"
+    echo "$MARK=$image"
+  } > "$tmp" && mv -f "$tmp" "$DESKTOP" || { rm -f "$tmp"; return 0; }
+  refresh
+  if command -v xdg-mime > /dev/null 2>&1; then
+    xdg-mime default "$ID.desktop" x-scheme-handler/camstead 2> /dev/null || true
+  fi
+}
+
+remove_desktop_file() {
+  if [ -f "$DESKTOP" ] && grep -q "^$MARK=" "$DESKTOP"; then
+    rm -f "$DESKTOP" "$ICON"
+    refresh
+    echo "Removed $DESKTOP and its icon."
+  else
+    echo "No launcher of Camstead's AppImage in $DATA/applications."
+  fi
+}
+
+case "${1:-}" in
+  --remove-desktop-file)
+    remove_desktop_file
+    exit 0
+    ;;
+esac
+
+if [ -n "${APPIMAGE:-}" ] && [ -z "${CAMSTEAD_NO_DESKTOP_FILE:-}" ] && [ -n "${HOME:-}" ]; then
+  install_desktop_file "$APPIMAGE"
+fi
+if [ -z "${LIBMPV_LIBRARY_PATH:-}" ]; then
+  for mpv in "$HERE"/usr/lib/camstead/lib/libmpv.so.*; do
+    [ -f "$mpv" ] && LIBMPV_LIBRARY_PATH=$mpv
+  done
+fi
+export LIBMPV_LIBRARY_PATH
+
+exec "$BIN" "$@"

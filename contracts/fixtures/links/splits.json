@@ -1,0 +1,16 @@
+{
+  "about": "Pasted stream links and how the app and the hub split them (ADR 0052): camstead_rtsp::link::split_login in Rust, splitLink in Dart. The logins are made up.",
+  "cases": [
+    { "raw": "rtsp://admin:s3cret@192.168.1.20:554/Streaming/Channels/101", "url": "rtsp://192.168.1.20:554/Streaming/Channels/101", "username": "admin", "password": "s3cret" },
+    { "raw": " rtsp://cam%20user:p%40ss%3Aword@10.0.0.5/live0 ", "url": "rtsp://10.0.0.5/live0", "username": "cam user", "password": "p@ss:word" },
+    { "raw": "rtsp://viewer@10.0.0.5/live0", "url": "rtsp://10.0.0.5/live0", "username": "viewer", "password": null },
+    { "raw": "rtsp://admin:pw@10.0.0.9:554/cam/realmonitor?channel=1&subtype=1", "url": "rtsp://10.0.0.9:554/cam/realmonitor?channel=1&subtype=1", "username": "admin", "password": "pw" },
+    { "raw": "rtsp://10.0.0.9:554/cam/realmonitor?channel=1&subtype=0", "url": "rtsp://10.0.0.9:554/cam/realmonitor?channel=1&subtype=0", "username": null, "password": null },
+    { "raw": "rtsp://192.168.1.10:554/user=admin&password=Xm%2Fpw1&channel=1&stream=0.sdp?real_stream", "url": "rtsp://192.168.1.10:554/user={user}&password={pass}&channel=1&stream=0.sdp?real_stream", "username": "admin", "password": "Xm/pw1" },
+    { "raw": "rtsp://192.168.1.10/user=admin&password=&channel=1&stream=1.sdp", "url": "rtsp://192.168.1.10/user={user}&password={pass}&channel=1&stream=1.sdp", "username": "admin", "password": "" },
+    { "raw": "rtsp://10.0.0.7:10554/tcp/av0_0?usr=admin&pwd=888888", "url": "rtsp://10.0.0.7:10554/tcp/av0_0?usr={user}&pwd={pass}", "username": "admin", "password": "888888" },
+    { "raw": "rtsp://a:b@10.0.0.7/live?user=c&password=d", "url": "rtsp://10.0.0.7/live?user={user}&password={pass}", "username": "a", "password": "b" },
+    { "raw": "rtsp://h:554/user={user}&password={pass}&channel=2&stream=1.sdp", "url": "rtsp://h:554/user={user}&password={pass}&channel=2&stream=1.sdp", "username": null, "password": null },
+    { "raw": "rtsps://192.168.1.1:7441/AbCdEf123?enableSrtp", "url": "rtsps://192.168.1.1:7441/AbCdEf123?enableSrtp", "username": null, "password": null }
+  ]
+}

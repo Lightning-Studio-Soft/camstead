@@ -1,0 +1,1 @@
+{"brands":[{"name":"HomeKit","presets":[{"id":"homekit","line":"Cameras and doorbells","kind":"camera","models":"Eve Cam, Logitech Circle View, Netatmo, ecobee SmartCamera, Arlo through its base station","driver":"homekit","setupCode":true,"setup":["Remove it from Apple Home first"],"verified":"source"}]}]}

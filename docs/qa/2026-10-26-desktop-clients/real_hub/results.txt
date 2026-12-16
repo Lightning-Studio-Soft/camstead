@@ -1,0 +1,6 @@
+platform linux desktop
+let in after 0 s
+this device: main · desktop · member
+cameras: QA pattern online
+first frame (sub) in 666 ms
+still live after 5 s

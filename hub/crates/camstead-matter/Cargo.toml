@@ -1,0 +1,58 @@
+[package]
+name = "camstead-matter"
+description = "Matter cameras for the Camstead hub (ADR 0063): the hub as another admin of the camera (multi-admin), commissioned on the IP network with the owner's pairing code; live video over the WebRTC Transport Provider cluster, events, snapshots"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A virtual Matter camera (src/fake): rs-matter's camera device with a test
+# pattern over WebRTC, Opus sound, motion and a doorbell button. Tests, the
+# example and the QA script use it.
+fake = ["camstead-cloudkeys/testing", "dep:opus"]
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core.workspace = true
+# Opus to G.711 for the media engine (the Ring driver's way).
+camstead-cloudkeys.workspace = true
+opus = { workspace = true, optional = true }
+rs-matter.workspace = true
+async-io.workspace = true
+async-channel.workspace = true
+async-executor.workspace = true
+heapless.workspace = true
+socket2.workspace = true
+futures-lite.workspace = true
+embassy-futures.workspace = true
+embassy-time.workspace = true
+embassy-time-queue-utils.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+futures.workspace = true
+base64.workspace = true
+hex.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+str0m.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-matter = { path = ".", features = ["fake"] }
+camstead-cloudkeys = { workspace = true, features = ["testing"] }
+serde_json.workspace = true
+# The fake camera's example: its control port and arguments.
+axum.workspace = true
+clap.workspace = true
+
+[[example]]
+name = "fake_matter_camera"
+required-features = ["fake"]

@@ -1,0 +1,20 @@
+{
+  "stream_plan_events.json": "StreamPlan",
+  "stream_plan_schedule_hours.json": "StreamPlan",
+  "stream_plan_schedule_mode.json": "StreamPlan",
+  "camera_usage.json": "CameraUsage",
+  "camera_request.json": "RecordingCameraRequest",
+  "entitlement_empty.json": "RecordingEntitlement",
+  "entitlement.json": "RecordingEntitlement",
+  "entitlement_pending.json": "RecordingEntitlement",
+  "entitlement_bundle_full.json": "RecordingEntitlement",
+  "entitlements_with_recording.json": "Entitlements",
+  "hub_request.json": "HubRecordingRequest",
+  "hub_recording.json": "HubRecording",
+  "hub_recording_none.json": "HubRecording",
+  "prices.json": "PriceVectors",
+  "sealed.json": "Sealed",
+  "sealed_to_key.json": "SealedToKey",
+  "clip_key.json": "ClipKey",
+  "clip_keys.json": "ClipKeys"
+}

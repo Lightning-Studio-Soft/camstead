@@ -1,0 +1,14 @@
+{
+  "plan": "plus",
+  "state": "grace",
+  "store": "apple",
+  "renews": true,
+  "expiresAt": "2026-10-10T08:00:00.000Z",
+  "productId": "plus.yearly",
+  "graceUntil": "2026-10-26T08:00:00.000Z",
+  "stripeCustomer": false,
+  "trialEligible": false,
+  "relay": { "monthlyBytes": 20000000000, "extraBytes": 0, "topupBytes": 10000000000 },
+  "features": { "hubBackup": true, "settingsSync": true, "alertHistoryDays": 30, "higherAlertLimits": true },
+  "recording": { "cameras": [] }
+}

@@ -1,0 +1,18 @@
+{
+  "accountId": "0192d3a4-0000-7000-8000-000000000a01",
+  "email": "s***@example.com",
+  "issuer": "https://api.mycamstead.com",
+  "keys": {
+    "keys": [
+      {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "alg": "EdDSA",
+        "use": "sig",
+        "kid": "k-2026-10",
+        "x": "WShLbHHve2Ea4M2G1pxf8YJ-gRgrygNXvWLgzgLNPS8"
+      }
+    ]
+  },
+  "linkedAt": "2026-10-12T16:00:00.000Z"
+}

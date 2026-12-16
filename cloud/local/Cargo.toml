@@ -1,0 +1,42 @@
+[package]
+name = "camstead-local"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+default-run = "camstead-cloud"
+
+[[bin]]
+name = "camstead-cloud"
+path = "src/main.rs"
+
+[[bin]]
+name = "camstead-admin"
+path = "src/admin.rs"
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-domain.workspace = true
+camstead-auth.workspace = true
+camstead-relay.workspace = true
+camstead-rendezvous = { workspace = true, features = ["local"] }
+camstead-wiring.workspace = true
+camstead-aws.workspace = true
+camstead-metering.workspace = true
+camstead-plans.workspace = true
+async-trait.workspace = true
+camstead-homes.workspace = true
+camstead-recording.workspace = true
+camstead-cloud-ai = { workspace = true, features = ["fake-server"] }
+camstead-commerce.workspace = true
+axum.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "net", "signal"] }
+serde.workspace = true
+serde_json.workspace = true
+aws-lc-rs.workspace = true
+jsonwebtoken.workspace = true
+base64.workspace = true
+http.workspace = true
+tracing.workspace = true
+chrono.workspace = true

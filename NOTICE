@@ -1,0 +1,648 @@
+Camstead
+Copyright 2026 Lightning Studio LLC
+
+Camstead's own code is under three licences, by folder:
+
+- MPL-2.0, the Mozilla Public License, version 2.0 (see LICENSE): the hub
+  (hub/, except the Apache-2.0 parts below), the app (app/), the tools
+  (tools/), the website's code (site/) and everything else in this
+  repository that isn't named below. This Source Code Form is subject to
+  the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL
+  was not distributed with this file, You can obtain one at
+  https://mozilla.org/MPL/2.0/.
+
+- AGPL-3.0-only, the GNU Affero General Public License, version 3 (see
+  cloud/LICENSE): the cloud (cloud/), its AWS side and the self-hosted
+  helper.
+
+- Apache-2.0, the Apache License, Version 2.0: the driver SDK
+  (hub/crates/camstead-driver-sdk), the driver types
+  (hub/crates/camstead-driver-types), the driver kit
+  (hub/crates/camstead-driver-kit), the sample driver
+  (hub/drivers/sample-python), the contracts (contracts/) and the
+  protocol text in docs/drivers.md (its "Licence" says which). Each of
+  those folders has that text in its LICENSE.
+
+The "Camstead" name and logo are trademarks of Lightning Studio LLC. They
+aren't licensed under any of these licences.
+
+Code by others keeps its own licence: hub/vendor/nix (MIT, in its
+LICENSE) and the ports and sources below.
+
+The full text of the MIT License and of the Apache License 2.0, which cover
+most of the projects named below, is in LICENSES/MIT.txt and
+LICENSES/Apache-2.0.txt (shipped with every download and container image);
+each project's own copyright line is given next to it. The other licences
+are named where they apply.
+
+This product includes software developed by others:
+
+- Reolink Baichuan protocol handling, how NVRs and Home Hubs are
+  recognised and their channels listed (hub/crates/camstead-reolink/src/device.rs),
+  and which commands detection settings use and how motion sensitivity
+  counts (hub/crates/camstead-reolink/src/detection.rs),
+  in hub/crates/camstead-reolink are ported from reolink_aio
+  (https://github.com/starkillerOG/reolink_aio), MIT License,
+  Copyright (c) 2021 starkillerOG.
+
+- Which ONVIF event topics and message items mean a person, vehicle, pet or
+  motion (Tapo's IsPeople/IsVehicle/IsPet, Ajax's and i-PRO's ClassTypes,
+  Hikvision's MotionAlarm and alarm input, the line and field detectors,
+  Reolink's MyRuleDetector topics), in
+  hub/crates/camstead-onvif/src/events.rs and its test fixtures, are taken
+  from onvif-parsers (https://github.com/openvideolibs/onvif-parsers),
+  Apache License 2.0, and Home Assistant's ONVIF integration
+  (https://github.com/home-assistant/core, homeassistant/components/onvif),
+  Apache License 2.0, Copyright the Home Assistant Authors. The mapping is
+  rewritten in Rust; no code is copied.
+
+- How the Hikvision driver reads the ISAPI alert stream
+  (hub/crates/camstead-hikvision/src/events.rs and triggers.rs: alerts
+  found by their tags whatever the multipart framing says, the channel
+  from channelID then dynChannelID, the target from targetType or a
+  region's detectionTarget, an alert without a state taken as active,
+  events not renewed for 5 seconds ended, videoloss as the heartbeat, the
+  /Event/notification/alertStream fallback, "center" in the event
+  triggers) is ported from pyHik (https://github.com/mezz64/pyHik), MIT
+  License, Copyright (c) John Mihalic 2016. Its two-way audio sequence
+  (hub/crates/camstead-hikvision/src/talk.rs: close, open, then audioData
+  with Content-Length 0 carrying raw G.711) follows go2rtc's pkg/isapi
+  (https://github.com/AlexxIT/go2rtc), MIT License, Copyright (c) 2022
+  Alexey Khit. Both are rewritten in Rust.
+
+- In hub/crates/camstead-dahua, the event stream's multipart framing
+  (src/events.rs), the snapshot repairs (src/snapshot.rs: a VTO's dhav
+  trailer, a comment segment with a wrong length) and deriving person and
+  vehicle from a tripwire's or intrusion's object type are ported from
+  rroller/dahua (https://github.com/rroller/dahua), MIT License,
+  Copyright (c) 2020 Joakim Sørensen @ludeeus. Its rpc2.py and vto.py are
+  not used (their own sources carry no licence), nor is python-amcrest
+  (GPL-2.0). The rest follows Dahua's "API of HTTP Protocol Specification"
+  V3.26, published by Amcrest.
+
+- In hub/crates/camstead-dvrip (ADR 0057), Xiongmai's DVRIP framing (the
+  20-byte header, message ids, return codes; src/frame.rs), the Sofia
+  password hash (src/sofia.rs), and the shapes of the login, SystemInfo,
+  Simplify.Encode, OPPTZControl, AlarmInfo and OPSNAP payloads (the
+  driver's modules and the fake device in tests/fake) are ported from
+  python-dvr (https://github.com/OpenIPC/python-dvr), MIT License,
+  Copyright (c) 2017 Eliot Kent Woodrich, and read against go2rtc's
+  pkg/dvrip (https://github.com/AlexxIT/go2rtc), MIT License, Copyright
+  (c) 2022 Alexey Khit. Both are rewritten in Rust. No GPL code (the DVRIP
+  Wireshark dissector, nyxnyx/xmeye) was used.
+- In hub/crates/camstead-unifi (ADR 0056), behaviour of UniFi Protect's
+  Integration API that its OpenAPI document doesn't state follows uiprotect
+  (https://github.com/uilibs/uiprotect), MIT License, Copyright (c) 2024
+  UI Protect Maintainers, Copyright (c) 2020 Bjarne Riis: the event
+  WebSocket's partial add and update frames, kept and merged by id
+  (src/events.rs, and the fake console's frames in tests/fake), the
+  devices WebSocket's bulk ids, the request rate and the WebSocket
+  keepalive (src/client.rs, src/console.rs), the links' host replaced
+  with the console's and the plain RTSP port (src/protect.rs), and
+  talk-back as Opus over RTP (src/talk.rs). hjdhjd/unifi-protect
+  (https://github.com/hjdhjd/unifi-protect), ISC License, Copyright (c)
+  2017-2026 HJD, was read for the same and nothing of it is used. Both are
+  written anew in Rust; the rest follows Ubiquiti's Protect Integration
+  API document (OpenAPI 7.3.70, https://developer.ui.com/protect/).
+
+- In hub/crates/camstead-homeassistant (ADR 0075), the WebSocket API's
+  handshake and the complete WebRTC offer with an `app` data channel
+  (src/ws.rs, src/webrtc.rs) follow go2rtc's pkg/hass
+  (https://github.com/AlexxIT/go2rtc), MIT License, Copyright (c) 2022
+  Alexey Khit. The WebSocket API's messages, `camera/webrtc/offer`'s
+  session, answer and candidate events, `subscribe_entities`' compressed
+  states, the registries' entries and the camera's capabilities
+  (src/ws.rs, src/webrtc.rs, src/entities.rs, src/events.rs, and the fake
+  in src/fake) are read from Home Assistant
+  (https://github.com/home-assistant/core, 2026.10.2) and its developer
+  documentation (https://developers.home-assistant.io), Apache License
+  2.0, for facts only; no code is copied. All written in Rust.
+
+- In hub/crates/camstead-synology (ADR 0076), how the Surveillance Station
+  Web API is called (the login by POST with `format=sid`, the session in
+  `_sid` and logging in again on error 119; src/api.rs) follows
+  py-synologydsm-api (https://github.com/mib1185/py-synologydsm-api), MIT
+  License, Copyright (c) 2020 mib1185, and Home Assistant's synology_dsm
+  (https://github.com/home-assistant/core), Apache License 2.0; the APIs,
+  their parameters and error codes are read from Synology's Surveillance
+  Station Web API and DSM Login Web API Guide for facts only. No code is
+  copied; all written in Rust.
+
+- In hub/crates/camstead-frigate (ADR 0077), Frigate's login and its
+  token, the config's cameras and go2rtc restream, the WebSocket's
+  messages and labels (src/api.rs, src/feed.rs, and the fake in
+  src/fake.rs) are read from Frigate (https://github.com/blakeblackshear/frigate,
+  0.18.2) and its documentation (https://docs.frigate.video), MIT License,
+  Copyright (c) 2026 Frigate, Inc.; no code is copied. All written in Rust.
+
+- In hub/crates/camstead-blueiris (ADR 0078), how Blue Iris's JSON
+  interface is used (the login's two steps, `camlist`'s and `alertlist`'s
+  fields, the snapshot's session; src/api.rs) follows ha-blueiris
+  (https://github.com/kramttocs/ha-blueiris), Apache License 2.0, and Blue
+  Iris's own help, read for facts only; the alert flags' values follow
+  what UI3 (LGPL-3.0) is documented to read, used as facts only. No code
+  is copied; all written in Rust.
+
+- In hub/crates/camstead-kasa (ADR 0079), the Kasa camera's local stream
+  (the Basic login of the email and the base64 password, HTTP/1.0 with
+  chunks, the multipart parts of H.264 and µ-law; src/stream.rs and the
+  fake in src/fake.rs) is ported from go2rtc's pkg/kasa
+  (https://github.com/AlexxIT/go2rtc), MIT License, Copyright (c) 2022
+  Alexey Khit, and rewritten in Rust. `get_sysinfo` over the XOR autokey
+  on port 9999 (src/xor.rs) follows softScheck's tplink-smartplug
+  (https://github.com/softScheck/tplink-smartplug), Apache License 2.0.
+  python-kasa (GPL-3.0) was not used.
+
+- In hub/crates/camstead-doorbird (ADR 0080), how DoorBird's LAN API is
+  called (the calls, their Basic login and answers; src/api.rs,
+  src/events.rs) follows doorbirdpy (https://github.com/klikini/doorbirdpy),
+  MIT License, Copyright 2017 Andy Castille, and the talk upload's
+  shape (src/talk.rs) go2rtc's pkg/doorbird (https://github.com/AlexxIT/go2rtc),
+  MIT License, Copyright (c) 2022 Alexey Khit; the calls, their
+  parameters and answers are read from DoorBird's LAN API document for
+  facts only. No code is copied; all written in Rust.
+
+- In hub/crates/camstead-bubble (ADR 0081), the bubble protocol (the HTTP
+  request, the XML's streams, the frames, the login and its answer,
+  opening a stream, the media and sound headers; src/proto.rs,
+  src/client.rs, and the fake in src/fake.rs) is ported from go2rtc's
+  pkg/bubble (https://github.com/AlexxIT/go2rtc), MIT License, Copyright
+  (c) 2022 Alexey Khit, and rewritten in Rust. The C file it cites
+  (lynch-git's bubble.c, no licence) was not read. ESeeCloud's newer
+  stream (ADR 0090: `/livestream/<n>` with Basic auth, the description's
+  `m=` lines, the `$` packets of RTP stamped in microseconds;
+  src/livestream.rs and the fake's newer stream) is ported from go2rtc's
+  pkg/eseecloud, under the same licence, and rewritten in Rust; its
+  `/snapshot?auth=` is from the report in go2rtc's issue 1690 (facts only).
+
+- In hub/crates/camstead-gopro (ADR 0091), the GoPro stream (the webcam
+  stopped, a UDP port bound, the webcam started, MPEG-TS read from the
+  camera's datagrams; the USB address rule; src/stream.rs, src/api.rs) is
+  ported from go2rtc's pkg/gopro (https://github.com/AlexxIT/go2rtc), MIT
+  License, Copyright (c) 2022 Alexey Khit, and rewritten in Rust. The
+  other calls and their answers (the preview stream, keep-alive, camera
+  info, 501 for a missing call) are read from the Open GoPro HTTP
+  specification (https://gopro.github.io/OpenGoPro/http, Copyright GoPro,
+  Inc.) for facts only; no text or code is copied.
+
+- In hub/crates/camstead-flussonic (ADR 0092), MSE-LD (the tracks' init
+  segments in the first JSON message, `resume`, one fMP4 fragment per
+  binary message with the message's track id; src/live.rs and the fake in
+  src/fake.rs) is ported from go2rtc's pkg/flussonic
+  (https://github.com/AlexxIT/go2rtc), MIT License, Copyright (c) 2022
+  Alexey Khit, and read against flussonic-mse-player
+  (https://github.com/flussonic/mse-player), MIT License, Copyright (c)
+  2017 Erlyvideo, LLC (its messages and events, for facts). The API's
+  calls and fields (src/api.rs) are read from Flussonic's API reference
+  for facts only. All written in Rust.
+
+- In hub/crates/camstead-xprotect (ADR 0098), the API Gateway's calls and
+  fields (the identity provider's token requests, the configuration API,
+  the WebRTC signalling API, the Events and State WebSocket's commands;
+  src/api.rs, src/live.rs, src/events.rs and the fake in src/fake.rs) are
+  read from Milestone's MIP VMS API reference
+  (https://doc.developer.milestonesys.com/mipvmsapi/) and its OpenAPI
+  documents, MIT License, and from Milestone's protocol samples
+  (https://github.com/milestonesys/mipsdk-samples-protocol), MIT License,
+  Copyright 2021 Milestone Systems, for facts only (the fixed event type
+  ids of motion are theirs); no code is copied. NTLMv2 (src/ntlm.rs) is
+  written from Microsoft's open specification MS-NLMP
+  (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/),
+  whose section 4.2.4 test values its tests check. All written in Rust.
+
+- In hub/crates/camstead-creality (ADR 0093), the K2's offer and answer
+  exchange (base64 JSON on /call/webrtc_local) and the answer's fix (its
+  first video codec and `x-google` fmtp lines taken out; src/api.rs) are
+  ported from go2rtc's internal/webrtc/client_creality.go
+  (https://github.com/AlexxIT/go2rtc), MIT License, Copyright (c) 2022
+  Alexey Khit, and rewritten in Rust.
+
+- In hub/crates/camstead-ivideon (ADR 0101), Ivideon's sign-in as its web
+  app's (POST /auth/oauth/token?client_id=web-client, the password grant
+  and its form fields, the refresh, the token answer's owner_id and
+  api_host) and the camera list (servers?op=FIND with the bearer token and
+  its projection; src/auth.rs, src/api.rs) follow alexanderznamensky's
+  Ivideon integration (https://github.com/alexanderznamensky/Ivideon), MIT
+  License, Copyright (c) 2025 Alexander Znamensky; the live stream as fMP4
+  over a WebSocket (live_stream?op=GET&format=ws-fmp4: its stream-init,
+  metadata and fragment messages; src/live.rs) follows go2rtc's pkg/ivideon
+  (https://github.com/AlexxIT/go2rtc), MIT License, Copyright (c) 2022
+  Alexey Khit; the live preview (live_preview?op=GET&q=2) follows
+  2mozg-oss (https://github.com/SergGT/2mozg-oss), Apache License 2.0;
+  facts only, no code copied. ivideon-php (GPL-3.0) was read for facts
+  only (the camera fields, the token as access_token); none of its code is
+  used. The fake Ivideon (src/fake.rs) is our own.
+
+- In hub/crates/camstead-roborock (ADR 0094), the "1.0" messages (the
+  shuffled timestamp, the key and salt, AES-128-ECB, the CRC; src/crypto.rs),
+  the broker's login and topics, a small MQTT client (src/mqtt.rs), the
+  camera's commands and the preview's sequence (src/rpc.rs, src/live.rs)
+  are ported from go2rtc's pkg/roborock and pkg/mqtt
+  (https://github.com/AlexxIT/go2rtc), MIT License, Copyright (c) 2022
+  Alexey Khit; the code sign-in, the region, the home's devices and the
+  Hawk signature (src/cloud.rs, src/crypto.rs) from python-roborock
+  (https://github.com/Python-roborock/python-roborock), Apache License
+  2.0, Copyright its contributors, with its CAMERA_PROTOCOL.md
+  read for facts. All rewritten in Rust; homeassistant-roborock (GPL-3.0)
+  was not used.
+
+- In hub/crates/camstead-xiaomi (ADR 0060), Xiaomi's account login with
+  its code check and the API's RC4 and SHA-1 request signing
+  (src/cloud.rs, src/crypto.rs), `miss_get_vendor` and the device list,
+  CS2's LAN search, punch and data channels over UDP and TCP
+  (src/cs2.rs), and miss's login, commands, media header, codec ids,
+  qualities and ChaCha20 box encryption (src/miss.rs), and the fake cloud
+  and camera that answer them (src/fake.rs), are ported from go2rtc's
+  pkg/xiaomi and internal/xiaomi (https://github.com/AlexxIT/go2rtc), MIT
+  License, Copyright (c) 2022 Alexey Khit, and rewritten in Rust. Xiaomi's
+  ha_xiaomi_home (a non-commercial licence) was not used.
+
+- hub/crates/camstead-tutk (ADR 0082): TUTK's TransCode and XXTEA
+  (src/transcode.rs, src/xxtea.rs), IOTC's discovery, session, data and
+  keepalive packets in the plain and CC51 forms, the auth key and the PSK
+  from the ENR (src/iotc.rs), the AV layer's login, acknowledgements,
+  IOCtrl, frame packets and frame info, the speaker channel and its sound
+  frames (src/av.rs, src/frame.rs, src/hl.rs, src/codec.rs), the older
+  sessions 16 and 25 (src/legacy.rs), the DTLS suite
+  TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256's keys, nonce and additional
+  data (src/dtls/crypto.rs) and the fake devices that answer them
+  (src/fake), and in hub/crates/camstead-wyze Wyze's K commands, the
+  challenge's answer and the resolution by model (src/local.rs,
+  src/fake/camera.rs) and in hub/crates/camstead-xiaomi miss over TUTK
+  (src/miss.rs), are ported from go2rtc's pkg/tutk, pkg/tutk/dtls,
+  pkg/wyze and pkg/xiaomi (https://github.com/AlexxIT/go2rtc, at
+  c245815), MIT License, Copyright (c) 2022 Alexey Khit, and rewritten in
+  Rust. The DTLS handshake (src/dtls/mod.rs) is written from RFC 6347,
+  RFC 5246, RFC 5489, RFC 5487 and RFC 7905, with the ClientHello's
+  extensions as pion/dtls (https://github.com/pion/dtls), MIT License,
+  Copyright (c) 2023 The Pion community, sends them; no pion code is
+  copied. docker-wyze-bridge (AGPL) and wyzecam (GPL) were not used.
+  The QA's interop tool (docs/qa/2026-10-23-tutk/interop, test-only, never
+  shipped) builds go2rtc and pion/dtls unchanged to check this port.
+
+- In hub/crates/camstead-eufy (ADR 0060), eufy's account API (the
+  algo_ecdh key exchange, signed and encrypted requests, the login with
+  its encrypted password and code check, the device list and get_ciphers;
+  src/cloud.rs, src/crypto.rs), its P2P framing, local lookup and
+  handshake, level-1 and level-2 encryption, ECIES key envelopes, live
+  starts, the RSA-wrapped media key and the video and audio frame layouts
+  (src/p2p.rs, src/session.rs, src/media.rs, src/live.rs), how stations
+  and cameras are told apart (src/devices.rs), and the fake cloud and
+  station (src/fake.rs) are ported from eufy-sdk
+  (https://github.com/mega-yfue/eufy-sdk), Apache License 2.0, by
+  mega-yfue (max246, lenoxys, martijnpoppen), and rewritten in Rust.
+
+- In hub/crates/camstead-tapo (ADR 0059), the Tapo local API's logins
+  (the plain and secure ones, securePassthrough's encryption and tags,
+  the error codes, a blocked device's seconds; src/api.rs, src/crypto.rs,
+  src/client.rs), its requests and their answers' shapes (device info, a
+  hub's children through controlChild, presets, privacy, the light, the
+  alarm, the user id; src/device.rs, src/ptz.rs, src/driver.rs) and the
+  8800 stream (the Digest login with SHA-256 or MD5, the key exchange,
+  AES-CBC parts, preview, talk and the picture download; src/stream.rs),
+  and the fake camera and hub in tests/fake, are ported from pytapo
+  (https://github.com/JurajNyiri/pytapo), MIT License, Copyright (c) 2020
+  Juraj Nyíri, and read against go2rtc's pkg/tapo
+  (https://github.com/AlexxIT/go2rtc), MIT License, Copyright (c) 2022
+  Alexey Khit. The TPAP login (SPAKE2+ on P-256, its password transforms
+  and the CCM channel; src/spake2p.rs, src/tpap.rs) is ported from
+  pytapo's transport/tpap, itself from tapo-v4-protocol
+  (https://github.com/freeKC/tapo-v4-protocol), MIT License, Copyright
+  (c) 2026 freeKC; tests/fixtures/tpap_vector.json is pytapo's own code
+  run on fixed inputs. That a doorbell's press is a UDP packet on port
+  20005 is read from Tapo Control
+  (https://github.com/JurajNyiri/HomeAssistant-Tapo-Control), Apache
+  License 2.0, by Juraj Nyíri; no code is copied. All rewritten in Rust.
+
+- In hub/crates/camstead-ring (ADR 0061), Ring's OAuth sign-in (the
+  client id, the `2fa-support`, `2fa-code` and `hardware_id` headers, `412`
+  for the two-step code, the refresh token wrapped with the hardware id as
+  base64 JSON; src/auth.rs), the session, `ring_devices`, device kinds and
+  their model names, `app-snaps` snapshots, a location's event history,
+  siren and floodlight calls and the live-view ticket (src/api.rs), the
+  signalling socket's address and messages (`live_view`, `ice`,
+  `session_created`, `sdp`, `activate_session`, `stream_options`, `ping`,
+  `close`; src/signal.rs) and the WebRTC offer, Ring's STUN servers and
+  the keyframe request every 4 s (src/peer.rs), two-way talk (the
+  speaker's `camera_options` with `stealth_mode` after `camera_connected`,
+  and the return audio in Opus when Ring's answer has it, else G.711
+  µ-law; src/talk.rs, src/peer.rs), and the fake cloud that
+  answers them (src/fake), are ported from ring-client-api
+  (https://github.com/dgreif/ring), MIT License, Copyright (c) 2022 Dusty
+  Greif, and rewritten in Rust. go2rtc's pkg/ring
+  (https://github.com/AlexxIT/go2rtc), MIT License, Copyright (c) 2022
+  Alexey Khit, was read for the same. python-ring-doorbell (LGPL-3.0) was
+  not used.
+
+- In hub/crates/camstead-arlo (ADR 0065), Arlo's sign-in (the hosts and
+  headers, `/api/auth` with the password in base64, the factors,
+  `startAuth`, `finishAuth`, the trusted browser's `getFactorId` and
+  `startPairingFactor`, `session/v3`; src/auth.rs), the device list's
+  fields and the addressing through the base station, `notify`,
+  `startStream` with the iPhone app's user agent, `activityState: idle`
+  and the base stations' event subscription (src/api.rs), the MQTT
+  broker's address, client id, credentials and topics, and the events'
+  fields (src/mqtt.rs, src/events.rs), and the fake cloud that answers
+  them (src/fake), are ported from ha-eisenberg
+  (https://github.com/vjt/ha-eisenberg), MIT License, Copyright (c) 2026
+  Marcello Barnaba, with go-arlo (https://github.com/llehouerou/go-arlo),
+  MIT License, Copyright (c) 2026 The go-arlo Authors, and arlo-rs
+  (https://github.com/YpNo/arlo-rs), MIT License, Copyright (c) 2026
+  arlo-rs contributors, read for the same; rewritten in Rust. pyaarlo
+  and hass-aarlo (LGPL-3.0) were read for protocol facts only; no code is
+  copied from them.
+
+- In hub/crates/camstead-blink (ADR 0066), Blink's OAuth sign-in (PKCE,
+  the authorize, sign-in and PIN steps, the CSRF token in the page's
+  `oauth-args`, the client id, redirect URI and user agents, the token and
+  refresh grants, `tier_info`; src/auth.rs), the homescreen's lists and
+  fields, the thumbnail's link, the clips changed since a time, the
+  live-view command per kind, its status and done (src/api.rs,
+  src/events.rs), the live view's 122-byte login header, its framing,
+  keepalives, latency stats and pings (src/immis.rs), and the fake cloud
+  and live-view server that answer them (src/fake), are ported from
+  blinkpy (https://github.com/fronzbot/blinkpy), MIT License, Copyright
+  (c) 2017 Kevin Fronczak, and rewritten in Rust; Home Assistant's
+  `blink` integration (https://github.com/home-assistant/core), Apache
+  License 2.0, was read for the same. blink-liveview-middleware
+  (AGPL-3.0) was not read or used.
+
+- In hub/crates/camstead-simplisafe (ADR 0068), SimpliSafe's sign-in
+  (Auth0 with PKCE: the iPhone app's client id, redirect, audience,
+  scopes, `auth0Client` and device parameters, the token and refresh
+  grants, `authCheck`; src/auth.rs), the subscriptions' systems and
+  cameras and their fields (src/api.rs), and the event socket's identify
+  message, its service messages and event codes (src/events.rs), are
+  ported from simplisafe-python (https://github.com/bachya/simplisafe-python),
+  MIT License, Copyright (c) 2016 William Scanlon, 2018-2024 Aaron Bach;
+  which live view a camera has, the media server's FLV and MJPEG
+  addresses, the live-view and wake calls, the privacy shutter per alarm
+  mode (src/api.rs, src/live.rs), from homebridge-simplisafe3
+  (https://github.com/homebridge-simplisafe3/homebridge-simplisafe3), MIT
+  License, Copyright (c) 2019-2022 Niccolo Zapponi & Michael Shamoon; the
+  LiveKit flow (join, the server's offer, the answer with its id, trickle
+  for the subscriber, pings; src/livekit.rs) from scrypted-simplisafe
+  (https://github.com/kylewhirl/scrypted-simplisafe), MIT License,
+  Copyright (c) 2019-2022 Niccolo Zapponi & Michael Shamoon, Copyright (c)
+  2025 Kyle Worrall, with simplisafe-livekit-homekit
+  (https://github.com/BookOnTape/simplisafe-livekit-homekit), MIT License,
+  Copyright (c) 2026 BookOnTape, read for the same; all rewritten in Rust,
+  with the fake cloud that answers them (src/fake). LiveKit's signalling
+  messages and field numbers follow livekit/protocol's livekit_rtc.proto
+  (https://github.com/livekit/protocol), Apache License 2.0, Copyright
+  2023 LiveKit, Inc.; Kinesis Video Streams' signalling messages follow
+  AWS's developer guide, with awslabs' amazon-kinesis-video-streams-webrtc-sdk-js
+  (Apache License 2.0) read. Home Assistant's `simplisafe` integration
+  (Apache License 2.0) was read; simplirtc and hass-simplirtc (no licence)
+  were read for protocol facts only, and no code was copied from them.
+  The FLV demuxer and muxer (src/flv.rs, from Adobe's FLV specification),
+  the STUN and TURN client and the fake's TURN server (src/fake/turn.rs,
+  and since Wyze, ADR 0070, camstead-cloudkeys' src/webrtc/stun.rs and
+  src/webrtc/turn.rs, from RFC 8489 and RFC 8656) and the Protocol
+  Buffers codec (src/proto.rs) are Camstead's own; the Kinesis viewer
+  moved with them to camstead-cloudkeys' src/webrtc/kvs.rs.
+
+- In hub/crates/camstead-wyze (ADR 0070), Wyze's sign-in with the owner's
+  developer API key (the `apikey` and `keyid` headers, the password hashed
+  three times with MD5) and the device list (src/auth.rs, src/api.rs)
+  follow go2rtc's pkg/wyze (https://github.com/AlexxIT/go2rtc), MIT
+  License, Copyright (c) 2022 Alexey Khit; the web viewer's `get-streams`
+  call, its `signature2` and headers, the refresh and Wyze's rate headers
+  (src/auth.rs, src/api.rs) follow wyze-api
+  (https://github.com/wyze-smart-home/wyze-api), MIT License, Copyright (c) 2022
+  jfarmer08, with wyze-node (https://github.com/noelportugal/wyze-node),
+  MIT License, Copyright (c) 2026 Noel Portugal, and wyze-snapshot
+  (https://github.com/AdamMagaluk/wyze-snapshot), MIT License, read for
+  the same; the Kinesis address encoded twice, the master's `sendrecv`
+  answer and the battery models (src/api.rs, camstead-cloudkeys'
+  src/webrtc/kvs.rs) follow ha-wyzeapi
+  (https://github.com/SecKatie/ha-wyzeapi), Apache License 2.0; the event
+  list's fields and codes (src/api.rs, src/events.rs) follow wyze-sdk
+  (https://github.com/shauntarves/wyze-sdk), released into the public
+  domain (The Unlicense). All are written anew in Rust; no code is copied.
+  docker-wyze-bridge (AGPL-3.0) and wyzeapy (GPL-3.0) were read for
+  protocol facts only (the email code's call), and no code was copied from
+  them. The fake Wyze cloud (src/fake) is our own. src/certs holds
+  DigiCert's public Global Root CA certificate, as DigiCert publishes it.
+
+- In hub/crates/camstead-homekit (ADR 0062), HAP's pairing (pair-setup's
+  SRP-6a messages, pair-verify, the encrypted session's frames and keys),
+  the Camera RTP Stream Management TLVs, the setup payload, and the fake
+  HAP camera that answers them (src/fake), follow go2rtc's pkg/hap and
+  pkg/homekit (https://github.com/AlexxIT/go2rtc), MIT License, Copyright
+  (c) 2022 Alexey Khit, rewritten in Rust; HAP-python
+  (https://github.com/ikalchev/HAP-python), Apache License 2.0, Copyright
+  the HAP-python Authors, and HAP-NodeJS
+  (https://github.com/homebridge/HAP-NodeJS), Apache License 2.0, were
+  read for the same; the SRP values' leading-zero handling and the HAP
+  specification's SRP test vectors (src/srp.rs's tests) are from Apple's
+  HomeKitADK (https://github.com/apple/HomeKitADK), Apache License 2.0,
+  Copyright (c) 2015-2019 The HomeKit ADK Contributors. Apple's HomeKit
+  Accessory Protocol Specification (non-commercial version) was used for
+  facts only. The QA's second fake camera
+  (docs/qa/2026-10-22-homekit/fake_camera.py) is built on HAP-python, run
+  from nixpkgs, not shipped.
+- hub/crates/camstead-matter (ADR 0063) uses rs-matter
+  (https://github.com/project-chip/rs-matter), Apache License 2.0,
+  Copyright (c) Project CHIP Authors, as a library: its commissioner, PASE
+  and CASE, interaction-model client, cluster code generated from the
+  Matter data model and its camera clusters' types. The virtual camera
+  (src/fake) is ported from rs-matter's examples/src/bin/webrtc_camera.rs
+  (Apache License 2.0, Copyright (c) 2026 Project CHIP Authors): its
+  device composition, WebRTC hooks and Annex B session loop, rewritten
+  for str0m 0.24 and tokio with sound, motion and a doorbell button.
+  Device type and cluster facts (Camera 0x0142, Video Doorbell 0x0143,
+  Camera Controller 0x0147; the camera clusters' commands, events and
+  fields) are read from connectedhomeip
+  (https://github.com/project-chip/connectedhomeip), Apache License 2.0,
+  Copyright (c) Project CHIP Authors; no code is copied from it.
+- In hub/crates/camstead-nest (ADR 0064), Google's Smart Device Management
+  API (the Partner Connections Manager's consent page, the token grants,
+  devices and traits, the live stream commands, event images, the event
+  messages on Cloud Pub/Sub, the WebRTC offer's order, the quotas) is
+  written from Google's Device Access documentation
+  (https://developers.google.com/nest/device-access) and Cloud Pub/Sub's
+  REST reference, for facts only. Two fixes to Google's WebRTC answer
+  (candidates without a foundation, `sendrecv` to a receive-only offer;
+  src/webrtc.rs) follow what python-google-nest-sdm's `fix_sdp_answer`
+  does (https://github.com/allenporter/python-google-nest-sdm), Apache
+  License 2.0, Copyright Allen Porter, which Home Assistant's nest
+  integration (https://github.com/home-assistant/core), Apache License
+  2.0, uses; both were read for behaviour and the shape of real answers,
+  and no code is copied. go2rtc's pkg/nest (MIT, Copyright (c) 2022
+  Alexey Khit) and homebridge-google-nest-sdm
+  (https://github.com/potmat/homebridge-google-nest-sdm), ISC License, were
+  read for the same (FIR keyframes carry their parameter sets). The fake
+  Google (src/fake) is our own; its test pattern is the fake Ring cloud's.
+
+- In hub/crates/camstead-tuya (ADR 0067), Tuya's request signature
+  (src/sign.rs, checked against the example in Tuya's documentation), the
+  token and refresh calls (src/auth.rs), the linked accounts' device list,
+  its paging and the stream allocation (src/api.rs) are written from
+  Tuya's IoT Development Platform documentation
+  (https://developer.tuya.com/en/docs/iot), with tuya-connector-python
+  (https://github.com/tuya/tuya-connector-python), MIT License, Copyright
+  (c) 2014-2021 Tuya Inc., and tinytuya (https://github.com/jasonacox/tinytuya),
+  MIT License, Copyright (c) 2024 Jason Cox, read for the same. The message
+  service's consumer address, its login and the messages' decryption
+  (AES-128 ECB and GCM under the secret's characters 8 to 24; src/mq.rs)
+  are ported from tuya-connector-python's openpulsar.py and
+  tuya-pulsar-sdk-java (https://github.com/tuya/tuya-pulsar-sdk-java), MIT
+  License, Copyright (c) 2020 Tuya, rewritten in Rust (their certificate
+  checks, which both turn off, are kept on). The cameras' categories and
+  alarm data points (src/api.rs, src/events.rs) follow Tuya's IPC
+  documentation and Home Assistant's tuya integration
+  (https://github.com/home-assistant/core), Apache License 2.0, read for
+  facts only; no code is copied. The fake Tuya cloud (src/fake) is our own;
+  its RTSP server follows camstead-arlo's fake media server.
+
+- In hub/crates/camstead-vivint (ADR 0072), Vivint's sign-in (OAuth 2.0
+  with PKCE as Vivint's iPhone app: its client id, redirect and scope,
+  the sign-in's submit and validate steps and their `validate` and `mfa`
+  answers, the code exchange and the refresh; src/auth.rs), the account,
+  its systems and devices and their camera fields, the panel's RTSP login,
+  the camera's own stream and the panel's RTSP addresses (src/api.rs,
+  src/rtsp.rs), the thumbnail's redirect, and the PubNub subscribe key,
+  channel and the camera events its messages carry (src/events.rs), are
+  ported from vivintpy (https://github.com/natekspencer/vivintpy), MIT
+  License, Copyright (c) 2021-2023 Nathan Spencer, and rewritten in Rust;
+  its Home Assistant integration ha-vivint
+  (https://github.com/natekspencer/ha-vivint), MIT License, Copyright (c)
+  2021 Nathan Spencer, was read for the same. That `piv` is a person in
+  view is read from homebridge-vivint
+  (https://github.com/timcharper/homebridge-vivint), Apache License 2.0,
+  Copyright 2019 Tim Harper; no code is copied. PubNub's subscribe
+  protocol follows PubNub's public REST documentation (Subscribe V2); its
+  SDK, under a proprietary licence, was not used. vivintpy's beam.proto
+  (Vivint's own file) and homebridge-vivint's field dictionary were not
+  used. The fake cloud and its RTSP servers (src/fake) are our own.
+
+- hub/crates/camstead-verkada (ADR 0073) is written from Verkada's public
+  API documentation (https://apidocs.verkada.com: the regions, the API
+  key's token, the cameras, the streaming token and live stream, the
+  thumbnails, the events and the rate limit), facts only. verkcli
+  (https://github.com/chrisvo/verkcli), MIT License, was read for how a
+  live playlist's links are completed with the organization, camera and
+  token; no code is copied. The HLS and fMP4 readers in
+  camstead-cloudkeys (src/hls.rs, src/fmp4.rs) are written from RFC 8216
+  and ISO/IEC 14496-12. The fake API (src/fake) is our own.
+
+- In hub/crates/camstead-presets (ADR 0052), the SADP inquiry and the
+  reply's fields (src/sadp.rs) follow hikvision-tooling
+  (https://github.com/cameronnewman/hikvision-tooling, internal/sadp),
+  MIT License, Copyright (c) 2025 Cameron Newman, and hiktools
+  (https://github.com/MatrixEditor/hiktools), MIT License, Copyright (c)
+  2023 MatrixEditor; the DHIP discovery frame and its reply's fields
+  (src/dhip.rs) follow rroller/dahua's discovery.py
+  (https://github.com/rroller/dahua), MIT License, Copyright (c) 2020
+  Joakim Sørensen @ludeeus. Both are written anew in Rust from those
+  descriptions. The catalog (catalog.json) gathers facts from makers'
+  documents and the sources each entry names; no code is copied.
+
+- The Reolink BLE Wi-Fi provisioning protocol (hub/crates/camstead-reolink-ble)
+  is a clean Rust implementation of the protocol documented in
+  reolink-provisioning (https://github.com/cmolson/reolink-provisioning),
+  MIT License, Copyright (c) 2026 Christian Molson, and is verified against
+  that project's published test vectors.
+
+- hub/vendor/nix is nix 0.31.3 (https://github.com/nix-rust/nix), MIT License,
+  Copyright (c) 2015 Carl Lerche + nix-rust Authors (hub/vendor/nix/LICENSE),
+  with two socket items limited to macOS (hub/vendor/README.md).
+
+- AAC decoding uses Symphonia (https://github.com/pdeljanov/Symphonia;
+  symphonia-codec-aac and the symphonia crates it needs, unmodified), Mozilla
+  Public License 2.0, Copyright (c) 2019-2026 The Project Symphonia
+  Developers. Opus audio uses opus-rs (https://github.com/SpaceManiac/opus-rs),
+  MIT/Apache-2.0, and libopus (https://opus-codec.org/), BSD License.
+
+- Pictures from a keyframe (hub/crates/camstead-picture, ADR 0106) decode
+  H.264 with OpenH264 (https://github.com/cisco/openh264), built from
+  source, through openh264-rs (https://github.com/ralfbiedert/openh264-rs),
+  BSD-2-Clause, by Ralf Biedert, whose colour helpers use wide and
+  safe_arch (https://github.com/Lokathor/wide), Zlib, Apache-2.0 or MIT
+  License, Copyright (c) 2020 Daniel "Lokathor" Gee. OpenH264's licence:
+
+    Copyright (c) 2013, Cisco Systems
+    All rights reserved.
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions
+    are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+    "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+    LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+    PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+    HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+    SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+    LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+    DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+    THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+    OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+  Cisco's own OpenH264 binaries come with its MPEG LA licence; a build
+  from source, as this one, doesn't. The JPEGs are written with
+  jpeg-encoder (https://github.com/vstroebel/jpeg-encoder), MIT License or
+  Apache License 2.0, Copyright (c) 2021 Volker Ströbel. Its forward DCT is
+  ported from mozjpeg and libjpeg: this software is based in part on the
+  work of the Independent JPEG Group.
+
+- The app and the hub console (hub/crates/camstead-hub/web) bundle the fonts
+  Inter, Manrope, Plus Jakarta Sans and Space Grotesk under the SIL Open Font
+  License 1.1 (licence texts in app/assets/fonts and the console's web/fonts).
+  The app's icons are Phosphor Icons (https://phosphoricons.com), MIT License.
+
+- The signed test payloads and the test certificate authority in
+  cloud/crates/commerce/tests/vectors/apple (testCA.der, transactionInfo,
+  renewalInfo, testNotification, wrongBundleId, missingX5CHeaderClaim) are
+  Apple's test resources from its App Store Server Library
+  (https://github.com/apple/app-store-server-library-python and its
+  siblings), MIT License, Copyright 2023 Apple Inc. They are used unchanged,
+  as the Rust port app-store-server-library
+  (https://github.com/namecare/app-store-server-library-rust, MIT License or
+  Apache License 2.0, Copyright (c) 2026 Namecare) ships them.
+
+- The sound classifier in hub/crates/camstead-sound/model/yamnet.onnx is
+  YAMNet by Google LLC, version 1 (https://github.com/tensorflow/models/tree/master/research/audioset/yamnet),
+  Apache License 2.0 (the licence text sits beside the file, in
+  hub/crates/camstead-sound/model/LICENSE). The file is the ONNX export
+  published as audiomagic/yamnet-onnx on Hugging Face, with the weights
+  unchanged; hub/crates/camstead-sound/model/README.md gives its source and
+  SHA-256. The names of its 521 sound classes, of which the hub reads two
+  ("Crying, sobbing" and "Baby cry, infant cry"), come from the AudioSet
+  ontology (https://research.google.com/audioset/ontology/), by Google LLC,
+  licensed under Creative Commons Attribution 4.0 International
+  (https://creativecommons.org/licenses/by/4.0/); the names
+  are used unchanged.
+
+- Models the hub downloads on request (hub/crates/camstead-ai, its catalog
+  in src/catalog.rs; none is part of Camstead's source or of its downloads:
+  the hub fetches each from its source, checks its SHA-256 and keeps it on
+  the user's own disk):
+    * YOLOX-Nano and YOLOX-Tiny, object detection (COCO weights): YOLOX by
+      Megvii (https://github.com/Megvii-BaseDetection/YOLOX, release
+      0.1.1rc0), Apache License 2.0.
+    * CLIP ViT-B/32, 8-bit, picture search: OpenAI's CLIP
+      (https://github.com/openai/CLIP), MIT License, ONNX export by Xenova
+      (https://huggingface.co/Xenova/clip-vit-base-patch32).
+    * ViT-GPT2, 8-bit, picture captions: nlpconnect/vit-gpt2-image-captioning
+      (https://huggingface.co/nlpconnect/vit-gpt2-image-captioning), Apache
+      License 2.0, ONNX export by Xenova
+      (https://huggingface.co/Xenova/vit-gpt2-image-captioning).
+  The test pictures in hub/crates/camstead-ai/tests/fixtures are public-domain
+  photographs from Wikimedia Commons (CC0; their README names each original).
+
+- The demo hub's pictures and clips (app/assets/demo) are Camstead's own
+  work, under the MPL-2.0 like the rest of the app. The pictures are flat
+  illustrations painted in code (app/test/tool/demo_assets_test.dart, `make
+  demo-assets`); the clips are rendered from those pictures with ffmpeg
+  (app/tool/render_demo_clips.sh, at build time only: ffmpeg is not shipped).
+  No photograph and no footage of a real home is in them.

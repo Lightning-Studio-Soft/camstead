@@ -1,0 +1,647 @@
+{
+  "settingsHubSectionPhone": "Phone only",
+  "settingsPhoneOnlyHint": "Runs your cameras while Camstead is open",
+  "settingsHubOnlyTitle": "Needs a hub",
+  "settingsHubOnlyBadge": "Needs a hub at home",
+  "settingsHubOnlyCloudRecording": "Cloud recording needs a hub that stays on.",
+  "settingsHubOnlyHomeAway": "A hub switches it with the app closed.",
+  "settingsHubOnlyClipStorage": "A hub copies clips to your storage.",
+  "settingsHubOnlyAutomations": "A hub runs your rules with the app closed.",
+  "settingsHubOnlyRecordToPhone": "A hub records 24/7 with the app closed.",
+  "settingsHubOnlyTimelapse": "A hub keeps it going with the app closed.",
+  "settingsHubOnlyInfo": "Run it with the app closed",
+  "settingsHubOnlyCard": "The camera's SD card",
+  "settingsHubOnlyCardHelper": "24/7 or on events, no hub needed",
+  "settingsHubOnlyOrHub": "Or keep a hub at home:",
+  "settingsHubOnlyComputer": "A computer at home",
+  "settingsHubOnlyComputerHelper": "Mac, Windows or Linux, always on",
+  "settingsHubOnlyThisPhoneHelper": "Kept plugged in at home, as the hub",
+  "settingsHubOnlyOldPhone": "An old Android phone",
+  "settingsHubOnlyOldPhoneHelper": "Plugged in, set as hub",
+  "settingsHubOnlyCamerasStay": "Your cameras stay on your Wi-Fi either way.",
+  "settingsHubOnlyPair": "Pair hub",
+  "settingsHubOnlySeeHow": "See how",
+  "settingsTitle": "Settings",
+  "settingsAppearance": "Appearance",
+  "settingsHubSection": "Your hub",
+  "settingsHub": "Hub",
+  "settingsCameras": "Cameras",
+  "settingsPairHub": "Pair a hub",
+  "settingsAddHub": "Add another hub",
+  "settingsLeaveDemo": "Leave demo",
+  "settingsAboutSection": "Camstead",
+  "settingsAbout": "About",
+  "settingsPreview": "Preview",
+  "settingsSampleCamera": "Living Room",
+  "settingsTheme": "Theme",
+  "settingsThemes": "Themes",
+  "settingsThemeAuto": "Auto",
+  "settingsSeeAll": "See all",
+  "settingsAccent": "Accent",
+  "settingsAccentTheme": "Theme color",
+  "settingsAccentCustom": "Custom color",
+  "settingsAccentHue": "Hue {deg}°",
+  "@settingsAccentHue": {
+    "placeholders": {
+      "deg": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsFont": "Font",
+  "settingsFontSample": "Aa",
+  "settingsFontTheme": "Theme",
+  "settingsFontJakarta": "Jakarta",
+  "settingsFontInter": "Inter",
+  "settingsFontManrope": "Manrope",
+  "settingsFontGrotesk": "Grotesk",
+  "settingsTextSize": "Text size",
+  "settingsPercent": "{n}%",
+  "@settingsPercent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCorners": "Corners",
+  "settingsCornersTheme": "Theme",
+  "settingsCornersSharp": "Sharp",
+  "settingsCornersStandard": "Standard",
+  "settingsCornersRound": "Round",
+  "settingsMotion": "Motion",
+  "settingsMotionFull": "Full",
+  "settingsMotionReduced": "Reduced",
+  "settingsHaptics": "Haptics",
+  "settingsGrid": "Camera grid",
+  "settingsGridLarge": "Large",
+  "settingsGridGrid": "Grid",
+  "settingsGridList": "List",
+  "settingsOverlayName": "Camera name",
+  "settingsOverlayBadges": "Activity badges",
+  "settingsOverlayTime": "Timestamp",
+  "settingsReset": "Reset all",
+  "settingsRenameHub": "Rename hub",
+  "settingsRenamed": "Renamed",
+  "settingsRole": "You are",
+  "settingsVersion": "Version",
+  "settingsAddress": "Address",
+  "settingsConnection": "Connected via",
+  "settingsRouteLan": "Home network",
+  "settingsRouteVpn": "Private network",
+  "settingsRouteRelay": "Away link",
+  "settingsAway": "Away from home",
+  "settingsAwayVpn": "Your VPN",
+  "settingsAwayHelper": "Helper",
+  "settingsAwayBoth": "VPN + helper",
+  "settingsAwayWorks": "Works",
+  "settingsAwayOff": "Home only",
+  "settingsAwayCamstead": "Camstead cloud",
+  "settingsAwayCustom": "Your own helper",
+  "settingsAwayIntro": "How you reach cameras when out.",
+  "settingsAwayCamsteadHelper": "Watch and get alerts anywhere",
+  "settingsAwayOffHelper": "No watching or alerts when out",
+  "settingsAwayOffConfirm": "Turn off away access?",
+  "@settingsAwayOffConfirm": {
+    "description": "Away from home: the confirm sheet's headline when Home only is chosen on a hub that reaches outside now. Its button is settingsAwayOff (Home only)."
+  },
+  "settingsAwayOffConfirmHelper": "Watching and alerts stop when you're out",
+  "settingsAwayCustomHelper": "For self-hosters.",
+  "settingsAwayCustomField": "Helper address",
+  "settingsAwayLocked": "Set on the hub.",
+  "settingsAwayOnline": "Connected",
+  "settingsAwayConnecting": "Connecting…",
+  "settingsAwaySaved": "Saved",
+  "settingsDevices": "Paired devices",
+  "settingsActivity": "Activity",
+  "settingsActivityEmpty": "Nothing yet",
+  "settingsActivityMore": "Show more",
+  "settingsActivityPaired": "Joined",
+  "settingsActivityDeviceRemoved": "Removed {subject}",
+  "@settingsActivityDeviceRemoved": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityInvite": "Made an invite",
+  "settingsActivityHubRenamed": "Renamed the hub",
+  "settingsActivityHubRenamedPhone": "Changed the name",
+  "@settingsActivityHubRenamedPhone": { "description": "Activity, Phone only: the name on top of Cameras changed" },
+  "settingsActivityHome": "Set to Home",
+  "settingsActivityAway": "Set to Away",
+  "settingsActivityAutomation": "Changed Home & Away",
+  "settingsActivityCameraAdded": "Added {subject}",
+  "@settingsActivityCameraAdded": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityCameraRenamed": "Renamed {subject}",
+  "@settingsActivityCameraRenamed": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityCameraRemoved": "Removed {subject}",
+  "@settingsActivityCameraRemoved": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityCameraSettings": "Changed {subject} settings",
+  "@settingsActivityCameraSettings": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityPrivacyOn": "Privacy on: {subject}",
+  "@settingsActivityPrivacyOn": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityPrivacyOff": "Privacy off: {subject}",
+  "@settingsActivityPrivacyOff": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityLightOn": "Light on: {subject}",
+  "@settingsActivityLightOn": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityLightOff": "Light off: {subject}",
+  "@settingsActivityLightOff": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivitySirenOn": "Siren on: {subject}",
+  "@settingsActivitySirenOn": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivitySirenOff": "Siren off: {subject}",
+  "@settingsActivitySirenOff": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityWatched": "Watched {subject}",
+  "@settingsActivityWatched": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityTalked": "Talked through {subject}",
+  "@settingsActivityTalked": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityRecorded": "Recorded {subject}",
+  "@settingsActivityRecorded": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityStoppedRecording": "Stopped recording {subject}",
+  "@settingsActivityStoppedRecording": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityEventDeleted": "Deleted an event",
+  "settingsActivityClipDeleted": "Deleted a clip",
+  "settingsActivityStorage": "Changed clip storage",
+  "settingsActivityCloud": "Changed away access",
+  "settingsActivityAccountLinked": "Linked the hub to an account",
+  "settingsActivityAccountUnlinked": "Unlinked the hub",
+  "settingsActivityRejoined": "Rejoined as owner",
+  "settingsActivityRestored": "Restored from a backup",
+  "settingsActivityJoinApproved": "Let someone see {subject}",
+  "@settingsActivityJoinApproved": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRelay": "Away viewing this month",
+  "settingsRelayUsage": "{used} of {limit}",
+  "@settingsRelayUsage": {
+    "placeholders": { "used": { "type": "String" }, "limit": { "type": "String" } }
+  },
+  "settingsRelayResets": "Resets {date}",
+  "@settingsRelayResets": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "settingsRelayLimited": "Limit reached",
+  "settingsRelayPaused": "Paused",
+  "settingsActivityRoleChanged": "Changed {subject}'s role",
+  "@settingsActivityRoleChanged": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityAccessChanged": "Changed {subject}'s cameras",
+  "@settingsActivityAccessChanged": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityGroupCreated": "Created {subject}",
+  "@settingsActivityGroupCreated": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityGroupChanged": "Changed {subject}",
+  "@settingsActivityGroupChanged": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityGroupDeleted": "Deleted {subject}",
+  "@settingsActivityGroupDeleted": {
+    "placeholders": { "subject": { "type": "String" } }
+  },
+  "settingsActivityOther": "Changed something",
+  "settingsDeviceCurrent": "{name} · This device",
+  "@settingsDeviceCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeviceRemoved": "Device removed",
+  "settingsInvite": "Invite family",
+  "settingsInviteTitle": "Invite family",
+  "settingsInviteHelper": "Scan it, or send the link",
+  "settingsInviteExpires": "Works until {time}",
+  "@settingsInviteExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsForget": "Forget hub",
+  "settingsForgetTitle": "Forget this hub?",
+  "settingsForgetHelper": "You can pair again any time",
+  "settingsRemoveCamera": "Remove {name}?",
+  "@settingsRemoveCamera": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCameraRemoved": "Camera removed",
+  "settingsVersionValue": "Version {version} ({build})",
+  "@settingsVersionValue": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsOpenSource": "Open source · MPL-2.0",
+  "settingsLicenses": "Licenses",
+  "settingsControlSounds": "Sounds",
+  "settingsControlDisplay": "Display",
+  "settingsControlLights": "Lights",
+  "settingsControlRecording": "Camera recording",
+  "settingsControlTracking": "Auto tracking",
+  "settingsControlMaintenance": "Maintenance",
+  "settingsControlTime": "Time sync",
+  "settingsControlDevice": "Device info",
+  "settingsControlNetwork": "Network information",
+  "settingsControlStorage": "Camera storage",
+  "settingsControlSpeakerVolume": "Speaker volume",
+  "settingsControlRecordAudio": "Record audio",
+  "settingsControlDayNight": "Day and night",
+  "settingsControlDayNightThreshold": "Night threshold",
+  "settingsControlMirror": "Mirror image",
+  "settingsControlFlip": "Flip image",
+  "settingsControlAntiFlicker": "Flicker control",
+  "settingsControlBacklight": "Backlight",
+  "settingsControlExposure": "Exposure",
+  "settingsControlWhiteBalance": "White balance",
+  "settingsControlRedGain": "Red level",
+  "settingsControlBlueGain": "Blue level",
+  "settingsControlNoiseReduction": "Noise reduction",
+  "settingsControlHdr": "HDR",
+  "settingsControlShowName": "Show camera name",
+  "settingsControlOverlayName": "Camera name",
+  "settingsControlNamePosition": "Name position",
+  "settingsControlShowTime": "Show time",
+  "settingsControlTimePosition": "Time position",
+  "settingsControlWatermark": "Watermark",
+  "settingsControlHdBitrate": "HD bitrate",
+  "settingsControlHdFps": "HD frame rate",
+  "settingsControlSdBitrate": "Standard bitrate",
+  "settingsControlSdFps": "Standard frame rate",
+  "settingsControlInfrared": "Infrared lights",
+  "settingsControlStatusLight": "Status light",
+  "settingsControlRecordingEnabled": "Record to card",
+  "settingsControlOverwrite": "Overwrite old recordings",
+  "settingsControlPreRecording": "Record before events",
+  "settingsControlPostRecording": "Record after events",
+  "settingsControlRecordAlways": "Record around the clock",
+  "settingsControlAutoTracking": "Follow movement",
+  "settingsControlTrackingStop": "Return after stopping",
+  "settingsControlTrackingLost": "Return after losing subject",
+  "settingsControlAutoReboot": "Scheduled restart",
+  "settingsControlRebootDay": "Restart day",
+  "settingsControlRebootHour": "Restart hour",
+  "settingsControlRebootMinute": "Restart minute",
+  "settingsControlNtpEnabled": "Automatic time",
+  "settingsControlNtpServer": "Time server",
+  "settingsControlNtpPort": "Time server port",
+  "settingsControlNtpInterval": "Sync interval",
+  "settingsControlDeviceName": "Device name",
+  "settingsControlModel": "Model",
+  "settingsControlHardware": "Hardware",
+  "settingsControlFirmware": "Firmware",
+  "settingsControlBuildDate": "Build date",
+  "settingsControlSerial": "Serial number",
+  "settingsControlActiveLink": "Connection",
+  "settingsControlAddressMode": "Address mode",
+  "settingsControlIpAddress": "IP address",
+  "settingsControlSubnetMask": "Subnet mask",
+  "settingsControlGateway": "Gateway",
+  "settingsControlDnsPrimary": "Primary DNS",
+  "settingsControlDnsSecondary": "Secondary DNS",
+  "settingsControlMacAddress": "MAC address",
+  "settingsControlWifiSignal": "Wi-Fi signal",
+  "settingsControlCardCapacity": "Card capacity",
+  "settingsControlCardFree": "Free space",
+  "settingsControlCardMounted": "Card connected",
+  "settingsControlCardFormatted": "Card formatted",
+  "settingsChoice0": "Auto",
+  "settingsChoice1": "Color",
+  "settingsChoice2": "Black and white",
+  "settingsChoice3": "On",
+  "settingsChoice4": "Off",
+  "settingsChoice5": "Other",
+  "settingsChoice6": "50 Hz",
+  "settingsChoice7": "60 Hz",
+  "settingsChoice8": "Backlight correction",
+  "settingsChoice9": "Dynamic range",
+  "settingsChoice10": "Low noise",
+  "settingsChoice11": "Less motion blur",
+  "settingsChoice12": "Manual",
+  "settingsChoice13": "Upper left",
+  "settingsChoice14": "Top center",
+  "settingsChoice15": "Upper right",
+  "settingsChoice16": "Lower left",
+  "settingsChoice17": "Bottom center",
+  "settingsChoice18": "Lower right",
+  "settingsChoice19": "15 seconds",
+  "settingsChoice20": "30 seconds",
+  "settingsChoice21": "1 minute",
+  "settingsChoice22": "Every day",
+  "settingsChoice23": "Sunday",
+  "settingsChoice24": "Monday",
+  "settingsChoice25": "Tuesday",
+  "settingsChoice26": "Wednesday",
+  "settingsChoice27": "Thursday",
+  "settingsChoice28": "Friday",
+  "settingsChoice29": "Saturday",
+  "settingsChoiceCustom": "Custom schedule",
+  "settingsCameraControls": "On the camera",
+  "settingsCameraAdvancedTitle": "{name}: advanced",
+  "@settingsCameraAdvancedTitle": { "description": "Title of the camera's own settings index (Camera settings → On the camera): the camera's name first", "placeholders": { "name": { "type": "String" } } },
+  "settingsControlUnknown": "Setting",
+  "settingsControlsUnsupported": "No supported controls",
+  "settingsControlsOwner": "Owner or admin access needed",
+  "settingsControlsSaved": "Camera updated",
+  "settingsControlsChanged": "Setting changed. Reload and retry.",
+  "settingsControlsRange": "{min} to {max}",
+  "@settingsControlsRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsControlsGiB": "{value} GiB",
+  "@settingsControlsGiB": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsControlsYes": "Yes",
+  "settingsControlsNo": "No",
+  "settingsValueSeconds": "{value} seconds",
+  "@settingsValueSeconds": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsValueMinutes": "{value} minutes",
+  "@settingsValueMinutes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsValueFps": "{value} fps",
+  "@settingsValueFps": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsValueKbps": "{value} kbps",
+  "@settingsValueKbps": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsValuePercent": "{value}%",
+  "@settingsValuePercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsHomeAway": "Home & Away",
+  "settingsClipStorage": "Clip storage",
+  "settingsClipStorageHint": "Where clips go and how long they stay",
+  "settingsStorageSaveTo": "Save clips to",
+  "settingsStorageHub": "Hub",
+  "settingsStorageFolder": "Folder",
+  "settingsStorageBucket": "Bucket",
+  "settingsStorageHubHelper": "Clips stay on the hub's disk",
+  "settingsStorageFolderHelper": "A NAS folder mounted on the hub",
+  "settingsStorageBucketHelper": "Any S3-compatible bucket",
+  "settingsStoragePath": "Folder path",
+  "settingsStorageChoose": "Choose",
+  "settingsStorageNone": "None",
+  "settingsStorageService": "Service",
+  "settingsStorageServiceAws": "Amazon S3",
+  "settingsStorageServiceR2": "Cloudflare R2",
+  "settingsStorageServiceB2": "Backblaze B2",
+  "settingsStorageServiceWasabi": "Wasabi",
+  "settingsStorageServiceOther": "Other",
+  "settingsStorageOtherHelper": "MinIO, a NAS's S3 app or another S3 service",
+  "settingsStorageAccount": "Account ID",
+  "settingsStorageEndpoint": "Endpoint",
+  "settingsStorageRegion": "Region",
+  "settingsStorageBucketName": "Bucket name",
+  "settingsStoragePrefix": "Folder in bucket",
+  "settingsStorageAccessKey": "Access key",
+  "settingsStorageSecretKey": "Secret key",
+  "settingsStorageSecretSaved": "Saved",
+  "settingsStorageSecretMissing": "Not set",
+  "settingsStorageKeep": "Keeping clips",
+  "settingsStorageDeleteAfter": "Delete after",
+  "settingsStorageHubCopy": "Keep a copy on the hub",
+  "settingsStorageHubCopyHelper": "Older clips play from your folder or bucket",
+  "settingsStorageUntilCopied": "Until copied",
+  "settingsStorageDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@settingsStorageDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsStorageSaved": "Saved",
+  "settingsStorageUnreachable": "Can't use that place",
+  "settingsStorageCheck": "Check the path, bucket and keys",
+  "settingsStorageCopying": "Copying",
+  "settingsStorageCopied": "Copied",
+  "settingsStorageWaiting": "Waiting",
+  "settingsStorageLastCopy": "Last copy",
+  "settingsStorageNotYet": "Not yet",
+  "settingsStorageProblem": "Problem",
+  "settingsStorageRetrying": "Retrying every 30 seconds",
+  "settingsStorageDisk": "Free space",
+  "settingsStorageDiskOf": "of {total} on the hub",
+  "@settingsStorageDiskOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageClipsSize": "Clips on the hub",
+  "settingsStoragePaused": "Recording paused",
+  "settingsStoragePausedHelper": "The hub's disk is full",
+  "settingsStorageWhenFull": "When the disk is full",
+  "settingsStorageDeleteOldest": "Delete oldest",
+  "settingsStorageStopRecording": "Stop recording",
+  "settingsStorageKeepFree": "Keep free",
+  "settingsStoragePercent": "{n}%",
+  "@settingsStoragePercent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsStorageNeverSaved": "Saved clips are never deleted",
+  "settingsHomeAwayNow": "Right now",
+  "settingsHomeAwayPresence": "Presence",
+  "settingsHomeAwayShare": "Share this phone",
+  "settingsHomeAwayShareHelper": "Uses your home Wi-Fi",
+  "settingsHomeAwayLocation": "Notice when I leave",
+  "settingsHomeAwayLocationHelper": "Uses location, even when closed",
+  "settingsHomeAwayNotHome": "Turn this on at home",
+  "settingsHomeAwayLocationDenied": "Allow location all the time",
+  "settingsHomeAwayOpenSettings": "Settings",
+  "settingsHomeAwayLocationOff": "Turn on location accuracy",
+  "settingsLocationDisclosureTitle": "Use location in background?",
+  "settingsLocationDisclosureBody": "Camstead uses your location to switch Home and Away, even when the app is closed or not in use.",
+  "@settingsLocationDisclosureBody": {
+    "description": "Google Play's prominent disclosure for background location: what is used, for what, and that it runs in the background. Keep all three."
+  },
+  "settingsLocationDisclosureKept": "Only home or away is sent",
+  "settingsLocationDisclosureOff": "Turn it off here anytime",
+  "settingsLocationDisclosureNotNow": "Not now",
+  "settingsHomeAwayHousehold": "Follow the household",
+  "settingsHomeAwayHouseholdHelper": "Away when everyone has left",
+  "settingsHomeAwaySchedule": "Schedule",
+  "settingsHomeAwayAddRule": "Add rule",
+  "settingsHomeAwayNoRules": "No rules yet",
+  "settingsHomeAwayTimeZone": "Time zone",
+  "settingsHomeAwayUseZoneTitle": "Use this device's zone?",
+  "settingsHomeAwayUseZone": "Use it",
+  "settingsHomeAwayOwnerOnly": "Only owners and admins change these",
+  "settingsHomeAwaySaved": "Saved",
+  "settingsHomeAwayNewRule": "New rule",
+  "settingsHomeAwayEditRule": "Edit rule",
+  "settingsHomeAwaySwitchTo": "Switch to",
+  "settingsHomeAwayDays": "Days",
+  "settingsHomeAwayStarts": "Starts",
+  "settingsHomeAwayEnds": "Ends",
+  "settingsHomeAwayDeleteRule": "Delete rule",
+  "settingsHomeAwayEveryDay": "Every day",
+  "settingsHomeAwayWeekdays": "Weekdays",
+  "settingsHomeAwayWeekends": "Weekends",
+  "settingsHomeAwayRange": "{start} to {end}",
+  "@settingsHomeAwayRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsHomeAwayNextDay": "{time} next day",
+  "@settingsHomeAwayNextDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrivacy": "Privacy policy",
+  "settingsTerms": "Terms of service",
+  "settingsSupport": "Support",
+  "settingsPhoneHubFootnote": "Cameras run only while Camstead is open.",
+  "settingsPhoneForgetTitle": "Remove phone setup?",
+  "settingsPhoneForgetHelper": "Deletes this phone's cameras, passwords and clips",
+  "settingsPhoneForget": "Remove",
+  "settingsMoveToHub": "Add a hub",
+  "settingsMoveCameras": "Move cameras",
+  "settingsMoveCamerasLeft": "{count, plural, =1{1 camera still on this phone} other{{count} cameras still on this phone}}",
+  "@settingsMoveCamerasLeft": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "settingsUseAsHub": "Use as hub",
+  "@settingsUseAsHub": {
+    "description": "Settings → Hub on the hub inside the app (Android): this phone, kept at home, becomes the hub other phones use."
+  },
+  "settingsUseAsHubTitle": "Make this phone the hub?",
+  "settingsUseAsHubHelper": "Keep it plugged in at home.",
+  "settingsUseAsHubOffTitle": "Stop using as hub?",
+  "settingsUseAsHubOffHelper": "Other phones lose these cameras.",
+  "settingsUseAsHubDone": "This phone is the hub",
+  "settingsUseAsHubFootnote": "Keep this phone plugged in and on Wi-Fi.",
+  "settingsTurnOn": "Turn on",
+  "settingsTurnOff": "Turn off",
+  "settingsOn": "On",
+  "settingsOff": "Off",
+  "settingsBattery": "Battery",
+  "settingsBatteryUnrestricted": "Unrestricted",
+  "settingsBatteryOptimized": "Optimized",
+  "settingsAwayAlerts": "Away alerts",
+  "@settingsAwayAlerts": {
+    "description": "Settings → Hub on the phone's own hub: cameras send their alerts through Camstead cloud while away."
+  },
+  "settingsAwayAlertsTitle": "Send away alerts?",
+  "settingsAwayAlertsHelper": "Cameras send them through Camstead cloud.",
+  "settingsAwayAlertsOn": "Away alerts are on",
+  "settingsAwayAlertsHome": "Paused at home",
+  "settingsAwayAlertsNoPhone": "Allow notifications first",
+  "settingsAwayAlertsFailed": "Trying again",
+  "settingsAwayAlertsUnsupported": "These cameras can't send them",
+  "settingsQuietHours": "Quiet hours",
+  "settingsQuietHoursHelper": "No alerts at these times",
+  "settingsRingSound": "Ring sound",
+  "@settingsRingSound": {
+    "description": "Settings → Alerts, phones: the sound a doorbell ring plays on this phone, Default or a file the person picked (ADR 0119). Also the sheet's headline."
+  },
+  "settingsRingSoundHelper": "On this phone only",
+  "settingsRingSoundDefault": "Default",
+  "@settingsRingSoundDefault": {
+    "description": "The ring sound without a file: the phone's ringtone on Android, the alert sound on iOS."
+  },
+  "settingsRingSoundChoose": "Choose file",
+  "settingsRingSoundPlay": "Play",
+  "settingsRingSoundStop": "Stop",
+  "settingsRingSoundTrimmed": "Rings with its first {seconds} seconds",
+  "@settingsRingSoundTrimmed": {
+    "description": "Toast after picking a file longer than the limit: only its start is kept.",
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+  "settingsRingSoundUnsupported": "Can't play this file",
+  "settingsRingSoundFailed": "Couldn't use this file"
+}

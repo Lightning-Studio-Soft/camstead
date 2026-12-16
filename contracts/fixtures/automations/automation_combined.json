@@ -1,0 +1,38 @@
+{
+  "id": "0192a8f0-0000-7000-8000-0000000000a4",
+  "name": "Someone walks up",
+  "enabled": true,
+  "trigger": {
+    "kind": "combined",
+    "match": "all",
+    "withinSeconds": 30,
+    "inOrder": true,
+    "triggers": [
+      { "kind": "detection", "detections": ["person"], "cameras": ["0192a8f0-0000-7000-8000-0000000000c1"] },
+      { "kind": "detection", "detections": ["person"], "cameras": ["0192a8f0-0000-7000-8000-0000000000c3"] }
+    ]
+  },
+  "conditions": {
+    "cameras": [
+      { "camera": "0192a8f0-0000-7000-8000-0000000000c2", "state": "privacyOn" },
+      { "camera": "0192a8f0-0000-7000-8000-0000000000c4", "state": "notSeen", "detections": ["person", "vehicle"], "withinSeconds": 300 }
+    ]
+  },
+  "cooldownSeconds": 120,
+  "actions": [
+    { "action": "push" },
+    { "action": "record", "camera": "trigger", "seconds": 30 },
+    { "action": "mqtt" }
+  ],
+  "lastRun": {
+    "at": "2026-10-17T19:02:41.300Z",
+    "cause": { "kind": "detection", "cameraId": "0192a8f0-0000-7000-8000-0000000000c3", "cameraName": "Driveway", "detection": "person", "eventId": "0192a8f0-0000-7000-8000-0000000000e4" },
+    "ok": true,
+    "results": [
+      { "action": "push", "outcome": "ok" },
+      { "action": "record", "outcome": "ok" },
+      { "action": "mqtt", "outcome": "skipped", "reason": "mqtt_off" }
+    ]
+  },
+  "createdAt": "2026-10-17T18:00:00.000Z"
+}

@@ -1,0 +1,22 @@
+Kasa QA, 2026-10-23T05:38:16Z, 414bd5fd docs: Blue Iris as a camera source, its QA (ADR 0078) (and the working tree)
+the fakes: fake Kasa camera on 127.0.0.1: stream 19790 (certificate b1b94538614e…), info 19791;fake Kasa camera on 127.0.0.2: stream 19790 (certificate 0bf5a7477e7e…), info 19791;
+a wrong TP-Link password, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong TP-Link password, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+added: {"name":"Nursery","brand":"kasa","model":"KC120(US)","firmware":"2.3.6 Build 20221027","host":"127.0.0.1","streams":[{"id":"main","codec":"h264","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":true}
+added: {"name":"Nursery","brand":"kasa","model":"KC120(US)","firmware":"2.3.6 Build 20221027","host":"127.0.0.2","streams":[{"id":"main","codec":"h264","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":true}
+PASS  a wrong password reached the camera once, not twice (1)
+PASS  both added with the kasa driver, named from get_sysinfo
+PASS  the second (no chunks) added too
+PASS  the chunked camera came online
+PASS  the plain camera came online
+the chunked camera (H.264, µ-law), the last second of a 20 s soak: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":990,"samples":948960,"concealed":0}}
+PASS  the chunked camera (H.264, µ-law): live frames in headless Chrome for 20 s
+PASS  the chunked camera (H.264, µ-law): sound in headless Chrome
+the plain camera, the last second of a 20 s soak: {"second":20,"frames":199,"size":"320x180","state":"connected","audio":{"packets":996,"samples":951360,"concealed":0}}
+PASS  the plain camera: live frames in headless Chrome for 20 s
+PASS  the plain camera: sound in headless Chrome
+PASS  another client is turned away while the hub watches (HTTP 503)
+PASS  Kasa: nothing secret in the hub's log
+PASS  Kasa: nothing secret in the cameras' stored details
+
+Kasa QA: 0 failed

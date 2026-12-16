@@ -1,0 +1,19 @@
+machine: macOS 26.6 arm64
+hub: camstead-hub 0.1.0
+default data dir: default: "/Users/<user>/Library/Application Support/Camstead"
+api: "name":"Home", lan "lanAddresses":[<the Mac>:8443]
+paired: "role":"owner"
+camera: Fakecam FC-1, status online
+snapshot: 200 image/jpeg 21459
+live (headless Chrome, WebRTC): report={"soak":"sub","camera":"01a1f06b-1ee1-7739-a945-c4d3848c3aa6","second":15,"sinceStartMs":15045,"frames":156,"dropped":19,"size":"640x360","state":"connected"}
+snapshot HD (stream=main): 200 image/jpeg 57986
+live HD (headless Chrome, WebRTC): report={"soak":"main","camera":"01a1f06b-1ee1-7739-a945-c4d3848c3aa6","second":10,"sinceStartMs":10028,"frames":208,"dropped":12,"size":"1280x720","state":"connected"}
+events (30 s connected): before 18, after 22, kinds  11 "kind":"motion"  11 "kind":"vehicle" 
+hub log, alarm/event lines: 22
+recording: durationMs 7400, sizeBytes 407066
+clip download: 200 video/mp4 407066
+stop (Ctrl+C): exit 0, 1 "shutting down"
+owner-only: -rw------- hub.db -rw------- identity.pk8 -rw------- tls/key.pem 
+clip.mp4 (ffprobe here): codec_name=h264|profile=Constrained Baseline|width=640|height=360|nb_read_packets=74 duration=7.400000 
+snapshot.jpg (ffprobe here): codec_name=mjpeg|profile=Baseline|width=640|height=360|nb_read_packets=1 duration=0.040000 
+snapshot_main.jpg (ffprobe here): codec_name=mjpeg|profile=Baseline|width=1280|height=720|nb_read_packets=1 duration=0.040000 

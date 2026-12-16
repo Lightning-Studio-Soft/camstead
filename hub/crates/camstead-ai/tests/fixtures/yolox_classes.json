@@ -1,0 +1,16 @@
+{
+  "about": "YOLOX output rows (a 64 x 64 input: 84 anchors of 85 values) for the class map test; scores by COCO class index (14 bird, 15 cat, 16 dog, 17 horse, 18 sheep, 19 cow, 21 bear)",
+  "side": 64,
+  "threshold": 0.35,
+  "anchors": [
+    { "what": "a dog YOLOX also takes for a cow", "row": 0, "obj": 0.9, "scores": { "16": 0.55, "17": 0.3, "19": 0.7 }, "expect": "dog" },
+    { "what": "a cow, nothing like a pet", "row": 9, "obj": 0.9, "scores": { "16": 0.05, "19": 0.9 }, "expect": null },
+    { "what": "a horse", "row": 18, "obj": 0.8, "scores": { "17": 0.9 }, "expect": null },
+    { "what": "a sheep", "row": 27, "obj": 0.85, "scores": { "15": 0.1, "18": 0.9 }, "expect": null },
+    { "what": "a bird", "row": 36, "obj": 0.9, "scores": { "14": 0.9 }, "expect": null },
+    { "what": "a bear", "row": 45, "obj": 0.9, "scores": { "21": 0.9 }, "expect": null },
+    { "what": "a cat", "row": 54, "obj": 0.9, "scores": { "15": 0.8, "16": 0.2 }, "expect": "cat" },
+    { "what": "a person", "row": 63, "obj": 0.95, "scores": { "0": 0.95 }, "expect": "person" },
+    { "what": "a truck that looks a bit like a car", "row": 66, "obj": 0.8, "scores": { "2": 0.4, "7": 0.8 }, "expect": "truck" }
+  ]
+}

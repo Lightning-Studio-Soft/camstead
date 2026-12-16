@@ -1,0 +1,4 @@
+acting as a phone without H.265 (H264_ONLY)
+this phone decodes h264
+camera streams main h265 1280x720, sub h265 640x360
+live view failed: codec_unsupported "Can't play H.265 video"

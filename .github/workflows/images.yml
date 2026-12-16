@@ -1,0 +1,219 @@
+name: images
+
+# The hub's and the self-hosted helper's images on GHCR (camstead-hub and
+# camstead-helper, linux/amd64 and linux/arm64, tagged X.Y.Z and latest).
+# release.yml calls it for each release; run it by hand (Actions → images →
+# Run workflow, from main) to publish the images of a tag that's already out.
+#
+# Each architecture builds natively, then one multi-arch tag joins them:
+#   arm64 on the Mac (RUNNER_MACOS): Colima's Docker with buildx, pushed by
+#     digest (no tag of its own);
+#   amd64 on Linux (RUNNER_LINUX): Podman, which then pushes the X.Y.Z and
+#     latest lists of both.
+# The self-hosted Linux runner's `docker` is Podman, whose buildx is buildah's
+# and can't run the buildx actions; emulating amd64 on the Mac ran Colima out
+# of memory and would take hours (agent-notes/cloud-and-release.md
+# "Self-hosted runners"). On GitHub's runners arm64 builds under QEMU.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: X.Y.Z
+        type: string
+        required: true
+      ref:
+        description: The release commit
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  meta:
+    name: version
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      sha: ${{ steps.v.outputs.sha }}
+      owner: ${{ steps.v.outputs.owner }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          REF: ${{ inputs.ref }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "$TAG" ]; then
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag must look like v1.2.3"; exit 1; }
+            VERSION=${TAG#v}; REF=$TAG
+          fi
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$REF" --jq .sha)
+          {
+            echo "version=$VERSION"
+            echo "sha=$sha"
+            echo "owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          } >> "$GITHUB_OUTPUT"
+          echo "Images $VERSION from $sha"
+
+  arm64:
+    name: arm64 images
+    needs: meta
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_MACOS || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      hub: ${{ steps.hub.outputs.digest }}
+      helper: ${{ steps.helper.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.meta.outputs.sha }}
+      - name: Colima (the self-hosted Mac)
+        id: colima
+        if: runner.environment == 'self-hosted' && runner.os == 'macOS'
+        # A VM of its own, not the owner's `default` profile: the hub's release
+        # build ran 8 GiB out of memory compiling rs-matter.
+        run: |
+          echo "context=$(docker context show 2> /dev/null || echo default)" >> "$GITHUB_OUTPUT"
+          if colima status camstead-ci > /dev/null 2>&1; then
+            echo "started=false" >> "$GITHUB_OUTPUT"
+          else
+            colima start camstead-ci --vm-type vz --arch aarch64 --runtime docker --cpu 6 --memory 16 --disk 40
+            echo "started=true" >> "$GITHUB_OUTPUT"
+          fi
+          docker context use colima-camstead-ci
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        if: runner.arch != 'ARM64'
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        id: buildx
+        with:
+          cleanup: false
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: The licence texts for the hub image (its build context is hub/; hub/Dockerfile's `legal` stage)
+        run: mkdir -p "$RUNNER_TEMP/legal" && cp -R LICENSE NOTICE LICENSES "$RUNNER_TEMP/legal/"
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: hub
+        with:
+          context: hub
+          platforms: linux/arm64
+          build-contexts: legal=${{ runner.temp }}/legal
+          outputs: type=image,name=ghcr.io/${{ needs.meta.outputs.owner }}/camstead-hub,push-by-digest=true,name-canonical=true,push=true
+          provenance: false
+          labels: |
+            org.opencontainers.image.title=Camstead Hub
+            org.opencontainers.image.version=${{ needs.meta.outputs.version }}
+            org.opencontainers.image.revision=${{ needs.meta.outputs.sha }}
+            org.opencontainers.image.licenses=MPL-2.0
+            org.opencontainers.image.vendor=Lightning Studio LLC
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: helper
+        with:
+          context: .
+          file: cloud/selfhost/Dockerfile
+          platforms: linux/arm64
+          outputs: type=image,name=ghcr.io/${{ needs.meta.outputs.owner }}/camstead-helper,push-by-digest=true,name-canonical=true,push=true
+          provenance: false
+          labels: |
+            org.opencontainers.image.title=Camstead Self-Hosted Helper
+            org.opencontainers.image.version=${{ needs.meta.outputs.version }}
+            org.opencontainers.image.revision=${{ needs.meta.outputs.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+            org.opencontainers.image.vendor=Lightning Studio LLC
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - name: Leave the Mac as it was (the builder, the VM if this job made it, the Docker context)
+        if: always() && runner.environment == 'self-hosted' && runner.os == 'macOS'
+        env:
+          BUILDER: ${{ steps.buildx.outputs.name }}
+          STARTED: ${{ steps.colima.outputs.started }}
+          CONTEXT: ${{ steps.colima.outputs.context }}
+        run: |
+          [ -z "$BUILDER" ] || docker buildx rm "$BUILDER" || true
+          # The VM and its disk go too (about 8 GB after a release); the next run makes it again.
+          [ "$STARTED" != true ] || colima delete --force --data camstead-ci
+          [ -z "$CONTEXT" ] || docker context use "$CONTEXT" || true
+
+  publish:
+    name: amd64 images, and the X.Y.Z and latest tags
+    needs: [meta, arm64]
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    env:
+      REPO: ghcr.io/${{ needs.meta.outputs.owner }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      SHA: ${{ needs.meta.outputs.sha }}
+      SOURCE: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.meta.outputs.sha }}
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        # Through CONTAINER_HOST when the runner sets it: the self-hosted runner's
+        # Podman works only through the user's podman.socket (notes "Self-hosted
+        # runners").
+        run: |
+          printf '%s' "$TOKEN" | podman login ghcr.io -u "$ACTOR" --password-stdin
+      - name: Build amd64 and push both architectures under X.Y.Z and latest
+        env:
+          HUB_ARM64: ${{ needs.arm64.outputs.hub }}
+          HELPER_ARM64: ${{ needs.arm64.outputs.helper }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/legal" && cp -R LICENSE NOTICE LICENSES "$RUNNER_TEMP/legal/"
+          # image title licence arm64-digest context [docker build flags]
+          publish() {
+            local image=$1 title=$2 licence=$3 arm64=$4 context=$5; shift 5
+            local local_ref="localhost/camstead-release/$image:$VERSION-amd64"
+            local list="localhost/camstead-release/$image:$VERSION"
+            [[ "$arm64" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no arm64 digest for $image"; exit 1; }
+            podman build --platform linux/amd64 --layers=false --pull=newer "$@" \
+              --label "org.opencontainers.image.title=$title" \
+              --label "org.opencontainers.image.version=$VERSION" \
+              --label "org.opencontainers.image.revision=$SHA" \
+              --label "org.opencontainers.image.licenses=$licence" \
+              --label "org.opencontainers.image.vendor=Lightning Studio LLC" \
+              --label "org.opencontainers.image.source=$SOURCE" \
+              -t "$local_ref" "$context"
+            podman manifest rm "$list" 2> /dev/null || true
+            podman manifest create "$list"
+            podman manifest add "$list" "containers-storage:$local_ref"
+            podman manifest add "$list" "docker://$REPO/$image@$arm64"
+            podman manifest inspect "$list" | grep -E '"(architecture|digest)"'
+            for tag in "$VERSION" latest; do
+              podman manifest push --all "$list" "docker://$REPO/$image:$tag"
+            done
+            echo "$REPO/$image:$VERSION and :latest (amd64, arm64)"
+          }
+          publish camstead-hub "Camstead Hub" MPL-2.0 "$HUB_ARM64" hub --build-context "legal=$RUNNER_TEMP/legal"
+          publish camstead-helper "Camstead Self-Hosted Helper" AGPL-3.0-only "$HELPER_ARM64" . -f cloud/selfhost/Dockerfile
+      - name: Clean up (the local images and the login)
+        if: always()
+        run: |
+          for image in camstead-hub camstead-helper; do
+            podman manifest rm "localhost/camstead-release/$image:$VERSION" 2> /dev/null || true
+            podman rmi "localhost/camstead-release/$image:$VERSION-amd64" 2> /dev/null || true
+          done
+          podman logout ghcr.io || true

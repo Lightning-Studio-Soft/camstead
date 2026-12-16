@@ -1,0 +1,5 @@
+the sign-in asks for the email alone (no password field)
+the email answered maker_consent_needed: Copy link copied auth.simplisafe.com/authorize
+the account's cameras listed (kind account)
+the first live view asked: Video through SimpliSafe, no plan
+Turn on: the video plays

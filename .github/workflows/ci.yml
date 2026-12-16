@@ -1,0 +1,389 @@
+name: ci
+
+# Path-filtered monorepo CI across hub, cloud, app, site and container images.
+# Heavy jobs skip automatically while the repository is private (to preserve
+# Actions minutes) unless triggered manually via workflow_dispatch, and turn on
+# automatically for every push/PR once the repository is public.
+#
+# The trailing `ci` job always runs and succeeds iff every triggered job passed,
+# giving Repository Rulesets a single stable required status check (`ci`) that
+# never hangs when unrelated workspace jobs are skipped.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "Workspace(s) to check"
+        type: choice
+        default: all
+        options:
+          - all
+          - hub
+          - cloud
+          - app
+          - site
+          - images
+
+permissions:
+  contents: read
+
+# Debug builds without debug info: with it, the hub's and the cloud's test
+# binaries fill an ubuntu-latest runner's disk (lld dies with a Bus error,
+# "No space left on device"; 2026-12-05).
+env:
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    outputs:
+      hub: ${{ steps.filter.outputs.hub }}
+      cloud: ${{ steps.filter.outputs.cloud }}
+      app: ${{ steps.filter.outputs.app }}
+      site: ${{ steps.filter.outputs.site }}
+      images: ${{ steps.filter.outputs.images }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Detect modified workspaces
+        id: filter
+        env:
+          IS_PRIVATE: ${{ github.event.repository.private }}
+          EVENT_NAME: ${{ github.event_name }}
+          SCOPE: ${{ inputs.scope || 'all' }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          emit() {
+            echo "hub=$1" >> "$GITHUB_OUTPUT"
+            echo "cloud=$2" >> "$GITHUB_OUTPUT"
+            echo "app=$3" >> "$GITHUB_OUTPUT"
+            echo "site=$4" >> "$GITHUB_OUTPUT"
+            echo "images=$5" >> "$GITHUB_OUTPUT"
+            echo "detected: hub=$1 cloud=$2 app=$3 site=$4 images=$5"
+          }
+
+          if [ "$IS_PRIVATE" = "true" ] && [ "$EVENT_NAME" != "workflow_dispatch" ]; then
+            echo "Repository is private; skipping heavy CI jobs (use workflow_dispatch to run manually)."
+            emit false false false false false
+            exit 0
+          fi
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            case "$SCOPE" in
+              all)    emit true  true  true  true  true  ;;
+              hub)    emit true  false false false false ;;
+              cloud)  emit false true  false false false ;;
+              app)    emit false false true  false false ;;
+              site)   emit false false false true  false ;;
+              images) emit false false false false true  ;;
+            esac
+            exit 0
+          fi
+
+          base=""
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE" ]; then
+            base="$PR_BASE"
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            base="$PUSH_BEFORE"
+          fi
+
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "No diff base available (initial commit or forced update); enabling all workspaces."
+            emit true true true true true
+            exit 0
+          fi
+
+          hub=false; cloud=false; app=false; site=false; images=false
+          while IFS= read -r file; do
+            case "$file" in
+              .github/workflows/ci.yml|flake.nix|flake.lock)
+                hub=true; cloud=true; app=true; site=true; images=true ;;
+              contracts/*)
+                hub=true; cloud=true; app=true ;;
+              tools/check_aws_free.sh|tools/aws-free-paths)
+                hub=true; cloud=true ;;
+              hub/crates/camstead-core/*|hub/crates/camstead-alerts/*)
+                hub=true; cloud=true; images=true ;;
+              hub/*)
+                hub=true; images=true ;;
+              cloud/infra/site/*)
+                cloud=true; site=true ;;
+              cloud/selfhost/*|cloud/crates/*|cloud/Cargo.*)
+                cloud=true; images=true ;;
+              cloud/*)
+                cloud=true ;;
+              app/assets/icon/*|app/assets/fonts/*)
+                app=true; site=true ;;
+              app/*)
+                app=true ;;
+              site/*)
+                site=true ;;
+            esac
+          done < <(git diff --name-only "$base" HEAD)
+
+          emit "$hub" "$cloud" "$app" "$site" "$images"
+
+  hub:
+    name: hub (linux)
+    needs: changes
+    if: needs.changes.outputs.hub == 'true'
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free runner disk (preinstalled SDKs this job doesn't use)
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+      # The self-hosted NixOS runner takes Rust and the rest from the flake's
+      # dev shell (tools/ci/devshell.sh) and keeps no cache between jobs.
+      - name: Toolchain (hub/rust-toolchain.toml)
+        if: runner.environment == 'github-hosted'
+        working-directory: hub
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
+        with:
+          workspaces: hub
+      - name: make check (fmt, clippy -D warnings, tests, Python sample driver)
+        run: tools/ci/devshell.sh rust make -C hub check
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        if: runner.environment == 'github-hosted'
+        with:
+          tool: cargo-deny
+      - name: Licences (cargo deny, hub/deny.toml)
+        run: tools/ci/devshell.sh rust make -C hub deny
+
+  hub-macos:
+    name: hub (macos)
+    needs: changes
+    if: needs.changes.outputs.hub == 'true'
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-latest' || vars.RUNNER_MACOS || 'macos-latest' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain (hub/rust-toolchain.toml)
+        working-directory: hub
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
+        with:
+          workspaces: hub
+      - name: make check (fmt, clippy -D warnings, tests, Python sample driver)
+        run: make -C hub check
+
+  hub-windows:
+    name: hub (windows)
+    needs: changes
+    if: needs.changes.outputs.hub == 'true'
+    runs-on: ${{ github.event_name == 'pull_request' && 'windows-latest' || vars.RUNNER_WINDOWS || 'windows-latest' }}
+    # LF line endings for fixtures, through git's environment rather than
+    # its global config (a self-hosted runner's config isn't ours to change).
+    env:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: "false"
+    # Git Bash on GitHub's runner and on the PC (Windows PowerShell 5 there
+    # has no `||`).
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain (hub/rust-toolchain.toml)
+        working-directory: hub
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
+        with:
+          workspaces: hub
+      - name: fmt
+        working-directory: hub
+        run: cargo fmt --all -- --check
+      - name: clippy -D warnings
+        working-directory: hub
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: tests
+        working-directory: hub
+        run: cargo test --workspace
+      - name: Python sample driver tests
+        working-directory: hub
+        run: python -m unittest discover -s drivers/sample-python
+
+  cloud:
+    name: cloud (unit + integration + e2e)
+    needs: changes
+    if: needs.changes.outputs.cloud == 'true'
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free runner disk (preinstalled SDKs this job doesn't use)
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+      # The self-hosted NixOS runner: JDK and Rust from the flake's dev shell.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: runner.environment == 'github-hosted'
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Toolchain (cloud/rust-toolchain.toml)
+        if: runner.environment == 'github-hosted'
+        working-directory: cloud
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
+        with:
+          workspaces: cloud
+      - name: make check (fmt, clippy -D warnings, unit tests, AWS-free check)
+        run: tools/ci/devshell.sh rust make -C cloud check
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        if: runner.environment == 'github-hosted'
+        with:
+          tool: cargo-deny
+      - name: Licences (cargo deny, cloud/deny.toml)
+        run: tools/ci/devshell.sh rust make -C cloud deny
+      - name: Install DynamoDB Local
+        run: tools/ci/devshell.sh rust cloud/tools/setup.sh
+      - name: DynamoDB Local integration tests
+        run: tools/ci/devshell.sh rust make -C cloud test-integration
+      - name: Full local cloud e2e suite
+        run: tools/ci/devshell.sh rust make -C cloud e2e
+
+  app:
+    name: app (analyze + tests + goldens)
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The self-hosted NixOS runner: Flutter (FVM's, app/.fvmrc), SQLite and
+      # the rest from the flake's dev shell (tools/ci/devshell.sh).
+      - name: Install SQLite shared library for Drift unit tests
+        if: runner.environment == 'github-hosted'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libsqlite3-dev
+      - name: Read pinned Flutter version from app/.fvmrc
+        if: runner.environment == 'github-hosted'
+        id: fvm
+        run: echo "version=$(jq -r .flutter app/.fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        if: runner.environment == 'github-hosted'
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          channel: stable
+          cache: true
+      - name: make check (l10n, build_runner, flutter analyze, unit/widget/golden tests)
+        env:
+          TZ: America/New_York
+        run: tools/ci/devshell.sh default make -C app check
+
+  site:
+    name: site (media + build + redirects)
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The self-hosted NixOS runner: Node, pnpm and the media tools from the
+      # flake's `site` dev shell (tools/ci/devshell.sh).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: runner.environment == 'github-hosted'
+        with:
+          node-version: "22"
+      - name: Install media & font subsetting tools
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends imagemagick webp librsvg2-bin fonttools python3-brotli
+          command -v magick >/dev/null || sudo ln -sf "$(command -v convert)" /usr/local/bin/magick
+          corepack enable
+      - name: Build website media and static bundle
+        run: tools/ci/devshell.sh site make -C site media build
+      - name: Verify CloudFront redirect function
+        run: tools/ci/devshell.sh site node cloud/infra/site/redirects.test.mjs
+
+  images:
+    name: images (hub + self-hosted helper)
+    needs: changes
+    if: needs.changes.outputs.images == 'true'
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Names and the host port are the run's own, and the last step removes
+      # them: on a self-hosted runner the Docker daemon is the machine's.
+      - name: Build camstead-hub container image
+        run: docker build -t "camstead-hub:ci-$GITHUB_RUN_ID" hub
+      - name: Validate cloud/selfhost/docker-compose.yml
+        working-directory: cloud/selfhost
+        run: |
+          cp helper.env.example .env
+          if docker compose version >/dev/null 2>&1; then
+            docker compose config --quiet
+          else # the self-hosted NixOS runner has no Compose plugin
+            nix shell nixpkgs#docker-compose --command docker-compose config --quiet
+          fi
+      - name: Build camstead-helper image and verify /health
+        run: |
+          docker build -f cloud/selfhost/Dockerfile -t "camstead-helper:ci-$GITHUB_RUN_ID" .
+          docker run -d --name "camstead-helper-ci-$GITHUB_RUN_ID" -p 127.0.0.1::8787 "camstead-helper:ci-$GITHUB_RUN_ID"
+          port=$(docker port "camstead-helper-ci-$GITHUB_RUN_ID" 8787/tcp | head -1 | sed 's/.*://')
+          for i in $(seq 1 20); do
+            curl -fsS "http://127.0.0.1:$port/health" && exit 0
+            sleep 1
+          done
+          docker logs "camstead-helper-ci-$GITHUB_RUN_ID"
+          exit 1
+      - name: Remove the container and images
+        if: always()
+        run: |
+          docker rm -f "camstead-helper-ci-$GITHUB_RUN_ID" >/dev/null 2>&1 || true
+          docker rmi "camstead-helper:ci-$GITHUB_RUN_ID" "camstead-hub:ci-$GITHUB_RUN_ID" >/dev/null 2>&1 || true
+
+  ci:
+    name: ci
+    if: always()
+    needs: [changes, hub, hub-macos, hub-windows, cloud, app, site, images]
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    steps:
+      - name: Verify all triggered CI jobs succeeded
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          HUB_LINUX: ${{ needs.hub.result }}
+          HUB_MACOS: ${{ needs.hub-macos.result }}
+          HUB_WINDOWS: ${{ needs.hub-windows.result }}
+          CLOUD: ${{ needs.cloud.result }}
+          APP: ${{ needs.app.result }}
+          SITE: ${{ needs.site.result }}
+          IMAGES: ${{ needs.images.result }}
+        run: |
+          set -euo pipefail
+          [ "$CHANGES" = "success" ] || { echo "::error::changes job resulted in $CHANGES"; exit 1; }
+          for pair in \
+            "hub (linux):$HUB_LINUX" \
+            "hub (macos):$HUB_MACOS" \
+            "hub (windows):$HUB_WINDOWS" \
+            "cloud:$CLOUD" \
+            "app:$APP" \
+            "site:$SITE" \
+            "images:$IMAGES"; do
+            name=${pair%%:*}
+            res=${pair##*:}
+            echo "$name -> $res"
+            case "$res" in
+              success|skipped) ;;
+              *) echo "::error::$name failed ($res)"; exit 1 ;;
+            esac
+          done
+          echo "All triggered CI checks passed."

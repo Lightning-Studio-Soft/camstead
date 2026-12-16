@@ -1,0 +1,27 @@
+{
+  "id": "0192a8f0-0000-7000-8000-0000000000f1",
+  "name": "Back Yard",
+  "brand": "simplisafe",
+  "model": "Outdoor Camera",
+  "firmware": "1.53.4.44377",
+  "host": "simplisafe-c8cd3c642730",
+  "status": "online",
+  "capabilities": {
+    "ptz": null,
+    "siren": false,
+    "light": false,
+    "talk": false,
+    "audio": true,
+    "snapshot": true,
+    "detections": ["motion"],
+    "battery": true,
+    "cloudVideo": "simplisafe"
+  },
+  "streams": [
+    { "id": "main", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 },
+    { "id": "sub", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 }
+  ],
+  "activity": { "motion": false },
+  "lastEventAt": null,
+  "cloudVideo": "ask"
+}

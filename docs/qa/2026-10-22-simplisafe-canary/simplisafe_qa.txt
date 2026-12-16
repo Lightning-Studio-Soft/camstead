@@ -1,0 +1,62 @@
+the hub: 2a2376da; the fake SimpliSafe cloud on http://127.0.0.1:19400, its TURN relay on UDP 19401 (LiveKit sessions of 10 s, only through the relay)
+
+### 1. sign in
+the email: {"code":"maker_consent_needed","page":"http://127.0.0.1:19400/authorize"}
+ok: SimpliSafe's page named (maker_consent_needed); the hub opened nothing itself
+the page ended on: com.simplisafe.mobile://auth.simplisafe.com/ios/com.simplisafe.mobile/callback?code=…&state=0cc631eb3432c4b7cbd40cc1
+ok: signed in on the page as a browser: the app's address, with its code
+ok: another code: maker_code_wrong
+with the address: {"code":"choose_channel","device":{"kind":"account","channels":[{"channel":0,"name":"Living Room","model":"SimpliCam, Home"},{"channel":1,"name":"Front Door","model":"Video Doorbell Pro, Home"},{"channel":2,"name":"Back Yard","model":"Outdoor Camera, Home"},{"channel":3,"name":"Hallway","model":"Wireless Indoor Camera, Home"},{"channel":4,"name":"Cabin Porch","model":"Outdoor Camera, Cabin"}]}}
+ok: the account's cameras to choose: two systems', five
+
+### 2. three cameras, one per live view
+  {"name":"Living Room","model":"SimpliCam","host":"simplisafe-c8cd3c642730","cloudVideo":"ask","capabilities":{"cloudVideo":"simplisafe","detections":["motion"],"battery":null}}
+  {"name":"Back Yard","model":"Outdoor Camera","host":"simplisafe-c8cd3c642730","cloudVideo":"ask","capabilities":{"cloudVideo":"simplisafe","detections":["motion"],"battery":true}}
+  {"name":"Hallway","model":"Wireless Indoor Camera","host":"simplisafe-c8cd3c642730","cloudVideo":"ask","capabilities":{"cloudVideo":"simplisafe","detections":["motion"],"battery":true}}
+ok: video through SimpliSafe: not asked yet; one sign-in for the whole add
+ok: each camera keeps SimpliSafe's refresh token (ss1.…), no password typed anywhere
+ok: the SimpliCam's picture from the media server (HTTP 200)
+
+### 3. no video before the owner says
+ok: live view: 409 cloud_video_off
+a soak on the console meanwhile, the last second: {"second":8,"frames":0,"state":"closed"}
+ok: the console's viewer got no frame
+ok: nothing asked of SimpliSafe's media servers
+
+### 4. Not now, then on: a soak on each live view
+ok: Not now: off
+FLV, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":992,"samples":948960,"concealed":0}}
+ok: live view over FLV plays, with sound
+LiveKit, the last second: {"second":20,"frames":179,"size":"320x180","state":"connected","audio":{"packets":929,"samples":946080,"concealed":54352}}
+ok: live view over LiveKit plays, with sound
+  the fake: {"liveViewCalls":3,"livekitJoins":3,"livekitEndedByServer":2,"wakes":0,"wokenUnwatched":0,"turn":{"allocations":3,"permissions":3,"refused":0,"relayedIn":2054,"relayedOut":589,"released":2}}
+ok: LiveKit through the TURN relay; a session ended and the hub opened the next
+Kinesis, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":988,"samples":948000,"concealed":0}}
+ok: live view over Kinesis plays, with sound
+ok: no camera woken that nobody watched; no shutter opened; nothing asked of the alarm
+
+### 5. the views end when nobody watches
+the fake, 48727 ms after the last soak: {"flvViews":1,"flvNow":0,"livekitJoins":5,"livekitNow":0,"livekitLeftByClient":0,"kvsViewers":1,"kvsNow":0,"kvsEnded":1}
+ok: no view left once the soaks ended
+
+### 6. motion and a doorbell press
+the SimpliCam's events: ["motion"], within 59 ms
+ok: camera motion (1170) as a motion event
+the doorbell's events: ["visitor"], within 59 ms
+ok: the doorbell's press (1458) as a visitor event
+
+### 7. the privacy shutter
+ok: closed for the alarm's mode: the SimpliCam is in privacy mode
+ok: no picture or video asked meanwhile (the snapshot answered 409)
+ok: open again: online
+
+### 8. the token: turned over, revoked, signed in again
+ok: SimpliSafe turned the refresh token over; the hub stored the newest
+ok: revoked: auth_failed (the app says Sign in to SimpliSafe again)
+ok: signing in again: SimpliSafe's page again
+ok: signed in again: online
+
+ok: no password, code, token, live-view token, TURN password or signature in the hub's log
+ok: nor in the clear in the hub's database (only inside the cameras' kept login)
+
+failures: 0

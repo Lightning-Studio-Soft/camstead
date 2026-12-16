@@ -1,0 +1,27 @@
+{
+  "source": "pytapo transport/tpap/spake2p.py (MIT), make_tpap_vector.py",
+  "password": "tapo-qa-password",
+  "passcode": "5ccfa012787a35b48d0c27c9e4ca6ae8",
+  "credential": "$5$rounds=1000$camsteadsalt01$yMvCm0LSq68rqkFzpz1DwUWkkCjzs0j6pCi4G7llTL5",
+  "register": {
+    "dev_salt": "AAECAwQFBgcICQoLDA0ODw==",
+    "dev_share": "BDH+SBrRwpFHo2ZFe5ZZoePxq0joIJcdjqfXlmVyGJPCjdSjgLATSu4tbR4HwlDkBsofMRh0XIRc/imkdjnRu98=",
+    "dev_random": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+    "iterations": 1000,
+    "extra_crypt": {
+      "type": "password_shadow",
+      "params": {
+        "passwd_id": 5,
+        "passwd_prefix": "$5$rounds=1000$camsteadsalt01"
+      }
+    }
+  },
+  "userRandom": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=",
+  "clientRandom": "0505050505050505050505050505050505050505050505050505050505050505",
+  "deviceRandomScalar": "0707070707070707070707070707070707070707070707070707070707070707",
+  "userShare": "BPzcI4fXHYbzpW4gkV9K1wGX+c7GnWgvIkRk1E8kH8KZs4auk1J85GvTV17YY1CDJJ/lF4VvntnrRC6yl9hGXYU=",
+  "userConfirm": "mUlQsUVUmL6j7zrgTmZ7rb1ONInXt34xZuwPG2Il6a0=",
+  "deviceConfirm": "u6l2Y7asTPBHXeOdN6cQ+OiFwlF398t3ukhqcY9LcNU=",
+  "key": "4dda31e2aaee5905881808892473271b",
+  "nonce": "a64569cddbb44da68f561412"
+}

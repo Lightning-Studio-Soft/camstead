@@ -1,0 +1,7 @@
+{
+  "section": "sounds",
+  "fields": [
+    { "id": "speakerVolume", "kind": "number", "value": 50, "writable": true, "min": 0, "max": 100 },
+    { "id": "recordAudio", "kind": "toggle", "value": true, "writable": true }
+  ]
+}

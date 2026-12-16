@@ -1,0 +1,54 @@
+the hub: 87d4486; the fake Arlo cloud on http://127.0.0.1:19210, its media server on 19211
+
+### 1. sign in
+email and password: {"code":"maker_code_needed","message":"Arlo: enter the code sent to ***00","details":{"sentTo":"***00"}}
+ok: Arlo asked for its code (sent by text to ***00)
+ok: a wrong code: maker_code_wrong
+with the code: {"code":"choose_channel","device":{"kind":"account","name":"Arlo","channels":[{"channel":0,"name":"Back Yard","model":"Pro 3, Home Base","online":true},{"channel":1,"name":"Garage","model":"Pro 4, Home Base","online":true},{"channel":2,"name":"Front Door","model":"Essential Video Doorbell","online":true}]}}
+ok: the account's cameras to choose: the base station's two and the doorbell
+
+### 2. the base station's camera
+added in 55 ms: {"brand":"arlo","model":"Pro 3","host":"arlo-c8cd3c642730","status":"connecting","cloudVideo":"ask","capabilities":{"cloudVideo":"arlo","detections":["motion","person"],"battery":true,"audio":true}}
+ok: video through Arlo: not asked yet (ask)
+ok: the password is kept only inside the camera's login (with the trusted browser), one code for the whole add
+ok: a snapshot: Arlo's last picture (HTTP 200), nothing woken
+
+### 3. no video before the owner says
+ok: live view: 409 cloud_video_off
+a soak on the console meanwhile, the last second: {"second":8,"frames":0,"state":"closed"}
+ok: the console's viewer got no frame
+the fake cloud: {"streamsStarted":0,"plays":0}
+ok: no stream asked of Arlo
+
+### 4. Not now, then on
+ok: Not now: off
+ok: turned on
+sub, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":992,"samples":948960,"concealed":0}}
+ok: live view on sub plays through Arlo's stream (RTSPS, the fake's authority and domain checked), with sound
+main, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":992,"samples":949440,"concealed":720}}
+ok: live view on main plays through Arlo's stream (RTSPS, the fake's authority and domain checked), with sound
+the fake's media server: {"streamsStarted":1,"streamsNotMobile":0,"plays":1,"framesSent":596,"audioFramesSent":931,"mediaRefused":0}
+
+### 5. Arlo's stream stops when nobody watches
+the fake cloud, 49098 ms after the last soak: {"streamsStarted":1,"streamsStopped":1,"playing":0}
+ok: no Arlo stream left once the soaks ended (activityState idle sent)
+
+### 6. motion, a person, a doorbell press
+base station subscriptions so far: {"basePings":{"FAKEBS0001":3},"cameraPings":0}
+ok: the base station told to publish (every minute); no camera pinged
+events: ["motion","person"], within 61 ms
+ok: the motion and Arlo's person as events
+the doorbell's events: ["visitor"], within 61 ms
+ok: the doorbell (on Wi-Fi alone, never pinged) pressed: a visitor event
+
+### 7. the session: renewed, signed out, signed in again
+the new login stored 52513 ms after Arlo dropped the session: {"codesSent":1,"trustedSignIns":1,"trustCookies":2}
+ok: Arlo dropped the session: signed in again with the trusted browser (no code), the newest login stored
+ok: signed out in Arlo's app: auth_failed (the app says Sign in to Arlo again), no code sent by the hub itself
+ok: signing in again: Arlo's code asked for
+ok: signed in again: online
+
+ok: no password, code, token, cookie or stream link in the hub's log
+ok: nor in the clear in the hub's database (only inside the camera's kept login)
+
+failures: 0

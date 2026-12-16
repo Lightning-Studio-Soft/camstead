@@ -1,0 +1,4 @@
+# Home Assistant add-on build (see Dockerfile): run as root, because the
+# Supervisor's /data belongs to root.
+args:
+  RUNTIME: latest

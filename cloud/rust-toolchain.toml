@@ -1,0 +1,7 @@
+[toolchain]
+channel = "1.98.1"
+components = ["clippy", "rustfmt"]
+# Lambdas (arm64 musl), the Lightsail FTPS host (x86_64 musl); the app embeds
+# the hub on Android phones (64- and 32-bit ARM) and emulators (ADR 0012; iOS
+# targets are added on the Mac, which links for iOS).
+targets = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl", "aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"]

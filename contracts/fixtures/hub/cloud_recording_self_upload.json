@@ -1,0 +1,22 @@
+{
+  "available": true,
+  "checkedAt": "2026-10-14T12:00:00.000Z",
+  "lastError": null,
+  "timeZone": "America/New_York",
+  "cameras": [
+    {
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+      "state": "active",
+      "streams": [
+        { "stream": "sub", "record": "continuous", "retentionDays": 7, "schedule": null }
+      ],
+      "recording": ["sub"],
+      "singleStream": false,
+      "endedAt": null,
+      "deleteAt": null,
+      "usage": { "mainBps": 2850000, "subBps": 486000, "eventsPerDay": 37, "eventSecondsPerDay": 702, "awayPermille": 412, "estimated": [] },
+      "upload": { "pending": 0, "uploaded": 0, "uploadedBytes": 0, "lastUploadAt": null, "lastError": null },
+      "selfUpload": true
+    }
+  ]
+}

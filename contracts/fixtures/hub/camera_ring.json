@@ -1,0 +1,27 @@
+{
+  "id": "0192a8f0-0000-7000-8000-0000000000d1",
+  "name": "Front Door",
+  "brand": "ring",
+  "model": "Battery Doorbell Plus",
+  "firmware": "cam-1.24.3100",
+  "host": "ring-5f1c0b6a9d3e",
+  "status": "online",
+  "capabilities": {
+    "ptz": null,
+    "siren": false,
+    "light": false,
+    "talk": true,
+    "audio": true,
+    "snapshot": true,
+    "detections": ["motion", "person", "visitor"],
+    "battery": true,
+    "cloudVideo": "ring"
+  },
+  "streams": [
+    { "id": "main", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 },
+    { "id": "sub", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 }
+  ],
+  "activity": { "motion": false, "person": false, "visitor": false },
+  "lastEventAt": null,
+  "cloudVideo": "ask"
+}

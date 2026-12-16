@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Media 2 GetVideoEncoderConfigurationOptions in the shape of ONVIF's
+     Media 2 Service Specification (tt:VideoEncoder2ConfigurationOptions):
+     one Options element per codec, ranges and lists as attributes. Made up. -->
+<env:Envelope xmlns:env="http://www.w3.org/2003/05/soap-envelope" xmlns:tr2="http://www.onvif.org/ver20/media/wsdl" xmlns:tt="http://www.onvif.org/ver10/schema">
+<env:Body>
+<tr2:GetVideoEncoderConfigurationOptionsResponse>
+<tr2:Options GovLengthRange="1 250" FrameRatesSupported="1 5 10 15 20 25" ProfilesSupported="Main High" ConstantBitRateSupported="true">
+<tt:Encoding>H264</tt:Encoding>
+<tt:QualityRange><tt:Min>0</tt:Min><tt:Max>6</tt:Max></tt:QualityRange>
+<tt:ResolutionsAvailable><tt:Width>2560</tt:Width><tt:Height>1440</tt:Height></tt:ResolutionsAvailable>
+<tt:ResolutionsAvailable><tt:Width>1920</tt:Width><tt:Height>1080</tt:Height></tt:ResolutionsAvailable>
+<tt:ResolutionsAvailable><tt:Width>1280</tt:Width><tt:Height>720</tt:Height></tt:ResolutionsAvailable>
+<tt:BitrateRange><tt:Min>32</tt:Min><tt:Max>16384</tt:Max></tt:BitrateRange>
+</tr2:Options>
+<tr2:Options GovLengthRange="1 250" FrameRatesSupported="1 5 10 15 20 25" ProfilesSupported="Main" ConstantBitRateSupported="true">
+<tt:Encoding>H265</tt:Encoding>
+<tt:QualityRange><tt:Min>0</tt:Min><tt:Max>6</tt:Max></tt:QualityRange>
+<tt:ResolutionsAvailable><tt:Width>2560</tt:Width><tt:Height>1440</tt:Height></tt:ResolutionsAvailable>
+<tt:ResolutionsAvailable><tt:Width>1920</tt:Width><tt:Height>1080</tt:Height></tt:ResolutionsAvailable>
+<tt:BitrateRange><tt:Min>32</tt:Min><tt:Max>16384</tt:Max></tt:BitrateRange>
+</tr2:Options>
+</tr2:GetVideoEncoderConfigurationOptionsResponse>
+</env:Body>
+</env:Envelope>

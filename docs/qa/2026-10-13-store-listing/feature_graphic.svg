@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <!-- Play feature graphic: Lagoon's primary (#0B7A72) to its deep teal
+       (#053F3B), rings like Welcome's hero. make_graphics.sh puts the app's
+       icon (app/assets/icon/icon.png) in the circle at (216, 250). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B7A72"/>
+      <stop offset="1" stop-color="#053F3B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="216" cy="250" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#CDEEEA" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#CDEEEA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="500" fill="url(#bg)"/>
+  <rect width="1024" height="500" fill="url(#glow)"/>
+  <g fill="none" stroke="#CDEEEA">
+    <circle cx="216" cy="250" r="140" stroke-opacity="0.22" stroke-width="2"/>
+    <circle cx="216" cy="250" r="190" stroke-opacity="0.14" stroke-width="2"/>
+    <circle cx="216" cy="250" r="240" stroke-opacity="0.08" stroke-width="2"/>
+  </g>
+  <text x="384" y="256" font-family="Plus Jakarta Sans" font-weight="800" font-size="104" fill="#FFFFFF">Camstead</text>
+  <text x="388" y="320" font-family="Inter" font-weight="500" font-size="40" fill="#CDEEEA">Your cameras, kept at home</text>
+</svg>

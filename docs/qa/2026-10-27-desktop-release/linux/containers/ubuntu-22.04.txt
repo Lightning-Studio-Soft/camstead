@@ -1,0 +1,26 @@
+== Ubuntu 22.04.5 LTS, glibc 2.35
+== installed: libgtk-3-0 libgl1 libegl1 libgles2 libgbm1 libpulse0 libasound2 (and what they need)
+== ldd: 34 ELF files, every library found: yes
+== ldd -r camstead: 0 undefined symbols
+== ldd -r libmpv.so.2: 0 undefined symbols
+== ldd -r libayatana-appindicator3.so.1: 0 undefined symbols
+== ldd -r libsecret-1.so.0: 0 undefined symbols
+   
+   (com.mycamstead.app:2042): Gtk-WARNING **: 11:47:08.698: cannot open display: 
+   exit=1
+== start (LD_BIND_NOW=1, no display): every symbol bound, stopped at GTK asking for a display
+== launcher written for $APPIMAGE, with camstead:// links and the icon:
+   [Desktop Entry]
+   Type=Application
+   Name=Camstead
+   Comment=Your own cameras, from your home hub
+   Exec="/opt/Camstead.AppImage" %u
+   Icon=com.mycamstead.app
+   Terminal=false
+   Categories=AudioVideo;Video;
+   StartupWMClass=com.mycamstead.app
+   MimeType=x-scheme-handler/camstead;
+   X-Camstead-AppImage=/opt/Camstead.AppImage
+   Removed /tmp/home/.local/share/applications/com.mycamstead.app.desktop and its icon.
+== --remove-desktop-file: removed
+== result: pass

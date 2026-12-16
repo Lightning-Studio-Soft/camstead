@@ -1,0 +1,1 @@
+{"brands":[{"name":"Matter","aliases":["Matter camera","Matter doorbell"],"presets":[{"id":"matter","line":"Matter 1.5 cameras","kind":"camera","models":"Aqara G350; Tapo C260, C560WS, C660; Ezviz C6c 4K (certified 2026)","driver":"matter","setupCode":true,"setup":["Share it from your other app first"],"verified":"source"}]}]}

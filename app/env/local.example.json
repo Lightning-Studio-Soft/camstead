@@ -1,0 +1,7 @@
+{
+  "CAMSTEAD_ENV": "local",
+  "DEV_MENU": true,
+  "DEMO_LIVE_EVENTS": true,
+  "RENDEZVOUS_URL": "",
+  "ENABLE_PUSH": false
+}

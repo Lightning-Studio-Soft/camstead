@@ -1,0 +1,16 @@
+1. a fresh hub (no cloud), paired as its owner
+2. discovery (2.1 s):
+   {"host":"192.0.2.157","brand":"reolink","name":null,"model":null,"added":false}
+3. added as reolink in 2.3 s: brand reolink, model E1 Pro, firmware v3.1.0.4417_2412122130
+   capabilities "capabilities":{"ptz":{"pan":true,"tilt":true,"zoom":false,"presets":true},"siren":true,"light":false,"talk":false,"audio":true,"snapshot":true,"detections":["motion","person","pet"],"sdCard":true,"alertWebhook":true}
+   streams "id":"main","codec":"h264","width":2880,"height":1616,"fps":20,"bitrateKbps":3072 "id":"sub","codec":"h264","width":896,"height":512,"fps":10,"bitrateKbps":1024 
+4. the hub streams from the driver's address: streaming source=QA reolink/sub 
+5. snapshot, try 1: HTTP 200 in 1.1 s, 26386 bytes, starts ffd8 (kept in private/)
+6. PTZ right 204, stop 204, left 204, stop 204
+7. a simulated person recorded: clip done frames=110 duration_ms=10992
+8. the camera's own events while panning: none in this run, pans do not always trip it
+9. after a restart, from what was saved: status online
+   streaming again
+10. removed: HTTP 204
+   ONVIF calls logged: 0 before the restart, 0 after
+PASS

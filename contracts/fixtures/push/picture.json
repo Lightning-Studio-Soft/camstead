@@ -1,0 +1,10 @@
+{
+  "note": "A sealed alert picture (push.md → Pictures). Synthetic id, key and bytes; Rust, Dart and Swift open it.",
+  "picture": {
+    "id": "EREREREREREREREREREREQ",
+    "key": "IiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiI"
+  },
+  "plain": "_9j_4CBub3QgYSByZWFsIHBpY3R1cmUg_9k",
+  "sealed": "M5I8QroiNpcHADkvoGob1KMOu9bagb28glA28OmjqvGyyK241vkGmXi-WHZrqCpmlAjQ8DNM",
+  "signingInput": "camstead-picture:1760259600:EREREREREREREREREREREQ:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+}

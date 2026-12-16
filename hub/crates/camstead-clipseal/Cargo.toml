@@ -1,0 +1,16 @@
+[package]
+name = "camstead-clipseal"
+description = "Clips sealed with the account's key (CSA1, ADR 0035): the cloud's FTPS ingest seals what cameras upload with the owner's X25519 public key; the hub inside the app opens them with the keys the owner's phone holds."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+aws-lc-rs = "1.18.1"
+base64.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

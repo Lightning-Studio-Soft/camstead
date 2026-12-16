@@ -1,0 +1,367 @@
+[
+  {
+    "payload": {
+      "availability": [
+        {
+          "topic": "camstead/status"
+        }
+      ],
+      "command_topic": "camstead/mode/set",
+      "device": {
+        "identifiers": [
+          "camstead_0192a8f0-0000-7000-8000-000000000001"
+        ],
+        "manufacturer": "Camstead",
+        "model": "Camstead hub",
+        "name": "Camstead Home",
+        "sw_version": "0.1.0"
+      },
+      "icon": "mdi:shield-home",
+      "name": "Mode",
+      "options": [
+        "home",
+        "away"
+      ],
+      "origin": {
+        "name": "Camstead",
+        "support_url": "https://mycamstead.com",
+        "sw_version": "0.1.0"
+      },
+      "state_topic": "camstead/mode",
+      "unique_id": "camstead_0192a8f0-0000-7000-8000-000000000001_mode"
+    },
+    "retain": true,
+    "topic": "homeassistant/select/camstead_0192a8f0-0000-7000-8000-000000000001/mode/config"
+  },
+  {
+    "payload": "away",
+    "retain": true,
+    "topic": "camstead/mode"
+  },
+  {
+    "payload": {
+      "availability": [
+        {
+          "topic": "camstead/status"
+        },
+        {
+          "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/availability"
+        }
+      ],
+      "availability_mode": "all",
+      "device": {
+        "identifiers": [
+          "camstead_0192a8f0-0000-7000-8000-0000000000c2"
+        ],
+        "manufacturer": "Reolink",
+        "model": "RLC-811A",
+        "name": "Backyard",
+        "sw_version": "v3.1.0.2368",
+        "via_device": "camstead_0192a8f0-0000-7000-8000-000000000001"
+      },
+      "device_class": "motion",
+      "name": "Motion",
+      "origin": {
+        "name": "Camstead",
+        "support_url": "https://mycamstead.com",
+        "sw_version": "0.1.0"
+      },
+      "payload_off": "OFF",
+      "payload_on": "ON",
+      "state_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/motion",
+      "unique_id": "camstead_0192a8f0-0000-7000-8000-0000000000c2_motion"
+    },
+    "retain": true,
+    "topic": "homeassistant/binary_sensor/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_motion/config"
+  },
+  {
+    "payload": {
+      "availability": [
+        {
+          "topic": "camstead/status"
+        },
+        {
+          "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/availability"
+        }
+      ],
+      "availability_mode": "all",
+      "device": {
+        "identifiers": [
+          "camstead_0192a8f0-0000-7000-8000-0000000000c2"
+        ],
+        "manufacturer": "Reolink",
+        "model": "RLC-811A",
+        "name": "Backyard",
+        "sw_version": "v3.1.0.2368",
+        "via_device": "camstead_0192a8f0-0000-7000-8000-000000000001"
+      },
+      "device_class": "motion",
+      "icon": "mdi:account",
+      "name": "Person",
+      "origin": {
+        "name": "Camstead",
+        "support_url": "https://mycamstead.com",
+        "sw_version": "0.1.0"
+      },
+      "payload_off": "OFF",
+      "payload_on": "ON",
+      "state_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/person",
+      "unique_id": "camstead_0192a8f0-0000-7000-8000-0000000000c2_person"
+    },
+    "retain": true,
+    "topic": "homeassistant/binary_sensor/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_person/config"
+  },
+  {
+    "payload": {
+      "availability": [
+        {
+          "topic": "camstead/status"
+        },
+        {
+          "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/availability"
+        }
+      ],
+      "availability_mode": "all",
+      "device": {
+        "identifiers": [
+          "camstead_0192a8f0-0000-7000-8000-0000000000c2"
+        ],
+        "manufacturer": "Reolink",
+        "model": "RLC-811A",
+        "name": "Backyard",
+        "sw_version": "v3.1.0.2368",
+        "via_device": "camstead_0192a8f0-0000-7000-8000-000000000001"
+      },
+      "device_class": "occupancy",
+      "icon": "mdi:doorbell",
+      "name": "Visitor",
+      "origin": {
+        "name": "Camstead",
+        "support_url": "https://mycamstead.com",
+        "sw_version": "0.1.0"
+      },
+      "payload_off": "OFF",
+      "payload_on": "ON",
+      "state_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/visitor",
+      "unique_id": "camstead_0192a8f0-0000-7000-8000-0000000000c2_visitor"
+    },
+    "retain": true,
+    "topic": "homeassistant/binary_sensor/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_visitor/config"
+  },
+  {
+    "payload": {
+      "availability": [
+        {
+          "topic": "camstead/status"
+        },
+        {
+          "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/availability"
+        }
+      ],
+      "availability_mode": "all",
+      "content_type": "image/jpeg",
+      "device": {
+        "identifiers": [
+          "camstead_0192a8f0-0000-7000-8000-0000000000c2"
+        ],
+        "manufacturer": "Reolink",
+        "model": "RLC-811A",
+        "name": "Backyard",
+        "sw_version": "v3.1.0.2368",
+        "via_device": "camstead_0192a8f0-0000-7000-8000-000000000001"
+      },
+      "image_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/snapshot",
+      "name": "Last event",
+      "origin": {
+        "name": "Camstead",
+        "support_url": "https://mycamstead.com",
+        "sw_version": "0.1.0"
+      },
+      "unique_id": "camstead_0192a8f0-0000-7000-8000-0000000000c2_snapshot"
+    },
+    "retain": true,
+    "topic": "homeassistant/image/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_snapshot/config"
+  },
+  {
+    "payload": {
+      "availability": [
+        {
+          "topic": "camstead/status"
+        },
+        {
+          "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/availability"
+        }
+      ],
+      "availability_mode": "all",
+      "command_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/privacy/set",
+      "device": {
+        "identifiers": [
+          "camstead_0192a8f0-0000-7000-8000-0000000000c2"
+        ],
+        "manufacturer": "Reolink",
+        "model": "RLC-811A",
+        "name": "Backyard",
+        "sw_version": "v3.1.0.2368",
+        "via_device": "camstead_0192a8f0-0000-7000-8000-000000000001"
+      },
+      "icon": "mdi:eye-off",
+      "name": "Privacy mode",
+      "origin": {
+        "name": "Camstead",
+        "support_url": "https://mycamstead.com",
+        "sw_version": "0.1.0"
+      },
+      "payload_off": "OFF",
+      "payload_on": "ON",
+      "state_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/privacy",
+      "unique_id": "camstead_0192a8f0-0000-7000-8000-0000000000c2_privacy"
+    },
+    "retain": true,
+    "topic": "homeassistant/switch/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_privacy/config"
+  },
+  {
+    "payload": {
+      "availability": [
+        {
+          "topic": "camstead/status"
+        },
+        {
+          "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/availability"
+        }
+      ],
+      "availability_mode": "all",
+      "brightness": true,
+      "brightness_scale": 100,
+      "command_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/light/set",
+      "device": {
+        "identifiers": [
+          "camstead_0192a8f0-0000-7000-8000-0000000000c2"
+        ],
+        "manufacturer": "Reolink",
+        "model": "RLC-811A",
+        "name": "Backyard",
+        "sw_version": "v3.1.0.2368",
+        "via_device": "camstead_0192a8f0-0000-7000-8000-000000000001"
+      },
+      "icon": "mdi:light-flood-down",
+      "name": "Floodlight",
+      "origin": {
+        "name": "Camstead",
+        "support_url": "https://mycamstead.com",
+        "sw_version": "0.1.0"
+      },
+      "schema": "json",
+      "state_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/light",
+      "supported_color_modes": [
+        "brightness"
+      ],
+      "unique_id": "camstead_0192a8f0-0000-7000-8000-0000000000c2_light"
+    },
+    "retain": true,
+    "topic": "homeassistant/light/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_light/config"
+  },
+  {
+    "payload": {
+      "availability": [
+        {
+          "topic": "camstead/status"
+        },
+        {
+          "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/availability"
+        }
+      ],
+      "availability_mode": "all",
+      "command_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/siren/set",
+      "device": {
+        "identifiers": [
+          "camstead_0192a8f0-0000-7000-8000-0000000000c2"
+        ],
+        "manufacturer": "Reolink",
+        "model": "RLC-811A",
+        "name": "Backyard",
+        "sw_version": "v3.1.0.2368",
+        "via_device": "camstead_0192a8f0-0000-7000-8000-000000000001"
+      },
+      "icon": "mdi:alarm-light",
+      "name": "Siren",
+      "origin": {
+        "name": "Camstead",
+        "support_url": "https://mycamstead.com",
+        "sw_version": "0.1.0"
+      },
+      "payload_off": "OFF",
+      "payload_on": "ON",
+      "state_topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/siren",
+      "unique_id": "camstead_0192a8f0-0000-7000-8000-0000000000c2_siren"
+    },
+    "retain": true,
+    "topic": "homeassistant/switch/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_siren/config"
+  },
+  {
+    "payload": "OFF",
+    "retain": true,
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/motion"
+  },
+  {
+    "payload": "ON",
+    "retain": true,
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/person"
+  },
+  {
+    "payload": "OFF",
+    "retain": true,
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/visitor"
+  },
+  {
+    "payload": "OFF",
+    "retain": true,
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/privacy"
+  },
+  {
+    "payload": {
+      "brightness": 80,
+      "state": "ON"
+    },
+    "retain": true,
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/light"
+  },
+  {
+    "payload": "OFF",
+    "retain": true,
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/siren"
+  },
+  {
+    "payloadBase64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==",
+    "retain": true,
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/snapshot"
+  },
+  {
+    "payload": "online",
+    "retain": true,
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/availability"
+  },
+  {
+    "payload": {
+      "automation_type": "trigger",
+      "device": {
+        "identifiers": [
+          "camstead_0192a8f0-0000-7000-8000-000000000001"
+        ],
+        "manufacturer": "Camstead",
+        "model": "Camstead hub",
+        "name": "Camstead Home",
+        "sw_version": "0.1.0"
+      },
+      "subtype": "Someone walks up",
+      "topic": "camstead/automation/0192a8f0-0000-7000-8000-0000000000a4",
+      "type": "ran"
+    },
+    "retain": true,
+    "topic": "homeassistant/device_automation/camstead_0192a8f0-0000-7000-8000-000000000001/automation_0192a8f0-0000-7000-8000-0000000000a4/config"
+  },
+  {
+    "payload": "online",
+    "retain": true,
+    "topic": "camstead/status"
+  }
+]

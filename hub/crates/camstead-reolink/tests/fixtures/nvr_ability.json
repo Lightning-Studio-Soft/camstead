@@ -1,0 +1,43 @@
+[
+  {
+    "cmd": "GetAbility",
+    "code": 0,
+    "value": {
+      "Ability": {
+        "supportAudioAlarm": { "permit": 6, "ver": 1 },
+        "supportBuzzer": { "permit": 6, "ver": 1 },
+        "scheduleVersion": { "permit": 6, "ver": 1 },
+        "abilityChn": [
+          {
+            "alarmAudio": { "permit": 6, "ver": 1 },
+            "alarmMd": { "permit": 6, "ver": 1 },
+            "snap": { "permit": 6, "ver": 1 },
+            "supportAiPeople": { "permit": 6, "ver": 1 },
+            "supportAiVehicle": { "permit": 6, "ver": 1 },
+            "ptzCtrl": { "permit": 0, "ver": 0 },
+            "ptzType": { "permit": 0, "ver": 0 },
+            "battery": { "permit": 0, "ver": 0 }
+          },
+          {
+            "alarmAudio": { "permit": 6, "ver": 1 },
+            "alarmMd": { "permit": 6, "ver": 1 },
+            "snap": { "permit": 6, "ver": 1 },
+            "ptzCtrl": { "permit": 6, "ver": 1 },
+            "ptzType": { "permit": 6, "ver": 2 },
+            "ptzPreset": { "permit": 6, "ver": 1 },
+            "supportAiPeople": { "permit": 6, "ver": 1 },
+            "supportAiVehicle": { "permit": 6, "ver": 1 },
+            "supportAiDogCat": { "permit": 6, "ver": 1 },
+            "floodLight": { "permit": 6, "ver": 1 }
+          },
+          {
+            "alarmMd": { "permit": 6, "ver": 1 },
+            "snap": { "permit": 6, "ver": 1 },
+            "supportAiPeople": { "permit": 6, "ver": 1 }
+          },
+          {}, {}, {}, {}, {}
+        ]
+      }
+    }
+  }
+]

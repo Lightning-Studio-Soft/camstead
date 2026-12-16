@@ -1,0 +1,18 @@
+{
+  "name": "Person at night",
+  "enabled": true,
+  "trigger": { "kind": "detection", "detections": ["person", "visitor"], "cameras": ["0192a8f0-0000-7000-8000-0000000000c1"] },
+  "conditions": {
+    "mode": "away",
+    "hours": { "days": ["fri", "sat"], "start": "22:00", "end": "06:00", "timeZone": "Europe/Lisbon" }
+  },
+  "cooldownSeconds": 120,
+  "actions": [
+    { "action": "light", "camera": "trigger", "seconds": 60 },
+    { "action": "push" },
+    { "action": "email" },
+    { "action": "record", "camera": "0192a8f0-0000-7000-8000-0000000000c2", "seconds": 30 },
+    { "action": "webhook", "url": "https://hooks.example.com/camstead?room=porch", "header": "Authorization", "secret": "Bearer 7f3a9c" },
+    { "action": "mqtt", "delaySeconds": 5 }
+  ]
+}

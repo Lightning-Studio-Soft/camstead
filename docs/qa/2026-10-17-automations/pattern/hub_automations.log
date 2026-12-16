@@ -1,0 +1,18 @@
+2026-10-17T21:33:53.518106Z  INFO camstead_hub::automations: automation created automation=Person at the porch steps=2 by=Owner (QA script)
+2026-10-17T21:33:57.577503Z  INFO camstead_hub::automations: automation runs automation=Person at the porch
+2026-10-17T21:33:57.577546Z  INFO camstead_hub::recorder: recording clip camera=01a14bc9-18f6-750f-9e7d-a7d1c9c0d546 clip=01a14bc9-2bc9-73ed-8147-a275b77e7782 preroll_frames=36 manual=false
+2026-10-17T21:33:57.579519Z  INFO camstead_hub::automations: automation webhook sent host="127.0.0.1" status=200
+2026-10-17T21:33:57.579865Z  INFO camstead_hub::recorder: recording clip camera=01a14bc9-192a-742e-a040-491742e229a2 clip=01a14bc9-2bcb-7453-97a2-81136165ae6b preroll_frames=36 manual=false
+2026-10-17T21:33:57.580760Z  INFO camstead_hub::automations: automation ran automation=Person at the porch ok=true steps=Webhook:Ok Record:Ok
+2026-10-17T21:34:02.583773Z  INFO camstead_hub::recorder: clip done clip=01a14bc9-2bc9-73ed-8147-a275b77e7782 frames=87 duration_ms=8700
+2026-10-17T21:34:02.663523Z  INFO camstead_hub::automations: automation held back: its cooldown automation=Person at the porch
+2026-10-17T21:34:02.663720Z  INFO camstead_hub::recorder: recording clip camera=01a14bc9-18f6-750f-9e7d-a7d1c9c0d546 clip=01a14bc9-3fa7-72bc-9c05-88bdf19fa081 preroll_frames=37 manual=false
+2026-10-17T21:34:07.683848Z  INFO camstead_hub::recorder: clip done clip=01a14bc9-3fa7-72bc-9c05-88bdf19fa081 frames=88 duration_ms=8800
+2026-10-17T21:34:12.584391Z  INFO camstead_hub::recorder: clip done clip=01a14bc9-2bcb-7453-97a2-81136165ae6b frames=187 duration_ms=18700
+2026-10-17T21:34:13.118117Z  INFO camstead_hub::automations: automation test automation=Person at the porch by=Owner (QA script)
+2026-10-17T21:34:13.120021Z  INFO camstead_hub::automations: automation webhook sent host="127.0.0.1" status=200
+2026-10-17T21:34:13.120580Z  INFO camstead_hub::recorder: recording clip camera=01a14bc9-192a-742e-a040-491742e229a2 clip=01a14bc9-6880-7650-a0f0-8653bd45f953 preroll_frames=32 manual=false
+2026-10-17T21:34:13.121450Z  INFO camstead_hub::automations: automation ran automation=Person at the porch ok=true steps=Webhook:Ok Record:Ok
+2026-10-17T21:34:13.226437Z  INFO camstead_hub::timelapse: time lapse started camera=Porch clip=01a14bc9-68e9-716b-982d-b330b46980d2 interval=2 minutes=3 fps=30 stream="sub" scheduled=false
+2026-10-17T21:34:28.185182Z  INFO camstead_hub::recorder: clip done clip=01a14bc9-6880-7650-a0f0-8653bd45f953 frames=183 duration_ms=18300
+2026-10-17T21:37:13.228625Z  INFO camstead_hub::timelapse: time lapse done camera=01a14bc9-18f6-750f-9e7d-a7d1c9c0d546 clip=01a14bc9-68e9-716b-982d-b330b46980d2 frames=90 duration_ms=3000 bytes=1692511

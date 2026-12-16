@@ -1,0 +1,24 @@
+{
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "cameraId": "0192a8f0-0000-7000-8000-0000000000c1",
+  "cameraName": "Garden",
+  "targets": [
+    {
+      "provider": "fcm",
+      "token": "fcm-token-for-tests",
+      "publicKey": "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8"
+    },
+    {
+      "provider": "fcm",
+      "token": "fcm-token-quiet-at-night",
+      "publicKey": "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8",
+      "mutedKinds": ["motion", "pet"],
+      "quietHours": {
+        "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+        "start": "22:00",
+        "end": "07:00",
+        "timeZone": "Europe/Paris"
+      }
+    }
+  ]
+}

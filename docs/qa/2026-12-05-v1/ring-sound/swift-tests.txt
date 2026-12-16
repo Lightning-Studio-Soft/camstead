@@ -1,0 +1,65 @@
+ok   a 3 s sound is kept whole
+ok   as 16-bit PCM CAF
+ok   in the Sounds folder
+ok   named camstead-ring-<id>.caf
+ok   after its id
+ok   the same file, the same id
+ok   a 40 s sound is trimmed
+ok   to 29 s
+ok   and iOS can ring with it (under 30 s)
+ok   another sound, another id
+ok   AAC becomes mono 16-bit PCM CAF
+ok   a 31 s AAC is trimmed
+ok   six channels become two
+ok   refuses notes.mp3
+ok   refuses empty.wav
+ok   refuses missing.wav
+ok   no half-made files left: ["camstead-ring-e302d79a.caf", "camstead-ring-408c4877.caf", "camstead-ring-4e02d07a.caf", "camstead-ring-92beca3b.caf"]
+ok   a path isn't our name
+all passed
+ok   decrypts the fixture (second hub)
+ok   an unpaired hub can't read it
+ok   older than 15 minutes is dropped
+ok   15 minutes ahead is dropped
+ok   a changed byte is refused
+ok   another phone's key can't read it
+ok   too short
+ok   too long
+ok   nanoseconds parse
+ok   offsets parse
+ok   reads the app's share
+ok   titles as a sentence with the camera
+ok   the title names the camera
+ok   an unknown kind is movement
+ok   an older share: the word
+ok   and the camera under it
+ok   short seed
+ok   another version
+ok   reads a picture's id and key
+ok   opens the sealed picture
+ok   opens a helper's answer
+ok   a changed byte is refused
+ok   the id is bound in
+ok   a bad id or key is no picture
+ok   the helper's address
+ok   only http(s) helpers
+ok   the share names each hub's helper
+ok   and whether pictures stay off the lock screen
+ok   an older share hides pictures
+ok   reads a ring
+ok   the ring's camera
+ok   a ring in quiet hours
+ok   an ordinary alert is no ring
+ok   a ring's title
+ok   only an object is a ring
+ok   a ring waits little for its picture
+ok   the share names the ring's sound
+ok   an older share rings with iOS's default
+ok   refuses the sound name '../camstead-ring-0a1b2c3d.caf'
+ok   refuses the sound name '/var/camstead-ring-0a1b2c3d.caf'
+ok   refuses the sound name 'camstead-ring-0A1B2C3D.caf'
+ok   refuses the sound name 'camstead-ring-0a1b2c3.caf'
+ok   refuses the sound name 'camstead-ring-0a1b2c3d.mp3'
+ok   refuses the sound name 'ring.caf'
+ok   refuses the sound name ''
+all passed

@@ -1,0 +1,132 @@
+{
+  "smartLinkingAddTrigger": "Add trigger",
+  "smartLinkingAnyOf": "Any of",
+  "smartLinkingAllOf": "All of",
+  "smartLinkingAnyHint": "Any one of them runs it",
+  "smartLinkingAllHint": "Each of them, close together",
+  "smartLinkingWithin": "Within",
+  "smartLinkingInOrder": "In order",
+  "smartLinkingInOrderHint": "Each after the one before",
+  "smartLinkingFirst": "First",
+  "smartLinkingThen": "Then",
+  "smartLinkingTriggerTitle": "Trigger",
+  "smartLinkingRemove": "Remove",
+  "smartLinkingSummaryAny": "Any of: {list}",
+  "@smartLinkingSummaryAny": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingSummaryAll": "All within {within}: {list}",
+  "@smartLinkingSummaryAll": {
+    "placeholders": {
+      "within": {
+        "type": "String"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingSummaryInOrder": "In order within {within}: {list}",
+  "@smartLinkingSummaryInOrder": {
+    "placeholders": {
+      "within": {
+        "type": "String"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingAddCondition": "Add condition",
+  "smartLinkingConditionTitle": "Another camera",
+  "smartLinkingConditionHint": "Only while it's in this state",
+  "smartLinkingState": "Is",
+  "smartLinkingSaw": "Saw",
+  "smartLinkingLately": "In the last",
+  "smartLinkingStatePrivacyOn": "Privacy on",
+  "smartLinkingStatePrivacyOff": "Privacy off",
+  "smartLinkingStateOnline": "Online",
+  "smartLinkingStateOffline": "Offline",
+  "smartLinkingStateSeen": "Saw",
+  "smartLinkingStateNotSeen": "Didn't see",
+  "smartLinkingStateOther": "Other state",
+  "smartLinkingCondPrivacyOn": "{camera}: privacy on",
+  "@smartLinkingCondPrivacyOn": {
+    "placeholders": {
+      "camera": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingCondPrivacyOff": "{camera}: privacy off",
+  "@smartLinkingCondPrivacyOff": {
+    "placeholders": {
+      "camera": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingCondOnline": "{camera} online",
+  "@smartLinkingCondOnline": {
+    "placeholders": {
+      "camera": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingCondOffline": "{camera} offline",
+  "@smartLinkingCondOffline": {
+    "placeholders": {
+      "camera": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingCondSeen": "{camera} saw {what} in the last {within}",
+  "@smartLinkingCondSeen": {
+    "placeholders": {
+      "camera": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      },
+      "within": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingCondNotSeen": "{camera} saw no {what} in the last {within}",
+  "@smartLinkingCondNotSeen": {
+    "placeholders": {
+      "camera": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      },
+      "within": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingCondOther": "{camera}: other state",
+  "@smartLinkingCondOther": {
+    "placeholders": {
+      "camera": {
+        "type": "String"
+      }
+    }
+  },
+  "smartLinkingNeedCondition": "Pick what the camera saw",
+  "smartLinkingTemplateWalksUp": "Someone walks up",
+  "smartLinkingTemplateWalksUpHint": "Front then back camera",
+  "smartLinkingTemplateCover": "Cover a camera",
+  "smartLinkingTemplateCoverHint": "Motion while a camera is offline",
+  "smartLinkingTemplatePrivate": "Inside is private",
+  "smartLinkingTemplatePrivateHint": "People outside while inside is private"
+}

@@ -1,0 +1,23 @@
+{
+  "clipExportAction": "Export",
+  "@clipExportAction": { "description": "Button: join a span of 24/7 video into one file" },
+  "clipExportTitle": "Export 24/7 video",
+  "clipExportFrom": "From",
+  "clipExportTo": "To",
+  "clipExportLength": "Length",
+  "clipExportCap": "Up to 1 hour, in one file",
+  "@clipExportCap": { "description": "Helper: an export spans at most an hour, joined into one file" },
+  "clipExportPreparing": "Joining the minutes…",
+  "clipExportDownloading": "Downloading…",
+  "clipExportReady": "Ready",
+  "clipExportWithSound": "With sound",
+  "clipExportSkipped": "{length} without video left out",
+  "@clipExportSkipped": {
+    "description": "The export skipped gaps in the span (no video then)",
+    "placeholders": { "length": { "type": "String" } }
+  },
+  "clipExportNoVideo": "No 24/7 video in that span",
+  "clipExportDiskFull": "The hub's disk is full",
+  "clipExportBusy": "Another export is on its way",
+  "clipExportTooLong": "Pick up to 1 hour"
+}

@@ -1,0 +1,8 @@
+{
+  "codecTitle": "Video format",
+  "codecH265Hint": "This camera sends H.265",
+  "codecSwitchTitle": "Switch to H.264?",
+  "codecSwitchHelper": "Every device plays H.264.",
+  "codecSwitch": "Switch",
+  "codecSwitched": "Now H.264"
+}

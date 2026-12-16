@@ -1,0 +1,36 @@
+{
+  "liveGridTitle": "Live grid",
+  "@liveGridTitle": { "description": "Cameras tab button and page: several cameras live at once, sound off (ADR 0047)" },
+  "liveGridCount": "{count, plural, =1{1 camera · Sound off} other{{count} cameras · Sound off}}",
+  "@liveGridCount": {
+    "description": "Under the grid's title",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "liveGridPick": "Pick cameras",
+  "@liveGridPick": { "description": "Button and tooltip: choose which cameras are in the grid, and their order" },
+  "liveGridPickTitle": "Grid cameras",
+  "liveGridPickHelper": "{count, plural, =1{Up to 1 camera} other{Up to {count} cameras}}",
+  "@liveGridPickHelper": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "liveGridInGrid": "In the grid",
+  "liveGridOthers": "Other cameras",
+  "liveGridMove": "Drag to move",
+  "@liveGridMove": { "description": "Semantics of a camera's handle in the picker" },
+  "liveGridEmpty": "No cameras yet",
+  "liveGridHint": "Tap a camera to open it",
+
+  "liveGridLive": "Live",
+  "@liveGridLive": { "description": "A tile's state, read out after the camera's name" },
+  "liveGridOffline": "Offline",
+  "liveGridNoVideo": "No video",
+  "liveGridLiveOff": "Live view off",
+  "liveGridNotShared": "Not shared",
+  "liveGridRelayLimit": "Relay limit",
+  "liveGridHeld": "Paused",
+
+  "liveGridRelayTitle": "Uses relay data",
+  "@liveGridRelayTitle": { "description": "Away over Camstead's metered relay: only the first tile plays until Play all" },
+  "liveGridRelayHelper": "Each camera adds to it",
+  "liveGridRelayAll": "Play all"
+}

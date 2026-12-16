@@ -1,0 +1,29 @@
+name: runners
+
+# A minute-long check that a self-hosted runner picks up jobs
+# (agent-notes/cloud-and-release.md "Self-hosted runners"). Run it after
+# starting the Windows runner, or when a runner looks stuck.
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Which runner"
+        type: choice
+        default: linux
+        options: [linux, macos, windows]
+
+permissions:
+  contents: read
+
+jobs:
+  hello:
+    name: hello (${{ inputs.runner }})
+    runs-on: ${{ inputs.runner == 'linux' && (vars.RUNNER_LINUX || 'ubuntu-latest') || inputs.runner == 'macos' && (vars.RUNNER_MACOS || 'macos-latest') || (vars.RUNNER_WINDOWS || 'windows-latest') }}
+    timeout-minutes: 10
+    steps:
+      - name: Where this ran
+        shell: bash
+        run: |
+          echo "runner: $RUNNER_NAME ($RUNNER_ENVIRONMENT, $RUNNER_OS/$RUNNER_ARCH)"
+          echo "workspace: $GITHUB_WORKSPACE"
+          df -h "$RUNNER_TEMP" | tail -1

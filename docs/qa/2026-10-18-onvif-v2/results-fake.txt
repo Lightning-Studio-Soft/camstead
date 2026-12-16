@@ -1,0 +1,24 @@
+a test pattern behind the fake ONVIF camera at 127.0.0.1:18095 (H.265 on Media 2, Digest, its clock an hour ahead)
+1. a fresh hub (no cloud), paired as its owner
+2. added: model Fakecam FC-1
+   capabilities "capabilities":{"ptz":{"pan":true,"tilt":true,"zoom":false,"presets":true,"guard":true},"siren":false,"light":false,"talk":false,"snapshot":false,"detections":["motion","person","vehicle","pet"],"codecSwitch":true}
+   streams "streams":[{"id":"main","codec":"h265","width":2560,"height":1440,"fps":20,"bitrateKbps":2048},{"id":"sub","codec":"h265","width":640,"height":360,"fps":20,"bitrateKbps":2048}]
+3. streaming from Media 2's addresses: streaming source=QA fake onvif/sub 
+4. GET codec: {"encoders":[{"codec":"h265","width":2560,"height":1440,"fps":20,"codecs":["h264","h265"],"stream":"main"},{"codec":"h265","width":640,"height":360,"fps":20,"codecs":["h264","h265"],"stream":"sub"}],"canSwitch":true}
+   PUT codec h264: {"encoders":[{"codec":"h264","width":2560,"height":1440,"fps":20,"codecs":[],"stream":"main"},{"codec":"h264","width":640,"height":360,"fps":20,"codecs":[],"stream":"sub"}],"canSwitch":false}
+   the camera read again after 8 s: streams "streams":[{"id":"main","codec":"h264","width":2560,"height":1440,"fps":20,"bitrateKbps":2048},{"id":"sub","codec":"h264","width":640,"height":360,"fps":20,"bitrateKbps":2048}]
+   hub: the camera's codec changed streams=[("main", "h264", 2560), ("sub", "h264", 640)]
+   GET codec now: HTTP 409 (409: nothing to switch)
+5. presets: {"presets":[{"id":1,"name":"Gate"},{"id":2783010294,"name":"Drive"}],"maxPresets":8,"maxNameLength":32}
+   saved: {"id":3870376738,"name":"QA porch"}
+   renamed: {"id":3870376738,"name":"QA gate"}
+   gone to: HTTP 204, deleted: HTTP 204
+6. home position: {"revision":"912f79cd9a05945d","enabled":false,"set":true,"returnAfter":{"value":0,"min":0,"max":0}}
+   set here: HTTP 200, return by itself: HTTP 400 (400 expected), go home: HTTP 204
+7. the camera's own vehicle (IsVehicle on TPSmartEvent): event started camera=QA fake onvif kind="vehicle"
+   and the line it crossed: motion
+8. after a restart, from what was saved: status online, streams "streams":[{"id":"main","codec":"h264","width":2560,"height":1440,"fps":20,"bitrateKbps":2048},{"id":"sub","codec":"h264","width":640,"height":360,"fps":20,"bitrateKbps":2048}]
+   streaming again
+9. removed: HTTP 204
+   ONVIF calls logged: 63 before the restart, 2 after
+PASS

@@ -1,0 +1,76 @@
+{
+  "accountTitle": "Account",
+  "accountSignIn": "Sign in",
+  "accountHeadline": "Your Camstead account",
+  "accountHelper": "Optional. You don't need one at home.",
+  "accountContinueApple": "Continue with Apple",
+  "accountContinueGoogle": "Continue with Google",
+  "accountBrowserWaitTitle": "Finish in your browser",
+  "@accountBrowserWaitTitle": { "description": "ADR 0111: a computer's Apple or Google sign-in waits on Camstead cloud's page in the browser" },
+  "accountBrowserWaitGoogle": "Sign in with Google there.",
+  "@accountBrowserWaitGoogle": { "description": "One line under accountBrowserWaitTitle while Google's sign-in waits" },
+  "accountBrowserWaitApple": "Sign in with Apple there.",
+  "@accountBrowserWaitApple": { "description": "One line under accountBrowserWaitTitle while Apple's sign-in waits" },
+  "accountBrowserFailed": "Couldn't open your browser.",
+  "@accountBrowserFailed": { "description": "A toast: the browser sign-in couldn't start (no browser opened, or no port to listen on)" },
+  "accountContinueEmail": "Continue with email",
+  "accountLegalNote": "Continuing means you accept our terms.",
+  "accountTerms": "Terms",
+  "accountPrivacy": "Privacy",
+  "accountEmailTitle": "Sign in with email",
+  "accountEmailLabel": "Email",
+  "accountEmailHint": "you@example.com",
+  "accountSendCode": "Send code",
+  "accountCodeTitle": "Check your email",
+  "accountCodeSent": "We sent a code to {email}.",
+  "@accountCodeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCodeLabel": "6-digit code",
+  "accountVerify": "Sign in",
+  "accountResend": "Resend code",
+  "accountChangeEmail": "Change email",
+  "accountInvalidEmail": "Check the email address.",
+  "accountInvalidCode": "That code didn't work.",
+  "accountSignInFailed": "Couldn't sign in. Try again.",
+  "accountSignedIn": "Signed in",
+  "accountSignedInWith": "Signed in with {provider}",
+  "@accountSignedInWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "accountProviderApple": "Apple",
+  "accountProviderGoogle": "Google",
+  "accountProviderEmail": "email",
+  "accountDevices": "Signed-in devices",
+  "accountDevicesFailed": "Couldn't load your devices.",
+  "accountDeviceUnknown": "Device",
+  "accountLastUsed": "Active {when}",
+  "@accountLastUsed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSignOut": "Sign out",
+  "accountSignedOut": "Signed out",
+  "accountDeviceSignedOut": "Device signed out",
+  "accountDelete": "Delete account",
+  "accountDeleteTitle": "Delete your account?",
+  "accountDeleteHelper": "This can't be undone. Hubs and cameras stay.",
+  "accountDeleteRenews": "Cancel your plan first. Deleting doesn't stop it.",
+  "@accountDeleteRenews": { "description": "The delete sheet's helper while a plan bought through Stripe renews (ADR 0110): deleting the account doesn't cancel it" },
+  "accountDeleteConfirm": "Delete",
+  "accountDeleted": "Account deleted",
+  "accountDeleteFootnote": "Your hubs, cameras and clips stay.",
+  "accountSessionEnded": "Signed out of your account",
+  "accountOffline": "Can't reach Camstead right now"
+}

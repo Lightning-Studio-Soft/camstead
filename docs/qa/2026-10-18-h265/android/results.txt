@@ -1,0 +1,39 @@
+this phone decodes h264, h265
+camera streams main h265 1280x720, sub h264 640x360
+Standard first frame in 1073 ms
+Standard sub: {"codec":"h264","decoder":"c2.goldfish.h264.decoder","framesDecoded":53,"framesReceived":57,"framesDropped":4,"freezes":0,"freezeSeconds":0.0,"packetsReceived":447,"packetsLost":-1,"nacks":0,"plis":1,"bytesReceived":292023,"jitterBufferSeconds":0.225845,"jitterBufferEmitted":57,"fps":10.0,"width":640,"height":360,"rttMs":0.0}
+HD main: {"codec":"h265","decoder":"c2.goldfish.hevc.decoder","framesDecoded":98,"framesReceived":105,"framesDropped":2,"freezes":0,"freezeSeconds":0.0,"packetsReceived":767,"packetsLost":0,"nacks":0,"plis":0,"bytesReceived":789914,"jitterBufferSeconds":12.669531,"jitterBufferEmitted":101,"fps":20.0,"width":1280,"height":720,"rttMs":1.0}
+open 1: first frame 648 ms, HD, h265 1280x720, 70 frames decoded, fps 19.0
+open 2: first frame 636 ms, HD, h265 1280x720, 72 frames decoded, fps 19.0
+open 3: first frame 572 ms, HD, h265 1280x720, 66 frames decoded, fps 20.0
+open 4: first frame 585 ms, HD, h265 1280x720, 64 frames decoded, fps 19.0
+open 5: first frame 566 ms, HD, h265 1280x720, 73 frames decoded, fps 20.0
+open 6: first frame 367 ms, HD, h265 1280x720, 67 frames decoded, fps 20.0
+open 7: first frame 621 ms, HD, h265 1280x720, 67 frames decoded, fps 20.0
+open 8: first frame 565 ms, HD, h265 1280x720, 65 frames decoded, fps 20.0
+open 9: first frame 633 ms, HD, h265 1280x720, 64 frames decoded, fps 20.0
+open 10: first frame 591 ms, HD, h265 1280x720, 61 frames decoded, fps 20.0
+open 11: first frame 603 ms, HD, h265 1280x720, 65 frames decoded, fps 20.0
+open 12: first frame 615 ms, HD, h265 1280x720, 67 frames decoded, fps 19.0
+open 13: first frame 602 ms, HD, h265 1280x720, 66 frames decoded, fps 20.0
+open 14: first frame 430 ms, HD, h265 1280x720, 64 frames decoded, fps 20.0
+open 15: first frame 387 ms, HD, h265 1280x720, 66 frames decoded, fps 20.0
+open 16: first frame 565 ms, HD, h265 1280x720, 68 frames decoded, fps 20.0
+open 17: first frame 345 ms, HD, h265 1280x720, 69 frames decoded, fps 21.0
+open 18: first frame 566 ms, HD, h265 1280x720, 67 frames decoded, fps 19.0
+open 19: first frame 366 ms, HD, h265 1280x720, 72 frames decoded, fps 19.0
+open 20: first frame 595 ms, HD, h265 1280x720, 68 frames decoded, fps 19.0
+open 21: first frame 613 ms, HD, h265 1280x720, 72 frames decoded, fps 20.0
+open 22: first frame 360 ms, HD, h265 1280x720, 63 frames decoded, fps 18.0
+open 23: first frame 562 ms, HD, h265 1280x720, 66 frames decoded, fps 19.0
+open 24: first frame 582 ms, HD, h265 1280x720, 67 frames decoded, fps 18.0
+open 25: first frame 579 ms, HD, h265 1280x720, 66 frames decoded, fps 19.0
+open 26: first frame 563 ms, HD, h265 1280x720, 62 frames decoded, fps 18.0
+open 27: first frame 342 ms, HD, h265 1280x720, 70 frames decoded, fps 19.0
+open 28: first frame 562 ms, HD, h265 1280x720, 64 frames decoded, fps 19.0
+open 29: first frame 584 ms, HD, h265 1280x720, 63 frames decoded, fps 20.0
+open 30: first frame 357 ms, HD, h265 1280x720, 63 frames decoded, fps 20.0
+opens 30: 30 played, missed none; decoders h265 c2.goldfish.hevc.decoder
+recording (HD): 10150 ms, 1595406 bytes
+clip player: initialized true, error null, size 1280x720, duration 10110 ms
+clip player position after 3 s: 3182 ms

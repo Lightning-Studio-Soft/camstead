@@ -1,0 +1,24 @@
+{
+  "id": "0192a8f0-0000-7000-8000-00000000dcf1",
+  "name": "Front Door",
+  "brand": "vivint",
+  "model": "Doorbell Camera Pro Gen 2, Home",
+  "firmware": "1.0.42",
+  "host": "vivint-c8cd3c642730",
+  "status": "online",
+  "capabilities": {
+    "ptz": null,
+    "siren": false,
+    "light": false,
+    "talk": false,
+    "audio": true,
+    "snapshot": true,
+    "detections": ["motion", "person", "visitor"]
+  },
+  "streams": [
+    { "id": "main", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 },
+    { "id": "sub", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 }
+  ],
+  "activity": { "motion": false, "person": false, "visitor": false },
+  "lastEventAt": null
+}

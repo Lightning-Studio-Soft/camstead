@@ -1,0 +1,10 @@
+{
+  "eventId": "0192f3a4-0000-7000-8000-00000000e001",
+  "cameraId": "0192f3a4-0000-7000-8000-00000000c001",
+  "cameraName": "Porch",
+  "kind": "person",
+  "at": "2026-12-04T14:42:10.000Z",
+  "also": ["0192f3a4-0000-7000-8000-00000000e002", "0192f3a4-0000-7000-8000-00000000e003"],
+  "skipped": { "motion": 12, "vehicle": 3 },
+  "frames": ["/9j/4AAEJEb/wAALCAFoAoABAREA/9k="]
+}

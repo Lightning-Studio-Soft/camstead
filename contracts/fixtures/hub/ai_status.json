@@ -1,0 +1,17 @@
+{
+  "tier": "desktop",
+  "tierReason": "a computer",
+  "machine": { "cores": 8, "memoryMib": 16384, "arch": "x86_64", "os": "linux" },
+  "tasks": [
+    { "task": "detection", "on": true, "allowed": true,
+      "model": { "id": "yolox-tiny", "title": "YOLOX-Tiny", "licence": "Apache-2.0", "size": 20219662 },
+      "state": "ready", "downloaded": 20219662 },
+    { "task": "search", "on": true, "allowed": true,
+      "model": { "id": "clip-vit-b32", "title": "CLIP ViT-B/32 (8-bit)", "licence": "MIT", "size": 155008455 },
+      "state": "downloading", "downloaded": 61203968 },
+    { "task": "captions", "on": false, "allowed": true,
+      "model": { "id": "vit-gpt2", "title": "ViT-GPT2 captions (8-bit)", "licence": "Apache-2.0", "size": 244529555 },
+      "state": "absent", "downloaded": 0 }
+  ],
+  "queue": { "waiting": 2, "dropped": 14, "analysed": 5120, "lastMs": 91 }
+}

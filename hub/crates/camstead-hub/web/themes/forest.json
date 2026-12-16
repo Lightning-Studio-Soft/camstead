@@ -1,0 +1,40 @@
+{
+  "id": "forest",
+  "version": 1,
+  "name": "Forest",
+  "brightness": "light",
+  "radiusScale": 1.0,
+  "fontPair": "manrope",
+  "shadowOpacity": 0.08,
+  "heroGradient": [
+    "#D6EBD5",
+    "#F2F6F1"
+  ],
+  "colors": {
+    "bg": "#F2F6F1",
+    "surface": "#E3ECE1",
+    "surfaceRaised": "#FFFFFF",
+    "primary": "#2F6B45",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#D2E8D5",
+    "onPrimaryContainer": "#0E2E1A",
+    "ink": "#16241A",
+    "inkMuted": "#4D5F53",
+    "line": "#D2DFD0",
+    "success": "#2E7D32",
+    "warning": "#8F5A00",
+    "danger": "#B3261E",
+    "onDanger": "#FFFFFF",
+    "live": "#D93A3F",
+    "motion": "#8F5A00",
+    "person": "#2459A8",
+    "pet": "#7B4397",
+    "vehicle": "#4E5A55",
+    "onBadge": "#FFFFFF",
+    "scrim": "#0B140E",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#2F6B45",
+    "hover": "#1416241A",
+    "focusRing": "#2F6B45"
+  }
+}

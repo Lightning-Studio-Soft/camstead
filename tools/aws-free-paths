@@ -1,0 +1,16 @@
+# What the hub and the self-hosted helper are built from (ADR 0026). These
+# crates may depend only on each other and on outside crates, never on the
+# cloud's AWS side (cloud/crates/aws, the Lambdas, wiring) or the AWS SDK:
+# self-hosters build camstead-hub and camstead-helper without AWS. Plans
+# and homes are listed too: the relay reads plans, and homes keeps its
+# DynamoDB store in cloud/crates/aws like the others.
+# One path prefix per line. Checked by tools/check_aws_free.sh (in
+# `cd cloud && make check`).
+hub/
+cloud/crates/domain/
+cloud/crates/platform/
+cloud/crates/rendezvous/
+cloud/crates/relay/
+cloud/crates/plans/
+cloud/crates/homes/
+cloud/selfhost/

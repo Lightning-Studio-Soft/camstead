@@ -1,0 +1,42 @@
+[package]
+name = "camstead-tutk"
+description = "ThroughTek Kalay (TUTK) on the home network (ADR 0082): IOTC discovery and sessions to a camera's LAN address only, the AV layer, TransCode and XXTEA, DTLS 1.2 with TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256 (0xCCAC) and TLS_PSK_WITH_AES_128_CBC_SHA256, frames in. No ThroughTek server is ever reached."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Fake TUTK devices (src/fake): an IOTC + DTLS camera with the AV layer and
+# a test pattern, and an older TransCode-only one (sessions 16 and 25), for
+# the drivers' tests, their fakes and the QA script.
+fake = ["camstead-cloudkeys/testing"]
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+# Units and their sound formats (what the media engine takes, ADR 0059/0060).
+camstead-cloudkeys.workspace = true
+async-trait.workspace = true
+# X25519, P-256 and P-384 key agreement, ChaCha20-Poly1305, SHA-256 (the
+# aws-lc-rs every hub build already has).
+aws-lc-rs = "1.18.1"
+bytes.workspace = true
+# TLS_PSK_WITH_AES_128_CBC_SHA256 (the camera's talk channel): AES-128-CBC,
+# pure Rust like Tapo's (its HMAC-SHA-256, the PRF and CC51's HMAC-SHA1 are
+# aws-lc-rs's).
+aes.workspace = true
+cbc.workspace = true
+base64.workspace = true
+rand.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+camstead-tutk = { path = ".", features = ["fake"] }
+camstead-cloudkeys = { workspace = true, features = ["testing"] }
+# The vectors (tests/vectors) are hex.
+hex.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

@@ -1,0 +1,14 @@
+{
+  "plan": "plus",
+  "state": "expired",
+  "store": "google",
+  "renews": false,
+  "expiresAt": "2026-10-01T09:30:00.000Z",
+  "productId": "plus.monthly",
+  "graceUntil": null,
+  "stripeCustomer": false,
+  "trialEligible": false,
+  "relay": { "monthlyBytes": 1000000000, "extraBytes": 0, "topupBytes": 3000000000 },
+  "features": { "hubBackup": false, "settingsSync": false, "alertHistoryDays": 1, "higherAlertLimits": false },
+  "recording": { "cameras": [] }
+}

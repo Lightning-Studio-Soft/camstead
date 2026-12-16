@@ -1,0 +1,22 @@
+{
+  "cameras": [
+    {
+      "hubId": "0192a8f0-0000-7000-8000-00000000a001",
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c002",
+      "name": "Garage",
+      "state": "pending",
+      "streams": [],
+      "usage": { "mainBps": 3000000, "subBps": 512000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 500, "estimated": ["mainBps", "subBps", "eventsPerDay", "eventSecondsPerDay", "awayPermille"] },
+      "priceCents": 0,
+      "pending": {
+        "streams": [{ "stream": "sub", "record": "events", "retentionDays": 7, "schedule": null }],
+        "usage": { "mainBps": 3000000, "subBps": 512000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 500, "estimated": ["mainBps", "subBps", "eventsPerDay", "eventSecondsPerDay", "awayPermille"] },
+        "priceCents": 129
+      },
+      "endedAt": null,
+      "deleteAt": null
+    }
+  ],
+  "totalCents": 129,
+  "product": "recording.tier.129"
+}

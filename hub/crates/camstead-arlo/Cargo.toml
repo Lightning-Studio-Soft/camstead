@@ -1,0 +1,60 @@
+[package]
+name = "camstead-arlo"
+description = "Arlo cameras and doorbells for the Camstead hub (ADR 0065): Arlo's cloud sign-in with its code, the account's cameras (a base station's as channels), snapshots, motion and doorbell presses from Arlo's event stream, and live video through Arlo's cloud (RTSPS from its media servers), restreamed by the hub"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Arlo cloud (src/fake): the sign-in with its code and the trusted
+# browser, the device list, the MQTT event broker over WebSocket, the stream
+# commands and an RTSPS media server with a test pattern and a tone, behind
+# its own certificate authority. Tests, the example and the QA script use it.
+fake = ["dep:axum", "dep:rcgen", "camstead-cloudkeys/testing"]
+# QA builds only (camstead-hub's `qa`): Arlo's endpoints from
+# CAMSTEAD_QA_ARLO_CLOUD and the fake's authority from CAMSTEAD_QA_ARLO_CA,
+# so the fake stands in for Arlo's cloud. Never in a release build: the
+# account's password goes only to Arlo's own address.
+qa = []
+
+[dependencies]
+camstead-core.workspace = true
+# The opt-in's shared session, frames in, TLS to the media servers (ADR 0059, 0060).
+camstead-cloudkeys.workspace = true
+# RTSP over TLS on a loopback bridge, read with retina (ADR 0055).
+camstead-rtsps.workspace = true
+retina.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+# Arlo's MQTT event broker over WebSocket (wss://…/mqtt).
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+axum = { workspace = true, optional = true }
+rcgen = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-arlo = { path = ".", features = ["fake"] }
+# The media engine's own sources open the frame source in the tests, as in the hub.
+camstead-media.workspace = true
+
+[[example]]
+name = "fake_arlo"
+required-features = ["fake"]

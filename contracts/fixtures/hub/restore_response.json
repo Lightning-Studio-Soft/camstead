@@ -1,0 +1,19 @@
+{
+  "deviceId": "0192a8f0-0000-7000-8000-0000000000d2",
+  "token": "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v",
+  "role": "owner",
+  "hub": {
+    "id": "0192a8f0-0000-7000-8000-000000000001",
+    "name": "Home",
+    "version": "0.1.0",
+    "time": "2026-10-12T16:00:00.000Z",
+    "cameraCount": 3,
+    "mode": "home",
+    "publicKey": "Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmE",
+    "lanAddresses": [
+      "192.168.1.80:8443"
+    ],
+    "vpnAddresses": []
+  },
+  "certFingerprint": "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE"
+}

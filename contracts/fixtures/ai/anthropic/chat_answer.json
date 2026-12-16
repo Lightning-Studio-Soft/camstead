@@ -1,0 +1,12 @@
+{
+  "id": "msg_01ChatAnswerFixture",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [
+    { "type": "text", "text": "Yes: a person left a box at the front door at 3:42 pm." }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": { "input_tokens": 260, "output_tokens": 22, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 1180 }
+}

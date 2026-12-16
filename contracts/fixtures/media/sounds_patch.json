@@ -1,0 +1,1 @@
+{"revision":"3be8b1b48b7b0b50","volumes":{"speaker":55,"talk":75},"doorbellButton":false,"tunes":[{"event":"visitor","tune":"goodday"}],"chimes":[{"id":3,"volume":2,"led":false,"tunes":[{"kind":"motion","tune":"loop"},{"kind":"visitor","tune":null}]}]}

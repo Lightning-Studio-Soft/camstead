@@ -1,0 +1,6 @@
+camera 01a13854-c854-72f9-af35-a1a171dd7e7f: main 1280x720 20 fps keyframe 2 s, sub 896x512 10 fps keyframe 1 s; Stop after 10 s
+case | stream | wall ms | capturing after ms | startedAt-press ms | durationMs | sizeBytes | frames mp4-seconds
+sub | sub | 10072 | n/a | 651 | 9400 | 593966 | 94 9.400000 
+main | main | 10084 | n/a | 15 | 9550 | 2404252 | 191 9.550000 
+main2 | main | 10083 | n/a | 13 | 9700 | 2437441 | 194 9.700000 
+stall | sub | 10085 | n/a | 14 | 6100 | 397449 | 61 6.100000 

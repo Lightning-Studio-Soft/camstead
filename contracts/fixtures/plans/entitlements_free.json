@@ -1,0 +1,14 @@
+{
+  "plan": "free",
+  "state": "active",
+  "store": null,
+  "renews": false,
+  "expiresAt": null,
+  "productId": null,
+  "graceUntil": null,
+  "stripeCustomer": false,
+  "trialEligible": true,
+  "relay": { "monthlyBytes": 1000000000, "extraBytes": 0, "topupBytes": 0 },
+  "features": { "hubBackup": false, "settingsSync": false, "alertHistoryDays": 1, "higherAlertLimits": false },
+  "recording": { "cameras": [] }
+}

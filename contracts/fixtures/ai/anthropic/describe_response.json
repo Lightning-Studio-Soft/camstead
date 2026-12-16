@@ -1,0 +1,13 @@
+{
+  "id": "msg_01DescribeFixture",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [
+    { "type": "thinking", "thinking": "", "signature": "fixture-signature" },
+    { "type": "text", "text": "{\"description\":\"A person in a dark jacket walks up to the front door carrying a box.\",\"tags\":[\"person\",\"package\"]}" }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": { "input_tokens": 412, "output_tokens": 38, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 742 }
+}

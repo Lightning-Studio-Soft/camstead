@@ -1,0 +1,11 @@
+{
+  "sdCardSchedule": "Card schedule",
+  "@sdCardSchedule": { "description": "Title: when the camera records to its own SD card, hour by hour" },
+  "sdCardScheduleHint": "When the card records, hour by hour",
+  "sdCardRecordsWhen": "Records on the card",
+  "sdCardScheduleNote": "Events include the seconds before and after",
+  "sdCardBothStreams": "Each recording is kept in Standard and HD",
+  "sdCardUnsupported": "This card has no schedule",
+  "sdCardSaved": "Card schedule saved",
+  "sdCardHdSlower": "HD files are larger and open slower"
+}

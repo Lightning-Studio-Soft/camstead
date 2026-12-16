@@ -1,0 +1,11 @@
+{
+  "cameraRulesTitle": "Camera's own rules",
+  "cameraRulesHint": "Made in its maker's app",
+  "cameraRulesNotice": "Switch them here. Edit them in the camera's app",
+  "cameraRulesReadOnly": "Only the owner switches them",
+  "cameraRulesEmpty": "No rules on this camera",
+  "cameraRulesEmptyHelper": "Make them in its maker's app",
+  "cameraRulesOn": "Rule on",
+  "cameraRulesOff": "Rule off",
+  "cameraRulesSaving": "Saving…"
+}

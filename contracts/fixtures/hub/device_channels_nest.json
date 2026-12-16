@@ -1,0 +1,41 @@
+{
+  "kind": "account",
+  "name": "Google Nest",
+  "model": null,
+  "channels": [
+    {
+      "channel": 0,
+      "name": "Garage Cam",
+      "online": true,
+      "model": "Nest Cam",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": false,
+        "detections": ["motion", "person"],
+        "cloudVideo": "nest"
+      }
+    },
+    {
+      "channel": 1,
+      "name": "Front Door",
+      "online": true,
+      "model": "Nest Doorbell",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": false,
+        "detections": ["motion", "person", "visitor"],
+        "cloudVideo": "nest"
+      }
+    }
+  ]
+}

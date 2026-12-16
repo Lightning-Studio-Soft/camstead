@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "cameras": [
+    { "cameraId": "0192a8f0-0000-7000-8000-0000000000c1", "state": "armed" },
+    { "cameraId": "0192a8f0-0000-7000-8000-0000000000c2", "state": "home" },
+    { "cameraId": "0192a8f0-0000-7000-8000-0000000000c3", "state": "noPhone" },
+    { "cameraId": "0192a8f0-0000-7000-8000-0000000000c4", "state": "unsupported" },
+    { "cameraId": "0192a8f0-0000-7000-8000-0000000000c5", "state": "failed" }
+  ]
+}

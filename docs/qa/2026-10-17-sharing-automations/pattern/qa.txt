@@ -1,0 +1,27 @@
+cameras: Porch 01a14c73-ea01-7358-9bc0-09979e352cd5, Driveway 01a14c73-ea33-7444-ab43-b5ca3045d930 (640x360 10 fps test patterns)
+
+## 1. A person on Porch, then on Driveway, within 30 s
+Porch alone: last run never, webhooks 0
+Driveway 8 s later: ran 59 ms after it (polled every 250 ms): webhook ok; cause person on Driveway; webhooks 1
+Porch again (waiting 35 s)…
+Driveway 35 s after Porch (outside the window): last run unchanged, webhooks 1
+Driveway, then Porch 6 s later (the wrong order): last run unchanged, webhooks 1
+
+## 2. A person on Porch, if Driveway saw a person in the last 20 s
+Porch, Driveway's last person over 20 s ago: last run never, webhooks 0
+Driveway, then Porch 5 s later: ran: webhook ok, webhooks 1
+
+## 3. Any of: a person on Porch or on Driveway (cooldown 10 s)
+Driveway: ran (Driveway)
+Porch 4 s later, within the cooldown: webhooks 1 (expected 1)
+Porch past the cooldown: webhooks 2 (expected 2), last cause Porch
+
+## 4. A guest for 24 h, live view only
+paired as guest; its own view: {"role":"guest","guest":{"until":"2026-10-19T00:42:00.000Z"},"permissions":{"live":true,"history":false}}
+live only: cameras 200, snapshot 409, events 403 history_off, clips 403 history_off, Driveway 404 (out of scope)
+the owner's list: {"name":"Visitor (QA)","role":"guest","permissions":{"live":true,"history":false},"guest":{"until":"2026-10-19T00:42:00.000Z"},"lastSeenAt":true}
+history only: snapshot 403 live_off, events 200
+both off: invalid_request
+removed: cameras 401 (expected 401)
+
+hub log lines with errors: 0

@@ -1,0 +1,25 @@
+[package]
+name = "camstead-e2e"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# Talks to a running server over HTTP and WebSockets only; the crypto and
+# message formats are reimplemented here from the contracts on purpose.
+[dependencies]
+reqwest.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "net"] }
+ulid.workspace = true
+uuid.workspace = true
+http.workspace = true
+futures.workspace = true
+sha2.workspace = true
+hex.workspace = true
+base64.workspace = true
+chrono.workspace = true
+aws-lc-rs.workspace = true
+tokio-tungstenite.workspace = true
+percent-encoding.workspace = true

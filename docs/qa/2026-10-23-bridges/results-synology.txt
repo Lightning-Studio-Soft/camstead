@@ -1,0 +1,34 @@
+Synology QA, 2026-10-23T05:01:05Z, 37952aaf docs: Home Assistant as a camera source, its QA (ADR 0074, 0075) (and the working tree)
+a wrong password, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong password, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong password reached the NAS once, not twice (refused: 1)
+Surveillance Station's cameras: {"kind":"nvr","name":"Surveillance Station","model":"Synology","channels":[{"channel":0,"name":"Driveway","online":true,"model":"Hikvision DS-2CD2143G2-I"},{"channel":1,"name":"Garden","online":true,"model":"Reolink RLC-810A"},{"channel":2,"name":"Old shed","online":false,"model":"Foscam FI9805W"}]}
+PASS  the preset answers choose_channel with its three cameras
+added: {"name":"Driveway","brand":"synology","model":"Hikvision DS-2CD2143G2-I","host":"127.0.0.1:19740","streams":[{"id":"main","codec":"h264","width":896,"height":512},{"id":"sub","codec":"h264","width":896,"height":512}],"audio":true}
+added: {"name":"Garden","brand":"synology","model":"Reolink RLC-810A","host":"127.0.0.1:19740","streams":[{"id":"main","codec":"h265","width":640,"height":360},{"id":"sub","codec":"h265","width":640,"height":360}],"audio":true}
+the disabled camera: {"code":"unsupported","message":"Old shed is disabled in Surveillance Station"}
+PASS  both added with the synology driver
+PASS  the disabled camera is refused
+PASS  the Garden's stream is H.265
+PASS  the Driveway came online
+PASS  the Garden came online
+the Driveway (H.264, AAC), the last second of a 20 s soak: {"second":20,"frames":189,"size":"896x512","state":"connected","audio":{"packets":982,"samples":936960,"concealed":720}}
+PASS  the Driveway (H.264, AAC): live frames in headless Chrome for 20 s
+PASS  the Driveway (H.264, AAC): sound in headless Chrome
+the Garden (H.265, G.711 A-law), live_probe for 20 s: asked sub offering h265: served sub in h265 (answer in 8.2888ms) received H265: 207 frames, 20 keyframes, 1 after a gap, 199 written from the first keyframe, 11.5 fps, 1846139 bytes, first frame after 2044 ms; sound: 998 Opus frames, 79475 bytes 
+the Garden (H.265, G.711 A-law), ffprobe of what came: hevc,0,0
+PASS  the Garden (H.265, G.711 A-law): live frames at the hub's headless viewer for 20 s (207)
+PASS  the Garden (H.265, G.711 A-law): the frames are h265 (hevc,0,0)
+PASS  the Garden (H.265, G.711 A-law): sound at the hub's headless viewer (998 Opus frames)
+the fake: {"logins":2,"livePaths":6,"rtspOk":10,"rtspRefused":0,"snapshots":3,"recordingLists":22}
+PASS  a live view path for each connect, every RTSP login a key it handed out
+PASS  the streams were read at the address typed, not the NAS's other one
+PASS  a motion recording on the Driveway became a hub event
+PASS  the Driveway's motion didn't reach the Garden
+PASS  a snapshot through GetSnapshot (HTTP 200)
+PASS  after the NAS ended its sessions, a motion on the Garden still became an event
+PASS  logged in again (3 logins), no new wrong try
+PASS  Synology: nothing secret in the hub's log
+PASS  Synology: nothing secret in the cameras' stored details
+
+Synology QA: 0 failed

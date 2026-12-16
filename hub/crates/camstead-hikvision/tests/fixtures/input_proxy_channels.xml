@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<InputProxyChannelList version="2.0" xmlns="http://www.hikvision.com/ver20/XMLSchema">
+<InputProxyChannel>
+<id>1</id>
+<name>Driveway</name>
+<sourceInputPortDescriptor>
+<proxyProtocol>HIKVISION</proxyProtocol>
+<addressingFormatType>ipaddress</addressingFormatType>
+<ipAddress>192.168.254.2</ipAddress>
+<managePortNo>8000</managePortNo>
+<srcInputPort>1</srcInputPort>
+<userName>admin</userName>
+<streamType>auto</streamType>
+<deviceID></deviceID>
+<model>DS-2CD2387G2-LU</model>
+<serialNumber>DS-2CD2387G2-LU20260101AAWRQA0000003</serialNumber>
+<firmwareVersion>V5.7.15 build 230512</firmwareVersion>
+</sourceInputPortDescriptor>
+<enableAnr>false</enableAnr>
+<enableTiming>true</enableTiming>
+</InputProxyChannel>
+<InputProxyChannel>
+<id>2</id>
+<name>Garden</name>
+<sourceInputPortDescriptor>
+<proxyProtocol>HIKVISION</proxyProtocol>
+<addressingFormatType>ipaddress</addressingFormatType>
+<ipAddress>192.168.254.3</ipAddress>
+<managePortNo>8000</managePortNo>
+<srcInputPort>1</srcInputPort>
+<userName>admin</userName>
+<streamType>auto</streamType>
+<model>DS-2CD2143G2-IS</model>
+</sourceInputPortDescriptor>
+<enableAnr>false</enableAnr>
+</InputProxyChannel>
+</InputProxyChannelList>

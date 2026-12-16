@@ -1,0 +1,11 @@
+{
+  "settings": {
+    "appearance": {
+      "themeId": "sunrise",
+      "brightness": "dark",
+      "textScale": 1.15,
+      "reduceMotion": true
+    }
+  },
+  "revision": 3
+}

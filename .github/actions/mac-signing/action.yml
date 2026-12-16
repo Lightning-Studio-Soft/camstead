@@ -1,0 +1,72 @@
+name: macOS Developer ID signing
+description: >
+  Imports a Developer ID Application certificate into a keychain of the
+  run's own and stores a notarytool profile from an App Store Connect API
+  key, for hub/release/mac_build.sh and app/release/mac_build.sh
+  (SIGN_KEYCHAIN, SIGN_IDENTITY, NOTARY_KEYCHAIN, NOTARY_PROFILE). Without
+  the certificate it does nothing and the builds are signed ad hoc.
+  The calling job removes $RUNNER_TEMP/camstead-ci.keychain-db when done.
+inputs:
+  p12:
+    description: The certificate and its key, base64 (.p12)
+    required: false
+  p12-password:
+    required: false
+  identity:
+    description: '"Developer ID Application: … (TEAM)"'
+    required: false
+  asc-key:
+    description: App Store Connect API key (.p8 text), for notarization
+    required: false
+  asc-key-id:
+    required: false
+  asc-issuer:
+    required: false
+outputs:
+  signed:
+    description: "'true' when a Developer ID identity is ready"
+    value: ${{ steps.setup.outputs.signed }}
+runs:
+  using: composite
+  steps:
+    - id: setup
+      shell: bash
+      env:
+        P12: ${{ inputs.p12 }}
+        P12_PASSWORD: ${{ inputs.p12-password }}
+        IDENTITY: ${{ inputs.identity }}
+        ASC_KEY: ${{ inputs.asc-key }}
+        ASC_KEY_ID: ${{ inputs.asc-key-id }}
+        ASC_ISSUER: ${{ inputs.asc-issuer }}
+      run: |
+        set -euo pipefail
+        if [ -z "$P12" ] || [ -z "$IDENTITY" ]; then
+          echo "No Developer ID certificate: ad hoc signing."
+          echo "signed=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        umask 077
+        kc="$RUNNER_TEMP/camstead-ci.keychain-db"
+        kc_pw=$(openssl rand -hex 24)
+        printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+        security create-keychain -p "$kc_pw" "$kc"
+        security set-keychain-settings -lut 21600 "$kc"
+        security unlock-keychain -p "$kc_pw" "$kc"
+        security import "$RUNNER_TEMP/cert.p12" -k "$kc" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+        security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kc_pw" "$kc" > /dev/null
+        rm -f "$RUNNER_TEMP/cert.p12"
+        {
+          echo "SIGN_KEYCHAIN=$kc"
+          echo "NOTARY_KEYCHAIN=$kc"
+          echo "SIGN_IDENTITY=$IDENTITY"
+        } >> "$GITHUB_ENV"
+        if [ -n "$ASC_KEY" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER" ]; then
+          printf '%s\n' "$ASC_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          xcrun notarytool store-credentials camstead-ci --key "$RUNNER_TEMP/AuthKey.p8" \
+            --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER" --keychain "$kc"
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+          echo "NOTARY_PROFILE=camstead-ci" >> "$GITHUB_ENV"
+        else
+          echo "::warning::No App Store Connect key: signed but not notarized."
+        fi
+        echo "signed=true" >> "$GITHUB_OUTPUT"

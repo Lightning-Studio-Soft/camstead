@@ -1,0 +1,17 @@
+[
+  "homeassistant/binary_sensor/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_motion/config",
+  "homeassistant/binary_sensor/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_person/config",
+  "homeassistant/binary_sensor/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_visitor/config",
+  "homeassistant/image/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_snapshot/config",
+  "homeassistant/switch/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_privacy/config",
+  "homeassistant/light/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_light/config",
+  "homeassistant/switch/camstead_0192a8f0-0000-7000-8000-000000000001/0192a8f0-0000-7000-8000-0000000000c2_siren/config",
+  "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/motion",
+  "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/person",
+  "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/visitor",
+  "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/privacy",
+  "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/light",
+  "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/siren",
+  "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/snapshot",
+  "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/availability"
+]

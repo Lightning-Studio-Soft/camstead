@@ -1,0 +1,42 @@
+# Rust
+target/
+**/.data/
+# Python (sample drivers' tests)
+__pycache__/
+# Flutter / Dart
+app/.dart_tool/
+app/build/
+app/android/build/
+app/.fvm/
+app/env/*.json
+!app/env/*.example.json
+# secrets / local (index: docs/SECRETS.md)
+/private/
+*.p8
+.env
+*.env
+!*.example.env
+forward.sh
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+hub/data/
+# The hub's downloads and their build caches (hub/release/README.md): built
+# here, uploaded by the owner, never committed.
+hub/release/out/
+hub/release/work/
+# The desktop app's downloads (app/release/README.md), the same way.
+app/release/out/
+app/release/work/
+**/*.mp4
+docs/qa/**/private/
+.privacy-denylist
+**/google-services.json
+**/GoogleService-Info.plist
+cloud/private/
+cloud/.cargo/
+
+# Local agent settings and git worktrees: never committed here;
+# `tools/privacy_check.sh --all` would scan them as untracked files.
+.claude/

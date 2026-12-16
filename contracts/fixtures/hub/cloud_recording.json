@@ -1,0 +1,44 @@
+{
+  "available": true,
+  "checkedAt": "2026-10-12T18:00:00.000Z",
+  "lastError": null,
+  "timeZone": "America/New_York",
+  "cameras": [
+    {
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+      "state": "active",
+      "streams": [
+        { "stream": "sub", "record": "continuous", "retentionDays": 7, "schedule": null },
+        { "stream": "main", "record": "events", "retentionDays": 30, "schedule": null }
+      ],
+      "recording": ["sub"],
+      "singleStream": false,
+      "endedAt": null,
+      "deleteAt": null,
+      "usage": { "mainBps": 2850000, "subBps": 486000, "eventsPerDay": 37, "eventSecondsPerDay": 702, "awayPermille": 412, "estimated": [] },
+      "upload": { "pending": 1, "uploaded": 412, "uploadedBytes": 1502331904, "lastUploadAt": "2026-10-12T17:59:02.000Z", "lastError": null }
+    },
+    {
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c003",
+      "state": "ended",
+      "streams": [{ "stream": "main", "record": "events", "retentionDays": 30, "schedule": null }],
+      "recording": [],
+      "singleStream": true,
+      "endedAt": "2026-10-01T12:00:00.000Z",
+      "deleteAt": "2026-10-31T12:00:00.000Z",
+      "usage": { "mainBps": 3000000, "subBps": 512000, "eventsPerDay": 12, "eventSecondsPerDay": 240, "awayPermille": 412, "estimated": ["subBps"] },
+      "upload": { "pending": 0, "uploaded": 80, "uploadedBytes": 301000000, "lastUploadAt": "2026-10-01T11:58:40.000Z", "lastError": null }
+    },
+    {
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c004",
+      "state": "off",
+      "streams": [],
+      "recording": [],
+      "singleStream": false,
+      "endedAt": null,
+      "deleteAt": null,
+      "usage": { "mainBps": 3000000, "subBps": 512000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 412, "estimated": ["mainBps", "subBps", "eventsPerDay", "eventSecondsPerDay"] },
+      "upload": { "pending": 0, "uploaded": 0, "uploadedBytes": 0, "lastUploadAt": null, "lastError": null }
+    }
+  ]
+}

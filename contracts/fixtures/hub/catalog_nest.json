@@ -1,0 +1,1 @@
+{"brands":[{"name":"Google Nest","aliases":["Nest Cam","Nest Doorbell"],"presets":[{"id":"nest","line":"Cameras and doorbells","kind":"camera","models":"Nest Cam, Nest Doorbell, Nest Cam IQ, Nest Hub Max","driver":"nest","oauth":true,"setup":["Make your Device Access project first"],"verified":"source"}]}]}

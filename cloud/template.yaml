@@ -1,0 +1,1091 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Camstead cloud (camstead-cloud-{env}): HTTP and WebSocket APIs, Rust arm64
+  Lambdas, DynamoDB. `make deploy ENV=<env>`; see cloud/AGENTS.md.
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues: [dev, prod]
+  ApiDomainName:
+    Type: String
+    Default: ""
+    Description: e.g. api-dev.camstead.example (empty = execute-api URL only)
+  ApiCertificateArn:
+    Type: String
+    Default: ""
+  RendezvousDomainName:
+    Type: String
+    Default: ""
+    Description: e.g. rendezvous-dev.camstead.example (empty = execute-api URL only)
+  RendezvousCertificateArn:
+    Type: String
+    Default: ""
+  HostedZoneId:
+    Type: String
+    Default: ""
+    Description: Route 53 zone for the custom domains (empty = no DNS records)
+  JwtIssuer:
+    Type: String
+    Default: https://api.camstead.example
+    Description: Issuer (iss) of access tokens; set when the domain is chosen
+  JwtAudience:
+    Type: String
+    Default: camstead-api
+  MailFrom:
+    Type: String
+    Default: "Camstead <no-reply@camstead.example>"
+  SesIdentityDomain:
+    Type: String
+    Default: camstead.example
+    Description: The verified SES domain identity MailFrom belongs to
+  AppleAudiences:
+    Type: String
+    Default: com.mycamstead.app
+    Description: Comma-separated Sign in with Apple audiences (bundle ids / service ids)
+  GoogleAudiences:
+    Type: String
+    Default: "442796955622-3k7alucn4gjse034j28onr3td36ovofu.apps.googleusercontent.com,442796955622-vbpam6t2jrtli09n8dqvk87h8rmcem7a.apps.googleusercontent.com,442796955622-sjd40ta2jdqnbcqb7qpd0bfmf1csgkno.apps.googleusercontent.com,442796955622-efrk4ll1rg2m7j154qgfc2jlbgga0hde.apps.googleusercontent.com"
+    Description: Comma-separated Google OAuth client ids (web, iOS, Android debug, Android Play signing); the app asks for the web one as its server client id
+  BrowserGoogleClientId:
+    Type: String
+    Default: ""
+    Description: >
+      Google's web OAuth client for a computer's browser sign-in (ADR 0111):
+      the page's Google Identity Services button. Its Authorized JavaScript
+      origins must hold the API's origin. Empty = Google off in the browser.
+  BrowserAppleServicesId:
+    Type: String
+    Default: ""
+    Description: >
+      Sign in with Apple's Services ID for a computer's browser sign-in (ADR
+      0111), its return URL <API origin>/v1/auth/browser/apple. Empty = Apple
+      off in the browser.
+  E2eEmailDomain:
+    Type: String
+    Default: e2e.camstead.test
+    Description: Addresses here sign in with the SSM e2e code (never in prod)
+  StunUrls:
+    Type: String
+    Default: "stun:stun.cloudflare.com:3478,stun:stun.l.google.com:19302"
+  AppleAppId:
+    Type: String
+    Default: "6821680528"
+    Description: >
+      The app's numeric App Store id (public): production StoreKit data is
+      checked against it. Empty = sandbox purchases only.
+  StripeManagedPayments:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: >
+      Stripe Checkout through Managed Payments, Stripe as the seller and
+      tax filer (ADR 0110). false = Lightning Studio LLC sells.
+  StripeAutomaticTax:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: >
+      Without Managed Payments only: Stripe Tax on each session (it needs
+      the account's head office address).
+  InboundRuleSet:
+    Type: String
+    Default: ""
+    Description: >
+      The active SES receipt rule set (one per region): prod adds support@'s
+      rule to it. Empty = no rule. Stacks keep theirs.
+  AnthropicKeyParameter:
+    Type: String
+    Default: ""
+    AllowedPattern: "^(/[A-Za-z0-9_.\\-/]+)?$"
+    Description: >
+      The SSM parameter (full name) with Cloud AI's Claude key (ADR 0116),
+      the only one its two Lambdas read. Empty = /camstead/<env>/anthropic/api_key.
+  AiTesters:
+    Type: String
+    Default: ""
+    AllowedPattern: "^([0-9a-f-]{36}(,[0-9a-f-]{36})*)?$"
+    Description: >
+      Account ids of ours, comma separated: their test purchases give Cloud
+      AI's full descriptions a day in prod (contracts/plans.md "Sandbox
+      purchases"). Empty = none. Stacks keep theirs.
+  FunctionBoundaryArn:
+    Type: String
+    Default: ""
+    AllowedPattern: "^(arn:[^ ]+:policy/[^ ]+)?$"
+    Description: >
+      Every function role's permissions boundary (infra/github's
+      camstead-function-boundary-<env>). Empty = none. Stacks keep theirs.
+
+Conditions:
+  IsProd: !Equals [!Ref Environment, prod]
+  IsNonProd: !Not [!Equals [!Ref Environment, prod]]
+  HasZone: !Not [!Equals [!Ref HostedZoneId, ""]]
+  HasApiDomain: !And [!Not [!Equals [!Ref ApiDomainName, ""]], !Not [!Equals [!Ref ApiCertificateArn, ""]]]
+  HasApiRecord: !And [!Condition HasApiDomain, !Condition HasZone]
+  HasRvDomain: !And [!Not [!Equals [!Ref RendezvousDomainName, ""]], !Not [!Equals [!Ref RendezvousCertificateArn, ""]]]
+  HasRvRecord: !And [!Condition HasRvDomain, !Condition HasZone]
+  HasMailRecord: !And [!Condition IsProd, !Condition HasZone]
+  HasInboundRule: !And [!Condition IsProd, !Not [!Equals [!Ref InboundRuleSet, ""]]]
+  HasFunctionBoundary: !Not [!Equals [!Ref FunctionBoundaryArn, ""]]
+  HasAnthropicKeyParameter: !Not [!Equals [!Ref AnthropicKeyParameter, ""]]
+
+Globals:
+  Function:
+    Runtime: provided.al2023
+    Architectures: [arm64]
+    PermissionsBoundary: !If [HasFunctionBoundary, !Ref FunctionBoundaryArn, !Ref AWS::NoValue]
+    Handler: bootstrap
+    MemorySize: 256
+    Timeout: 10
+    Environment:
+      Variables:
+        ENVIRONMENT: !Ref Environment
+        SSM_PREFIX: !Sub /camstead/${Environment}
+        AI_TESTERS: !Ref AiTesters
+        IDENTITY_TABLE: !Ref IdentityTable
+        HUBS_TABLE: !Ref HubsTable
+        CONNECTIONS_TABLE: !Ref ConnectionsTable
+        COMMERCE_TABLE: !Ref CommerceTable
+        JWT_ISSUER: !Ref JwtIssuer
+        JWT_AUDIENCE: !Ref JwtAudience
+        RUST_LOG: info
+        RUST_BACKTRACE: "0"
+
+Resources:
+  # -- tables
+  # SSEEnabled: false is the AWS owned key (no KMS calls); never true
+  # (cloud/agent-notes/build-and-deploy.md "Deploying").
+  # Users, identities, sessions, email codes, auth rate limits.
+  IdentityTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub camstead-identity-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      SSESpecification: { SSEEnabled: false }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+        - { AttributeName: gsi1pk, AttributeType: S }
+        - { AttributeName: gsi1sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      GlobalSecondaryIndexes:
+        - IndexName: gsi1
+          KeySchema:
+            - { AttributeName: gsi1pk, KeyType: HASH }
+            - { AttributeName: gsi1sk, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+
+  # hubId → publicKey (rendezvous registers, relay reads), push and relay
+  # rate limits, push replay records, relay metering (RELAY#…).
+  HubsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub camstead-hubs-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      SSESpecification: { SSEEnabled: false }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+
+  # Purchases (contracts/purchases.md): entitlement rows per account,
+  # purchase owners (TXN#), top-ups and their monthly charges, the Founder
+  # counter, purchase rate limits. Financial records: kept and backed up.
+  CommerceTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub camstead-commerce-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      SSESpecification: { SSEEnabled: false }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+
+  # Rendezvous connections and session routes (everything expires).
+  ConnectionsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub camstead-connections-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification: { SSEEnabled: false }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+
+  # -- HTTP API
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Description: !Sub Camstead cloud API (${Environment})
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 100
+        ThrottlingRateLimit: 50
+        DetailedMetricsEnabled: !If [IsProd, true, false]
+      RouteSettings:
+        "POST /v1/auth/email/start":
+          ThrottlingBurstLimit: 20
+          ThrottlingRateLimit: 5
+        "POST /v1/auth/email/verify":
+          ThrottlingBurstLimit: 20
+          ThrottlingRateLimit: 5
+        "POST /v1/auth/guest":
+          ThrottlingBurstLimit: 50
+          ThrottlingRateLimit: 20
+        # One request per alert from every hub at once (contracts/homes.md
+        # §6); the per-hub and per-account daily quotas are in code. Raise
+        # it as hubs grow: past it, alerts miss the cloud history.
+        "POST /v1/homes/history":
+          ThrottlingBurstLimit: 50
+          ThrottlingRateLimit: 25
+
+  ApiDomain:
+    Type: AWS::ApiGatewayV2::DomainName
+    Condition: HasApiDomain
+    Properties:
+      DomainName: !Ref ApiDomainName
+      DomainNameConfigurations:
+        - CertificateArn: !Ref ApiCertificateArn
+          EndpointType: REGIONAL
+          SecurityPolicy: TLS_1_2
+
+  ApiDomainMapping:
+    Type: AWS::ApiGatewayV2::ApiMapping
+    Condition: HasApiDomain
+    DependsOn: HttpApiApiGatewayDefaultStage
+    Properties:
+      DomainName: !Ref ApiDomain
+      ApiId: !Ref HttpApi
+      Stage: $default
+
+  ApiDomainRecord:
+    Type: AWS::Route53::RecordSet
+    Condition: HasApiRecord
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref ApiDomainName
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt ApiDomain.RegionalDomainName
+        HostedZoneId: !GetAtt ApiDomain.RegionalHostedZoneId
+
+  # -- HTTP functions
+  AuthApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/camstead-auth-api-${Environment}
+      RetentionInDays: 30
+
+  AuthApiFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: AuthApiLogs
+    Properties:
+      FunctionName: !Sub camstead-auth-api-${Environment}
+      CodeUri: target/lambda/auth-api/bootstrap.zip
+      Environment:
+        Variables:
+          MAIL_FROM: !Ref MailFrom
+          APPLE_AUDIENCES: !Ref AppleAudiences
+          GOOGLE_AUDIENCES: !Ref GoogleAudiences
+          # A computer's browser sign-in (ADR 0111): the page's origin
+          # (Apple's return URL is on it; without the custom domain, Apple
+          # is off: the execute-api URL would make the function and the API
+          # depend on each other) and the two web clients.
+          BROWSER_ORIGIN: !If [HasApiDomain, !Sub "https://${ApiDomainName}", ""]
+          BROWSER_GOOGLE_CLIENT_ID: !Ref BrowserGoogleClientId
+          BROWSER_APPLE_SERVICES_ID: !Ref BrowserAppleServicesId
+          E2E_EMAIL_DOMAIN: !Ref E2eEmailDomain
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref IdentityTable }
+        # Account hooks: purchases in export, deletion and App Review.
+        - DynamoDBCrudPolicy: { TableName: !Ref CommerceTable }
+        # Deleting an account purges its homes (contracts/homes.md), their
+        # cameras' alert channels, cloud recording plans/FTPS logins and
+        # Cloud AI's captions, summaries, switches and usage (ADR 0116) on
+        # the hubs table. Alert history is only queued here (HIST#PURGE,
+        # nothing under HIST#<stream>): the sweep deletes it.
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HUB#*", "ACCT#*", "CLAIM#*", "JOIN#*", "SET#*", "REC#*", "AIHOME#*", "AIACCT#*", "AIEVT#*", "AISUM#*", "AIUSE#*"]
+            - Effect: Allow
+              Action: [dynamodb:Query, dynamodb:DeleteItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["ALERT#*", "BACKUP#INDEX"]
+            - Effect: Allow
+              Action: [dynamodb:PutItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HIST#PURGE"]
+            - !If
+              - IsNonProd
+              - Effect: Allow
+                Action: [ssm:GetParameter, ssm:GetParameters]
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/camstead/${Environment}/e2e/*
+              - !Ref AWS::NoValue
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/auth/*" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/review/*" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/apple/signin" }
+        - Statement:
+            - Effect: Allow
+              Action: [ses:SendEmail]
+              Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${SesIdentityDomain}
+      Events:
+        Guest: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/guest } }
+        EmailStart: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/email/start } }
+        EmailVerify: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/email/verify } }
+        Apple: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/apple } }
+        Google: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/google } }
+        BrowserPage: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/auth/browser } }
+        BrowserProviders: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/auth/browser/providers } }
+        BrowserGoogle: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/browser/google } }
+        BrowserApple: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/browser/apple } }
+        BrowserExchange: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/browser/exchange } }
+        BrowserDone: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/auth/browser/done } }
+        Refresh: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/refresh } }
+        Merge: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/merge } }
+        Logout: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/auth/logout } }
+        Sessions: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/auth/sessions } }
+        RevokeSession: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/v1/auth/sessions/{id}" } }
+        MeGet: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me } }
+        MePatch: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PATCH, Path: /v1/me } }
+        MeDelete: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: /v1/me } }
+        MeExport: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me/export } }
+        Jwks: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /.well-known/jwks.json } }
+
+  RelayApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/camstead-relay-api-${Environment}
+      RetentionInDays: 30
+
+  RelayApiFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: RelayApiLogs
+    Properties:
+      FunctionName: !Sub camstead-relay-api-${Environment}
+      CodeUri: target/lambda/relay-api/bootstrap.zip
+      Environment:
+        Variables:
+          STUN_URLS: !Ref StunUrls
+          # GET /v1/helper names the WebSocket API (its own endpoint).
+          RENDEZVOUS_URL: !If
+            - HasRvDomain
+            - !Sub wss://${RendezvousDomainName}
+            - !Sub wss://${RendezvousApi}.execute-api.${AWS::Region}.amazonaws.com/v1
+          # Cloud AI's key (ADR 0116): the parameter's full name.
+          ANTHROPIC_KEY_PARAM: !If
+            - HasAnthropicKeyParameter
+            - !Ref AnthropicKeyParameter
+            - !Sub /camstead/${Environment}/anthropic/api_key
+      Policies:
+        # Reads hub keys and relay usage; writes only RL#, IDEM#, RELAY#,
+        # ALERT# (deletes too), PIC#, REC# (ADR 0029) and Cloud AI's AI*
+        # items (ADR 0116); the ttl removes pictures, captions, summaries.
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HUB#*", "RL#*", "IDEM#*", "RELAY#*", "ALERT#*", "PIC#*", "REC#*"]
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["RL#*", "IDEM#*", "RELAY#*", "ALERT#*", "PIC#*", "REC#*"]
+            - Effect: Allow
+              Action: [dynamodb:DeleteItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["ALERT#*", "REC#*"]
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["AIHOME#*", "AIACCT#*", "AIEVT#*", "AISUM#*", "AIUSE#*"]
+            # The relay allowance and cloud recording read the hub owner's
+            # purchases.
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource: !GetAtt CommerceTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["ACCT#*"]
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/auth/signing_keys" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/fcm/*" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/cloudflare/turn" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/cloudflare/r2" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/relay/*" }
+        # The FTPS ingest's host and token (ADR 0034; absent = both routes 404).
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/ftps" }
+        # The Claude key (ADR 0116; absent = ai_unavailable), only the one
+        # AnthropicKeyParameter names. SecureStrings here use alias/aws/ssm,
+        # whose key policy lets SSM decrypt: no kms:Decrypt needed.
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource: !If
+                - HasAnthropicKeyParameter
+                - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AnthropicKeyParameter}
+                - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/camstead/${Environment}/anthropic/api_key
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/ai/enabled" }
+      Events:
+        Push: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/relay/push } }
+        # Camera alerts (contracts/alerts.md).
+        AlertsOpen: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/alerts/channels } }
+        AlertsChange: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: "/v1/alerts/channels/{id}" } }
+        AlertsClose: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/v1/alerts/channels/{id}" } }
+        AlertsIn: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/v1/alerts/in/{id}/{secret}" } }
+        PictureLeave: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: "/v1/relay/pictures/{id}" } }
+        PictureFetch: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/v1/relay/pictures/{id}" } }
+        RelayIce: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/relay/ice } }
+        Turn: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/turn } }
+        Helper: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/helper } }
+        # Cloud recording (contracts/recording.md); off without cloudflare/r2.
+        RecordingGet: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/recording } }
+        RecordingPut: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: "/v1/recording/cameras/{hubId}/{cameraId}" } }
+        RecordingDelete: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/v1/recording/cameras/{hubId}/{cameraId}" } }
+        RecordingCovered: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: "/v1/recording/covered/{hubId}/{cameraId}" } }
+        RecordingHub: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/recording/hub } }
+        # Cameras that upload themselves (ADR 0034): a hub asks for a camera's
+        # login, the FTPS ingest (cloud/infra/ftps) checks each one.
+        RecordingFtps: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/recording/ftps } }
+        RecordingFtpsAuth: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/recording/ftps/auth } }
+        # Encrypted with your key (ADR 0035): the account's public key, and its
+        # keyring sealed with the recovery code (opaque here).
+        ClipKeyGet: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/recording/clip-key } }
+        ClipKeyPut: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: /v1/recording/clip-key } }
+        ClipKeyDelete: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: /v1/recording/clip-key } }
+        ClipKeysGet: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/recording/clip-keys } }
+        ClipKeysPut: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: /v1/recording/clip-keys } }
+        # Cloud AI (contracts/ai.md, ADR 0116): hub-signed descriptions, then
+        # the app's switch, captions, daily summary and Ask.
+        AiHub: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/ai/hub } }
+        AiEvents: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/ai/events } }
+        AiStatus: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/ai } }
+        AiHome: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: "/v1/ai/homes/{hubId}" } }
+        AiCaptions: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/ai/captions } }
+        AiSummary: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/ai/summary } }
+        AiChat: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/ai/chat } }
+
+  # Cloud AI's hourly pass (ADR 0116): collects finished daily summaries
+  # from the Message Batches API and starts one batch for the homes due.
+  AiSummaryLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/camstead-ai-summary-${Environment}
+      RetentionInDays: 30
+
+  AiSummaryFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: AiSummaryLogs
+    Properties:
+      FunctionName: !Sub camstead-ai-summary-${Environment}
+      CodeUri: target/lambda/ai-summary/bootstrap.zip
+      Timeout: 300
+      Environment:
+        Variables:
+          # Cloud AI's key (ADR 0116): the parameter's full name.
+          ANTHROPIC_KEY_PARAM: !If
+            - HasAnthropicKeyParameter
+            - !Ref AnthropicKeyParameter
+            - !Sub /camstead/${Environment}/anthropic/api_key
+      Policies:
+        # Cloud AI's items (the index of homes with AI on, captions,
+        # summaries, open batches, usage), the hub owner's link, and reads of
+        # the owners' purchases (the ai entitlement).
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["AIHOME#*", "AIEVT#*", "AISUM#*", "AIUSE#*", "AIBATCH"]
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HUB#*"]
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource: !GetAtt CommerceTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["ACCT#*"]
+        # The Claude API key (ADR 0116; absent = Cloud AI answers
+        # ai_unavailable): only the one parameter AnthropicKeyParameter names.
+        # No kms:Decrypt needed: see RelayApiFunction.
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource: !If
+                - HasAnthropicKeyParameter
+                - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AnthropicKeyParameter}
+                - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/camstead/${Environment}/anthropic/api_key
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/ai/enabled" }
+      Events:
+        Hourly:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 hour)
+            Description: !Sub Camstead Cloud AI daily summaries (${Environment})
+
+  # Daily cloud recording sweep (ADR 0029): lapses decided, retired
+  # prefixes deleted from the R2 bucket 30 days after they stopped. Hourly,
+  # the purge pass alone: deleted accounts' clips (REC#PURGE). The same runs
+  # delete hub backups past their 90 days (daily, contracts/homes.md §4) and
+  # deleted accounts' alert history (HIST#PURGE, hourly).
+  RecordingSweepLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/camstead-recording-sweep-${Environment}
+      RetentionInDays: 30
+
+  RecordingSweepFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: RecordingSweepLogs
+    Properties:
+      FunctionName: !Sub camstead-recording-sweep-${Environment}
+      CodeUri: target/lambda/recording-sweep/bootstrap.zip
+      Timeout: 900
+      Policies:
+        # REC# items (account plans, their index, the purge queue), a hub's
+        # owner (HUB#<id>/OWNER: a hub linked to another account keeps its
+        # clips), the accounts' purchases (their plan and recording tier),
+        # and what the homes sweep deletes.
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["REC#*"]
+            # Hub backups: BACKUP#INDEX lists them; dating or deleting one
+            # writes HUB#<id>/BACKUP and its ACCT# entry with it.
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HUB#*", "ACCT#*", "BACKUP#INDEX"]
+            # Deleted accounts' alert history.
+            - Effect: Allow
+              Action: [dynamodb:Query, dynamodb:DeleteItem, dynamodb:BatchWriteItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HIST#*", "HISTBIND#*"]
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource: !GetAtt CommerceTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["ACCT#*"]
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/cloudflare/r2" }
+      Events:
+        Daily:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 day)
+            Description: !Sub Camstead cloud recording and backup sweep (${Environment})
+        Purges:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 hour)
+            Input: '{"only":"purges"}'
+            Description: !Sub Camstead deleted accounts' clips and alert history (${Environment})
+
+  # Purchases (contracts/purchases.md, ADR 0027): entitlements, the
+  # Founder offer, App Store, Play and Stripe purchases (ADR 0110) and
+  # their notifications.
+  CommerceApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/camstead-commerce-api-${Environment}
+      RetentionInDays: 30
+
+  CommerceApiFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: CommerceApiLogs
+    Properties:
+      FunctionName: !Sub camstead-commerce-api-${Environment}
+      CodeUri: target/lambda/commerce-api/bootstrap.zip
+      Environment:
+        Variables:
+          APPLE_APP_ID: !Ref AppleAppId
+          STRIPE_MANAGED_PAYMENTS: !Ref StripeManagedPayments
+          STRIPE_AUTOMATIC_TAX: !Ref StripeAutomaticTax
+          RV_MANAGEMENT_ENDPOINT: !Sub https://${RendezvousApi}.execute-api.${AWS::Region}.amazonaws.com/v1
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CommerceTable }
+        # A notification binds a purchase only to an account that exists
+        # here (USER#…/PROFILE).
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt IdentityTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["USER#*"]
+            # `recording` in the entitlements reads the cloud recording
+            # plans (REC#…/PLANS, read only).
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["REC#*"]
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/auth/signing_keys" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/apple/iap_key" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/google/*" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/plans/*" }
+        # Stripe (ADR 0110): stripe/api_key, stripe/webhook_secret.
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/stripe/*" }
+        # A changed plan: the rendezvous function tells the account's hubs.
+        - LambdaInvokePolicy: { FunctionName: !Sub "camstead-rendezvous-ws-${Environment}" }
+      Events:
+        Entitlements: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me/entitlements } }
+        Offer: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/plans/offer } }
+        StripePrices: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/plans/stripe/prices } }
+        BuyApple: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/purchases/apple } }
+        BuyGoogle: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/purchases/google } }
+        AppleNotifications: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/store/apple/notifications } }
+        GoogleNotifications: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/store/google/notifications } }
+        StripeCheckout: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/purchases/stripe/checkout } }
+        StripePortal: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/purchases/stripe/portal } }
+        StripeNotifications: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/store/stripe/notifications } }
+  # Homes (contracts/homes.md): hub links and rejoin tokens, camera claims
+  # and join requests, sealed backups, settings sync, the alert history.
+  HomesApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/camstead-homes-api-${Environment}
+      RetentionInDays: 30
+
+  HomesApiFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: HomesApiLogs
+    Properties:
+      FunctionName: !Sub camstead-homes-api-${Environment}
+      CodeUri: target/lambda/homes-api/bootstrap.zip
+      Environment:
+        Variables:
+          MAIL_FROM: !Ref MailFrom
+      Policies:
+        # Reads accounts' emails (profiles) and hub keys; writes only its
+        # own items on the hubs table (HUB# for links and keys registered
+        # on link, ACCT# indexes, CLAIM#, JOIN#, SET#, BACKUP#INDEX, HIST#,
+        # HISTBIND#, LINKJTI#, RL# counters).
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt IdentityTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["USER#*"]
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem, dynamodb:BatchWriteItem, dynamodb:ConditionCheckItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HUB#*", "ACCT#*", "CLAIM#*", "JOIN#*", "SET#*", "BACKUP#INDEX", "HIST#*", "HISTBIND#*", "LINKJTI#*", "RL#*"]
+            # Plus features follow the owner account's purchases.
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource: !GetAtt CommerceTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["ACCT#*"]
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/auth/signing_keys" }
+        - Statement:
+            - Effect: Allow
+              Action: [ses:SendEmail]
+              Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${SesIdentityDomain}
+      Events:
+        LinkTicket: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/homes/link-tickets } }
+        Link: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/homes/link } }
+        LinkUpdate: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: /v1/homes/link } }
+        Unlink: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: /v1/homes/link } }
+        Homes: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me/homes } }
+        ForgetHome: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/v1/me/homes/{hubId}" } }
+        Rejoin: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/v1/me/homes/{hubId}/rejoin" } }
+        Claim: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/homes/claims } }
+        Release: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/v1/homes/claims/{hash}" } }
+        JoinAsk: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/me/join-requests } }
+        JoinList: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me/join-requests } }
+        JoinDeny: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/v1/me/join-requests/{id}/deny" } }
+        JoinRemove: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/v1/me/join-requests/{id}" } }
+        JoinHubRead: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/v1/homes/join-requests/{id}" } }
+        JoinHubInvite: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/v1/homes/join-requests/{id}/invite" } }
+        BackupUpload: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: /v1/homes/backup } }
+        Backups: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me/backups } }
+        BackupFetch: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/v1/me/backups/{hubId}" } }
+        BackupRemove: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/v1/me/backups/{hubId}" } }
+        SettingsRead: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me/settings } }
+        SettingsRemove: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: /v1/me/settings } }
+        SettingsWrite: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: /v1/me/settings } }
+        HistoryUpload: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/homes/history } }
+        HistoryRead: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/v1/history/{stream}" } }
+        HubSetupEmail: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/me/hub-setup-email } }
+        HubPlan: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/homes/plan } }
+
+  # Relay metering every 2 minutes (ADR 0015): Cloudflare usage, revocation
+  # past the allowance + control budget, the monthly budget guard.
+  RelayMeterLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/camstead-relay-meter-${Environment}
+      RetentionInDays: 30
+
+  RelayMeterFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: RelayMeterLogs
+    Properties:
+      FunctionName: !Sub camstead-relay-meter-${Environment}
+      CodeUri: target/lambda/relay-meter/bootstrap.zip
+      # A pass is one account read, at most 90 hubs read alone and 10,000
+      # revocations: about a minute, usually a second or two. Two passes at
+      # once are harmless.
+      Timeout: 240
+      Policies:
+        # Only RELAY# items (usage, issued credentials, the month's guard),
+        # and reading which account a hub is linked to (HUB#…/OWNER,
+        # contracts/homes.md).
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["RELAY#*"]
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HUB#*"]
+            # Paid allowances: the owner's purchases, and top-ups charged
+            # past the monthly amount (ACCT#…/TOPUP and CHARGE#, one
+            # transaction).
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:UpdateItem]
+              Resource: !GetAtt CommerceTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["ACCT#*"]
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/cloudflare/turn" }
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/relay/*" }
+      Events:
+        # What can be relayed past a limit is what fits between two passes
+        # (contracts/relay.md → Metering). Cloudflare's 300 analytics queries
+        # per 5 minutes bound it (poller::DEFAULT_MAX_READS).
+        EveryTwoMinutes:
+          Type: Schedule
+          Properties:
+            Schedule: rate(2 minutes)
+            Description: !Sub Camstead relay metering (${Environment})
+
+  # -- WebSocket API
+  # One API; the hub/device role comes from `?role=` on $connect (WebSocket
+  # APIs have no paths). See crates/rendezvous/src/aws.rs.
+  RendezvousApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub camstead-rendezvous-${Environment}
+      ProtocolType: WEBSOCKET
+      RouteSelectionExpression: "$request.body.type"
+
+  RendezvousIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref RendezvousApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${RendezvousFunction.Arn}/invocations
+
+  RendezvousConnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref RendezvousApi
+      RouteKey: $connect
+      Target: !Sub integrations/${RendezvousIntegration}
+
+  RendezvousDisconnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref RendezvousApi
+      RouteKey: $disconnect
+      Target: !Sub integrations/${RendezvousIntegration}
+
+  RendezvousDefaultRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref RendezvousApi
+      RouteKey: $default
+      Target: !Sub integrations/${RendezvousIntegration}
+
+  RendezvousStage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: [RendezvousConnectRoute, RendezvousDisconnectRoute, RendezvousDefaultRoute]
+    Properties:
+      ApiId: !Ref RendezvousApi
+      StageName: v1
+      AutoDeploy: true
+      DefaultRouteSettings:
+        # Per stage, not per connection; the per-connection 20 frames/s is
+        # enforced in code (DynamoDB counters).
+        ThrottlingBurstLimit: 200
+        ThrottlingRateLimit: 100
+
+  RendezvousInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref RendezvousFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${RendezvousApi}/*
+
+  RendezvousDomain:
+    Type: AWS::ApiGatewayV2::DomainName
+    Condition: HasRvDomain
+    Properties:
+      DomainName: !Ref RendezvousDomainName
+      DomainNameConfigurations:
+        - CertificateArn: !Ref RendezvousCertificateArn
+          EndpointType: REGIONAL
+          SecurityPolicy: TLS_1_2
+
+  RendezvousDomainMapping:
+    Type: AWS::ApiGatewayV2::ApiMapping
+    Condition: HasRvDomain
+    DependsOn: RendezvousStage
+    Properties:
+      DomainName: !Ref RendezvousDomain
+      ApiId: !Ref RendezvousApi
+      Stage: v1
+
+  RendezvousDomainRecord:
+    Type: AWS::Route53::RecordSet
+    Condition: HasRvRecord
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref RendezvousDomainName
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt RendezvousDomain.RegionalDomainName
+        HostedZoneId: !GetAtt RendezvousDomain.RegionalHostedZoneId
+
+  RendezvousLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/camstead-rendezvous-ws-${Environment}
+      RetentionInDays: 30
+
+  RendezvousFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: RendezvousLogs
+    Properties:
+      FunctionName: !Sub camstead-rendezvous-ws-${Environment}
+      CodeUri: target/lambda/rendezvous-ws/bootstrap.zip
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref ConnectionsTable }
+        # Registers hub keys on first hello (conditional put), reads them after;
+        # never touches the relay's RL#/IDEM# items.
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HUB#*"]
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["HUB#*"]
+            # A plan notice finds the account's hubs (ACCT#<id>/HOME#…).
+            - Effect: Allow
+              Action: [dynamodb:Query]
+              Resource: !GetAtt HubsTable.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ["ACCT#*"]
+        - Statement:
+            - Effect: Allow
+              Action: [execute-api:ManageConnections]
+              Resource: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${RendezvousApi}/v1/*/@connections/*
+        # $connect async-invokes itself to send the hub challenge (the name,
+        # not a !GetAtt, to avoid a circular reference).
+        - LambdaInvokePolicy: { FunctionName: !Sub "camstead-rendezvous-ws-${Environment}" }
+
+  # -- support@ (prod only)
+  # SES receives mail for support@<domain> (MX below), stores it in the
+  # bucket and invokes the forwarder, which sends it to the support inbox
+  # (SSM support/inbox) with the sender as Reply-To.
+  InboundMailBucket:
+    Type: AWS::S3::Bucket
+    Condition: IsProd
+    Properties:
+      BucketName: !Sub camstead-inbound-mail-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          # The privacy policy says 30 days.
+          - Id: expire-raw-inbound
+            Status: Enabled
+            Prefix: inbound/
+            ExpirationInDays: 30
+
+  InboundMailBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: IsProd
+    Properties:
+      Bucket: !Ref InboundMailBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowSesPuts
+            Effect: Allow
+            Principal: { Service: ses.amazonaws.com }
+            Action: s3:PutObject
+            Resource: !Sub ${InboundMailBucket.Arn}/*
+            Condition:
+              StringEquals: { "aws:SourceAccount": !Ref AWS::AccountId }
+
+  MailForwarderLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: IsProd
+    Properties:
+      LogGroupName: !Sub /aws/lambda/camstead-mail-forwarder-${Environment}
+      RetentionInDays: 30
+
+  MailForwarderFunction:
+    Type: AWS::Serverless::Function
+    Condition: IsProd
+    DependsOn: MailForwarderLogs
+    Properties:
+      FunctionName: !Sub camstead-mail-forwarder-${Environment}
+      CodeUri: target/lambda/mail-forwarder/bootstrap.zip
+      Timeout: 30
+      Environment:
+        Variables:
+          MAIL_BUCKET: !Ref InboundMailBucket
+          MAIL_OBJECT_PREFIX: inbound/
+          SUPPORT_ADDRESS: !Sub support@${SesIdentityDomain}
+      Policies:
+        - SSMParameterReadPolicy: { ParameterName: !Sub "camstead/${Environment}/support/*" }
+        - Statement:
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub ${InboundMailBucket.Arn}/*
+            - Effect: Allow
+              Action: [ses:SendEmail, ses:SendRawEmail]
+              Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${SesIdentityDomain}
+
+  MailForwarderPermission:
+    Type: AWS::Lambda::Permission
+    Condition: IsProd
+    Properties:
+      FunctionName: !Ref MailForwarderFunction
+      Action: lambda:InvokeFunction
+      Principal: ses.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+
+  SupportReceiptRule:
+    Type: AWS::SES::ReceiptRule
+    Condition: HasInboundRule
+    DependsOn: [InboundMailBucketPolicy, MailForwarderPermission]
+    Properties:
+      RuleSetName: !Ref InboundRuleSet
+      Rule:
+        Name: !Sub camstead-forward-support-${Environment}
+        Enabled: true
+        ScanEnabled: true
+        TlsPolicy: Optional
+        Recipients: [!Sub "support@${SesIdentityDomain}"]
+        Actions:
+          # Store first, then forward.
+          - S3Action:
+              BucketName: !Ref InboundMailBucket
+              ObjectKeyPrefix: inbound/
+          - LambdaAction:
+              FunctionArn: !GetAtt MailForwarderFunction.Arn
+              InvocationType: Event
+
+  ApexMxRecord:
+    Type: AWS::Route53::RecordSet
+    Condition: HasMailRecord
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub ${SesIdentityDomain}.
+      Type: MX
+      TTL: "300"
+      ResourceRecords:
+        - !Sub 10 inbound-smtp.${AWS::Region}.amazonaws.com
+
+Outputs:
+  ApiUrl:
+    Description: Base URL the app, hubs and e2e use for HTTP routes
+    Value: !If
+      - HasApiDomain
+      - !Sub https://${ApiDomainName}
+      - !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  RendezvousUrl:
+    Description: WebSocket base URL (clients add ?role=hub or ?role=device)
+    Value: !If
+      - HasRvDomain
+      - !Sub wss://${RendezvousDomainName}
+      - !Sub wss://${RendezvousApi}.execute-api.${AWS::Region}.amazonaws.com/v1
+  HttpApiId:
+    Value: !Ref HttpApi
+  RendezvousApiId:
+    Value: !Ref RendezvousApi
+  IdentityTableName:
+    Value: !Ref IdentityTable
+  HubsTableName:
+    Value: !Ref HubsTable
+  ConnectionsTableName:
+    Value: !Ref ConnectionsTable
+  CommerceTableName:
+    Value: !Ref CommerceTable

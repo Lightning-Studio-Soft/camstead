@@ -1,0 +1,50 @@
+[package]
+name = "camstead-roborock"
+description = "Roborock vacuums' cameras for the Camstead hub (ADR 0094, ADR 0060's opt-in): Roborock's sign-in with its code for the account's keys, the camera's own commands over Roborock's MQTT (go2rtc's roborock source and python-roborock ported), video over WebRTC on the home network only; never a command that moves the vacuum"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Roborock cloud and vacuum (src/fake): the sign-in with its code,
+# the home's devices with Hawk checked, an MQTT broker over TLS with the
+# vacuum's camera behind it (the cloudkeys test sender).
+fake = ["dep:axum", "camstead-cloudkeys/testing"]
+# QA hubs point the cloud at a fake (CAMSTEAD_QA_ROBOROCK_CLOUD, _CA).
+qa = []
+
+[dependencies]
+camstead-core.workspace = true
+# The opt-in, the login hold, the frame feed, one session per camera and
+# the WebRTC client (ADR 0059, 0060).
+camstead-cloudkeys = { workspace = true, features = ["webrtc"] }
+aes.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+hmac.workspace = true
+md-5.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tracing.workspace = true
+url.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-roborock = { path = ".", features = ["fake"] }
+
+[[example]]
+name = "fake_roborock"
+required-features = ["fake"]

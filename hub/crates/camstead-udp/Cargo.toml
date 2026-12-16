@@ -1,0 +1,15 @@
+[package]
+name = "camstead-udp"
+description = "The hub's UDP sockets: every one is bound here, so that on Windows an ICMP \"port unreachable\" doesn't end its reads (SIO_UDP_CONNRESET and SIO_UDP_NETRESET off)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio.workspace = true
+
+# WSAIoctl and the two reset switches (src/lib.rs).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Networking_WinSock", "Win32_System_IO"] }

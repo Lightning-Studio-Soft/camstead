@@ -1,0 +1,116 @@
+# Git, worktrees and the privacy check
+Read before committing or pushing, working in a git worktree, changing `tools/privacy_check.sh` or its hooks, or building the public history.
+
+## The privacy check (rule 11)
+
+Rule 11: no images of real homes in git; frames from real cameras go
+in a gitignored `docs/qa/**/private/` folder.
+`tools/privacy_check.sh` enforces rule 11 and more on every commit (pre-commit
+hook: `git config core.hooksPath tools/hooks`; CI: `.github/workflows/privacy.yml`).
+It refuses private paths (hub data, databases, keys, recordings, `private/`,
+env files, Firebase configs), the camera password, anything in the local
+gitignored `.privacy-denylist` (serials, public IP, MACs, emails), keys
+(PEM, AWS access keys, Stripe `sk_`/`rk_` keys and `whsec_` webhook
+secrets) and images outside `app/assets`, goldens, `docs/qa` and `docs/media` (the
+README's demo-mode pictures and video, made by `docs/media/make_media.sh`). Run
+`tools/privacy_check.sh --all` before any push, on its own, and push only
+after it passes (`check && git push`, never `;` or a pipe). Never bypass
+it with `--no-verify`.
+
+## Traps: the privacy check
+
+- **Don't pipe the privacy check before a push** (2026-10-12): in
+  `privacy_check.sh --all | tail -1 && git push`, the pipeline's status is
+  `tail`'s, so a failure still pushed. Run the check on its own, then push.
+  `--all` also scans untracked files, so a worktree made inside the
+  checkout must be in a gitignored folder (`.claude/worktrees/` is).
+- **The privacy check refuses every `*/private/*` path**, templates
+  included. Name template folders otherwise.
+- **A worktree's privacy check had no denylist** (2026-10-17): `.privacy-denylist`
+  is gitignored, so a worktree has none. The check falls back to the main
+  checkout's denylist. The camera password is compared only where the
+  camera's login file exists, so run `--all` there before a push.
+- **The AWS account number is denylisted** (2026-10-25): a file with the
+  site bucket's full name (`camstead-site-<account>`) is refused ("contains
+  a private value", not shown). Docs write `<account>`, or a command that
+  finds it: `$(aws sts get-caller-identity --query Account --output text)`.
+- **So is dev's execute-api address** (2026-10-27). Write "dev's ApiUrl" or
+  `make outputs ENV=dev`.
+
+## Traps: worktrees
+
+- **Never share a `CARGO_TARGET_DIR` between two checkouts** (a worktree of
+  another commit). Workspace crates get the same build hashes, so the other
+  tree's artifacts look fresh and the build fails on types that exist in
+  the source. `cargo clean -p <each workspace crate>` fixes it. This
+  includes the main checkout's `hub/target`: two branches built into it at
+  once (2026-12-04) got each other's `camstead-core`, with
+  `Detection::Sound` errors in a tree without it. Give each worktree its
+  own, e.g. `hub/target-<branch>`, and delete it with the worktree.
+- **A worktree has none of the gitignored files** (`cloud/private/`,
+  `app/android/app/google-services.json`, the hub library in
+  `app/packages/camstead_hub_native/native/`). A QA helper started there
+  died at once without the FCM service account, and pushes failed
+  (2026-10-12). Point `FCM_SERVICE_ACCOUNT_FILE` at the main checkout's file
+  (`doorbell_qa.sh` takes it), copy `google-services.json`, and build the
+  hub library from the worktree's own source.
+- **A worktree made for an agent may start at the last pushed commit**, not
+  at local `main`. With unpushed work on `main`, run `git merge --ff-only
+  main` in it first and check `git log -1`.
+
+## Traps: layout changes
+
+- **A layout change that turns a folder into a symlink deletes its ignored
+  files** on `git pull` (2026-10-12, the reverted split: `hub/` became a
+  symlink, and `hub/.data` holds the local hub's identity and pairings).
+  Before pulling such a change, move the folder aside (`mv hub
+  hub.pre-split`) and carry its ignored files over.
+
+## The public history (ADR 0026)
+
+`tools/publish_history.sh` builds a public history from a private one
+(authors rewritten to the LLC, every commit checked) for a new public
+repository.
+
+The licence (ADR 0105): MPL-2.0 (the root `LICENSE`) for the hub, the app
+and the rest, AGPL-3.0-only for `cloud/` (`cloud/LICENSE`), and Apache-2.0
+`LICENSE` files in `hub/crates/camstead-driver-sdk`,
+`hub/crates/camstead-driver-types`, `hub/crates/camstead-driver-kit`,
+`hub/drivers/sample-python` and `contracts/`; `NOTICE` and the README's
+"Licence" say which. The script copies the history as it is and doesn't
+write or check licence text, so commits before 2026-10-25 still carry the
+Apache-2.0 `LICENSE`, and those from ADR 0104 to ADR 0105 (2026-10-25) an
+AGPL-3.0 one for everything (ADR 0104 and 0105, "Consequences"). There is
+no CLA: pull requests need a DCO sign-off instead.
+
+| Goal | Command |
+|---|---|
+| The public history, locally (nothing pushed; ADR 0026) | `nix develop .#rust -c tools/publish_history.sh <empty folder>` (`STRIP_SESSION_LINKS=1`, `CAM_ENV`, … in its header) |
+
+## Traps: filter-repo (the public history)
+
+- **filter-repo's `--paths-from-file` renames don't select** (2026-10-12):
+  a `src==>dst` line only renames, so a history filtered with renames alone
+  keeps nothing of `src`. Write the plain `src` line first (directives
+  apply in order).
+- **filter-repo removes the clone's `origin`**: a script that then runs
+  `git remote remove origin` gets exit 2, which `set -e` turns into a
+  silent stop.
+
+## Licences by folder (ADR 0105)
+
+MPL-2.0 for `hub/`, `app/`, `tools/`, `site/` and the rest (root
+`LICENSE`); AGPL-3.0-only for `cloud/` (`cloud/LICENSE`); Apache-2.0, each
+with its own `LICENSE`, so drivers can use any licence, for
+`hub/crates/camstead-driver-sdk`, `hub/crates/camstead-driver-types`,
+`hub/crates/camstead-driver-kit`, `hub/drivers/sample-python`,
+`contracts/` and `docs/drivers.md`'s protocol text. Never move cloud code
+into the hub or the app, nor MPL code into the Apache folders, nor make
+those depend on a hub crate (`camstead-driver-kit/tests/licences.rs`
+fails). No CLA: contributions come under their folder's licence with a
+DCO sign-off. Code ported from MIT or Apache-2.0 projects (reolink_aio)
+keeps attribution in `NOTICE` and a header comment. Never copy GPL or
+AGPL code (neolink): it can't go into the MPL-2.0 hub and app.
+`make deny` in `hub/` and `cloud/` (`deny.toml`, run by CI) fails on a
+dependency whose licence isn't on that workspace's list: no GPL, LGPL or AGPL
+in the hub; the cloud takes AGPL-3.0, MPL-2.0 and permissive ones.

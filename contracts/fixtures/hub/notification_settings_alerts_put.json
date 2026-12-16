@@ -1,0 +1,24 @@
+{
+  "cameras": {
+    "0192a8f0-0000-7000-8000-0000000000c1": {
+      "home": {
+        "motion": false,
+        "person": true,
+        "vehicle": true,
+        "pet": false,
+        "visitor": true
+      },
+      "away": {
+        "motion": false,
+        "person": true,
+        "vehicle": false,
+        "pet": true,
+        "visitor": true
+      },
+      "snoozedUntil": "2026-12-13T22:00:00.000Z"
+    }
+  },
+  "mutedKinds": [],
+  "mutedCameras": [],
+  "pictures": true
+}

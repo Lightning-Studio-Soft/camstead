@@ -1,0 +1,12 @@
+{
+  "stream": "sub",
+  "record": "schedule",
+  "retentionDays": 7,
+  "schedule": {
+    "kind": "hours",
+    "rules": [
+      { "days": ["mon", "tue", "wed", "thu", "fri"], "start": "22:00", "end": "06:00" },
+      { "days": ["sat", "sun"], "start": "00:00", "end": "00:00" }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "cloud": "https://api.mycamstead.com",
+  "provider": "google",
+  "port": 53127,
+  "state": "_vitbxkGwio7i-TDfkXCciEQ-R_kgHhDnQt0V-ddWHk",
+  "verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+  "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+  "page": "https://api.mycamstead.com/v1/auth/browser?provider=google&port=53127&state=_vitbxkGwio7i-TDfkXCciEQ-R_kgHhDnQt0V-ddWHk&challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+  "code": "cSce6MsxCgzZLfX9jxwEHHISNAO6EliWnP54x43jR3I",
+  "callback": "http://127.0.0.1:53127/callback?state=_vitbxkGwio7i-TDfkXCciEQ-R_kgHhDnQt0V-ddWHk&code=cSce6MsxCgzZLfX9jxwEHHISNAO6EliWnP54x43jR3I",
+  "cancelled": "http://127.0.0.1:53127/callback?state=_vitbxkGwio7i-TDfkXCciEQ-R_kgHhDnQt0V-ddWHk&error=cancelled",
+  "done": "https://api.mycamstead.com/v1/auth/browser/done?result=done"
+}

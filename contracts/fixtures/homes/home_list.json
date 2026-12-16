@@ -1,0 +1,15 @@
+{
+  "homes": [
+    {
+      "hubId": "0192a8f0-0000-7000-8000-000000000001",
+      "name": "Home",
+      "publicKey": "Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmE",
+      "certFingerprint": "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE",
+      "lanAddresses": [
+        "192.168.1.76:8443"
+      ],
+      "linkedAt": "2026-10-12T16:00:00.000Z",
+      "updatedAt": "2026-10-12T16:05:00.000Z"
+    }
+  ]
+}

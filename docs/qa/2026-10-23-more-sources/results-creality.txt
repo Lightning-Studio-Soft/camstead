@@ -1,0 +1,17 @@
+Creality QA, 2026-10-23T14:29:13Z, 6648c90a docs(decisions): go2rtc's other sources, Ivideon and Yandex not built ( (and the working tree)
+the catalog: {"id":"creality","driver":"creality","noLogin":true}
+PASS  the creality preset asks for no login
+the hub's own console as a printer: {"code":"unsupported","message":"this isn't a Creality K2's camera (its page doesn't call webrtc_local)"}
+PASS  a page that isn't a K2's is refused
+added: {"name":"Printer","model":"Creality K2","brand":"creality","host":"127.0.0.1:20030","streams":[{"id":"main","codec":"h264","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":null}
+PASS  the printer added (Creality K2, H.264, no sound)
+PASS  the printer came online
+the printer's camera over WebRTC (H.264, no sound), the last second of a 20 s soak: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":0,"samples":0,"concealed":0}}
+PASS  the printer's camera over WebRTC (H.264, no sound): live frames in headless Chrome for 20 s
+the fake: calls 1, live 1, frames 220, offers with sound 0
+PASS  every offer was video only
+PASS  one session at a time served the hub's stream and the soak (1 calls)
+PASS  no login stored
+events: none (the printer's camera has none; its page every 15 s is its presence)
+
+Creality QA: 0 failed

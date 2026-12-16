@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EventTriggerList version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">
+<EventTrigger>
+<id>VMD-1</id>
+<eventType>VMD</eventType>
+<eventDescription>VMD Event trigger Information</eventDescription>
+<videoInputChannelID>1</videoInputChannelID>
+<dynVideoInputChannelID>1</dynVideoInputChannelID>
+<EventTriggerNotificationList>
+<EventTriggerNotification>
+<id>center</id>
+<notificationMethod>center</notificationMethod>
+<notificationRecurrence>beginning</notificationRecurrence>
+</EventTriggerNotification>
+</EventTriggerNotificationList>
+</EventTrigger>
+<EventTrigger>
+<id>fielddetection-1</id>
+<eventType>fielddetection</eventType>
+<eventDescription>fielddetection Event trigger Information</eventDescription>
+<videoInputChannelID>1</videoInputChannelID>
+<dynVideoInputChannelID>1</dynVideoInputChannelID>
+<EventTriggerNotificationList>
+<EventTriggerNotification>
+<id>record-1</id>
+<notificationMethod>record</notificationMethod>
+<notificationRecurrence>beginning</notificationRecurrence>
+<videoInputID>1</videoInputID>
+</EventTriggerNotification>
+</EventTriggerNotificationList>
+</EventTrigger>
+<EventTrigger>
+<id>linedetection-1</id>
+<eventType>linedetection</eventType>
+<eventDescription>linedetection Event trigger Information</eventDescription>
+<videoInputChannelID>1</videoInputChannelID>
+</EventTrigger>
+<EventTrigger>
+<id>videoloss-1</id>
+<eventType>videoloss</eventType>
+<videoInputChannelID>1</videoInputChannelID>
+<EventTriggerNotificationList/>
+</EventTrigger>
+<EventTrigger>
+<id>linedetection-2</id>
+<eventType>linedetection</eventType>
+<videoInputChannelID>2</videoInputChannelID>
+<EventTriggerNotificationList/>
+</EventTrigger>
+</EventTriggerList>

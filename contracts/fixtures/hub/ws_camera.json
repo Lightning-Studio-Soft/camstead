@@ -1,0 +1,1 @@
+{"type":"camera","camera":{"id":"0192a8f0-0000-7000-8000-0000000000c1","name":"Living Room","brand":"reolink","model":"E1 Pro","firmware":null,"host":"192.0.2.157","status":"connecting","capabilities":{"ptz":null,"siren":false,"light":false,"talk":false,"snapshot":true,"detections":["motion"]},"streams":[],"activity":{"motion":true},"lastEventAt":null}}

@@ -1,0 +1,8 @@
+{
+  "mainBps": 2850000,
+  "subBps": 486000,
+  "eventsPerDay": 37,
+  "eventSecondsPerDay": 702,
+  "awayPermille": 500,
+  "estimated": ["awayPermille"]
+}

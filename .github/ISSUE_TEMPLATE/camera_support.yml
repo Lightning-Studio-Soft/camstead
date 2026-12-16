@@ -1,0 +1,66 @@
+name: Camera Support / Hardware Verification
+description: Report how a real camera worked with Camstead, or request support for a camera brand/model
+title: "[Camera]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [`docs/cameras.md`](https://github.com/Lightning-Studio-Soft/camstead/blob/main/docs/cameras.md) first—many brands already have a built-in driver or RTSP/ONVIF preset that hasn't been verified on real hardware yet! Real-hardware reports help us mark models as verified or fix firmware quirks.
+
+        **Never paste or attach** a maker's SDK code, documents under NDA, or keys or secrets taken from a maker's app or firmware. Describe what you saw instead.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Report Type
+      options:
+        - Hardware Verification (tested an existing driver/preset on a real camera)
+        - Quirk / Fix Needed on an Existing Brand or Preset
+        - New Camera Brand / Model Request
+    validations:
+      required: true
+
+  - type: input
+    id: camera
+    attributes:
+      label: Brand, Model & Firmware Version
+      placeholder: "e.g. Hikvision DS-2CD2047G2-LU, firmware V5.7.15 build 240411"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How the Camera Connects
+      options:
+        - Built-in Brand Driver (Reolink, Hikvision, Dahua, Tapo, UniFi, HomeKit, Matter, etc.)
+        - ONVIF (Profile S / T)
+        - Brand Preset / RTSP or RTSPS URL
+        - NVR / Smart-Home Bridge (Frigate, Home Assistant, Synology, Blue Iris, XProtect, Flussonic)
+        - Opt-in Maker Cloud / Cloud Keys
+        - Unknown / Requesting Support
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: features
+    attributes:
+      label: Capabilities Verified (if tested on hardware)
+      options:
+        - label: Main stream live video (note H.264 or H.265 below)
+        - label: Sub-stream live video
+        - label: Live audio
+        - label: Snapshots / event thumbnails
+        - label: Motion / person / vehicle / doorbell events
+        - label: PTZ & presets
+        - label: Two-way talk
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details, RTSP/Snapshot Paths, or Logs
+      description: |
+        Share codecs, working RTSP/snapshot URL templates (use `{user}` and `{pass}` placeholders—never paste real passwords, serial numbers, or real-home snapshots, and never a maker's SDK code, NDA documents or keys taken from a maker's app or firmware!), or links to vendor API documentation.
+    validations:
+      required: true

@@ -1,0 +1,31 @@
+{
+  "_comment": "What the app shares with the iOS notification extension (app/lib/core/push/push_share.dart writes it, app/ios/NotificationService/PushShare.swift reads it), for event.json's synthetic seed and hub. helpers: where each hub's alert pictures wait (push.md → Pictures). labels.ring: a doorbell ring's word (push.md → Doorbell rings). sentences: each alert title, {camera} where the camera's name goes (the extension prefers them). ringSound: the ring's sound this phone picked, a file name in the app's Library/Sounds (ADR 0119), absent for iOS's default. Test use only.",
+  "v": 1,
+  "seed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "hubIds": ["0192a8f0-0000-7000-8000-000000000001"],
+  "labels": {
+    "motion": "Motion",
+    "person": "Person",
+    "pet": "Pet",
+    "vehicle": "Vehicle",
+    "visitor": "Visitor",
+    "cry": "Crying",
+    "sound": "Loud sound",
+    "ring": "Doorbell"
+  },
+  "sentences": {
+    "motion": "{camera} saw movement",
+    "person": "{camera} saw someone",
+    "pet": "{camera} saw a pet",
+    "vehicle": "{camera} saw a car",
+    "visitor": "Someone rang {camera}",
+    "cry": "{camera} heard crying",
+    "sound": "{camera} heard a loud sound",
+    "ring": "Someone rang {camera}"
+  },
+  "helpers": {
+    "0192a8f0-0000-7000-8000-000000000001": "https://api.mycamstead.com"
+  },
+  "hidePictures": false,
+  "ringSound": "camstead-ring-0a1b2c3d.caf"
+}

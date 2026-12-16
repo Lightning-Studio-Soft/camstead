@@ -1,0 +1,23 @@
+Home Assistant QA, part B, 2026-10-23T04:31:24Z: 2026.9.4, go2rtc go2rtc version 1.9.14+dev. () linux/amd64, the network: lo UNKNOWN 127.0.0.1/8 ::1/128 ;d0 UNKNOWN 10.79.0.1/24 fe80::fc7a:eff:fead:e51e/64 ;
+the generic camera's flow: {"type":"form","step_id":"user_confirm","errors":null}
+the generic camera: {"type":"create_entry","title":"10_79_0_1"}
+PASS  Home Assistant has a generic camera on the test pattern
+its entity: camera.10_79_0_1
+PASS  a long-lived token made over its WebSocket
+a wrong token: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong token is refused
+the second try: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  the wrong token was sent once, not twice (1)
+Home Assistant's cameras: {"kind":"hub","name":"QA Home","model":"Home Assistant 2026.9.4","channels":[{"channel":0,"name":"10_79_0_1","online":true,"model":"Generic","detections":["motion"]}]}
+PASS  its camera listed, with WebRTC
+added: {"name":"10_79_0_1","brand":"homeassistant","model":"Generic","host":"10.79.0.1:19720","detections":["motion"],"error":null}
+PASS  the camera came online through Home Assistant's WebRTC
+a real Home Assistant's camera (go2rtc: H.264 passed through, AAC as Opus), the last second of a 20 s soak: {"second":20,"frames":166,"size":"640x360","state":"connected","audio":{"packets":828,"samples":790080,"concealed":3836}}
+PASS  a real Home Assistant's camera (go2rtc: H.264 passed through, AAC as Opus): live frames in headless Chrome for 20 s
+PASS  a real Home Assistant's camera (go2rtc: H.264 passed through, AAC as Opus): sound in headless Chrome
+go2rtc: 2 WebRTC lines; streams: ["generic_01M5KGEKR3SKPY431R1JJ253VN"]
+PASS  a motion sensor named after the camera became a hub event
+PASS  a snapshot through Home Assistant's camera_proxy (HTTP 200, JPEG image data)
+PASS  a real Home Assistant: nothing secret in the hub's log
+PASS  a real Home Assistant: nothing secret in the cameras' stored details
+part B: 0 failed

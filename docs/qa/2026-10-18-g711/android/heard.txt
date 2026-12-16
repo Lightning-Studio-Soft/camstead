@@ -1,0 +1,10 @@
+emulator sound: 187.9 s recorded from its sink
+live_standard: ok: 9.0 s, 4 beeps every 2.0-2.02 s (at 1.80, 3.82, 5.82, 7.84 s); beep 0.0611, bed 0.0063 (ratio 9.7)
+live_hd: ok: 9.1 s, 5 beeps every 2.0-2.02 s (at 0.74, 2.76, 4.78, 6.78, 8.78 s); beep 0.0624, bed 0.0060 (ratio 10.5)
+clip_player_hd: FAILED: 7.3 s, 0 beeps  (at  s); beep 0.0000, bed 0.0000 (ratio inf)
+file_porch_minute.mp4: ok: 7.3 s, 4 beeps every 2.0-2.02 s (at 1.10, 3.12, 5.12, 7.14 s); beep 0.4940, bed 0.0496 (ratio 10.0)
+file_porch_event.mp4: ok: 7.3 s, 3 beeps every 2.02-2.02 s (at 2.14, 4.16, 6.18 s); beep 0.4940, bed 0.0494 (ratio 10.0)
+file_porch_export.mp4: ok: 7.4 s, 4 beeps every 2.0-2.02 s (at 0.94, 2.94, 4.96, 6.98 s); beep 0.4940, bed 0.0497 (ratio 9.9)
+file_yard_manual_main.mp4: FAILED: 7.4 s, 3 beeps every 0.64-0.64 s (at 0.54, 1.18, 1.82 s); beep 0.0014, bed 0.0000 (ratio inf)
+file_yard_export.mp4: ok: 7.4 s, 4 beeps every 2.0-2.02 s (at 0.94, 2.96, 4.98, 6.98 s); beep 0.5009, bed 0.0497 (ratio 10.1)
+failures: 2

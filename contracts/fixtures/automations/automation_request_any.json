@@ -1,0 +1,23 @@
+{
+  "name": "Cover the garage",
+  "enabled": true,
+  "trigger": {
+    "kind": "combined",
+    "match": "any",
+    "triggers": [
+      { "kind": "detection", "detections": ["motion", "person"], "cameras": ["0192a8f0-0000-7000-8000-0000000000c2"] },
+      { "kind": "mode", "mode": "away" }
+    ]
+  },
+  "conditions": {
+    "cameras": [
+      { "camera": "0192a8f0-0000-7000-8000-0000000000c1", "state": "offline" },
+      { "camera": "0192a8f0-0000-7000-8000-0000000000c3", "state": "privacyOff" }
+    ]
+  },
+  "cooldownSeconds": 60,
+  "actions": [
+    { "action": "record", "camera": "0192a8f0-0000-7000-8000-0000000000c3", "seconds": 60 },
+    { "action": "push" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "bridgesServer": "Server address",
+  "@bridgesServer": { "description": "Add camera, a server that already holds cameras (ADR 0074: Home Assistant, Synology Surveillance Station, Frigate, Blue Iris): the field for its address (a port may follow it), instead of a camera's" },
+  "bridgesToken": "Access token",
+  "@bridgesToken": { "description": "Home Assistant (ADR 0075): the field for the long-lived access token the owner makes in Home Assistant (their profile, Security); it replaces the user name and password" },
+  "bridgesTokenMissing": "Paste a token",
+  "@bridgesTokenMissing": { "description": "Under the access token field: it was left empty" },
+  "bridgesTokenRefused": "Token refused",
+  "@bridgesTokenRefused": { "description": "Under the access token field: Home Assistant answered that the token is wrong or revoked (the hub doesn't try it again for 30 minutes)" },
+  "bridgesServerUser": "Server user",
+  "@bridgesServerUser": { "description": "Synology, Frigate, Blue Iris (ADR 0076 to 0078): the user name field, which is a user of that server (a DSM account, a Frigate or Blue Iris user), not a camera's" },
+  "bridgesTpLinkEmail": "TP-Link email",
+  "@bridgesTpLinkEmail": { "description": "TP-Link Kasa (ADR 0079): the user name field, which is the TP-Link account's email; the camera checks it with the password on the home network" },
+  "bridgesDoorbirdUser": "DoorBird user",
+  "@bridgesDoorbirdUser": { "description": "DoorBird (ADR 0080): the user name field, a user made in the DoorBird app (like abcdef0001)" }
+}

@@ -1,0 +1,63 @@
+{
+  "_comment": "Synthetic vector, never used outside tests. Device Ed25519 seed = bytes 32..63, hub seed = bytes 64..95, code = base64url(bytes 128..159), token = base64url(bytes 160..191). proof = HMAC-SHA256(key = the 32 raw bytes of codeHash, proofInput).",
+  "code": "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp8",
+  "codeHash": "acde33276f001bbdcf6ec2769d1f251d61f4788a8db8a495ac6e01c076911c61",
+  "decodedBody": {
+    "deviceName": "Pixel 9",
+    "kind": "pair",
+    "platform": "android",
+    "proof": "yhJr_L-NywU8FQF5PjcTRVTCQ3mBbKczxgwq6d5IpyU",
+    "publicKey": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
+    "tokenHash": "63df81ba993d73b5f3b5771babada7eb75f1573054ed995da264441e2e7fbb6b"
+  },
+  "deviceSeed": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+  "envelope": {
+    "body": "eyJkZXZpY2VOYW1lIjoiUGl4ZWwgOSIsImtpbmQiOiJwYWlyIiwicGxhdGZvcm0iOiJhbmRyb2lkIiwicHJvb2YiOiJ5aEpyX0wtTnl3VThGUUY1UGpjVFJWVENRM21CYktjenhnd3E2ZDVJcHlVIiwicHVibGljS2V5IjoiS2F5NjRVRzh5dkN5TGhxVTAwMEx4elllVW0wTF9oTElsNVM4a3lLV2JkYyIsInRva2VuSGFzaCI6IjYzZGY4MWJhOTkzZDczYjVmM2I1NzcxYmFiYWRhN2ViNzVmMTU3MzA1NGVkOTk1ZGEyNjQ0NDFlMmU3ZmJiNmIifQ",
+    "from": "pair",
+    "sentAt": "2026-10-09T12:00:00.000Z",
+    "seq": 1,
+    "signature": "X7HuHf6iCaiF1oPewpgbYFtooyUaO4wx68QuvXJyjgO6EHvi9s5gFDh5WphWheOb-N7DKVPhnEn4Fc7AB6FwBw"
+  },
+  "errorBody": {
+    "code": "pairing_code_invalid",
+    "kind": "error"
+  },
+  "hubPublicKey": "JUO5L_EJVRFHatyDadtt3JM2ZaEZeN2hQE7hBmypVZ0",
+  "hubSeed": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+  "proof": "yhJr_L-NywU8FQF5PjcTRVTCQ3mBbKczxgwq6d5IpyU",
+  "proofInput": "camstead-pair:0192a8f0-0000-7000-8000-0000000000a3:Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc:63df81ba993d73b5f3b5771babada7eb75f1573054ed995da264441e2e7fbb6b",
+  "publicKey": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
+  "reply": {
+    "body": "eyJkZXZpY2VJZCI6IjAxOTJhOGYwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDBkMyIsImh1YiI6eyJjYW1lcmFDb3VudCI6MSwiaGVscGVyVXJsIjoiaHR0cHM6Ly9oZWxwZXIuZXhhbXBsZS5uZXQiLCJpZCI6IjAxOTJhOGYwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDAwMSIsImxhbkFkZHJlc3NlcyI6WyIxOTIuMTY4LjEuNzY6ODQ0MyJdLCJtb2RlIjoiaG9tZSIsIm5hbWUiOiJIb21lIiwicHVibGljS2V5IjoiSlVPNUxfRUpWUkZIYXR5RGFkdHQzSk0yWmFFWmVOMmhRRTdoQm15cFZaMCIsInRpbWUiOiIyMDI2LTEwLTA0VDIwOjE1OjEyLjM0NVoiLCJ2ZXJzaW9uIjoiMC4xLjAiLCJ2cG5BZGRyZXNzZXMiOlsiMTAwLjEwMS4xMDIuMTAzOjg0NDMiLCJodWIudGFpbDEyMzQudHMubmV0Ojg0NDMiXX0sImtpbmQiOiJwYWlyZWQiLCJyb2xlIjoidmlld2VyIn0",
+    "from": "0192a8f0-0000-7000-8000-000000000001",
+    "sentAt": "2026-10-09T12:00:00.100Z",
+    "seq": 1,
+    "signature": "821xiol0bxhWKxr-IBguo0Unom4fsrWdPohuo9x86wxXMeeo2qbTa7XJ2VWalx89iCY3Oaj03eiOvjOgCWzqBQ"
+  },
+  "replyBody": {
+    "deviceId": "0192a8f0-0000-7000-8000-0000000000d3",
+    "hub": {
+      "cameraCount": 1,
+      "helperUrl": "https://helper.example.net",
+      "id": "0192a8f0-0000-7000-8000-000000000001",
+      "lanAddresses": [
+        "192.168.1.76:8443"
+      ],
+      "mode": "home",
+      "name": "Home",
+      "publicKey": "JUO5L_EJVRFHatyDadtt3JM2ZaEZeN2hQE7hBmypVZ0",
+      "time": "2026-10-04T20:15:12.345Z",
+      "version": "0.1.0",
+      "vpnAddresses": [
+        "100.101.102.103:8443",
+        "hub.tail1234.ts.net:8443"
+      ]
+    },
+    "kind": "paired",
+    "role": "viewer"
+  },
+  "sentAt": "2026-10-09T12:00:00.000Z",
+  "sessionId": "0192a8f0-0000-7000-8000-0000000000a3",
+  "token": "oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8",
+  "tokenHash": "63df81ba993d73b5f3b5771babada7eb75f1573054ed995da264441e2e7fbb6b"
+}

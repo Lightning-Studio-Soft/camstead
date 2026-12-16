@@ -1,0 +1,61 @@
+[package]
+name = "camstead-vivint"
+description = "Vivint cameras and doorbells for the Camstead hub (ADR 0072): the Vivint account signed in (with its code) for each camera's RTSP address and login on the home network, the panel's RTSP proxy or the camera's own stream, video and sound only on the LAN; events from Vivint's PubNub channel; the opt-in in Vivint's name, off by default. Never the alarm."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Vivint cloud (src/fake): id.vivint.com's sign-in with PKCE and its
+# code, the token endpoint, the API's account, systems, panel login and
+# thumbnails, a PubNub subscribe endpoint, and RTSP servers on loopback (the
+# panel's proxy and a camera's own) with a test pattern and an Opus tone
+# behind logins it can turn over. Tests, the example and the QA script use
+# it. It has no alarm to arm or disarm: any such request is counted and
+# refused.
+fake = ["dep:axum", "dep:opus", "dep:md-5", "camstead-cloudkeys/testing"]
+# QA builds only (camstead-hub's `qa`): Vivint's endpoints from
+# CAMSTEAD_QA_VIVINT_CLOUD, so the fake stands in for Vivint's cloud. Never
+# in a release build: the account's login goes only to Vivint's addresses.
+qa = []
+
+[dependencies]
+camstead-core.workspace = true
+# The opt-in, the login hold, frames in, Opus to G.711 (ADR 0059, 0060).
+camstead-cloudkeys.workspace = true
+# Its RTP depacketizers (H.264, H.265) for the LAN stream.
+camstead-media.workspace = true
+# RTSP on the home network.
+retina.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+percent-encoding.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json", "form"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+axum = { workspace = true, optional = true }
+# The fake's Opus tone.
+opus = { workspace = true, optional = true }
+# The fake RTSP servers' Digest login.
+md-5 = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-vivint = { path = ".", features = ["fake"] }
+
+[[example]]
+name = "fake_vivint"
+required-features = ["fake"]

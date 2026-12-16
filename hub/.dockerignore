@@ -1,0 +1,6 @@
+target/
+.data/
+data/
+**/*.mp4
+release/out/
+release/work/

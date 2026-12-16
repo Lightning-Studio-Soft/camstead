@@ -1,0 +1,25 @@
+{
+  "clipAudioRecord": "Record audio",
+  "@clipAudioRecord": { "description": "Switch: keep the camera's sound in the hub's clips and 24/7 video" },
+  "clipAudioHint": "The camera's sound in clips and 24/7",
+  "clipAudioNone": "The camera sends no audio",
+  "clipAudioCameraOff": "The camera's Record audio is off",
+  "@clipAudioCameraOff": { "description": "Helper: the camera's own Record audio (Camera settings, Sounds) is off, so the hub keeps no sound" },
+  "clipAudioFollows": "Also needs the camera's Record audio",
+  "@clipAudioFollows": { "description": "Helper: the camera has its own Record audio setting (Camera settings, Sounds), which must be on too" },
+  "clipAudioRecordHint": "With sound · Up to {minutes} min",
+  "@clipAudioRecordHint": {
+    "description": "Under the record button: a manual recording keeps the camera's sound and runs up to this long",
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "clipAudioStoppedTime": "Stopped at {minutes} min · Saved",
+  "@clipAudioStoppedTime": {
+    "description": "Toast: a manual recording reached its time limit and was kept",
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "clipAudioStoppedSize": "Size limit reached · Saved",
+  "clipAudioStoppedDisk": "The hub's disk is full · Saved",
+  "clipAudioStoppedDiskPhone": "This phone is full · Saved",
+  "@clipAudioStoppedDiskPhone": { "description": "Toast, Phone only: a manual recording stopped because the phone is full and was kept" },
+  "clipAudioStoppedPrivacy": "Privacy mode on · Saved"
+}

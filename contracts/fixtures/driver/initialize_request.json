@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocol": 1,
+    "hub": "camstead-hub 0.1.0"
+  }
+}

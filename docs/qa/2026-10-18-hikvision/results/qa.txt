@@ -1,0 +1,44 @@
+Hikvision QA, 2026-10-19T05:39:01Z, e2e00b4 (and the working tree)
+1. fake ISAPI device: http 127.0.0.1:18970 https 127.0.0.1:18971 certificate sha256 36ae625808bd…; RTSP 127.0.0.1:18966 (101 H.265, 102 H.264)
+PASS  2. a fresh hub (no cloud), paired as its owner
+3. no brand, wrong password: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS     refused as a wrong password
+PASS     the device saw one wrong login, the Hikvision driver said so
+4. added: {"brand":"hikvision","model":"Hikvision DS-2CD2387G2-LU","firmware":"V5.7.15 build 230512","status":"connecting","streams":["main h265 3840x2160","sub h264 640x360"]}
+   capabilities {"ptz":{"pan":true,"tilt":true,"zoom":true,"presets":true},"siren":false,"light":true,"talk":true,"snapshot":true,"detections":["motion","person","vehicle"],"privacy":true,"codecSwitch":true}
+PASS     brand hikvision, its model, PTZ presets, talk, light, privacy, the codec switch, people
+PASS     online
+PASS     the hub pulls the sub stream (main waits for a viewer)
+   streaming source=QA Hikvision/sub 
+   linkages: the camera now sends these events to the hub (Notify Surveillance Center) added=["fielddetection-1", "linedetection-1"]
+5. headless Chrome, sub stream: 120 frames decoded in 12 s, picture 640x360
+PASS     live frames arrived
+PASS  6. a person walking past is a person event
+PASS     that ends when they've gone
+   events: [{"kind":"person","startedAt":"2026-10-19T05:40:00.243Z","endedAt":"2026-10-19T05:40:04.248Z"},{"kind":"motion","startedAt":"2026-10-19T05:40:00.239Z","endedAt":"2026-10-19T05:40:04.245Z"}]
+PASS  7. the alert stream came back
+PASS     and the next person is an event too
+PASS     the camera stayed online
+8. snapshot: HTTP 200, JPEG image data, JFIF standard 1.02, aspect ratio
+PASS     a JPEG
+9. saved {"id":1,"name":"QA gate"} at [1800,120], then {"id":2,"name":"QA porch"} at [1750,120]
+PASS     gone to the gate (HTTP 204): [1800,120]
+PASS     renamed {"id":2,"name":"QA back porch"}, its position kept
+PASS     deleted the gate (HTTP 204): ["QA back porch"]
+10. GET codec: {"encoders":[{"codec":"h265","width":3840,"height":2160,"fps":20,"codecs":["h264","h265"],"stream":"main"},{"codec":"h264","width":640,"height":360,"fps":15,"codecs":[],"stream":"sub"}],"canSwitch":true}
+    PUT codec h264: {"encoders":[{"codec":"h264","width":3840,"height":2160,"fps":20,"codecs":[],"stream":"main"},{"codec":"h264","width":640,"height":360,"fps":15,"codecs":[],"stream":"sub"}],"canSwitch":false}
+PASS      switched and read back
+PASS      the hub follows the main stream to H.264
+    streams now: ["main h264","sub h264"]
+PASS      no switch left to offer
+PASS  11. light on {"on":true,"brightness":70}, off {"on":false,"brightness":70}
+PASS      privacy mode: privacy, then online
+PASS  12. online again after a restart
+PASS      streaming again
+PASS      its alert stream opened again
+PASS      events again
+PASS  13. no camera password in the hub's logs
+    device: {"wrongLogins":1,"loggedIn":104,"alertStreams":3}
+PASS      still the one wrong login from step 3
+PASS  14. removed (HTTP 204)
+-- 0 failed

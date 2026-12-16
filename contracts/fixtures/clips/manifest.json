@@ -1,0 +1,14 @@
+{
+  "manual_recording_long.json": "ManualRecording",
+  "manual_recording_idle_long.json": "ManualRecording",
+  "ws_recording_stopped.json": "WsMessage",
+  "ws_recording_stopped_disk.json": "WsMessage",
+  "export_request.json": "ExportRequest",
+  "export_request_any_stream.json": "ExportRequest",
+  "export_preparing.json": "Export",
+  "export.json": "Export",
+  "export_failed.json": "Export",
+  "sd_schedule.json": "SdSchedule",
+  "sd_schedule_patch.json": "SdSchedulePatch",
+  "local_recording_audio_off.json": "LocalRecording"
+}

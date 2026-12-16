@@ -1,0 +1,1 @@
+{"role":"guest","scope":{"all":false,"groups":["0192a8f0-0000-7000-8000-0000000000a1"],"cameras":[]},"guest":{"until":"2026-10-31T23:59:00.000Z","hours":{"days":["mon","tue","wed","thu","fri"],"start":"09:00","end":"17:00","timeZone":"Europe/Lisbon"}}}

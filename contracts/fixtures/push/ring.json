@@ -1,0 +1,47 @@
+{
+  "_comment": "Doorbell rings (ADR 0023): push v1 with \"ring\" in the plaintext, sealed to event.json's synthetic device seed (test use only). \"quiet\" is the same ring in the phone's quiet hours. Asserted by Rust, Dart and Swift.",
+  "deviceSeed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "plaintext": {
+    "v": 1,
+    "hubId": "0192a8f0-0000-7000-8000-000000000001",
+    "kind": "event",
+    "event": {
+      "id": "0192a8f0-0000-7000-8000-0000000000e2",
+      "cameraId": "0192a8f0-0000-7000-8000-0000000000c2",
+      "kind": "visitor",
+      "startedAt": "2026-10-12T18:04:31.250Z",
+      "endedAt": null,
+      "hasSnapshot": false,
+      "hasClip": false,
+      "clipId": null
+    },
+    "cameraName": "Front Door",
+    "title": "Someone rang Front Door",
+    "body": "Front Door",
+    "ring": { "quiet": false }
+  },
+  "ciphertext": "JKiwlv4vdFkru09pVcGCRqJndCxocQPwYCiAvXci7y3zzKBNIAQOgFuMAz_jdN4bmiYrnDKJwP4PlX0Lk7pomv0M82uhODx4UuxOnukQJOdpzDWv-ImV-ajGPjN47--1mrenf5DxM9YwuVoKjfPgIam72WQT0gUMTQaln_qUEShdZLJACNoI_o-owwPDpbNHJCsRsEF6CePpigqgnyGJjD1HH7PzHxoVA-R-9kSu-CRAUkjsG1LCF274wbXGpY0j-qSqZyw-IHT7XXgBeqcKJel-xT447KDwaL4mQ3huZT8Dh0x7u4wT7gEBSroHw_H5jWZvcHe-JkBfHp0ti6bfS8UfICbM_QhKggjSlAs2XNlptf63g_3hMIr6Dr8TnhrDoojtNmWnNcW-VgP9uPN76BUYhQ7T9wR3NNFXYSiPF2P1BEDsOdFKSsjXnEvfdKUNepl6JtTTdUjsKQYY0-RK9XwF_uKyTAzlxX9Z4MKpzfHSBimTmBRxGCHzG96Da0m7f5p6CeiI2sX4IxHN3BwK8jkgHg1ejk4UxyUI0hyIhoaUTg35gytaJ846ZXgX7jT4_u-DPyJssckl1_FcOLnowIx_T1FjTOwuTQ",
+  "quiet": {
+    "plaintext": {
+      "v": 1,
+      "hubId": "0192a8f0-0000-7000-8000-000000000001",
+      "kind": "event",
+      "event": {
+        "id": "0192a8f0-0000-7000-8000-0000000000e2",
+        "cameraId": "0192a8f0-0000-7000-8000-0000000000c2",
+        "kind": "visitor",
+        "startedAt": "2026-10-12T18:04:31.250Z",
+        "endedAt": null,
+        "hasSnapshot": false,
+        "hasClip": false,
+        "clipId": null
+      },
+      "cameraName": "Front Door",
+      "title": "Someone rang Front Door",
+      "body": "Front Door",
+      "ring": { "quiet": true }
+    },
+    "ciphertext": "-B5f3kOwEoCJvYzgiT7mjaLCSwBrOfRjPse3ZRktHlWSEo2G3LWpXIxIoxWFEVJlA1grwKO5OqdfBewedIZcvVuM6MX70cyA56cNSMofnrl2QCF6VOWVQ6TfAcUfjTuUlg1OJGkxJHDADTv_PrOkH11Q7jgIUd6JR5PZzZBsixE1R5YusVgUGVy4iOLpM9GEfzL8gLY1NX94S5nIwY2xgWfm411pveyumgN6FAnS8S0q7D-fXbeKZvqSySFA_9UGZsabmXcd8k3Nsx5dwtPZ0fjzeLsL5_n2Lf-prOJgZ0vr_S9Es7AtinYqP_YJbU4vM9EHvoP4Spme8kOGkJ4gQcuoBBF2IXELd0rTaSEgG31-HrVqCgyVntkNqVwTp2ugOeKcHM_N4tYlY09OgZyr0J0FwGgJX4JKcZkb6cojya6HTe4DTe7uRfIRRGWJoSwLFfV7mHTYPtlnB6AmcOaUPXlHQUtSPizHS4uF50yT6Oo1QaJSLyFfh8Ayk1BNv_OTF0Vwal2fZQJTo2mNAQN5iUMr6SI_HqAQ84M4sxN7nmgm_EBs_L6uM1Zhjr9JI9aXeK9wWb6QcQcqXdBYlYqdpH9GrfgkLBsL"
+  }
+}

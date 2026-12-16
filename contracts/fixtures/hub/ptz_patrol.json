@@ -1,0 +1,1 @@
+{"revision":"a0b1c2d3e4f50617","running":false,"stops":[{"preset":0,"dwellSeconds":10,"speed":32},{"preset":3,"dwellSeconds":5,"speed":20}],"dwell":{"min":1,"max":300},"speed":{"min":1,"max":64}}

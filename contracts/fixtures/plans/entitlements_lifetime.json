@@ -1,0 +1,14 @@
+{
+  "plan": "lifetime",
+  "state": "active",
+  "store": "apple",
+  "renews": false,
+  "expiresAt": null,
+  "productId": "plus.lifetime",
+  "graceUntil": null,
+  "stripeCustomer": false,
+  "trialEligible": false,
+  "relay": { "monthlyBytes": 5000000000, "extraBytes": 25000000000, "topupBytes": 0 },
+  "features": { "hubBackup": true, "settingsSync": true, "alertHistoryDays": 30, "higherAlertLimits": true },
+  "recording": { "cameras": [] }
+}

@@ -1,0 +1,17 @@
+{
+  "plan": { "record": "continuous", "stream": "sub", "retentionDays": 7, "schedule": null, "audio": true },
+  "singleStream": true,
+  "continuous": true,
+  "streams": ["main", "sub"],
+  "audio": { "available": true, "followsCamera": true },
+  "status": {
+    "recording": true,
+    "capturing": true,
+    "stream": "sub",
+    "waitingSince": null,
+    "reason": null,
+    "segments": 1440,
+    "bytes": 5832000000,
+    "oldestAt": "2026-10-16T14:00:00.000Z"
+  }
+}

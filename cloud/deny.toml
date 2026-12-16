@@ -1,0 +1,32 @@
+# cargo-deny: the licence gate for the cloud workspace (`make deny`, and the
+# cloud job in .github/workflows/ci.yml). The cloud is AGPL-3.0-only
+# (ADR 0105); it also builds the hub's MPL-2.0 core crates (camstead-core,
+# -alerts, -clipseal), which MPL-2.0 allows inside a larger work. Everything
+# else must be permissive: no GPL, LGPL or other copyleft that would add terms
+# beyond the AGPL's. A crate with a choice (r-efi: MIT OR Apache-2.0 OR
+# LGPL-2.1-or-later) passes by the licence we accept. A new licence is added
+# here only after reading its terms.
+[licenses]
+confidence-threshold = 0.93
+unused-allowed-license = "allow"
+allow = [
+    # Camstead's own crates and the hub crates the cloud shares.
+    "AGPL-3.0-only",
+    "MPL-2.0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    # Permissive, the bulk of the tree.
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unlicense",
+    "CC0-1.0",
+    "BSL-1.0",
+    # Unicode data tables (icu, unicode-ident).
+    "Unicode-3.0",
+    # The Mozilla CA bundle's data (webpki-roots).
+    "CDLA-Permissive-2.0",
+]

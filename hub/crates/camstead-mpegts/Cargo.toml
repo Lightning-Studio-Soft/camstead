@@ -1,0 +1,10 @@
+[package]
+name = "camstead-mpegts"
+description = "MPEG-TS (ISO/IEC 13818-1) for the hub's drivers: the demuxer that takes a stream's packets apart into PES, a muxer for talk and the fakes, ADTS. Shared by Tapo's 8800 stream (ADR 0059), Blink's live view (ADR 0066) and HLS segments (ADR 0073)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

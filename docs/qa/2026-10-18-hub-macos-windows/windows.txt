@@ -1,0 +1,17 @@
+machine: Microsoft Windows 11 Home 10.0.26200 AMD64
+hub: camstead-hub 0.1.0
+default data dir: C:\Users\<user>\AppData\Local\Camstead
+api: name Home, lan 192.0.2.30:8443
+paired: role owner
+camera: E1 Pro, status online
+snapshot: 200 image/jpeg 29167
+live (headless Chrome, WebRTC): {"soak":"sub","second":15,"sinceStartMs":15016,"frames":182,"dropped":34,"size":"896x512","state":"connected"}
+recording: durationMs 10181, sizeBytes 165123
+clip download: 200 video/mp4 165123
+stopped: exited True
+owner-only hub.db: protected True, <this user>:FullControl
+owner-only identity.pk8: protected True, <this user>:FullControl
+owner-only tls/key.pem: protected True, <this user>:FullControl
+firewall rules naming camstead-hub: 0
+clip (ffprobe here): codec_name=h264|profile=High|width=896|height=512|nb_read_packets=102 format_name=mov,mp4,m4a,3gp,3g2,mj2|duration=10.218876 
+snapshot (ffprobe here): codec_name=mjpeg|width=896|height=512

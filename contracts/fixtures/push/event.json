@@ -1,0 +1,25 @@
+{
+  "_comment": "Synthetic X25519 seed bytes 0..31, test use only. Cross-language push v1 vector.",
+  "deviceSeed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "devicePublicKey": "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8",
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "plaintext": {
+    "v": 1,
+    "hubId": "0192a8f0-0000-7000-8000-000000000001",
+    "kind": "event",
+    "event": {
+      "id": "0192a8f0-0000-7000-8000-0000000000e1",
+      "cameraId": "0192a8f0-0000-7000-8000-0000000000c1",
+      "kind": "person",
+      "startedAt": "2026-10-04T20:15:12.829Z",
+      "endedAt": "2026-10-04T20:15:26.268Z",
+      "hasSnapshot": true,
+      "hasClip": true,
+      "clipId": "0192a8f0-0000-7000-8000-0000000000f1"
+    },
+    "cameraName": "Test camera",
+    "title": "Test camera saw someone",
+    "body": "Test camera"
+  },
+  "ciphertext": "3TRRUGezPNj6wGo8J3wqBkxNx7wOAOEw8QGwBP085lg4T8lzLtHsglkHTLRsZq1_q5Gn1zZoBgardugNnbnxMfiVP8yb8mF1CWi4S2SwJPRhKgLI1ip0O09-2B6KkkHT07sJ4Hg7djwevCXVJ7T-j5BquPIOnBWcuENeTNTMGpePFl9eMSGL7gUJd7dLoo0-ULDP4ZsVeat3lPMAOlmnzLkUXr8DPd9FugnA03-isJY6KtXNcSG47iOZO_csuZQOj39QmucIrJAOlHppax_TJQyDY6Mhkwrlmsi5pWGVz51O_W2PEMUZifEV9B6qiut07yFrP9woY8zZ0Qq_yUYFV8Yo_U4m8xmLA9QgL8zl2n11MnrYlomGnMvFn-aRcKF4pc3g8RT78oXQ8BBwXTobyQZw8aeJvtQFhRuTFtOljXSJMJD_C8iReCuyn2mR9ghzzGFX6nPk53jaG4ciDf_s3134Nh7u9XB2kZZmtJEI_jDb-GAj9J43s9REpJuDkdERGJ6366PTcewa6dAroEFX2XH2oQC2jv2TsI7lh_ePOMbuu9NreO6lh7XWVrhd2Grxq_xzTt34tnt2NJaSA0BVTl0M2NGM5CH7rC7Ay1f2_BZnGRBeqmF6I52YSPc1siyvov3ru2S6scj9"
+}

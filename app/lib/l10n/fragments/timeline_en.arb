@@ -1,0 +1,23 @@
+{
+  "timelineHub": "Hub",
+  "timelinePhone": "This phone",
+  "timelineCard": "Card",
+  "timelineCloud": "Cloud",
+  "timelineEvents": "Events",
+  "timelineGap": "No video",
+  "timelineManual": "Recording",
+  "timelineEventClip": "Event clip",
+  "timelinePlayer": "Video",
+  "timelineTapToPlay": "Tap the day to play",
+  "timelineReadingCard": "Reading the card…",
+  "timelineCardUnavailable": "Card not reachable now",
+  "timelineCloudUnavailable": "Cloud not reachable now",
+  "timelineNothing": "Nothing recorded this day",
+  "timelineNothingHelper": "Record 24/7 in camera settings",
+  "timelineNow": "now",
+  "timelineNoCameras": "No cameras yet",
+  "timelineBySource": "By source",
+  "@timelineBySource": { "description": "Recording timeline button: one row per source (hub, card, cloud) instead of the combined row" },
+  "timelineOneTrack": "One track",
+  "@timelineOneTrack": { "description": "Recording timeline button: back to one combined row" }
+}

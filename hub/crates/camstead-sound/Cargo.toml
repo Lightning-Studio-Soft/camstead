@@ -1,0 +1,25 @@
+[package]
+name = "camstead-sound"
+description = "Sound detection done by the hub (ADR 0117): loud sound by level, crying by a small classifier (YAMNet on tract)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+# The model's own licence (Apache-2.0) is beside it: model/README.md.
+
+[features]
+default = ["yamnet"]
+# Crying by YAMNet (Apache-2.0) on tract (pure Rust). Without it: loud
+# sound only.
+yamnet = ["dep:tract-onnx"]
+
+[dependencies]
+tract-onnx = { workspace = true, optional = true }
+thiserror.workspace = true
+
+[dev-dependencies]
+# The tests decode G.711 as the hub does, and check the model's checksum.
+camstead-media.workspace = true
+sha2.workspace = true
+hex.workspace = true

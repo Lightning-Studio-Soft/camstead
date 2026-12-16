@@ -1,0 +1,14 @@
+{
+  "plan": "plus",
+  "state": "trial",
+  "store": "stripe",
+  "renews": true,
+  "expiresAt": "2026-11-25T16:00:00.000Z",
+  "productId": "plus.monthly",
+  "graceUntil": null,
+  "stripeCustomer": true,
+  "trialEligible": false,
+  "relay": { "monthlyBytes": 20000000000, "extraBytes": 25000000000, "topupBytes": 0 },
+  "features": { "hubBackup": true, "settingsSync": true, "alertHistoryDays": 30, "higherAlertLimits": true },
+  "recording": { "cameras": [] }
+}

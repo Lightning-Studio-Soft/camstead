@@ -1,0 +1,90 @@
+{
+  "sharingRoleOwner": "Owner",
+  "sharingRoleAdmin": "Admin",
+  "sharingRoleMember": "Member",
+  "sharingRoleViewer": "Viewer",
+  "sharingRoleGuest": "Guest",
+  "sharingRoleOwnerHelper": "Everything, including people",
+  "sharingRoleAdminHelper": "Cameras, people and settings",
+  "sharingRoleMemberHelper": "Watch and control cameras",
+  "sharingRoleViewerHelper": "Watch only",
+  "sharingRoleGuestHelper": "Watch, for a set time",
+  "sharingRole": "Role",
+  "sharingCameras": "Cameras",
+  "sharingGroups": "Groups",
+  "sharingAllCameras": "All cameras",
+  "sharingAllCamerasHelper": "Including ones added later",
+  "sharingPickHelper": "A group shares cameras added later",
+  "sharingNothingPicked": "Pick at least one camera",
+  "sharingChooseCameras": "Choose cameras",
+  "sharingScopeCount": "{count, plural, =0{No cameras} =1{1 camera} other{{count} cameras}}",
+  "@sharingScopeCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "sharingGuest": "Guest access",
+  "sharingGuestEnds": "Ends",
+  "sharingGuestHours": "Set hours",
+  "sharingGuestHoursHelper": "Only on these days and times",
+  "sharingGuestDays": "Days",
+  "sharingGuestFrom": "From",
+  "sharingGuestTo": "To",
+  "sharingGuestUntil": "Until {date}",
+  "@sharingGuestUntil": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "sharingInvite": "Invite",
+  "sharingInviteTitle": "Invite someone",
+  "sharingInviteLasts": "Link works for",
+  "sharingLastsHour": "1 hour",
+  "sharingLastsDay": "1 day",
+  "sharingLastsWeek": "7 days",
+  "sharingInviteCreate": "Create link",
+  "sharingInviteScan": "Scan it, or send the link",
+  "sharingInviteExpires": "Works once, until {time}",
+  "@sharingInviteExpires": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "sharingInviteAnother": "New link",
+  "sharingPeople": "People",
+  "sharingYou": "You",
+  "sharingOutsideHours": "Outside hours",
+  "sharingSave": "Save",
+  "sharingSaved": "Access saved",
+  "sharingRemove": "Remove",
+  "sharingRemoveTitle": "Remove {name}?",
+  "@sharingRemoveTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "sharingRemoveHelper": "Their device loses access at once",
+  "sharingMakeOwner": "Make owner",
+  "sharingMakeOwnerTitle": "Make {name} the owner?",
+  "@sharingMakeOwnerTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "sharingMakeOwnerHelper": "You'll stay as an admin",
+  "sharingOwnerChanged": "Ownership handed over",
+  "sharingGroupsTitle": "Groups",
+  "sharingGroupsEmpty": "No groups yet",
+  "sharingGroupsEmptyHelper": "Group cameras to share them together",
+  "sharingNewGroup": "New group",
+  "sharingEditGroup": "Edit group",
+  "sharingGroupName": "Name",
+  "sharingGroupNameHint": "Outside",
+  "sharingDeleteGroup": "Delete group",
+  "sharingDeleteGroupTitle": "Delete {name}?",
+  "@sharingDeleteGroupTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "sharingDeleteGroupHelper": "Its cameras stay. Sharing through it ends",
+  "sharingGroupSaved": "Group saved",
+  "sharingGroupDeleted": "Group deleted",
+  "sharingNameTaken": "That name is taken",
+  "sharingOtherCameras": "Other cameras",
+  "sharingBackAt": "Back at {time}",
+  "@sharingBackAt": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "sharingBackAtHelper": "Your access starts again then",
+  "sharingPaused": "Access paused",
+  "sharingPausedHelper": "Ask the owner for more time"
+}

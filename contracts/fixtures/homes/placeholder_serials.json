@@ -1,0 +1,286 @@
+{
+  "about": "Placeholder camera serials (contracts/homes.md section 3): a camera reporting one is never claimed, because it is not unique to a camera. A serial is a placeholder when, trimmed and upper-cased, it (1) is shorter than minLength characters, or (2) is one character repeated, or (3) is only digits, each one the next (or the previous) digit, wrapping 9 to 0 (123456, 1234567890, 9876543210), or (4) is one of words. The hub applies the rule to every serial. Cloud computes camera hashes for brands x (words + the serials marked placeholder) at start, answers `unclaimed` for them and stores nothing, for hubs that haven't the rule yet. Both sides' tests read this file.",
+  "minLength": 4,
+  "words": [
+    "UNKNOWN",
+    "UNDEFINED",
+    "NONE",
+    "NULL",
+    "N/A",
+    "NA",
+    "NOT AVAILABLE",
+    "DEFAULT",
+    "SERIAL",
+    "SN",
+    "TBD",
+    "0X0",
+    "00:00:00:00:00:00",
+    "FF:FF:FF:FF:FF:FF"
+  ],
+  "brands": [
+    "reolink",
+    "rtsp",
+    "onvif",
+    "dahua",
+    "simplisafe",
+    "xprotect",
+    "wyze",
+    "eufy",
+    "hikvision",
+    "xiongmai",
+    "tapo",
+    "homeassistant",
+    "frigate",
+    "blueiris",
+    "verkada",
+    "ivideon",
+    "vivint",
+    "gopro",
+    "synology",
+    "tuya",
+    "flussonic",
+    "unifi",
+    "homekit",
+    "kasa",
+    "doorbird",
+    "xiaomi",
+    "roborock",
+    "matter",
+    "ring",
+    "bubble",
+    "creality",
+    "blink",
+    "arlo",
+    "nest"
+  ],
+  "serials": [
+    {
+      "serial": " 0 ",
+      "placeholder": true
+    },
+    {
+      "serial": "0",
+      "placeholder": true
+    },
+    {
+      "serial": "00",
+      "placeholder": true
+    },
+    {
+      "serial": "000",
+      "placeholder": true
+    },
+    {
+      "serial": "0000",
+      "placeholder": true
+    },
+    {
+      "serial": "000000",
+      "placeholder": true
+    },
+    {
+      "serial": "00000000",
+      "placeholder": true
+    },
+    {
+      "serial": "0000000000",
+      "placeholder": true
+    },
+    {
+      "serial": "000000000000",
+      "placeholder": true
+    },
+    {
+      "serial": "0000000000000000",
+      "placeholder": true
+    },
+    {
+      "serial": "1",
+      "placeholder": true
+    },
+    {
+      "serial": "1111",
+      "placeholder": true
+    },
+    {
+      "serial": "11111111",
+      "placeholder": true
+    },
+    {
+      "serial": "99999999",
+      "placeholder": true
+    },
+    {
+      "serial": "AAAA",
+      "placeholder": true
+    },
+    {
+      "serial": "aaaaaaaa",
+      "placeholder": true
+    },
+    {
+      "serial": "FFFFFFFF",
+      "placeholder": true
+    },
+    {
+      "serial": "FFFFFFFFFFFF",
+      "placeholder": true
+    },
+    {
+      "serial": "XXXXXXXX",
+      "placeholder": true
+    },
+    {
+      "serial": "123",
+      "placeholder": true
+    },
+    {
+      "serial": "1234",
+      "placeholder": true
+    },
+    {
+      "serial": "12345",
+      "placeholder": true
+    },
+    {
+      "serial": "123456",
+      "placeholder": true
+    },
+    {
+      "serial": "1234567",
+      "placeholder": true
+    },
+    {
+      "serial": "12345678",
+      "placeholder": true
+    },
+    {
+      "serial": "123456789",
+      "placeholder": true
+    },
+    {
+      "serial": "1234567890",
+      "placeholder": true
+    },
+    {
+      "serial": "0123456789",
+      "placeholder": true
+    },
+    {
+      "serial": "9876543210",
+      "placeholder": true
+    },
+    {
+      "serial": "987654321",
+      "placeholder": true
+    },
+    {
+      "serial": "654321",
+      "placeholder": true
+    },
+    {
+      "serial": "unknown",
+      "placeholder": true
+    },
+    {
+      "serial": "Unknown",
+      "placeholder": true
+    },
+    {
+      "serial": "n/a",
+      "placeholder": true
+    },
+    {
+      "serial": "Not Available",
+      "placeholder": true
+    },
+    {
+      "serial": "none",
+      "placeholder": true
+    },
+    {
+      "serial": "null",
+      "placeholder": true
+    },
+    {
+      "serial": "default",
+      "placeholder": true
+    },
+    {
+      "serial": "serial",
+      "placeholder": true
+    },
+    {
+      "serial": "sn",
+      "placeholder": true
+    },
+    {
+      "serial": "tbd",
+      "placeholder": true
+    },
+    {
+      "serial": "0x0",
+      "placeholder": true
+    },
+    {
+      "serial": "00:00:00:00:00:00",
+      "placeholder": true
+    },
+    {
+      "serial": "ff:ff:ff:ff:ff:ff",
+      "placeholder": true
+    },
+    {
+      "serial": "ABC123DEF456",
+      "placeholder": false
+    },
+    {
+      "serial": " abc123def456 ",
+      "placeholder": false
+    },
+    {
+      "serial": "6M1A2B3C4D5E",
+      "placeholder": false
+    },
+    {
+      "serial": "1234567890AB",
+      "placeholder": false
+    },
+    {
+      "serial": "112233445566",
+      "placeholder": false
+    },
+    {
+      "serial": "12345679",
+      "placeholder": false
+    },
+    {
+      "serial": "00000001",
+      "placeholder": false
+    },
+    {
+      "serial": "0000100000",
+      "placeholder": false
+    },
+    {
+      "serial": "ABCD",
+      "placeholder": false
+    },
+    {
+      "serial": "AB12CD34EF56",
+      "placeholder": false
+    },
+    {
+      "serial": "SN123456",
+      "placeholder": false
+    },
+    {
+      "serial": "192168001001",
+      "placeholder": false
+    },
+    {
+      "serial": "E1PRO0123456",
+      "placeholder": false
+    }
+  ]
+}

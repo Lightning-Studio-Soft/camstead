@@ -1,0 +1,43 @@
+Dahua QA, 2026-10-19T05:09:37Z, a0bd5af Merge branch 'main' into a work branch (and the working tree)
+PASS  the owner paired
+wrong password, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+wrong password, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong password reached the camera once, not twice (failed logins: 1)
+added: {"brand":"dahua","model":"Dahua IPC-HDW3849H-AS-PV","firmware":"2.800.0000000.8.R","streams":[{"id":"main","codec":"h265","width":2688,"height":1520},{"id":"sub","codec":"h264","width":640,"height":360}],"ptz":{"pan":true,"tilt":true,"zoom":true,"presets":true},"siren":true,"light":true,"talk":true,"privacy":true,"detections":["motion","person","vehicle"]}
+PASS  the hub's probe picked the dahua driver
+PASS  it came online
+PASS  one event stream attached
+live (headless Chrome, WebRTC): report={"soak":"sub","second":12,"sinceStartMs":12006,"frames":122,"dropped":19,"size":"640x360","state":"connected"}
+PASS  live frames reached the WebRTC viewer (122)
+PASS  a person on the camera's event stream became a hub event
+PASS  a car across a tripwire became a vehicle event
+events: [{"kind":"vehicle","startedAt":"2026-10-19T05:10:31.127Z","endedAt":null},{"kind":"person","startedAt":"2026-10-19T05:10:28.061Z","endedAt":"2026-10-19T05:10:31.070Z"}]
+preset saved: {"id":1,"name":"Gate"}
+renamed: {"id":1,"name":"Front gate"}
+PASS  the preset reads back renamed
+PASS  going to it answers 204
+PASS  the camera was sent GotoPreset 1
+PASS  a move and its stop answer 204
+PASS  deleting it answers 204
+PASS  the camera has no preset left
+PTZ sent: ["start SetPreset 0 1","name 1 Gate","name 1 Front gate","start GotoPreset 0 1","start Left 0 4","stop Left 0 0","start ClearPreset 0 1"]
+PASS  capabilities say it can switch
+codec: {"encoders":[{"codec":"h265","width":2688,"height":1520,"fps":20,"codecs":["h264","h265"],"stream":"main"},{"codec":"h264","width":640,"height":360,"fps":10,"codecs":[],"stream":"sub"}],"canSwitch":true}
+switched: {"encoders":[{"codec":"h264","width":2688,"height":1520,"fps":20,"codecs":[],"stream":"main"},{"codec":"h264","width":640,"height":360,"fps":10,"codecs":[],"stream":"sub"}],"canSwitch":false}
+PASS  the encoders read back H.264
+PASS  the camera's main is H.264 now
+PASS  the hub read the camera again: nothing left to switch
+snapshot: 200 image/jpeg 17145 (JPEG image data)
+PASS  the snapshot is a JPEG
+PASS  the hub attached again
+PASS  a person after the reconnect is an event too
+the fake: {"failedLogins":1,"goodLogins":70,"attaches":2,"liveAttaches":1,"requests":70,"mainCodec":"H.264","subCodec":"H.264"}
+PASS  still one failed login in all
+PASS  no password in the hub log
+WARN camstead_dahua::client: the camera refused the login; not trying it again for 30 min (Dahua locks the hub out after a few failed logins) camera=127.0.0.1
+INFO camstead_dahua::driver: Dahua camera connected camera=127.0.0.1 model=Some("Dahua IPC-HDW3849H-AS-PV") channel=None streams=[("main", "h265", 2688, 1520), ("sub", "h264", 640, 360)]
+INFO camstead_dahua::device: Dahua events: attached camera=127.0.0.1
+INFO camstead_dahua::driver: Dahua encoders to H.264 camera=127.0.0.1 encoders=["MainFormat[0]"]
+INFO camstead_dahua::device: Dahua events: stream ended (the camera closed it) camera=127.0.0.1
+INFO camstead_dahua::device: Dahua events: attached camera=127.0.0.1
+-- 0 failed

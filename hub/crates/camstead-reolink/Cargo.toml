@@ -1,0 +1,37 @@
+[package]
+name = "camstead-reolink"
+description = "Reolink driver for the Camstead hub: HTTPS CGI API + Baichuan (port 9000)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+camstead-core.workspace = true
+camstead-rtsp.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+bytes.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+quick-xml.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+aes.workspace = true
+cfb-mode.workspace = true
+md-5.workspace = true
+hex.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+# The fake NVR in tests/nvr.rs serves the HTTPS API with a throwaway certificate.
+rcgen.workspace = true
+tokio-rustls.workspace = true
+# tests/admin.rs reads every log line of a Wi-Fi switch for its password.
+tracing-subscriber.workspace = true

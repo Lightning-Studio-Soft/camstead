@@ -1,0 +1,25 @@
+[package]
+name = "mail-forwarder"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "mail_forwarder"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mail-forwarder"
+path = "src/main.rs"
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-aws.workspace = true
+tokio.workspace = true
+lambda_runtime.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+aws-sdk-s3.workspace = true
+aws-sdk-sesv2.workspace = true

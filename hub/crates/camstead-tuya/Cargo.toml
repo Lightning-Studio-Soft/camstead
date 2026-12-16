@@ -1,0 +1,71 @@
+[package]
+name = "camstead-tuya"
+description = "Tuya and Smart Life cameras for the Camstead hub (ADR 0067): Tuya's official IoT Development Platform with the owner's own cloud project, the linked app account's cameras as channels, motion, people and doorbell presses from Tuya's message service, and live video through Tuya's cloud (RTSPS from its stream allocation), restreamed by the hub"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Tuya cloud (src/fake): the signed token and business APIs (the
+# signature checked as Tuya's documentation has it), the linked account's
+# devices, the stream allocation, the message service over WebSocket
+# (Pulsar's consumer protocol, AES-GCM messages) and an RTSPS media server
+# with a test pattern and a tone behind its own authority. Tests, the
+# example and the QA script use it.
+fake = ["dep:axum", "dep:tokio-rustls", "camstead-cloudkeys/testing"]
+# QA builds only (camstead-hub's `qa`): Tuya's endpoints from
+# CAMSTEAD_QA_TUYA_CLOUD, the fake's authority from CAMSTEAD_QA_TUYA_CA and
+# its domain from CAMSTEAD_QA_TUYA_DOMAIN, so the fake stands in for Tuya's
+# cloud. Never in a release build: requests signed with the project's
+# secret go only to Tuya's own addresses.
+qa = []
+
+[dependencies]
+camstead-core.workspace = true
+# The opt-in's shared session, frames in, TLS to the media servers (ADR 0059, 0060).
+camstead-cloudkeys.workspace = true
+# RTSP over TLS on a loopback bridge, read with retina (ADR 0055).
+camstead-rtsps.workspace = true
+retina.workspace = true
+async-trait.workspace = true
+# HMAC-SHA256 for Tuya's signatures, AES-128 (GCM and ECB) for its
+# messages: the aws-lc-rs every hub build already has.
+aws-lc-rs = "1.18.1"
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+# Tuya's message service password (its SDKs' MD5 of the Access ID and the
+# secret's MD5).
+md-5.workspace = true
+percent-encoding.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+# Tuya's message service: Pulsar's WebSocket consumer (wss://mqe.…:8285).
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+axum = { workspace = true, optional = true }
+# The fake's RTSPS media server.
+tokio-rustls = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-tuya = { path = ".", features = ["fake"] }
+# The media engine's own sources open the frame source in the tests, as in the hub.
+camstead-media.workspace = true
+
+[[example]]
+name = "fake_tuya"
+required-features = ["fake"]

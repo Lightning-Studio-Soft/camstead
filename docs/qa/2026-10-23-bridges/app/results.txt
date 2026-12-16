@@ -1,0 +1,8 @@
+Home Assistant's form: its server and a token; a wrong one said
+Home Assistant's cameras as channels: Front door, Garden
+Frigate's form: the server, a Frigate user
+Frigate's two cameras added
+a Kasa camera added with the TP-Link login
+DoorBird's form: the setup line, its user
+the recorder's four inputs; two chosen
+the DoorBird's live view plays

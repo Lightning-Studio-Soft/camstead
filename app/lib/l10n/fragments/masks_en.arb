@@ -1,0 +1,4 @@
+{
+  "masksUpdating": "Updating the picture",
+  "@masksUpdating": { "description": "Privacy masks: the camera's picture is being taken again after a save (spoken by screen readers)" }
+}

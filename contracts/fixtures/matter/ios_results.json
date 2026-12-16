@@ -1,0 +1,47 @@
+{
+  "_comment": "ADR 0102: what the iOS Matter extension (app/ios/Matter/MatterHandoff.swift, MatterOutcome) leaves in the shared keychain group for the app, which reads it once MatterAddDeviceRequest.perform() returns (app/lib/features/cameras/data/apple_matter.dart). added: the hub's 201 body (a Camera, contracts/hub-api.md) and the name chosen in Apple's sheet. pending: no address of the hub answered, nothing was sent; the app adds the camera with this code itself (the spec's test code). failed: the hub's status and error. unknown: the request went out and no answer came; never sent again. The app's own channel answers cancelled and unsupported too. Test use only.",
+  "added": {
+    "v": 1,
+    "outcome": "added",
+    "camera": {
+      "id": "0192a8f0-0000-7000-8000-0000000000d7",
+      "name": "Matter video doorbell",
+      "brand": "matter",
+      "model": "Matter video doorbell",
+      "firmware": null,
+      "host": "192.168.1.81:5540",
+      "status": "online",
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": true,
+        "detections": ["motion", "visitor"]
+      },
+      "streams": [
+        { "id": "main", "codec": "h264", "width": 1920, "height": 1080, "fps": 30, "bitrateKbps": 0 }
+      ],
+      "activity": {},
+      "lastEventAt": null
+    },
+    "name": "Front door"
+  },
+  "pending": {
+    "v": 1,
+    "outcome": "pending",
+    "code": "34970112332",
+    "name": "Front door"
+  },
+  "failed": {
+    "v": 1,
+    "outcome": "failed",
+    "status": 409,
+    "error": { "code": "camera_offline", "message": "no Matter camera with that code answered" }
+  },
+  "unknown": {
+    "v": 1,
+    "outcome": "unknown"
+  }
+}

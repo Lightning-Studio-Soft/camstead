@@ -1,0 +1,13 @@
+{
+  "tier": "phone",
+  "tierReason": "a phone",
+  "machine": { "cores": 8, "memoryMib": 7680, "arch": "aarch64", "os": "android" },
+  "tasks": [
+    { "task": "detection", "on": true, "allowed": true,
+      "model": { "id": "yolox-nano", "title": "YOLOX-Nano", "licence": "Apache-2.0", "size": 3659407 },
+      "state": "failed", "downloaded": 0, "error": "model.onnx: connection refused" },
+    { "task": "search", "on": false, "allowed": false, "model": null, "state": "absent", "downloaded": 0 },
+    { "task": "captions", "on": false, "allowed": false, "model": null, "state": "absent", "downloaded": 0 }
+  ],
+  "queue": { "waiting": 0, "dropped": 0, "analysed": 0, "lastMs": null }
+}

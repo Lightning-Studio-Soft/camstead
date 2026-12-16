@@ -1,0 +1,40 @@
+the hub: 1f8e03d; rs-matter's example from <work-dir>/scratchpad/matter/gh/rs-matter
+the network: lo UNKNOWN 127.0.0.1/8 ::1/128 ;d0 UNKNOWN 10.77.0.1/24 fd77::1/64 fe80::54b3:38ff:fedb:5daa/64 ;
+the hub's interfaces: {"lanAddresses":["10.77.0.1:19743"]}
+
+### 1. rs-matter's own camera example (webrtc_camera, v0.4.1)
+the example announces MT:-24J0AFN00KA064IJ3P0WISA0DK5N1K8SQ1RYCU1O0; its manual code is the spec's test device's
+added in 4976 ms: {"brand":"matter","host":"10.77.0.1","model":"ACME Test","firmware":"1","status":"connecting","capabilities":{"snapshot":false,"audio":null,"detections":["motion"]}}
+ok: found by its setup code over mDNS, on the hub's own LAN
+ok: commissioned: PASE, the hub's NOC, CASE, CommissioningComplete
+ok: the hub's own fabric on its node
+ok: online (its events read)
+ok: kept: the hub's fabric and the camera's node ID (matter1:…), never the setup code
+sub, the last second: {"second":20,"frames":197,"size":"320x180","state":"connected"}
+ok: live view plays: the camera's WebRTC session to the hub, the hub's to Chrome
+the example's log: 1 offer(s), 1 connected
+the example's log, its session: webrtc_camera: session 1 ended (UserHangup)
+ok: EndSession once nobody watched
+a snapshot: HTTP 409 (the example has the Video feature only)
+the hub's log: the hub's fabric left the Matter camera
+ok: removed here: RemoveFabric answered OK
+the example's stored files before and after: 2, 1
+
+### 2. camstead-matter's fake (in another app's fabric already)
+the fake: {"fabrics":["Other app"],"windowOpen":true}
+ok: added with its QR code's text
+the fake's fabrics: ["Other app","Camstead"]
+ok: the other app keeps its fabric; the hub's is labelled Camstead
+ok: online
+a snapshot: HTTP 200, 223 bytes, mjpeg,16,9
+ok: a snapshot with CaptureSnapshot (the fake has the Snapshot feature)
+sub, the last second: {"second":20,"frames":196,"size":"320x180","state":"connected","audio":{"packets":979,"samples":939360,"concealed":0}}
+ok: live view with sound (the camera's Opus, G.711 in the hub, Opus to Chrome)
+events: ["motion","visitor"]
+ok: motion (Zone Management) and the doorbell (a Generic Switch) as hub events
+the fake after the removal: {"fabrics":["Other app"],"offers":1,"sessionsNow":0,"sessionsEnded":1,"framesSent":320,"soundSent":1645,"events":3}
+ok: removed here: the hub's fabric left; the other app's stayed
+
+ok: no setup code or passcode in the hub's log
+
+result: 0 failed

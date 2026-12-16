@@ -1,0 +1,71 @@
+{
+  "cardTitle": "SD card",
+  "cardHint": "Recording, schedule, space",
+  "cardUnsupported": "This camera has no card slot",
+  "cardStateReady": "Ready",
+  "cardStateUnformatted": "Needs formatting",
+  "cardStateUnmounted": "Can't be used",
+  "cardStateNone": "No card",
+  "cardReadyHint": "Recording to the card",
+  "cardUnformattedHint": "It can't record until it's formatted",
+  "cardUnmountedHint": "The camera can't read this card",
+  "cardNoneHint": "Put a card in to record on the camera",
+  "cardUsed": "{used} of {total} GiB used",
+  "@cardUsed": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cardFree": "{free} GiB free",
+  "@cardFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "cardSize": "{total} GiB card",
+  "@cardSize": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cardOverwrite": "Overwrite when full",
+  "cardOverwriteOn": "Deletes the oldest recordings",
+  "cardOverwriteOff": "Stops recording when full",
+  "cardStreams": "Records",
+  "cardStreamsBoth": "HD and Standard",
+  "cardStreamsMain": "HD",
+  "cardStreamsSub": "Standard",
+  "cardFormat": "Format",
+  "cardFormatHint": "Erases every recording on the card",
+  "cardFormatOwnerOnly": "Only the owner formats the card",
+  "cardFormatConfirm1": "Format this card?",
+  "cardFormatConfirm1Helper": "Every recording on it is erased.",
+  "cardContinue": "Continue",
+  "cardFormatConfirm2": "Erase all recordings?",
+  "cardFormatConfirm2Helper": "This can't be undone.",
+  "cardFormatHold": "Erase all",
+  "cardFormatHoldHint": "Hold to format",
+  "cardFormatting": "Formatting…",
+  "cardFormattingHint": "This can take a few minutes",
+  "cardFormatted": "Card formatted",
+  "cardSaved": "Saved",
+  "cardChanged": "The card changed. Showing the latest",
+  "cardFormatOffline": "No answer. It may still be formatting",
+  "cardActivityFormatted": "Formatted the card in {subject}",
+  "@cardActivityFormatted": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  }
+}

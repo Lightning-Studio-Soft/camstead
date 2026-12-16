@@ -1,0 +1,203 @@
+{
+  "homesNoticeChannel": "Hub notices",
+  "homesNoticeRejoined": "Owner rejoined",
+  "homesNoticeOther": "Hub notice",
+  "homesTitle": "Your homes",
+  "homesOnPhone": "On this device",
+  "homesNotOnPhone": "Not on this device",
+  "homesRejoin": "Rejoin",
+  "homesNotHome": "Connect to home Wi-Fi",
+  "homesEmpty": "No linked homes yet.",
+  "homesFailed": "Couldn't load your homes.",
+  "homesRejoined": "You're back as owner",
+  "homesRequests": "Requests",
+  "homesRequestsWaiting": "{count, plural, =1{1 waiting} other{{count} waiting}}",
+  "@homesRequestsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homesRestore": "Restore",
+  "homesRestoreTitle": "Restore your homes",
+  "homesRestoreHelper": "Sign in to find your hubs.",
+  "homesRestoreAtHome": "Rejoin works on home Wi-Fi.",
+  "homesAccount": "Account",
+  "homesNotLinked": "Not linked",
+  "homesLinkTitle": "Link to your account?",
+  "homesLinkHelper": "Rejoin from home after a reinstall.",
+  "homesLink": "Link",
+  "homesLinked": "Hub linked",
+  "homesUnlinkTitle": "Unlink this hub?",
+  "homesUnlinkHelper": "Rejoining from home stops working.",
+  "homesUnlink": "Unlink",
+  "homesUnlinked": "Hub unlinked",
+  "homesSignInFirst": "Sign in first",
+  "homesSignIn": "Sign in",
+  "homesHubLinkChecking": "Checking your hub",
+  "@homesHubLinkChecking": { "description": "The link sheet while it asks whose the hub is" },
+  "homesHubLinkTitle": "Link this hub?",
+  "@homesHubLinkTitle": { "description": "Sheet before linking the hub to the signed-in account, which a cloud plan needs. Opened from cloud recording, Plus and Cloud AI, so the person goes on with what they were doing" },
+  "homesHubLinkTitlePhone": "Link this phone?",
+  "@homesHubLinkTitlePhone": { "description": "homesHubLinkTitle in Phone only, where the hub runs inside the app" },
+  "homesHubLinkHelper": "Your plan then covers its cameras.",
+  "homesHubLinkYours": "Your account",
+  "@homesHubLinkYours": { "description": "Under the email of the signed-in account, the one the hub gets linked to" },
+  "homesHubLinkTheirs": "Linked now",
+  "@homesHubLinkTheirs": { "description": "Under the masked email of the account the hub is linked to now" },
+  "homesHubLinkOther": "Linked to another account",
+  "homesHubLinkOtherHelper": "Moving it ends that link.",
+  "homesHubLinkMove": "Move here",
+  "@homesHubLinkMove": { "description": "Links the hub to the signed-in account instead of the other one" },
+  "homesHubLinkNotOwner": "Only the owner can link",
+  "homesHubLinkNotOwnerHelper": "Ask them to open this page.",
+  "homesHubLinkSignedOut": "Sign in to link",
+  "homesHubLinkSignedOutHelper": "Plans belong to your account.",
+  "homesHubLinkNoCloud": "This hub avoids the cloud",
+  "@homesHubLinkNoCloud": { "description": "The hub was started with --no-cloud, so it can't be linked to an account" },
+  "homesHubLinkNoCloudHelper": "Start it without --no-cloud first.",
+  "homesHubLinkCloudOffline": "Can't reach Camstead",
+  "homesHubLinkCloudOfflineHelper": "Check your internet, then retry.",
+  "homesHubLinkOffline": "The hub isn't answering",
+  "homesHubLinkOfflineHelper": "Check that it's on, then retry.",
+  "homesHubLinkOfflinePhone": "Something didn't answer",
+  "homesHubLinkOfflineHelperPhone": "Retry in a moment.",
+  "homesHubLinkNotNow": "Not now",
+  "homesHubLinkCard": "Hub not linked yet",
+  "@homesHubLinkCard": { "description": "Card first on cloud recording, Plus and Cloud AI while the hub isn't linked to the account, beside Link" },
+  "homesHubLinkCardPhone": "This phone isn't linked",
+  "homesHubLinkCardHelper": "Cloud plans need the link.",
+  "homesLinkFirst": "Link the hub first",
+  "homesNeedsPlus": "Needs Plus",
+  "homesGetPlus": "Get Plus",
+  "homesBackup": "Backup",
+  "homesBackupSwitch": "Back up to cloud",
+  "homesBackupHelper": "Encrypted. Only your code opens it.",
+  "homesBackupLast": "Last backup {when}",
+  "@homesBackupLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homesBackupNever": "No backup yet",
+  "homesBackupTooLarge": "Too large to back up",
+  "homesBackUp": "Back up",
+  "homesBackedUp": "Backed up",
+  "homesBackupOn": "Backups on",
+  "homesBackupOff": "Backups off",
+  "homesBackupOffTitle": "Turn off backup?",
+  "homesBackupOffHelper": "Choose what happens to the cloud copy.",
+  "homesCopyDelete": "Delete copy",
+  "homesCopyKeep": "Keep copy",
+  "homesCopy": "Cloud copy",
+  "homesCopyDeleteShort": "Delete",
+  "homesCopyTitle": "Delete cloud copy?",
+  "homesCopyHelper": "You can't restore from it any more.",
+  "homesCopyDeleted": "Cloud copy deleted",
+  "homesCopyNone": "No copy in this account",
+  "homesRecoveryCode": "Recovery code",
+  "homesCodeTitle": "Save your recovery code",
+  "homesCodeHelper": "Only this code opens your backups.",
+  "homesCodeCopy": "Copy",
+  "homesCodeCopied": "Code copied",
+  "homesCodeSaved": "Saved it",
+  "homesRestoreSection": "Restore a backup",
+  "homesRestoreFresh": "Only on a hub with no cameras.",
+  "homesFindBackups": "Find backups",
+  "homesNoBackups": "No backups yet.",
+  "homesBackupCameras": "{count, plural, =1{1 camera} other{{count} cameras}}",
+  "@homesBackupCameras": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homesRestorableUntil": "Until {date}",
+  "@homesRestorableUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homesRestoreSheet": "Restore {hub}?",
+  "@homesRestoreSheet": {
+    "placeholders": {
+      "hub": {
+        "type": "String"
+      }
+    }
+  },
+  "homesRestoreSheetHelper": "This hub restarts as the old one.",
+  "homesCodeLabel": "Recovery code",
+  "homesRestoreAction": "Restore",
+  "homesRestored": "Hub restored",
+  "homesClaimTitle": "Belongs to another home",
+  "homesClaimHelper": "Ask its owner, or reset it.",
+  "homesAskOwner": "Ask owner",
+  "homesTakeOver": "Take over",
+  "homesRequestSent": "Request sent",
+  "homesTakeOverTitle": "Reset the camera first",
+  "homesTakeOverStep1": "Hold its reset button until it restarts.",
+  "homesTakeOverStep2": "Then add it again here.",
+  "homesPasswordIfSet": "Password, if you set one",
+  "homesAddAgain": "Add again",
+  "homesRequestsTitle": "Requests",
+  "homesIncoming": "Asking to join",
+  "homesOutgoing": "Your requests",
+  "homesNoRequests": "No requests.",
+  "homesApprove": "Approve",
+  "homesDeny": "Deny",
+  "homesJoin": "Join",
+  "homesStatePending": "Waiting",
+  "homesStateApproved": "Approved",
+  "homesStateDenied": "Denied",
+  "homesStateExpired": "Expired",
+  "homesApproveTitle": "Approve {name}?",
+  "@homesApproveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homesApproveHelper": "They see {camera} only.",
+  "@homesApproveHelper": {
+    "placeholders": {
+      "camera": {
+        "type": "String"
+      }
+    }
+  },
+  "homesApproved": "Invite sent",
+  "homesDenied": "Request denied",
+  "homesJoined": "Joined",
+  "homesApproveElsewhere": "Approve from the owner's device",
+  "homesHistory": "Alert history",
+  "homesHistoryEmpty": "No alerts yet",
+  "homesHistoryKept": "{days, plural, =1{Kept for a day} other{Kept {days} days}}",
+  "@homesHistoryKept": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homesHistoryOff": "New alerts aren't kept.",
+  "homesHistoryPlusKeeps": "Plus keeps {days} days",
+  "@homesHistoryPlusKeeps": {
+    "description": "Alert history on a free plan, which keeps the last day: what Plus keeps (30), beside Get Plus",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homesMore": "Load more",
+  "homesSync": "Sync settings",
+  "homesSyncHelper": "Appearance on all your devices"
+}

@@ -1,0 +1,4 @@
+old app with a console code: 403
+deny 01a17ad7-af27-74d3-a0d6-1d7aa1f95cc3: 204; again: 409
+approve 01a17ad7-e10b-7185-a33c-e3ef1f3d346c as viewer: 201
+journey exit: 0

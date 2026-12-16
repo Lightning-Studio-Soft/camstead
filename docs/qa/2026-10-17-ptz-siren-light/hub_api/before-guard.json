@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "returnAfter": {
+    "max": 300,
+    "min": 10,
+    "value": 60
+  },
+  "revision": "4ec9bceb229066cc",
+  "set": false
+}

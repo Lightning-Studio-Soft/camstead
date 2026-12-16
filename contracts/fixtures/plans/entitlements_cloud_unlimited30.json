@@ -1,0 +1,27 @@
+{
+  "plan": "plus",
+  "state": "active",
+  "store": "apple",
+  "renews": true,
+  "expiresAt": "2026-11-12T16:00:00.000Z",
+  "productId": "cloud.unlimited.30.monthly",
+  "graceUntil": null,
+  "stripeCustomer": false,
+  "trialEligible": false,
+  "relay": { "monthlyBytes": 20000000000, "extraBytes": 0, "topupBytes": 0 },
+  "features": { "hubBackup": true, "settingsSync": true, "alertHistoryDays": 30, "higherAlertLimits": true },
+  "recording": {
+    "cameras": [],
+    "storage": { "usedBytes": 210000000000, "capBytes": 250000000000, "level": "warn", "measuredAt": "2026-10-12T03:00:00.000Z" },
+    "covered": [
+      {
+        "hubId": "0192a8f0-0000-7000-8000-00000000a001",
+        "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+        "name": "Front door",
+        "state": "active",
+        "streams": [ { "stream": "main", "record": "events", "retentionDays": 30, "schedule": null } ]
+      }
+    ]
+  },
+  "cloud": { "tier": "unlimited30", "retentionDays": 30, "mainRetentionDays": 30, "capBytes": 250000000000 }
+}

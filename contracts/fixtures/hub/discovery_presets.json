@@ -1,0 +1,1 @@
+{"devices":[{"host":"192.168.1.30","brand":"onvif","name":"TP-Link","model":"C200","added":false,"preset":"tapo","brandName":"TP-Link Tapo"},{"host":"192.168.1.64","brand":"rtsp","name":null,"model":"DS-2CD2143G2-I","added":false,"preset":"hikvision","brandName":"Hikvision"},{"host":"192.168.1.90","brand":"rtsp","name":null,"model":null,"added":false}]}

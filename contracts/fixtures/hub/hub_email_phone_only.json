@@ -1,0 +1,16 @@
+{
+  "available": false,
+  "enabled": false,
+  "server": "",
+  "port": 587,
+  "security": "starttls",
+  "username": "",
+  "hasPassword": false,
+  "from": "",
+  "recipients": [],
+  "intervalSeconds": 300,
+  "picture": true,
+  "cameras": [],
+  "lastSentAt": null,
+  "lastError": null
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# Built by `make media` from committed sources (docs/qa demo screens, SVGs,
+# app/assets/fonts): the privacy check keeps raster images out of git here.
+media/
+public/img/
+public/fonts/

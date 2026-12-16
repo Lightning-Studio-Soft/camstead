@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PTZStatus version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">
+<AbsoluteHigh>
+<elevation>120</elevation>
+<azimuth>1800</azimuth>
+<absoluteZoom>10</absoluteZoom>
+</AbsoluteHigh>
+</PTZStatus>

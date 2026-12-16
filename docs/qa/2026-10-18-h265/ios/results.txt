@@ -1,0 +1,39 @@
+this phone decodes h264, h265
+camera streams main h265 1280x720, sub h264 640x360
+Standard first frame in 557 ms
+Standard sub: {"codec":"h264","decoder":"VideoToolbox","framesDecoded":53,"framesReceived":62,"framesDropped":9,"freezes":0,"freezeSeconds":0.0,"packetsReceived":478,"packetsLost":0,"nacks":0,"plis":0,"bytesReceived":328600,"jitterBufferSeconds":0.097702,"jitterBufferEmitted":53,"fps":10.0,"width":640,"height":360,"rttMs":0.0}
+HD main: {"codec":"h265","decoder":"VideoToolbox","framesDecoded":104,"framesReceived":105,"framesDropped":0,"freezes":0,"freezeSeconds":0.0,"packetsReceived":854,"packetsLost":0,"nacks":0,"plis":0,"bytesReceived":884176,"jitterBufferSeconds":2.112697,"jitterBufferEmitted":104,"fps":20.0,"width":1280,"height":720,"rttMs":0.0}
+open 1: first frame 346 ms, HD, h265 1280x720, 76 frames decoded, fps 20.0
+open 2: first frame 341 ms, HD, h265 1280x720, 70 frames decoded, fps 20.0
+open 3: first frame 368 ms, HD, h265 1280x720, 65 frames decoded, fps 20.0
+open 4: first frame 345 ms, HD, h265 1280x720, 96 frames decoded, fps 20.0
+open 5: first frame 362 ms, HD, h265 1280x720, 86 frames decoded, fps 20.0
+open 6: first frame 335 ms, HD, h265 1280x720, 89 frames decoded, fps 20.0
+open 7: first frame 362 ms, HD, h265 1280x720, 83 frames decoded, fps 20.0
+open 8: first frame 360 ms, HD, h265 1280x720, 78 frames decoded, fps 20.0
+open 9: first frame 335 ms, HD, h265 1280x720, 72 frames decoded, fps 20.0
+open 10: first frame 345 ms, HD, h265 1280x720, 86 frames decoded, fps 20.0
+open 11: first frame 343 ms, HD, h265 1280x720, 80 frames decoded, fps 19.0
+open 12: first frame 345 ms, HD, h265 1280x720, 75 frames decoded, fps 20.0
+open 13: first frame 343 ms, HD, h265 1280x720, 69 frames decoded, fps 20.0
+open 14: first frame 343 ms, HD, h265 1280x720, 104 frames decoded, fps 20.0
+open 15: first frame 339 ms, HD, h265 1280x720, 93 frames decoded, fps 20.0
+open 16: first frame 336 ms, HD, h265 1280x720, 86 frames decoded, fps 20.0
+open 17: first frame 344 ms, HD, h265 1280x720, 86 frames decoded, fps 20.0
+open 18: first frame 338 ms, HD, h265 1280x720, 80 frames decoded, fps 20.0
+open 19: first frame 344 ms, HD, h265 1280x720, 74 frames decoded, fps 20.0
+open 20: first frame 345 ms, HD, h265 1280x720, 48 frames decoded, fps 8.0
+open 21: first frame 343 ms, HD, h265 1280x720, 82 frames decoded, fps 20.0
+open 22: first frame 343 ms, HD, h265 1280x720, 76 frames decoded, fps 19.0
+open 23: first frame 343 ms, HD, h265 1280x720, 70 frames decoded, fps 20.0
+open 24: first frame 344 ms, HD, h265 1280x720, 105 frames decoded, fps 20.0
+open 25: first frame 340 ms, HD, h265 1280x720, 95 frames decoded, fps 20.0
+open 26: first frame 341 ms, HD, h265 1280x720, 83 frames decoded, fps 20.0
+open 27: first frame 344 ms, HD, h265 1280x720, 87 frames decoded, fps 20.0
+open 28: first frame 336 ms, HD, h265 1280x720, 81 frames decoded, fps 20.0
+open 29: first frame 1223 ms, HD, h265 1280x720, 93 frames decoded, fps 20.0
+open 30: first frame 344 ms, HD, h265 1280x720, 87 frames decoded, fps 20.0
+opens 30: 30 played, missed none; decoders h265 VideoToolbox
+recording (HD): 11550 ms, 1918821 bytes
+clip player: initialized true, error null, size 1280x720, duration 11550 ms
+clip player position after 3 s: 3172 ms

@@ -1,0 +1,14 @@
+{
+  "panesCameraTitle": "Pick a camera",
+  "@panesCameraTitle": { "description": "Tablets and desktops, Cameras tab: beside the list while no camera is open (ADR 0108)" },
+  "panesCameraHelper": "Its live view opens here",
+  "panesClipTitle": "Pick a clip",
+  "@panesClipTitle": { "description": "Tablets and desktops, History tab: beside the list while no clip is open" },
+  "panesClipHelper": "It plays here",
+  "panesSettingsTitle": "Pick a setting",
+  "@panesSettingsTitle": { "description": "Tablets and desktops, Settings tab: beside the list while no page is open" },
+  "panesSettingsHelper": "Its page opens here",
+  "panesBrandTitle": "Pick a brand",
+  "@panesBrandTitle": { "description": "Tablets and desktops, Add camera: beside the brand list while no brand is open" },
+  "panesBrandHelper": "Its setup opens here"
+}

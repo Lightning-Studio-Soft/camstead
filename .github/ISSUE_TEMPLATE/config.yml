@@ -1,0 +1,17 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/Lightning-Studio-Soft/camstead/blob/main/SECURITY.md
+    about: Please do NOT open a public issue for security bugs. Email support@mycamstead.com; the policy says what to send.
+  - name: It doesn't connect
+    url: https://github.com/Lightning-Studio-Soft/camstead/blob/main/hub/README.md#it-doesnt-connect
+    about: The usual causes when a phone can't reach the hub, or the hub can't reach a camera.
+  - name: Question, or a problem with an account or a plan
+    url: https://mycamstead.com/support
+    about: Email support@mycamstead.com. Anything about your account belongs there, not in a public issue.
+  - name: Supported Cameras & Setup Reference
+    url: https://github.com/Lightning-Studio-Soft/camstead/blob/main/docs/cameras.md
+    about: Check built-in drivers, NVR bridges and brand presets before opening a camera request.
+  - name: Self-Hosting Remote Access Guide
+    url: https://github.com/Lightning-Studio-Soft/camstead/blob/main/cloud/selfhost/README.md
+    about: Setup instructions for Tailscale/WireGuard and the self-hosted camstead-helper + coturn stack.

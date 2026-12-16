@@ -1,0 +1,42 @@
+{
+  "kind": "account",
+  "name": "Tuya",
+  "model": null,
+  "channels": [
+    {
+      "channel": 0,
+      "name": "Garage",
+      "online": true,
+      "model": "Smart Camera",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": false,
+        "detections": ["motion", "person"],
+        "cloudVideo": "tuya"
+      }
+    },
+    {
+      "channel": 1,
+      "name": "Front Door",
+      "online": true,
+      "model": "Video Doorbell",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": false,
+        "detections": ["motion", "person", "visitor"],
+        "battery": true,
+        "cloudVideo": "tuya"
+      }
+    }
+  ]
+}

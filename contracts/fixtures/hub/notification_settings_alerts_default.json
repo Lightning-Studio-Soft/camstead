@@ -1,0 +1,57 @@
+{
+  "cameras": {
+    "0192a8f0-0000-7000-8000-0000000000c1": {
+      "home": {
+        "motion": false,
+        "person": true,
+        "vehicle": false,
+        "pet": false,
+        "visitor": true
+      },
+      "away": {
+        "motion": false,
+        "person": true,
+        "vehicle": false,
+        "pet": true,
+        "visitor": true
+      }
+    },
+    "0192a8f0-0000-7000-8000-0000000000c2": {
+      "home": {
+        "motion": false,
+        "person": false,
+        "vehicle": false,
+        "pet": false
+      },
+      "away": {
+        "motion": false,
+        "person": true,
+        "vehicle": true,
+        "pet": true
+      }
+    },
+    "0192a8f0-0000-7000-8000-0000000000c3": {
+      "home": {
+        "motion": false
+      },
+      "away": {
+        "motion": true
+      }
+    }
+  },
+  "mutedKinds": [],
+  "mutedCameras": [],
+  "homeCameras": [
+    "0192a8f0-0000-7000-8000-0000000000c1"
+  ],
+  "cameraMutedKinds": {
+    "0192a8f0-0000-7000-8000-0000000000c1": [
+      "motion",
+      "vehicle"
+    ],
+    "0192a8f0-0000-7000-8000-0000000000c2": [
+      "motion"
+    ]
+  },
+  "pictures": true
+}

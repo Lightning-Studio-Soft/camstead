@@ -1,0 +1,73 @@
+{
+  "ptzTitle": "Pan and tilt",
+  "ptzHint": "Presets, guard and tracking",
+  "ptzUnsupported": "This camera can't turn",
+  "ptzNothing": "Nothing to set here",
+  "ptzNothingHint": "Turn it from live view",
+  "ptzPresets": "Presets",
+  "ptzPresetsNone": "No presets yet",
+  "ptzPresetsFromLive": "Save new ones from live view",
+  "ptzPresetsListOnly": "This camera can't list its presets",
+  "ptzPresetName": "Preset name",
+  "ptzPresetSave": "Save here",
+  "ptzPresetSaveTitle": "Save this view",
+  "ptzPresetSaved": "Preset saved",
+  "ptzPresetRenameTitle": "Rename preset",
+  "ptzPresetRenameHint": "The camera turns to it first",
+  "ptzPresetRenamed": "Preset renamed",
+  "ptzPresetGo": "Go there",
+  "ptzPresetDelete": "Delete",
+  "ptzPresetDeleteTitle": "Delete {name}?",
+  "@ptzPresetDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ptzPresetDeleted": "Preset deleted",
+  "ptzPresetsFull": "No room for more presets",
+  "ptzGuard": "Guard position",
+  "ptzGuardReturn": "Return to guard",
+  "ptzGuardAfter": "After",
+  "ptzGuardNotSet": "Set a guard position first",
+  "ptzGuardSetHere": "Set guard here",
+  "ptzGuardSetHereHint": "Where the camera points now",
+  "ptzGuardSetTitle": "Set guard here?",
+  "ptzGuardSet": "Set",
+  "ptzGuardGo": "Go to guard",
+  "ptzGuardChip": "Guard",
+  "ptzPatrol": "Patrol",
+  "ptzPatrolRunning": "Patrol now",
+  "ptzPatrolStops": "Stops",
+  "ptzPatrolStopCount": "{n, plural, =0{None} =1{1 preset} other{{n} presets}}",
+  "@ptzPatrolStopCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ptzPatrolNeedsTwo": "Pick two presets or more",
+  "ptzPatrolDwell": "Wait at each",
+  "ptzPatrolSpeed": "Speed",
+  "ptzTracking": "Auto tracking",
+  "ptzTrackingHint": "Follows people and pets",
+  "ptzCalibrate": "Calibrate",
+  "ptzCalibrateHint": "Turns to its limits and back",
+  "ptzCalibrateTitle": "Calibrate the motors?",
+  "ptzCalibrating": "Calibrating",
+  "ptzSaved": "Saved",
+  "ptzChanged": "Changed elsewhere. Showing the latest",
+  "ptzSeconds": "{n} s",
+  "@ptzSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ptzAdd": "Add",
+  "ptzAddPreset": "Save a preset",
+  "ptzPresetsEdit": "Edit"
+}

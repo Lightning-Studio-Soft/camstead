@@ -1,0 +1,9 @@
+{
+  "mutedKinds": ["motion"],
+  "mutedCameras": ["0192a8f0-0000-7000-8000-0000000000c2"],
+  "homeCameras": ["0192a8f0-0000-7000-8000-0000000000c1", "0192a8f0-0000-7000-8000-0000000000c3"],
+  "cameraMutedKinds": {
+    "0192a8f0-0000-7000-8000-0000000000c1": ["pet", "visitor"]
+  },
+  "pictures": true
+}

@@ -1,0 +1,14 @@
+2026-10-14T03:25:38.089688Z  INFO camstead_hub::recorder: recording clip camera=01a13871-a32c-7120-a877-5c817efffc35 clip=01a13871-b3a9-711f-b07e-50c08f9fcfec preroll_frames=0 manual=true
+2026-10-14T03:25:38.752742Z  INFO camstead_hub::recorder: capturing clip=01a13871-b3a9-711f-b07e-50c08f9fcfec
+2026-10-14T03:25:48.151448Z  INFO camstead_hub::recorder: clip done clip=01a13871-b3a9-711f-b07e-50c08f9fcfec frames=94 duration_ms=9400
+2026-10-14T03:25:50.284655Z  INFO camstead_hub::recorder: recording clip camera=01a13871-a32c-7120-a877-5c817efffc35 clip=01a13871-e34c-74fd-b377-4518bd8b0dea preroll_frames=0 manual=true
+2026-10-14T03:25:50.753576Z  INFO camstead_hub::recorder: capturing clip=01a13871-e34c-74fd-b377-4518bd8b0dea
+2026-10-14T03:26:00.371391Z  INFO camstead_hub::recorder: clip done clip=01a13871-e34c-74fd-b377-4518bd8b0dea frames=193 duration_ms=9650
+2026-10-14T03:26:02.475578Z  INFO camstead_hub::recorder: recording clip camera=01a13871-a32c-7120-a877-5c817efffc35 clip=01a13872-12eb-73fc-9b39-4bc14bfa429f preroll_frames=0 manual=true
+2026-10-14T03:26:02.754540Z  INFO camstead_hub::recorder: capturing clip=01a13872-12eb-73fc-9b39-4bc14bfa429f
+2026-10-14T03:26:12.558408Z  INFO camstead_hub::recorder: clip done clip=01a13872-12eb-73fc-9b39-4bc14bfa429f frames=197 duration_ms=9850
+2026-10-14T03:26:14.824302Z  INFO camstead_hub::recorder: recording clip camera=01a13871-a32c-7120-a877-5c817efffc35 clip=01a13872-4328-7447-87c9-f6b644f01ff6 preroll_frames=0 manual=true
+2026-10-14T03:26:15.752688Z  INFO camstead_hub::recorder: capturing clip=01a13872-4328-7447-87c9-f6b644f01ff6
+2026-10-14T03:26:19.925797Z  INFO camstead_hub::recorder: no video from the camera; waiting clip=01a13872-4328-7447-87c9-f6b644f01ff6
+2026-10-14T03:26:21.969010Z  INFO camstead_hub::recorder: capturing clip=01a13872-4328-7447-87c9-f6b644f01ff6
+2026-10-14T03:26:24.824871Z  INFO camstead_hub::recorder: clip done clip=01a13872-4328-7447-87c9-f6b644f01ff6 frames=53 duration_ms=5300

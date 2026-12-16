@@ -1,0 +1,51 @@
+[package]
+name = "camstead-eufy"
+description = "eufy P2P driver (ADR 0060): the account's keys from eufy's cloud, the camera's video and sound over eufy's P2P on the home network only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# QA builds only: eufy's endpoints from CAMSTEAD_QA_EUFY_CLOUD and
+# CAMSTEAD_QA_EUFY_P2P_PORT (the fakes). Release builds can't point the
+# account's login anywhere but eufy.
+qa = []
+# The fake eufy cloud and station (tests, and `examples/fake_eufy.rs`).
+fake = ["dep:axum", "camstead-cloudkeys/testing"]
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core.workspace = true
+camstead-cloudkeys.workspace = true
+async-trait.workspace = true
+aws-lc-rs = "1.18.1"
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+md-5.workspace = true
+p256.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+# RSA-1024 for the per-stream media key the camera wraps (aws-lc-rs takes
+# 2048 bits and up; the camera's frame layout is fixed at 1024).
+rsa = { version = "0.9.10", default-features = false, features = ["std"] }
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+camstead-media.workspace = true
+camstead-eufy = { path = ".", features = ["fake"] }
+camstead-cloudkeys = { workspace = true, features = ["testing"] }
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+
+[[example]]
+name = "fake_eufy"
+required-features = ["fake"]

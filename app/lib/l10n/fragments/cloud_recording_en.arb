@@ -1,0 +1,233 @@
+{
+  "cloudRecordingTitle": "Cloud recording",
+  "cloudRecordingSettingsHint": "Clips kept in Camstead cloud",
+  "cloudRecordingCameraCount": "{count, plural, =0{Off} =1{1 camera} other{{count} cameras}}",
+  "@cloudRecordingCameraCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudRecordingSignInTitle": "Sign in first",
+  "cloudRecordingSignInHelper": "Plans belong to your account",
+  "cloudRecordingUnavailableTitle": "Not on this helper",
+  "cloudRecordingUnavailableHelper": "Your helper doesn't offer it",
+  "cloudRecordingCameras": "Cameras",
+  "cloudRecordingOff": "Off",
+  "cloudRecordingEndedShort": "Ended",
+  "cloudRecordingPerMonth": "{price} a month",
+  "@cloudRecordingPerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRecordingAMonth": "a month",
+  "cloudRecordingWaitingPayment": "Waiting for payment",
+  "cloudRecordingClipsUntil": "Clips until {date}",
+  "@cloudRecordingClipsUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRecordingRecordingNow": "Uploading now",
+  "cloudRecordingBundle": "Cloud plan",
+  "@cloudRecordingBundle": { "description": "The account's paid bundle (Cloud Unlimited 30, Cloud AI) when its name couldn't be read" },
+  "cloudRecordingBundleCameras": "{recorded} of {total, plural, =1{1 camera} other{{total} cameras}} recorded",
+  "@cloudRecordingBundleCameras": { "description": "Under the paid bundle's name on the cloud recording page", "placeholders": { "recorded": { "type": "int" }, "total": { "type": "int" } } },
+  "cloudRecordingIncluded": "Included",
+  "@cloudRecordingIncluded": { "description": "A camera the paid bundle records, at no price of its own" },
+  "cloudRecordingLeftOut": "Left out",
+  "@cloudRecordingLeftOut": { "description": "A camera its owner took out of the paid bundle: not recorded" },
+  "cloudRecordingStarting": "Starting soon",
+  "@cloudRecordingStarting": { "description": "A camera the plan covers that its hub doesn't record to the cloud yet" },
+  "cloudRecordingHubStarting": "Starting on your hub",
+  "@cloudRecordingHubStarting": { "description": "Cloud recording page: the plan is paid for, and the hub is taking it (a few seconds)" },
+  "cloudRecordingHubStartingPhone": "Starting on this phone",
+  "@cloudRecordingHubStartingPhone": { "description": "The same when the hub runs inside this phone's app" },
+  "cloudRecordingHubLate": "Your hub hasn't started",
+  "@cloudRecordingHubLate": { "description": "Cloud recording page: the hub still doesn't have the paid plan, with a Retry button" },
+  "cloudRecordingHubLatePhone": "This phone hasn't started",
+  "@cloudRecordingHubLatePhone": { "description": "The same when the hub runs inside this phone's app" },
+  "cloudRecordingAfterLink": "After you link",
+  "@cloudRecordingAfterLink": { "description": "The bundle covers this camera once the hub is linked to the account" },
+  "cloudRecordingIncludedHelper": "No extra charge for this camera",
+  "cloudRecordingCover": "Record to cloud",
+  "@cloudRecordingCover": { "description": "Switch on a camera's cloud recording page: the paid bundle records it, or leaves it out" },
+  "cloudRecordingCoverKept": "Event clips kept {count, plural, =1{1 day} other{{count} days}}",
+  "@cloudRecordingCoverKept": { "placeholders": { "count": { "type": "int" } } },
+  "cloudRecordingYourPlan": "Your plan",
+  "cloudRecordingRoundedUp": "Camera prices added, rounded up",
+  "cloudRecordingLapseTitle": "If a plan ends",
+  "cloudRecordingLapseUploads": "Uploads stop at once",
+  "cloudRecordingLapseHub": "Your hub keeps recording locally",
+  "cloudRecordingLapseClips": "Cloud clips stay 30 days",
+  "cloudRecordingManage": "Manage",
+  "cloudRecordingClips": "Cloud clips",
+  "cloudRecordingStreams": "Streams",
+  "cloudRecordingStreamMain": "HD",
+  "cloudRecordingStreamSub": "Standard",
+  "cloudRecordingStreamMainHint": "Full picture, bigger files",
+  "cloudRecordingStreamSubHint": "Smaller files, less detail",
+  "cloudRecordingSingleStream": "This camera sends one stream at a time",
+  "cloudRecordingRecord": "Record",
+  "cloudRecordingEvents": "Events",
+  "cloudRecordingContinuous": "24/7",
+  "cloudRecordingSchedule": "Schedule",
+  "cloudRecordingKeep": "Keep for",
+  "cloudRecordingDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@cloudRecordingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudRecordingDaysShort": "{count}d",
+  "@cloudRecordingDaysShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudRecordingWhen": "When",
+  "cloudRecordingWhileAway": "While Away",
+  "cloudRecordingWhileHome": "While Home",
+  "cloudRecordingHours": "Hours",
+  "cloudRecordingAllDay": "All day",
+  "cloudRecordingScheduleTitle": "Record when",
+  "cloudRecordingKept": "{size} kept",
+  "@cloudRecordingKept": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRecordingUploaded": "{size} uploaded a month",
+  "@cloudRecordingUploaded": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRecordingEstimated": "Estimated until real usage is measured",
+  "cloudRecordingUploadWarning": "Needs {rate} of home upload, all day",
+  "@cloudRecordingUploadWarning": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRecordingAllCameras": "All cameras: {price} a month",
+  "@cloudRecordingAllCameras": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRecordingUpFrom": "Up from {price}",
+  "@cloudRecordingUpFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRecordingDownFrom": "Down from {price}",
+  "@cloudRecordingDownFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRecordingTooLarge": "Too large for one plan",
+  "cloudRecordingTooLargeHelper": "Keep fewer days or one stream",
+  "cloudRecordingSubscribe": "Subscribe",
+  "cloudRecordingUpdate": "Update",
+  "cloudRecordingRemove": "Remove",
+  "cloudRecordingRemoveTitle": "Stop cloud recording?",
+  "cloudRecordingRemoveHelper": "Clips already uploaded stay 30 days",
+  "cloudRecordingSaved": "Plan saved",
+  "cloudRecordingRemoved": "Plan removed",
+  "cloudRecordingPaymentWaiting": "Saved, waiting for payment",
+  "cloudRecordingNotOwner": "The link isn't ready yet",
+  "cloudRecordingUnavailable": "Cloud recording isn't available",
+  "cloudRecordingEnded": "Ended, clips until {date}",
+  "@cloudRecordingEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRecordingClipsNone": "No cloud clips yet",
+  "cloudRecordingClipsEmptyDay": "Nothing uploaded this day",
+  "cloudRecordingClipsUnavailable": "Cloud clips unavailable",
+  "cloudRecordingClipsUnavailableHelper": "Can't reach Camstead cloud",
+  "cloudRecordingClipCount": "{count, plural, =1{1 clip} other{{count} clips}}",
+  "@cloudRecordingClipCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudRecordingShare": "Share",
+  "cloudRecordingKindEvent": "Event",
+  "cloudRecordingKindContinuous": "24/7",
+  "cloudRecordingSelfUploadStream": "Your camera uploads one stream itself",
+  "cloudRecordingSelfUploadNote": "Without a hub, clips aren't end-to-end encrypted",
+  "cloudRecordingSelfUploading": "Your camera uploads itself",
+  "cloudRecordingLapseCard": "The camera's card keeps recording",
+  "cloudRecordingSelfUploadEncrypted": "Encrypted with your key",
+  "cloudRecordingKeysTitle": "Your key",
+  "cloudRecordingKeysEncrypt": "Encrypt with your key",
+  "cloudRecordingKeysEncryptHelper": "Sealed on arrival, not end to end",
+  "cloudRecordingKeysSave": "Save key file",
+  "cloudRecordingKeysRotate": "New key",
+  "cloudRecordingKeysImport": "Import key file",
+  "cloudRecordingKeysRestore": "Restore your keys",
+  "cloudRecordingKeysRestoreHelper": "Needs your recovery code",
+  "cloudRecordingKeysAnyone": "Anyone with the key file can open your clips",
+  "cloudRecordingKeysSaveTitle": "Save your key file",
+  "cloudRecordingKeysSaveAction": "Save file",
+  "cloudRecordingKeysRotateTitle": "Make a new key?",
+  "cloudRecordingKeysRotateHelper": "New clips use it, older ones still open",
+  "cloudRecordingKeysImportHelper": "Choose the file or paste its text",
+  "cloudRecordingKeysImportField": "Key file text",
+  "cloudRecordingKeysChoose": "Choose file",
+  "cloudRecordingKeysImportAction": "Import",
+  "cloudRecordingKeysCodeTitle": "Enter your recovery code",
+  "cloudRecordingKeysCodeAction": "Unlock",
+  "cloudRecordingKeysCodeHelper": "Only this code opens your keys on a new device",
+  "cloudRecordingKeysOn": "Uploads now sealed with your key",
+  "cloudRecordingKeysOff": "New clips aren't sealed with your key",
+  "cloudRecordingKeysRotated": "New clips use the new key",
+  "cloudRecordingKeysImported": "{count, plural, =1{1 key added} other{{count} keys added}}",
+  "@cloudRecordingKeysImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudRecordingKeysNothingNew": "No new keys in that file",
+  "cloudRecordingKeysRestored": "Your keys are on this device",
+  "cloudRecordingKeysWrongCode": "Wrong recovery code",
+  "cloudRecordingKeysBadFile": "Not a Camstead key file",
+  "cloudRecordingKeysNoCopy": "No keys saved in the cloud",
+  "cloudRecordingNeedsKeyTitle": "This clip needs your key",
+  "cloudRecordingNeedsKeyHelper": "Use your recovery code or a key file",
+  "cloudRecordingNeedsKeyCode": "Use code",
+  "cloudRecordingNeedsKeyFile": "Key file"
+}

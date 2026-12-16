@@ -1,0 +1,341 @@
+{
+  "plansInfo": "What's this?",
+  "plansInfoRelayTitle": "What's away viewing?",
+  "plansInfoRelayDirect": "Direct when it can",
+  "plansInfoRelayDirectHelper": "From most networks. Free.",
+  "plansInfoRelayVia": "Through our server",
+  "plansInfoRelayViaHelper": "Only when a direct line is not possible",
+  "plansInfoRelayFree": "1 GB free a month",
+  "plansInfoRelayFreeHelper": "About 2 hours of video. Plus has 20 GB.",
+  "plansInfoRelayHome": "Never at home",
+  "plansInfoRelayHomeHelper": "On your Wi-Fi, it isn't used",
+  "plansInfoRelayNeedsHub": "Watching from away runs on a hub",
+  "plansInfoBackupWhat": "Your hub's setup, encrypted",
+  "plansInfoBackupWhatHelper": "Cameras, people, settings. Only you have the key",
+  "plansInfoBackupRestore": "Restore it any time",
+  "plansInfoBackupRestoreHelper": "After a reset, or on a new hub",
+  "plansInfoBackupKept": "Kept 90 days after Plus ends",
+  "plansInfoBackupKeptHelper": "Then it's deleted",
+  "plansInfoBackupNeedsHub": "It backs up a hub that stays on at home",
+  "plansInfoRecordingSelfUpload": "No hub: the camera uploads",
+  "plansInfoRecordingSelfUploadHelper": "For cameras that can. Not end-to-end encrypted",
+  "plansInfoSyncWhat": "Your look on every device",
+  "plansInfoSyncWhatHelper": "Theme and app settings follow your account",
+  "plansInfoHistoryTitle": "Alert history",
+  "plansInfoHistoryWhat": "30 days of alerts",
+  "plansInfoHistoryWhatHelper": "Alerts from away stay in your account",
+  "plansInfoHistoryLimits": "Higher alert limits",
+  "plansInfoHistoryLimitsHelper": "More alerts an hour from busy cameras",
+  "plansInfoRecordingTitle": "Cloud recording",
+  "plansInfoRecordingWhat": "Per camera, a month",
+  "plansInfoRecordingWhatHelper": "Priced by what you choose to record",
+  "plansInfoRecordingChoose": "Events or 24/7",
+  "plansInfoRecordingChooseHelper": "Standard or HD, kept 1 to 90 days",
+  "plansInfoRecordingSealed": "Encrypted on your hub",
+  "plansInfoRecordingSealedHelper": "Only your hub can open the clips",
+  "plansInfoRecordingSeparate": "Separate from Plus",
+  "plansInfoRecordingSeparateHelper": "Change or stop it any time",
+  "plansRecordingHelper": "Per camera, priced by what you record",
+  "plansRecordingEvents7": "Events, kept 7 days",
+  "plansRecordingContinuous7": "24/7, kept 7 days",
+  "plansRecordingHd30": "24/7 in HD, kept 30 days",
+  "plansRecordingTypical": "Typical prices. Yours depends on your setup",
+  "plansRecordingSetUp": "Set up",
+  "plansTitle": "Camstead Plus",
+  "plansRowTitle": "Plan",
+  "plansFree": "Free",
+  "plansPlus": "Plus",
+  "plansLifetime": "Lifetime Plus",
+  "plansFreePlan": "Free plan",
+  "plansStateFree": "Remote view and alerts, free",
+  "plansStateTrial": "Free month until {date}",
+  "@plansStateTrial": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plansStateRenews": "Renews {date}",
+  "@plansStateRenews": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plansStateEnds": "Ends {date}, won't renew",
+  "@plansStateEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plansStateGrace": "Payment failed. Fix by {date}",
+  "@plansStateGrace": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plansStateGraceNoDate": "Payment failed. Update it in your store",
+  "plansStateHold": "On hold until payment goes through",
+  "plansStateExpired": "Ended {date}",
+  "@plansStateExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plansStateEndedNoDate": "Ended",
+  "plansStateRefunded": "Refunded, back to free",
+  "plansStateLifetime": "Lifetime",
+  "plansRelayMonthly": "{amount} of away viewing a month",
+  "@plansRelayMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plansRelayExtra": "+ {amount} more away viewing",
+  "@plansRelayExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plansRelayTopups": "{amount} of top-ups left",
+  "@plansRelayTopups": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plansLoadFailed": "Couldn't load your plan.",
+  "plansSignInTitle": "Sign in to buy",
+  "plansSignInHelper": "Plans belong to your account.",
+  "plansSignIn": "Sign in",
+  "plansSectionPlus": "Plus",
+  "plansMonthly": "Monthly",
+  "plansYearly": "Yearly",
+  "plansPerMonth": "{price} a month",
+  "@plansPerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plansPerYear": "{price} a year",
+  "@plansPerYear": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plansOnce": "{price} once",
+  "@plansOnce": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plansFreeMonth": "1 month free",
+  "plansFounder": "Founder price",
+  "plansFounderLeft": "{left} left, until {date}",
+  "@plansFounderLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plansFounderFirst": "For the first 1,000 buyers",
+  "plansLifetimeHelper": "Pay once, 5 GB of away viewing a month",
+  "plansLifetimeTerms": "Lasts as long as our cloud runs",
+  "plansCurrent": "Current",
+  "plansTryFree": "Try free",
+  "plansSubscribe": "Subscribe",
+  "plansBuy": "Buy",
+  "plansSwitch": "Switch",
+  "plansFeatureRelay": "20 GB of away viewing a month",
+  "plansFeatureBackup": "Encrypted hub backup",
+  "plansFeatureSync": "Settings sync",
+  "plansFeatureHistory": "30 days of alert history",
+  "plansSectionRelay": "More away viewing",
+  "plansExtra": "Extra {amount}",
+  "@plansExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plansExtraHelper": "Added every month",
+  "plansTopup": "Top-up {amount}",
+  "@plansTopup": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plansTopupHelper": "Never expires",
+  "plansTopupLeft": "Never expires, {amount} left",
+  "@plansTopupLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plansUnavailable": "Not sold here",
+  "plansRestore": "Restore purchases",
+  "plansManage": "Change or cancel in your store's settings.",
+  "plansEndsTitle": "When a plan ends",
+  "plansEndsRelay": "Back to 1 GB a month",
+  "plansEndsBackups": "Hub backups stay for 90 days",
+  "plansEndsLocal": "Your cameras and clips stay",
+  "plansPurchased": "Thanks, you're all set",
+  "plansRestored": "{count, plural, =1{1 purchase restored} other{{count} purchases restored}}",
+  "@plansRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plansNothingToRestore": "Nothing to restore",
+  "plansPending": "Waiting for the payment",
+  "plansMoved": "Moved to this account",
+  "plansFailed": "Couldn't finish. Try again.",
+  "plansStoreFailed": "The store didn't answer. Try again.",
+  "plansRefused": "The store didn't confirm this purchase.",
+  "plansOtherAccountTitle": "Bought on another account",
+  "plansOtherAccountHelper": "Move it here? The other account loses it.",
+  "plansMoveHere": "Move here",
+  "plansNotNow": "Not now",
+  "plansGetMore": "Get more",
+  "plansGetMoreTitle": "Get more away viewing",
+  "plansGetMoreUsed": "{used} of {limit} used",
+  "@plansGetMoreUsed": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "plansGetMoreResets": "Resets {date}",
+  "@plansGetMoreResets": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plansGetMorePlus": "20 GB a month, backups and more",
+  "plansSeeAll": "All plans",
+  "plansGetMoreOwner": "Covers hubs linked to your account.",
+  "plansRefresh": "Refresh",
+  "@plansRefresh": { "description": "A computer's button in place of Restore purchases: asks Camstead cloud what the account has now (Stripe purchases stay with their account, ADR 0110)" },
+  "plansStripeManage": "Manage",
+  "@plansStripeManage": { "description": "A computer's button: opens Stripe's billing page (cancel, switch monthly and yearly, the card, invoices)" },
+  "plansStripeWaitTitle": "Finish in your browser",
+  "@plansStripeWaitTitle": { "description": "Card title while Stripe Checkout is open in the browser" },
+  "plansStripeWaitHelper": "This updates when you're done",
+  "@plansStripeWaitHelper": { "description": "One line under plansStripeWaitTitle: the plan refreshes once paid" },
+  "plansStripeNotYet": "Not finished yet",
+  "@plansStripeNotYet": { "description": "Toast: Refresh while Checkout is open, and the cloud doesn't show the purchase yet" },
+  "plansStripeRefreshed": "Up to date",
+  "plansStripeNothingToManage": "Nothing to manage yet",
+  "@plansStripeNothingToManage": { "description": "Toast: Manage, but nothing was bought through Stripe yet" },
+  "plansStripeAlreadyYours": "You have this already",
+  "@plansStripeAlreadyYours": { "description": "Toast: it already renews through Stripe (or Lifetime Plus is held); its action opens Manage" },
+  "plansElsewhereApple": "Renews in the App Store",
+  "plansElsewhereGoogle": "Renews in Google Play",
+  "plansElsewhereOther": "Renews in another store",
+  "plansElsewhereHelper": "Change or cancel it there",
+  "@plansElsewhereHelper": { "description": "One line under plansElsewhere…: Plus renews in another store, so it isn't sold here" },
+  "plansManageAppStore": "Change or cancel in the App Store.",
+  "plansManageGooglePlay": "Change or cancel in Google Play.",
+  "plansManageComputer": "Change or cancel on your computer.",
+  "@plansManageComputer": { "description": "A phone's footnote for a plan bought through Stripe on a computer: no link (store rules, ADR 0110)" },
+  "plansStripeFootnote": "Paid through Stripe, in US dollars.",
+  "@plansStripeFootnote": { "description": "A computer's footnote under Refresh and Manage" },
+  "plansBrowserFailed": "Couldn't open your browser.",
+  "plansChoose": "Choose a plan",
+  "@plansChoose": { "description": "Headline over the plan tabs (Free, Unlimited 30, Unlimited 180, Cloud AI; ADR 0118)" },
+  "plansTabFree": "Free",
+  "plansTabUnlimited30": "Unlimited 30",
+  "plansTabUnlimited180": "Unlimited 180",
+  "plansTabAi": "Cloud AI",
+  "plansBundleUnlimited30": "Cloud Unlimited 30",
+  "plansBundleUnlimited180": "Cloud Unlimited 180",
+  "plansBundleAi": "Cloud AI",
+  "plansFreeTitle": "Free, always",
+  "plansFreeHelper": "No account or card needed",
+  "plansRecommended": "Recommended",
+  "plansSave": "Save {percent}%",
+  "@plansSave": { "placeholders": { "percent": { "type": "int" } }, "description": "Pill on the yearly price card: what a year saves against 12 months" },
+  "plansCheckLive": "Live view, home and away",
+  "plansCheckAlerts": "Alerts with pictures",
+  "plansCheckHub": "24/7 recording on your hub",
+  "plansCheckCameras": "Unlimited cameras",
+  "plansCheckLocalAi": "Local AI: detection, search",
+  "@plansCheckLocalAi": { "description": "Free: the hub's own AI (person and vehicle detection, search), no cloud" },
+  "plansCheckFree": "Everything in Free",
+  "@plansCheckFree": { "description": "A bundle's first line: what's free stays, the local AI included; the free lines aren't repeated under a price (ADR 0113)" },
+  "plansCheckPlus": "Everything in Plus",
+  "plansCheckCloud": "Every camera in the cloud",
+  "plansCheck30": "Clips kept 30 days",
+  "plansCheck180": "Clips kept up to 180 days",
+  "plansCheckCloudAi": "Cloud AI on your events",
+  "plansCheckAiEvents": "{count} descriptions a day",
+  "@plansCheckAiEvents": {
+    "placeholders": {
+      "count": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "plansCheckAiQuestions": "{count} questions a day",
+  "@plansCheckAiQuestions": {
+    "placeholders": {
+      "count": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "plansFairUse": "Fair use: {size} of cloud storage",
+  "@plansFairUse": { "placeholders": { "size": { "type": "String" } } },
+  "plansBundleTermsMonthly": "{price}/month. Cancel anytime.",
+  "@plansBundleTermsMonthly": { "placeholders": { "price": { "type": "String" } }, "description": "Under a bundle's Subscribe button (no free trial, ADR 0118)" },
+  "plansBundleTermsYearly": "{price}/year. Cancel anytime.",
+  "@plansBundleTermsYearly": { "placeholders": { "price": { "type": "String" } } },
+  "plansMorePlans": "More plans",
+  "@plansMorePlans": { "description": "Over Plus, Lifetime Plus, per-camera recording and Extra relay" },
+  "plansNowTitle": "What your plan does",
+  "@plansNowTitle": { "description": "Plus screen, with a cloud bundle: what it does now and where to see it" },
+  "plansNowRecording30": "Every camera, event clips for 30 days",
+  "plansNowRecording180": "Every camera, event clips up to 180 days",
+  "plansNowAi": "Turn on descriptions and Ask",
+  "@plansNowAi": { "description": "Under Cloud AI on the Plus screen: the Cloud AI page has the switch that turns descriptions on, and Ask" },
+  "plansStorageTitle": "Cloud storage",
+  "plansStorageUsed": "{used} of {cap}",
+  "@plansStorageUsed": { "placeholders": { "used": { "type": "String" }, "cap": { "type": "String" } } },
+  "plansStorageOk": "Every camera recording",
+  "plansStorageWarn": "Almost full",
+  "plansStorageFull": "Full: main stream paused",
+  "@plansStorageFull": { "description": "At the cap: new clips upload on the sub stream only, history kept (ADR 0118)" },
+  "plansStorageThinned": "Oldest days removed to fit"
+}

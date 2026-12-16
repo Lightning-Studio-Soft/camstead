@@ -1,0 +1,33 @@
+[package]
+name = "camstead-metering"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Camstead cloud's metered relay: POST /v1/relay/ice, Cloudflare TURN and analytics, the free allowance, the hourly poller and the budget guard (ADR 0015). Hosted only: the self-hosted helper never links it."
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-domain.workspace = true
+camstead-relay.workspace = true
+camstead-rendezvous.workspace = true
+camstead-aws.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+http.workspace = true
+tracing.workspace = true
+reqwest.workspace = true
+chrono.workspace = true
+aws-sdk-dynamodb.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+camstead-aws = { workspace = true, features = ["test-util"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+wiremock.workspace = true
+bytes.workspace = true
+uuid.workspace = true

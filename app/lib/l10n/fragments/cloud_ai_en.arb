@@ -1,0 +1,70 @@
+{
+  "cloudAiTitle": "Cloud AI",
+  "cloudAiSettingsHint": "Descriptions, summaries and Ask",
+  "cloudAiDescribe": "Describe events",
+  "cloudAiPrivacyNote": "Alert pictures go to Anthropic to be described",
+  "cloudAiConsentTitle": "Use Anthropic's AI?",
+  "cloudAiConsentHelper": "Pictures go to Anthropic, never kept by us",
+  "cloudAiConsentTurnOn": "Turn on",
+  "cloudAiConsentNotNow": "Not now",
+  "cloudAiOwnerOnly": "Only the owner can switch this",
+  "cloudAiPausedOnHub": "Paused until you turn it on again",
+  "cloudAiQuestionsLeft": "{count, plural, =0{No questions left today} =1{1 question left today} other{{count} questions left today}}",
+  "@cloudAiQuestionsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudAiSignInTitle": "Sign in first",
+  "cloudAiSignInHelper": "Cloud AI belongs to your account",
+  "cloudAiOfflineTitle": "Cloud AI is offline",
+  "cloudAiOfflineHelper": "Try again in a little while",
+  "cloudAiNotAvailable": "Not available",
+  "cloudAiUpsellTitle": "Add Cloud AI",
+  "cloudAiAddsDescriptions": "Descriptions on any hub, phones too",
+  "cloudAiAddsSummary": "A summary of each day",
+  "cloudAiAddsAsk": "Ask about your cameras",
+  "cloudAiLocalNote": "Capable hubs still caption events for free without it",
+  "cloudAiSeePlans": "See plans",
+  "cloudAiPlanRequired": "Your plan has no Cloud AI",
+  "cloudAiToday": "Today",
+  "cloudAiTodayPending": "Writing today's summary",
+  "cloudAiTodayNone": "Nothing to sum up yet",
+  "cloudAiTodayEvents": "{count, plural, =1{1 event} other{{count} events}}",
+  "@cloudAiTodayEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudAiAsk": "Ask",
+  "cloudAiAskTitle": "Ask your cameras",
+  "cloudAiAskEmptyTitle": "Ask about your days",
+  "cloudAiAskEmptyHelper": "Answers come from the last 30 days",
+  "cloudAiAskHint": "Was anything delivered today?",
+  "cloudAiAskSend": "Send",
+  "cloudAiAskLimit": "No questions left today",
+  "cloudAiDayDescriptions": "Descriptions today",
+  "cloudAiDayQuestions": "Questions today",
+  "cloudAiDayOf": "{used} of {cap}",
+  "@cloudAiDayOf": {
+    "placeholders": {
+      "used": { "type": "int", "format": "decimalPattern" },
+      "cap": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "cloudAiDayResets": "Starts over at {time}",
+  "@cloudAiDayResets": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "cloudAiDayLimit": "No more descriptions today",
+  "cloudAiMoreADay": "{count} descriptions a day",
+  "@cloudAiMoreADay": {
+    "placeholders": {
+      "count": { "type": "int", "format": "decimalPattern" }
+    }
+  }
+}

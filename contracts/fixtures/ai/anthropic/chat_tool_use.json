@@ -1,0 +1,13 @@
+{
+  "id": "msg_01ChatToolFixture",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [
+    { "type": "thinking", "thinking": "", "signature": "fixture-signature" },
+    { "type": "tool_use", "id": "toolu_01Fixture", "name": "search_events", "input": { "text": "package", "from": "2026-12-03T00:00", "to": "2026-12-04T00:00" } }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": { "input_tokens": 120, "output_tokens": 64, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 1180 }
+}

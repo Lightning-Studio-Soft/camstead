@@ -1,0 +1,1 @@
+{"revision":"5a4b3c2d1e0f9a8b","brightness":{"value":85,"min":0,"max":100},"mode":"motion","modes":["off","motion","night","schedule"],"schedule":{"start":"18:00","end":"06:00"},"triggers":[{"kind":"person","on":true},{"kind":"pet","on":false}],"duration":{"value":180,"min":30,"max":900}}

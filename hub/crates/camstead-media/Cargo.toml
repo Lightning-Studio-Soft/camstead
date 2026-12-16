@@ -1,0 +1,31 @@
+[package]
+name = "camstead-media"
+description = "Camstead media engine: RTSP ingest (retina) -> GOP cache -> WebRTC (str0m)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core.workspace = true
+camstead-rtsps.workspace = true
+tokio.workspace = true
+futures.workspace = true
+bytes.workspace = true
+retina.workspace = true
+str0m.workspace = true
+symphonia-codec-aac.workspace = true
+symphonia-core.workspace = true
+opus.workspace = true
+url.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+async-trait.workspace = true
+tracing-subscriber.workspace = true
+camstead-rtsps = { workspace = true, features = ["fake"] }

@@ -1,0 +1,40 @@
+{
+  "id": "graphite",
+  "version": 1,
+  "name": "Graphite",
+  "brightness": "dark",
+  "radiusScale": 0.9,
+  "fontPair": "inter",
+  "shadowOpacity": 0.35,
+  "heroGradient": [
+    "#23272D",
+    "#111315"
+  ],
+  "colors": {
+    "bg": "#111315",
+    "surface": "#1A1D21",
+    "surfaceRaised": "#202429",
+    "primary": "#8AB4F8",
+    "onPrimary": "#0B1A33",
+    "primaryContainer": "#263247",
+    "onPrimaryContainer": "#D6E3FF",
+    "ink": "#ECEEF1",
+    "inkMuted": "#A2A9B3",
+    "line": "#2E333A",
+    "success": "#5BD18B",
+    "warning": "#F0B54A",
+    "danger": "#FF7B72",
+    "onDanger": "#2B0300",
+    "live": "#FF5A5F",
+    "motion": "#F0B54A",
+    "person": "#8AB4F8",
+    "pet": "#D0A8FF",
+    "vehicle": "#C3C9D1",
+    "onBadge": "#111315",
+    "scrim": "#000000",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#000000",
+    "hover": "#14ECEEF1",
+    "focusRing": "#8AB4F8"
+  }
+}

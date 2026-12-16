@@ -1,0 +1,28 @@
+camera E1 Pro v3.1.0.4417_2412122130
+ok    capabilities.ptz: presets, guard, tracking, calibrate; no patrol
+ok    capabilities.sirenSettings, no floodlight
+GET ptz/presets: {"presets":[],"maxPresets":64,"maxNameLength":31}
+position at the start: [5201,577]
+POST ptz/presets: {"id":0,"name":"Camstead QA hub"}
+ok    the preset is listed
+turned right to [6435,577]
+ok    it turned
+ok    go to the preset (204)
+at the preset: [5201,577] (saved at [5201,577])
+ok    back within 12 steps
+ok    delete it (204)
+ok    the list is as before
+GET ptz/guard: {"enabled":false,"returnAfter":{"max":300,"min":10,"value":60},"revision":"4ec9bceb229066cc","set":false}
+ok    switching it on without a position is refused (400)
+ok    read back: return after 70 s
+ok    guard put back: GET equals before
+ok    patrol: 409 (ptzPatrol ver 0)
+ok    light settings: 409 (no floodlight)
+GET siren-settings: {"enabled":false,"volume":{"max":100,"min":0,"value":90},"plays":{"max":10,"min":1,"value":2},"schedule":[{"kind":"motion","hours":168},{"kind":"person","hours":168},{"kind":"pet","hours":168}]}
+ok    plays 11 is refused (400)
+ok    read back: plays 3, the camera's part as it was
+ok    read back: volume 85
+ok    siren put back: GET equals before (revision too)
+position at the end: [5201,577]
+hub log lines with an error: 0
+0 failure(s)

@@ -1,0 +1,69 @@
+{
+  "cameras": {
+    "0192a8f0-0000-7000-8000-0000000000c1": {
+      "home": {
+        "motion": false,
+        "person": true,
+        "vehicle": true,
+        "pet": false,
+        "visitor": true
+      },
+      "away": {
+        "motion": false,
+        "person": true,
+        "vehicle": false,
+        "pet": true,
+        "visitor": true
+      },
+      "snoozedUntil": "2026-12-13T22:00:00.000Z"
+    },
+    "0192a8f0-0000-7000-8000-0000000000c2": {
+      "home": {
+        "motion": false,
+        "person": false,
+        "vehicle": false,
+        "pet": false
+      },
+      "away": {
+        "motion": false,
+        "person": false,
+        "vehicle": false,
+        "pet": false
+      }
+    },
+    "0192a8f0-0000-7000-8000-0000000000c3": {
+      "home": {
+        "motion": true
+      },
+      "away": {
+        "motion": true
+      }
+    }
+  },
+  "mutedKinds": [],
+  "mutedCameras": [
+    "0192a8f0-0000-7000-8000-0000000000c2"
+  ],
+  "homeCameras": [
+    "0192a8f0-0000-7000-8000-0000000000c1",
+    "0192a8f0-0000-7000-8000-0000000000c3"
+  ],
+  "cameraMutedKinds": {
+    "0192a8f0-0000-7000-8000-0000000000c1": [
+      "motion"
+    ]
+  },
+  "quietHours": {
+    "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "start": "22:00",
+    "end": "07:00",
+    "timeZone": "Europe/Paris"
+  },
+  "pictures": false
+}

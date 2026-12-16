@@ -1,0 +1,386 @@
+# Status
+
+Last updated: 2026-12-15. What is true now, by area. Why it is so:
+[`decisions/`](decisions/). What was run, and on what: [`qa/`](qa/). The exact
+behaviour: [`../contracts/`](../contracts/).
+
+"Fakes" below means a program of ours that answers like the device or the
+service. Nothing checked only against fakes is claimed to work on the real one.
+
+## Releases
+
+| Version | Date | State |
+|---|---|---|
+| 1.0.7 (34) | 2026-12-15 | In internal testing on TestFlight, not released. The production cloud runs its code |
+| 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on GitHub and mycamstead.com. In review at the App Store (released by hand after approval) and at Google Play (first production release) |
+| 1.0.5 (29; iPhone 28) | 2026-12-10 | Downloads, Play internal testing, TestFlight |
+| 1.0.4 (28) | 2026-12-10 | The same |
+| 1.0.3 (27), 1.0.2 (26) | 2026-12-09 | The same |
+| 1.0.1 (25) | 2026-12-08 | The same |
+| 1.0.0 (24) | 2026-12-06 | First release, with the production cloud and the container images |
+
+- **1.0.7 adds** quick settings on the camera page, Cloud AI by scenes, "Tune
+  this camera" and the code for Cloud AI Max (not on sale). Left before its
+  release: the stores' answers on 1.0.6, one full check with the journeys, and
+  Cloud AI Max in the stores.
+- **1.0.6 added** alerts per camera and kind for Home and Away, Snooze, the
+  iPhone Duo layout, linking the hub where a plan needs it, plans that reach a
+  linked hub in seconds, deletion of personal data when a plan or account ends,
+  and alerts that open their own page first. It is one commit for the phones,
+  the computers and the hub. Not checked: the released build on a real iPhone
+  or Android phone, and the Intel Mac hub (signature only).
+- **Countries:** 147. Not mainland China or the EU for now, France also for its
+  encryption filing.
+- **Signing:** the Mac downloads are signed by Lightning Studio LLC and
+  notarized. The Windows installer is not signed (SmartScreen warns).
+- **Container images** `camstead-hub` and `camstead-helper` 1.0.0 were
+  published to GHCR and were private at that release; the by-hand releases
+  1.0.1 to 1.0.5 didn't rebuild them.
+- How a release is made, and the gates before it: [`RELEASING.md`](RELEASING.md).
+
+## The hub
+
+- **Runs on** Linux (x86_64 and arm64), macOS, Windows, Docker, and inside the
+  app on Android ("Use as hub"), on phones ("Phone only") and on desktops
+  ([ADR 0018](decisions/0018-hub-inside-the-app.md),
+  [ADR 0109](decisions/0109-desktop-apps.md),
+  [QA](qa/2026-11-18-hub-platforms/README.md)). Checked on a Raspberry Pi 4 and
+  a Moto G Play (armv7) as well as computers.
+- **Pairing** by QR code with a pinned certificate; a link opened from outside
+  the app asks first and never replaces a paired hub whose certificate differs.
+  People can also ask to join ([ADR 0107](decisions/0107-access-requests.md)).
+- **Live video** over WebRTC without transcoding, H.264 and H.265, sound from
+  AAC and G.711, talk where the camera has it
+  ([ADR 0049](decisions/0049-h265.md), [ADR 0050](decisions/0050-g711-audio.md)).
+  Several cameras play at once ([ADR 0047](decisions/0047-live-grid.md)).
+  Streams stop when nobody watches
+  ([ADR 0099](decisions/0099-unwatched-streams-stop.md)).
+- **Recording:** per camera off, events, 24/7 or a schedule; one timeline per
+  day from the hub, the camera's card and the cloud; exports up to an hour;
+  time lapse; a NAS folder or S3 bucket as storage
+  ([ADR 0036](decisions/0036-recording-to-the-hub.md),
+  [ADR 0010](decisions/0010-clip-storage-targets.md),
+  [ADR 0039](decisions/0039-time-lapse.md),
+  [ADR 0040](decisions/0040-sound-in-clips-and-exports.md)).
+- **Home and Away** by hand, schedule, household presence and geofence;
+  automations, MQTT, Home Assistant, email alerts and FTP uploads
+  ([ADR 0022](decisions/0022-mqtt-home-assistant-bridge.md),
+  [ADR 0037](decisions/0037-email-alerts-and-ftp-uploads.md),
+  [ADR 0038](decisions/0038-automations.md)).
+- **People:** roles, guests with dates and hours, groups, live view and history
+  as separate permissions per camera
+  ([ADR 0009](decisions/0009-camera-groups-scoped-sharing-app-lock.md),
+  [ADR 0046](decisions/0046-per-camera-permissions.md)).
+- **Motion and privacy zones on every camera**
+  ([ADR 0112](decisions/0112-hub-zones.md)). Privacy zones black out pictures;
+  video is not re-encoded, so streams and recordings still show those areas,
+  and the page says so.
+- **Local AI** (people, vehicles, cats and dogs; smart search; captions), off
+  until switched on, per camera
+  ([ADR 0113](decisions/0113-local-ai-on-the-hub.md)). A kind the camera reports
+  itself is raised only by the camera. The fix for false person alerts was
+  replayed over a doorbell's recorded event pictures: no false person left,
+  no sure one lost.
+- **Loud sounds and crying** heard by the hub, off by default
+  ([ADR 0117](decisions/0117-sound-detection-on-the-hub.md)). Tuned on a Tapo
+  C100 with talk, a TV and clapping; crying was checked with a CC0 recording.
+- **Pictures for cameras without their own** come from one decoded keyframe
+  ([ADR 0106](decisions/0106-pictures-from-a-keyframe.md)).
+- **Home Assistant add-on:** the image runs as the Supervisor would and passes
+  the add-on linter ([QA](qa/2026-10-08-ha-addon/README.md)).
+
+Known, not fixed:
+- Matter over TCP stalls on Windows; no cause yet.
+- The Windows firewall prompt names "Windows Command Processor", and the app
+  doesn't say why first.
+- A Windows hub needs the home network set to Private.
+- A plan that only runs out, with no store notice, shows at the hub's next
+  6-hour check.
+- A placeholder serial that the cloud's samples don't spell out is refused only
+  by an updated hub; external drivers' own brand ids aren't covered.
+- The hub's identity keys (files) aren't sealed in the in-app hub; its database
+  secrets are ([ADR 0044](decisions/0044-phone-only-secrets-in-the-keystore.md)).
+
+Not checked or not measured:
+- The Home Assistant add-on on a real Home Assistant.
+- The false-person fix watched live on a hub (only replayed).
+- Local AI's timing on a Raspberry Pi or a phone; the zone detector's and crying
+  detection's cost on an armv7 phone (estimated only). Crying detection doesn't
+  ignore the camera's own siren or talk.
+- Real Dahua boxes in the hub's motion zones.
+- The restart after a restore on Windows; a desktop hub's start at a real login,
+  Keep awake on a real machine, and the tray on real GNOME with and without its
+  extension ([QA](qa/2026-10-26-desktop-hub/README.md)).
+- The running-a-hub guide was followed on Debian 12 and with Podman from a clean
+  clone; not again on a Raspberry Pi, Windows, a Mac or Home Assistant.
+- Use as hub on a 32-bit phone beyond the Moto G Play.
+
+## Cameras
+
+Brand by brand, with what each can do: [`cameras.md`](cameras.md). Notes for
+drivers: [`../hub/agent-notes/lan-drivers.md`](../hub/agent-notes/lan-drivers.md),
+[`cloud-drivers.md`](../hub/agent-notes/cloud-drivers.md),
+[`bridges.md`](../hub/agent-notes/bridges.md).
+
+### Checked on real hardware
+
+| Camera | What was checked | Not checked or missing |
+|---|---|---|
+| Reolink E1 Pro (fw 3.1.0.4417) | Live, talk's back-channel, PTZ, presets, guard, events, clips, card, 24/7, settings, time zone, users ([parity](FEATURE_PARITY.md)) | Format (fakes only), a main-stream resolution change, patrol, floodlight, calibration; a person hearing talk; a southern-hemisphere time zone |
+| Reolink Video Doorbell WiFi (D340W, fw v3.0.0.6460) with a Reolink Chime | Discovery, live with sound, recording, rings at Home and Away, people and vehicles, chime settings ([QA](qa/2026-12-05-v1/reolink-doorbell/README.md)) | Ringing a house's wired chime (the camera has no such setting), its status light |
+| TP-Link Tapo C100 | ONVIF and RTSP with its Camera Account: live, sound, recording, an hour's soak, a reboot, motion and person ([QA](qa/2026-12-04-v1/tapo/README.md)) | The login with the TP-Link password, a Wi-Fi drop |
+| RTSP and ONVIF, generic | With the E1 Pro standing in ([QA](qa/2026-10-21-other-drivers-real/README.md)) | Other makers' cameras |
+| Home Assistant 2026.9.4 as a source | A real server with a `generic` camera ([QA](qa/2026-10-23-bridges/README.md)) | A remote (Nabu Casa) address, its own WebRTC cameras |
+
+Traps of the E1 Pro (the HTTP siren wedges it, FLV and RTMP broken, a truncated
+sub-stream SPS, Wi-Fi drops): `../agent-notes/owners-camera.md`.
+
+### Checked against fakes only
+
+No real device, account or server of these was tried:
+
+- **On the home network:** Hikvision ([0053](decisions/0053-hikvision-driver.md)),
+  Dahua ([0054](decisions/0054-dahua-driver.md)), Xiongmai
+  ([0057](decisions/0057-dvrip-driver.md)), UniFi Protect
+  ([0056](decisions/0056-unifi-protect.md)), RTSPS cameras
+  ([0055](decisions/0055-rtsps.md)), Tapo's own protocol and its H200/H500 hubs
+  ([0059](decisions/0059-tapo-driver.md)), Kasa
+  ([0079](decisions/0079-kasa-cameras.md)), DoorBird
+  ([0080](decisions/0080-doorbird.md)), ESeeCloud and dvr163
+  ([0081](decisions/0081-bubble-recorders.md),
+  [0090](decisions/0090-eseecloud-livestream.md)), HomeKit
+  ([0062](decisions/0062-homekit-cameras.md)), Matter
+  ([0063](decisions/0063-matter-cameras.md)), GoPro
+  ([0091](decisions/0091-gopro.md)), Creality K2
+  ([0093](decisions/0093-creality-cameras.md)), Reolink NVR and Home Hub
+  channels ([0024](decisions/0024-reolink-channels.md)), and the 107 brand
+  presets ([0052](decisions/0052-brand-presets.md)), whose addresses come from
+  makers' documents and community sources.
+- **Servers:** Synology Surveillance Station
+  ([0076](decisions/0076-synology-surveillance-station.md)), Frigate
+  ([0077](decisions/0077-frigate-cameras.md)), Blue Iris
+  ([0078](decisions/0078-blue-iris-cameras.md)), Flussonic
+  ([0092](decisions/0092-flussonic.md)), Milestone XProtect
+  ([0098](decisions/0098-milestone-xprotect.md)).
+- **With the maker's cloud, opt-in per camera or account:** Ring
+  ([0061](decisions/0061-video-through-ring.md)), Nest
+  ([0064](decisions/0064-nest-cameras.md)), Arlo
+  ([0065](decisions/0065-arlo-cameras.md)), Blink
+  ([0066](decisions/0066-blink-cameras.md)), Tuya and Smart Life
+  ([0067](decisions/0067-tuya-cameras.md)), SimpliSafe
+  ([0068](decisions/0068-simplisafe-cameras.md)), Wyze
+  ([0070](decisions/0070-wyze-cameras.md),
+  [at home: 0082](decisions/0082-tutk-at-home.md)), Vivint
+  ([0072](decisions/0072-vivint-cameras.md)), Verkada
+  ([0073](decisions/0073-verkada-cameras.md)), Xiaomi and eufy
+  ([0060](decisions/0060-maker-cloud-keys.md)), Roborock
+  ([0094](decisions/0094-roborock-cameras.md)), Ivideon
+  ([0101](decisions/0101-ivideon-cameras.md)). Makers may change or block these,
+  and some makers' terms don't allow other clients; each ADR says which.
+
+Open points that only real hardware answers:
+- Arlo's and Blink's media servers may use certificates that don't chain to a
+  public root. Then live view fails: the check isn't relaxed.
+- Matter: device attestation isn't checked. Cameras that need
+  `VideoStreamAllocate` first, offer only `SolicitOffer` or lack TCP are
+  untried, and so is finding Matter cameras from a phone.
+- RTSPS cameras that speak only TLS 1.0/1.1 or RSA key exchange can't connect.
+- Nest's battery cameras past five minutes, Wyze's sleeping cameras and its
+  Gwell-made ones, Ring's and Blink's sound codecs.
+- A real H.265 camera, a real phone decoding it, and a real G.711 camera.
+
+### Not built
+
+- Canary ([0069](decisions/0069-canary-not-built.md)), Furbo
+  ([0071](decisions/0071-furbo-not-built.md)); Yandex was removed
+  ([0096](decisions/0096-yandex-not-built.md)); SwitchBot's Kinesis cameras.
+- HomeKit Secure Video, AAC-ELD sound, HAP over Bluetooth or Thread.
+- XProtect's PTZ, its Open Network Bridge and playback.
+- Switching Ezviz's RTSP on from the app.
+- Time from the hub for ONVIF cameras and NVR channels; custom siren sounds.
+- Reolink's own P2P relay: never, by rule 2.
+
+## The app
+
+- **iPhone, iPad, Android, macOS, Windows and Linux**, with layouts for phones,
+  tablets, foldables, desktop windows and the iPhone Duo
+  ([ADR 0108](decisions/0108-adaptive-layout.md),
+  [ADR 0122](decisions/0122-iphone-duo.md)). Demo mode needs no hub.
+- **With no hub** ("Phone only") the phone talks to the cameras itself and
+  records while the app is open
+  ([ADR 0012](decisions/0012-easy-start-phone-only-mode.md),
+  [ADR 0033](decisions/0033-recording-without-a-hub.md)). Away live view needs a
+  hub ([ADR 0103](decisions/0103-hub-setup-and-email-link.md)).
+- **Says how the hub is reached:** At home, Away, VPN, Connecting, Can't reach,
+  Signed out, with the likely reason and Try again
+  ([ADR 0121](decisions/0121-hub-connection-status.md)). Screens show what the
+  phone kept at once ([ADR 0120](decisions/0120-hub-read-cache.md)).
+- **Quick settings on the camera page** (1.0.7): Cloud recording, Alerts and Hub
+  recording tiles with their state, for what each role may change
+  ([pictures](qa/2026-12-15-camera-quick/)). Alerts "On" means any kind is on.
+- **A camera's Wi-Fi** by QR code or Bluetooth, and moving cameras from the
+  phone to a hub, also when they're turned off
+  ([ADR 0030](decisions/0030-camera-wifi-qr.md),
+  [ADR 0031](decisions/0031-camera-bluetooth-setup.md)).
+- **App lock** with PIN, pattern or biometrics.
+- **Linux with no sound server** plays live video, silent
+  ([QA](qa/2026-12-05-v1-final/linux-audio/README.md)).
+
+Known, not fixed:
+- The recent-events strip under the video overflows by 12 px at 2x text.
+- The app doesn't show `ownStorage`: a per-camera plan stopped for using too
+  much storage shows as ended. The entitlement has no "Paused".
+- Room chips in setup don't put the camera in a group.
+- "Waiting for your hub" after Email me can't pair by itself.
+- The clip player opened from live view plays under live view's open session
+  (quiet on a phone).
+
+Not checked:
+- An alert that starts the app, on a real iPhone (filmed on the iOS Simulator
+  and an Android emulator, [QA](qa/2026-12-15-answer-flash/)).
+- The iPhone Duo open: goldens only; closed was checked on the Simulator
+  ([QA](qa/2026-12-13-iphone-duo/)).
+- iPad Split View and Stage Manager.
+- Matter setup on iPhone through Apple's sheet
+  ([ADR 0102](decisions/0102-ios-matter-support.md)).
+- The live grid, saving to the phone and per-camera permissions on a real phone,
+  iOS after a network change, and geofenced Home/Away on a real walk.
+- Desktop: the AppImage on real GNOME, KDE and Wayland sessions, a click on a
+  Windows alert opening the app, H.265 clips on Windows, macOS and Windows with
+  no sound device, the Intel Mac app
+  ([QA](qa/2026-10-27-desktop-release/README.md)).
+
+## Cloud AI by scenes, and "Tune this camera"
+
+**Cloud AI by scenes** ([ADR 0123](decisions/0123-ai-where-it-counts.md)). The
+hub, cloud and app parts are all in 1.0.7, which is on TestFlight and not
+released; 1.0.6 doesn't have them.
+- **Hub:** one description a moment, not one an event. People, pets, rings and
+  crying always (not twice in 30 s); cars, motion and sounds after 2 calm
+  minutes, or every 15 minutes while it stays busy. The hub's owner chooses per
+  camera: everything, people and vehicles, or people. `GET /v1/events/counts`
+  counts events by camera and kind.
+- **Cloud:** cars, motion and sounds use at most 60 % of a day's descriptions
+  and spend, with older hubs too. The limits come from the plan. Events nobody
+  described still count in summaries and in Ask.
+- **Cloud AI Max** (2,000 descriptions and 200 questions a day, $24.99 a month
+  or $249.99 a year) is in the catalogue and the store scripts, but not in any
+  store yet ([how](../cloud/agent-notes/purchases.md)). Apps up to 1.0.6 would
+  show it as Cloud AI.
+- A sandbox purchase gets 20 descriptions a day.
+
+**"Tune this camera"** ([ADR 0123](decisions/0123-ai-where-it-counts.md), in
+1.0.7; tested against demo mode and the contract fixtures, not yet against a
+real hub or cloud). A guide for what matters, the area and the sensitivity; each
+step can be skipped and saves only when confirmed.
+- Each kind picked (people, pets, vehicles, motion) keeps its own area; only
+  what was painted is saved. It uses the camera's own settings, else the hub's
+  motion zone, and leaves out what neither can do.
+- Offered in Detection, at the end of Add camera, and for a camera with 300
+  events or more in 24 hours.
+- What older hubs and clouds don't answer is hidden.
+- Pictures: [`qa/2026-12-15-ai-tune`](qa/2026-12-15-ai-tune/) (demo mode; the Max
+  tab with test prices).
+
+## Alerts
+
+- **Sealed for the device**, through Camstead's relay to FCM and APNs, or
+  straight to a UnifiedPush distributor
+  ([contract](../contracts/push.md), [QA](qa/2026-12-15-ios-push/)).
+- **Per camera, per kind, for Home and for Away**
+  ([ADR 0019](decisions/0019-alert-controls-and-pictures.md)). At Home the
+  defaults are rings, crying and people at a doorbell; in Away everything but
+  plain motion where the camera tells kinds apart, and but vehicles at a
+  doorbell.
+- **Snooze** a camera from the app or the alert, also with the app closed; rings
+  still come through. Checked on the iOS Simulator and an Android emulator with
+  a real hub and fake cameras ([QA](qa/2026-12-13-alerts/)). Phone only has no
+  Snooze.
+- **One alert a moment per device**, the most specific kind it hears. Rings and
+  crying aren't held.
+- **Doorbell rings** with Answer ([ADR 0023](decisions/0023-doorbell-ring.md))
+  and a ring sound per phone
+  ([ADR 0119](decisions/0119-ring-sound-per-phone.md)).
+- **Phone only homes** get Away alerts through the camera's webhook and the
+  cloud ([ADR 0013](decisions/0013-away-access-details.md),
+  [QA](qa/2026-10-11-away-alerts/)).
+
+Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
+(the hub has no such call).
+
+## Away from home
+
+- Home network first, then a VPN, then the hub's own helper or Camstead's cloud;
+  WebRTC directly, else through a relay
+  ([ADR 0008](decisions/0008-self-hosted-remote-access.md),
+  [ADR 0014](decisions/0014-cloud-default-accounts-ownership.md)).
+- The relay has a free monthly allowance
+  ([ADR 0015](decisions/0015-free-relay-allowance.md)); the app warns at 80 %
+  and says when it resets.
+- The self-hosted `camstead-helper` (rendezvous, push relay, Docker Compose with
+  Caddy and coturn) does this without Camstead's cloud.
+
+Not checked: two phones on cellular with shared cameras; the live grid's relay
+question on a device (unit tests only).
+
+## The cloud
+
+- **Production is live** at `api.mycamstead.com`, and a dev stack that CI
+  deploys and runs its e2e tests on. Accounts by email code, Apple and Google,
+  also in the browser for computers
+  ([ADR 0111](decisions/0111-browser-sign-in.md)).
+- **Plans:** Free, Plus, per-camera cloud recording, extra relay, and the bundles
+  Unlimited 30, Unlimited 180 and Cloud AI
+  ([ADR 0016](decisions/0016-plans-and-pricing.md),
+  [ADR 0118](decisions/0118-cloud-bundles.md)). Sold through the App Store and
+  Google Play. Stripe Checkout for computers is built
+  ([ADR 0110](decisions/0110-stripe-checkout.md)); its products are set
+  up outside the repository.
+- **Cloud recording** with or without a hub, clips encrypted with your own key as
+  a choice ([ADR 0029](decisions/0029-cloud-recording.md),
+  [0034](decisions/0034-cloud-recording-without-a-hub.md),
+  [0035](decisions/0035-clips-encrypted-with-your-key.md)).
+- **Cloud AI** describes events, answers questions and writes a daily summary
+  ([ADR 0116](decisions/0116-cloud-ai.md)). A picture goes only with the owner's
+  yes on the hub, over TLS, and is never stored.
+- **Hub backup, settings sync, camera claims**
+  ([ADR 0028](decisions/0028-restore-and-claims.md),
+  [contract](../contracts/homes.md)). Placeholder serials are never claimed.
+- **Deletion:** a backup goes 90 days after its plan ends or its hub is unlinked;
+  deleting an account deletes its links, claims, backups, settings and Away
+  alert channels at once and its alert history within the hour. Hub keys and
+  relay use stay (no account in them).
+- **Cost limits:** relay use is read for the whole account every 2 minutes;
+  per-camera storage warns at 130 % and stops uploads at 200 %, with no clip
+  deleted; sandbox purchases have small caps.
+
+Not checked:
+- A purchase on a Stripe Managed Payments page, and what its statement says
+  after `LINK.COM*`.
+- Browser sign-in on Safari, Firefox and Edge
+  ([QA](qa/2026-10-27-browser-sign-in/)).
+
+## Security, privacy and open source
+
+- Everything is open source: MPL-2.0 for the hub and the app, AGPL-3.0-only for
+  the cloud, Apache-2.0 for the driver kit and the contracts
+  ([ADR 0026](decisions/0026-everything-open-source.md),
+  [ADR 0105](decisions/0105-mpl-hub-app-agpl-cloud.md)).
+- The code was audited on 2026-11-18 and reviewed again on 2026-12-10 (privacy,
+  secrets, hub, cloud and app security, licences, CI); what they found was
+  fixed.
+- A pull request never runs on the studio's own machines. Deploys use
+  GitHub's OIDC roles, limited to one environment each.
+- `make deny` checks licences, `tools/privacy_check.sh` checks every commit.
+
+## Tests
+
+- Hub, cloud and app each have `make check`. Contract fixtures are asserted in
+  Rust and Dart.
+- **`make journeys`** runs the real app against a real hub process and the local
+  cloud, 36 journeys on 2026-12-14; the store, iOS's alert permission and the
+  share sheet are fakes. It gates the release workflow.
+  [`qa/USER_FLOWS.md`](qa/USER_FLOWS.md) lists 114 flows: 45 had a journey that
+  day, 69 didn't.
+- Left: the sweeps' dead taps waiting for triage (`_toTriage` in `sweep.dart`).
+- Reolink app features, area by area: [`FEATURE_PARITY.md`](FEATURE_PARITY.md).

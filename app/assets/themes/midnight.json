@@ -1,0 +1,40 @@
+{
+  "id": "midnight",
+  "version": 1,
+  "name": "Midnight",
+  "brightness": "dark",
+  "radiusScale": 1.0,
+  "fontPair": "grotesk-inter",
+  "shadowOpacity": 0.35,
+  "heroGradient": [
+    "#1C2350",
+    "#090B16"
+  ],
+  "colors": {
+    "bg": "#090B16",
+    "surface": "#11142A",
+    "surfaceRaised": "#171B35",
+    "primary": "#8EA2FF",
+    "onPrimary": "#0A0F33",
+    "primaryContainer": "#262F66",
+    "onPrimaryContainer": "#DEE3FF",
+    "ink": "#E8EAF8",
+    "inkMuted": "#9DA2C6",
+    "line": "#262B4D",
+    "success": "#5FD8A0",
+    "warning": "#F7C76B",
+    "danger": "#FF7A8E",
+    "onDanger": "#1A0006",
+    "live": "#FF5A6E",
+    "motion": "#F7C76B",
+    "person": "#7FC4FF",
+    "pet": "#E0B0FF",
+    "vehicle": "#BCC1D9",
+    "onBadge": "#090B16",
+    "scrim": "#000000",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#000000",
+    "hover": "#14E8EAF8",
+    "focusRing": "#8EA2FF"
+  }
+}

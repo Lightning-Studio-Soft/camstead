@@ -1,0 +1,52 @@
+disk: 243G free of 1.7T (85% used); Clip storage keeps 1 % free
+the hub: 14dca9b + this change; camera: mediamtx :18990 (presets_qa.sh camera start)
+catalog: 58 brands, 89 presets listed; with ?all=true: 107
+
+### Added by preset (POST /v1/cameras {preset, host, username, password, channel?})
+preset | channel | HTTP | camera | streams (id codec size) | ms | viewer (sub, 4 s)
+hikvision | - | 201 | Hikvision (rtsp, Hikvision) | main h264 1280x720, sub h264 640x360 | 85 | received H264: 44 frames, 4 keyframes, 1 after a gap, 0 written from the first keyframe, 22.4 fps, 224575 bytes, first frame after 2069 ms
+hikvision-nvr | 2 | 201 | Hikvision 2 (rtsp, Hikvision) | main h264 1280x720, sub h264 640x360 | 72 | received H264: 43 frames, 4 keyframes, 0 after a gap, 0 written from the first keyframe, 10.8 fps, 206140 bytes, first frame after 57 ms
+dahua | - | 201 | Dahua (rtsp, Dahua) | main h264 1280x720, sub h264 1280x720 | 56 | received H264: 67 frames, 3 keyframes, 1 after a gap, 0 written from the first keyframe, 34.2 fps, 832900 bytes, first frame after 2074 ms
+dahua-nvr | 2 | 201 | Dahua 2 (rtsp, Dahua) | main h264 1280x720, sub h264 1280x720 | 70 | received H264: 66 frames, 3 keyframes, 1 after a gap, 0 written from the first keyframe, 33.4 fps, 821060 bytes, first frame after 2048 ms
+tapo | - | 201 | TP-Link Tapo (rtsp, TP-Link Tapo) | main h264 1280x720, sub h264 640x360 | 77 | received H264: 41 frames, 4 keyframes, 1 after a gap, 0 written from the first keyframe, 20.5 fps, 196894 bytes, first frame after 2058 ms
+foscam | - | 201 | Foscam (rtsp, Foscam) | main h264 1280x720, sub h264 640x360 | 78 | received H264: 45 frames, 4 keyframes, 1 after a gap, 0 written from the first keyframe, 22.3 fps, 225233 bytes, first frame after 2046 ms
+axis | - | 201 | Axis (rtsp, Axis) | main h264 1280x720, sub h264 1280x720 | 74 | received H264: 69 frames, 3 keyframes, 1 after a gap, 0 written from the first keyframe, 35.0 fps, 832497 bytes, first frame after 2053 ms
+uniview | - | 201 | Uniview (rtsp, Uniview) | main h264 1280x720, sub h264 640x360 | 153 | received H264: 43 frames, 4 keyframes, 1 after a gap, 0 written from the first keyframe, 22.1 fps, 217948 bytes, first frame after 2048 ms
+swann | 1 | 201 | Swann 1 (rtsp, Swann) | main h264 1280x720, sub h264 640x360 | 70 | received H264: 42 frames, 4 keyframes, 1 after a gap, 0 written from the first keyframe, 21.2 fps, 196482 bytes, first frame after 2065 ms
+wansview | - | 201 | Wansview (rtsp, Wansview) | main h264 1280x720, sub h264 640x360 | 69 | received H264: 39 frames, 4 keyframes, 1 after a gap, 0 written from the first keyframe, 21.1 fps, 203432 bytes, first frame after 2137 ms
+i-pro | - | 201 | i-PRO (rtsp, i-PRO) | main h265 1280x720, sub h264 640x360 | 66 | received H264: 44 frames, 4 keyframes, 0 after a gap, 0 written from the first keyframe, 11.1 fps, 214482 bytes, first frame after 59 ms
+yi-hack | - | 201 | Yi (rtsp, Yi) | main h264 1280x720, sub h264 640x360 | 69 | received H264: 43 frames, 4 keyframes, 1 after a gap, 0 written from the first keyframe, 22.0 fps, 206220 bytes, first frame after 2069 ms
+
+### A wrong password: one try, then the hub stops
+dahua-nvr channel 3, password not-it: 409 {"error":{"code":"camera_auth_failed","message":"camera rejected the login (3 wrong tries lock it for 30 min)"}}
+refused logins mediamtx logged for it: 1 (one DESCRIBE; the sub stream wasn't tried)
+  mediamtx: 2026/10/19 02:13:20 INF [RTSP] [conn 127.0.0.1:50414] closed: failed to authenticate: authentication failed
+  mediamtx: 2026/10/19 02:16:50 WAR [RTSP] [conn 127.0.0.1:52022] failed to authenticate: authentication failed
+  mediamtx: 2026/10/19 02:16:52 INF [RTSP] [conn 127.0.0.1:52022] closed: failed to authenticate: authentication failed
+
+### No stream at a brand's paths, nothing at an address
+milesight (/main, /sub not served): 409 {"error":{"code":"no_stream","message":"the camera has no stream at the preset's address"}}
+tapo at 127.0.0.1:9 (nothing there): 409 {"error":{"code":"camera_offline","message":"nothing answered at 127.0.0.1:9"}}
+
+### A pasted link with its login inside (eufy's app shows one)
+eufy link: 201 {"name":"eufy","brand":"rtsp","host":"127.0.0.1"}
+  viewer: received H264: 64 frames, 3 keyframes, 1 after a gap, 0 written from the first keyframe, 32.6 fps, 776931 bytes, first frame after 2058 ms
+
+### What the hub stored (hub.db: cameras' links and logins)
+  Hikvision|rtsp|qa-brand|rtsp://127.0.0.1:18990/Streaming/Channels/101|hikvision
+  Hikvision 2|rtsp|qa-brand|rtsp://127.0.0.1:18990/Streaming/Channels/201|hikvision-nvr
+  Dahua|rtsp|qa-brand|rtsp://127.0.0.1:18990/cam/realmonitor?channel=1&subtype=0|dahua
+  Dahua 2|rtsp|qa-brand|rtsp://127.0.0.1:18990/cam/realmonitor?channel=2&subtype=0|dahua-nvr
+  TP-Link Tapo|rtsp|qa-brand|rtsp://127.0.0.1:18990/stream1|tapo
+  Foscam|rtsp|qa-brand|rtsp://127.0.0.1:18990/videoMain|foscam
+  Axis|rtsp|qa-brand|rtsp://127.0.0.1:18990/axis-media/media.amp?videocodec=h264|axis
+  Uniview|rtsp|qa-brand|rtsp://127.0.0.1:18990/media/video1|uniview
+  Swann 1|rtsp|qa-brand|rtsp://127.0.0.1:18990/ch01/0|swann
+  Wansview|rtsp|qa-brand|rtsp://127.0.0.1:18990/live/ch0|wansview
+  i-PRO|rtsp|qa-brand|rtsp://127.0.0.1:18990/MediaInput/stream_1|i-pro
+  Yi|rtsp|qa-brand|rtsp://127.0.0.1:18990/ch0_0.h264|yi-hack
+  eufy|rtsp|qa-brand|rtsp://127.0.0.1:18990/live0|
+links or details holding the password: 0 (the password column is the hub's own)
+the hub's log lines with the password: 0
+
+cameras that didn't add or play: 0; hub log errors: 0

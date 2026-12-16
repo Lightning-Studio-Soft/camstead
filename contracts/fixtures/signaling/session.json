@@ -1,0 +1,45 @@
+{
+  "_comment": "Synthetic Ed25519 vector (seed bytes 0..31); never used outside tests.",
+  "sessionId": "0192a8f0-0000-7000-8000-0000000000a1",
+  "publicKey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+  "envelope": {
+    "from": "0192a8f0-0000-7000-8000-000000000001",
+    "seq": 1,
+    "sentAt": "2026-10-05T12:00:00.000Z",
+    "body": "eyJraW5kIjoiYW5zd2VyIiwic2RwIjoidj0wXHJcbmE9ZmluZ2VycHJpbnQ6c2hhLTI1NiBURVNUXHJcbiJ9",
+    "signature": "TsiUKMJRs37laJK3uUDRY4vE3EJEIO9kcH7-8_-NdQZlkDi0kpZUOsi-yA3Ugi_KXQy4o7HZKjuMDklzUb08Aw"
+  },
+  "request": {
+    "id": 7,
+    "method": "GET",
+    "path": "/v1/mode",
+    "body": null
+  },
+  "responses": [
+    {
+      "id": 7,
+      "status": 200,
+      "contentType": "application/json",
+      "part": 0,
+      "parts": 2,
+      "data": "eyJtb2RlIg=="
+    },
+    {
+      "id": 7,
+      "status": 200,
+      "contentType": "application/json",
+      "part": 1,
+      "parts": 2,
+      "data": "OiJob21lIn0="
+    }
+  ],
+  "responseBody": {
+    "mode": "home"
+  },
+  "update": {
+    "ws": {
+      "type": "clipDeleted",
+      "clipId": "0192a8f0-0000-7000-8000-0000000000c1"
+    }
+  }
+}

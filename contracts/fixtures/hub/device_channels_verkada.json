@@ -1,0 +1,58 @@
+{
+  "kind": "account",
+  "name": "Verkada",
+  "model": null,
+  "channels": [
+    {
+      "channel": 0,
+      "name": "Lobby",
+      "online": true,
+      "model": "Verkada CD52, HQ",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": true,
+        "detections": ["motion", "person", "vehicle"],
+        "cloudVideo": "verkada"
+      }
+    },
+    {
+      "channel": 1,
+      "name": "Loading Dock",
+      "online": true,
+      "model": "Verkada CB52-E, HQ",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": true,
+        "detections": ["motion", "person", "vehicle"],
+        "cloudVideo": "verkada"
+      }
+    },
+    {
+      "channel": 2,
+      "name": "Front Desk",
+      "online": false,
+      "model": "Verkada CD42, Annex",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": true,
+        "detections": ["motion", "person", "vehicle"],
+        "cloudVideo": "verkada"
+      }
+    }
+  ]
+}

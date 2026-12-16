@@ -1,0 +1,41 @@
+XProtect QA, 2026-10-23T16:18:47Z, 1c350331 test(qa): go2rtc's other sources against fakes, and the app's journey (and the working tree)
+the catalog: {"id":"xprotect","driver":"xprotect","line":"XProtect's cameras","setup":["An XProtect basic or Windows user"]}
+PASS  Milestone's xprotect preset is listed
+a wrong password, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong password, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong password reached XProtect once, not twice (1)
+its cameras: {"kind":"nvr","name":"XProtect","channels":[{"channel":0,"name":"Back yard","online":false},{"channel":1,"name":"Driveway","online":true},{"channel":2,"name":"Front door","online":true}]}
+PASS  the preset answers choose_channel with its three cameras
+Back yard (disabled): {"code":"unsupported","message":"Back yard is turned off in XProtect"}
+PASS  the disabled camera is refused
+added: {"name":"Front door","brand":"xprotect","model":"AXIS P3245-LVE","host":"127.0.0.1:20200","streams":[{"id":"main","codec":"h264","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":true}
+added: {"name":"Driveway","brand":"xprotect","model":"Hanwha XNO-6080R","host":"127.0.0.1:20200","streams":[{"id":"main","codec":"h264","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":null}
+PASS  Front door added by the basic user (H.264 with sound)
+PASS  Driveway added by the Windows user (NTLM; no microphone)
+PASS  Front door came online
+PASS  Driveway came online
+Front door over XProtect's WebRTC (H.264, Opus), the last second of a 20 s soak: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":993,"samples":950400,"concealed":0}}
+PASS  Front door over XProtect's WebRTC (H.264, Opus): live frames in headless Chrome for 20 s
+PASS  Front door over XProtect's WebRTC (H.264, Opus): sound in headless Chrome
+Driveway (H.264, no sound), the last second of a 20 s soak: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":0,"samples":0,"concealed":0}}
+PASS  Driveway (H.264, no sound): live frames in headless Chrome for 20 s
+Front door's HD, live_probe for 8 s: asked main offering h264: served main in h264 (answer in 9.037176ms) received H264: 77 frames, 8 keyframes, 0 after a gap, 77 written from the first keyframe, 10.0 fps, 160236 bytes, first frame after 334 ms; sound: 384 Opus frames, 31061 bytes 
+PASS  HD plays at the hub's headless viewer (77 frames)
+PASS  HD's XProtect session ended after its viewer (back to the 2 warm ones)
+PASS  a person detection is a person on Front door
+PASS  XProtect's Motion Started is motion
+PASS  a vehicle detected is a vehicle
+Front door's events: ["motion","person","vehicle"]
+PASS  its live picture is a JPEG
+PASS  the events WebSocket came back and resumed its session
+PASS  and Front door is online
+the older server's Front door: {"name":"Front door","streams":[{"id":"main","codec":"h264"},{"id":"sub","codec":"h264"}],"audio":null}
+PASS  an older server's camera is added by cameraId, video only
+PASS  and plays
+the older server's Front door (video only), the last second of a 10 s soak: {"second":10,"frames":98,"size":"320x180","state":"connected","audio":{"packets":0,"samples":0,"concealed":0}}
+PASS  the older server's Front door (video only): live frames in headless Chrome for 10 s
+the fake's counts: {"tokens":3,"refused":1,"windowsTokens":1,"windowsRefused":0,"sessionsStarted":6,"sessionsNow":2,"answers":6,"candidatesIn":6,"candidateReads":129,"frames":4970,"sound":15550,"wsConnections":4,"subscriptions":2,"resumed":2,"eventsSent":6,"snapshots":13}
+PASS  XProtect: nothing secret in the hub's log
+PASS  XProtect: nothing secret in the cameras' stored details
+
+XProtect QA: 0 failed

@@ -1,0 +1,3 @@
+platform linux native true scanner false
+window 1280×800
+pair link

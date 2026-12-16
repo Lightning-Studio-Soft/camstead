@@ -1,0 +1,11 @@
+{
+  "chunkSize": 16,
+  "ephemeralSeed": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+  "keyId": "7t2IPaCpRRWT3Ao45YP7dw",
+  "objectKey": "r7/0192a8f0-0000-7000-8000-0000000000a1/0192a8f0-0000-7000-8000-00000000c001/sub/2026-10-14/1791985707821_103925_c_01a13aad-8122-757d-91e0-7dddf7e12d7c.mp4.sealed",
+  "plain": "A camera's clip, sealed with your key.",
+  "publicKey": "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8",
+  "salt": "ZGVmZ2hpamtsbW5vcHFycw",
+  "sealed": "Q1NBMQAAABDu3Yg9oKlFFZPcCjjlg_t3NYBy1jZYgNGu6jKa35EhODhR7SGijjt16WXQ0s0WYlRkZWZnaGlqa2xtbm9wcXJzJcTEchWPbmw_AKi2aEgmaZfLdJhEqwEu0HbYTZwuCNdGbfwYvG2EoSLsNmhG2iRv4yD0HJCxhuMlwXc3cmruMGUjAlKAaf_cQY7USiV20jwrigzCuNs",
+  "seed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+}

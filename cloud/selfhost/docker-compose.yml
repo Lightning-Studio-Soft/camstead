@@ -1,0 +1,69 @@
+# Your own Camstead helper: the rendezvous and push relay (camstead-helper),
+# HTTPS in front of it (Caddy), and a TURN server for phones whose network
+# blocks direct video (coturn). See README.md. Put your settings in .env
+# (copy helper.env.example).
+#
+# Ports to open on this machine: 80/tcp + 443/tcp (Caddy), 3478/tcp+udp and
+# 49160-49200/udp (coturn). None of them are on your home router.
+services:
+  helper:
+    build:
+      context: ../..
+      dockerfile: cloud/selfhost/Dockerfile
+    image: camstead-helper:latest
+    restart: unless-stopped
+    environment:
+      BEHIND_PROXY: "1"
+      # Your own build of the app with your Firebase project:
+      # FCM_SERVICE_ACCOUNT_FILE: /run/secrets/fcm.json
+    # secrets: [fcm.json]
+    volumes:
+      - helper-data:/data
+
+  caddy:
+    image: docker.io/library/caddy:2.11.7
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${HELPER_DOMAIN:?set HELPER_DOMAIN in .env} --to helper:8787
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - helper
+
+  coturn:
+    image: docker.io/coturn/coturn:4.18.0
+    restart: unless-stopped
+    # TURN relays UDP on many ports; host networking avoids mapping them all.
+    network_mode: host
+    command:
+      - -n
+      - --log-file=stdout
+      - --listening-port=3478
+      - --min-port=49160
+      - --max-port=49200
+      - --external-ip=${PUBLIC_IP:?set PUBLIC_IP in .env}
+      - --realm=${HELPER_DOMAIN}
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET:?set TURN_SECRET in .env}
+      - --fingerprint
+      - --no-cli
+      - --no-tls
+      - --no-dtls
+      - --no-multicast-peers
+      - --no-loopback-peers
+      # Never relay into private networks (this machine's or anyone's).
+      - --denied-peer-ip=0.0.0.0-0.255.255.255
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=100.64.0.0-100.127.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      - --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+
+volumes:
+  helper-data:
+  caddy-data:

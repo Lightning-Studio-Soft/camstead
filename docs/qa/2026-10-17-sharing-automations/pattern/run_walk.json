@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-18T00:40:36.285Z",
+  "cause": {
+    "kind": "detection",
+    "cameraId": "01a14c73-ea33-7444-ab43-b5ca3045d930",
+    "cameraName": "Driveway",
+    "detection": "person",
+    "eventId": "01a14c74-0cbc-7156-ab7d-1a5f8087393f"
+  },
+  "ok": true,
+  "results": [
+    {
+      "action": "webhook",
+      "outcome": "ok"
+    }
+  ]
+}

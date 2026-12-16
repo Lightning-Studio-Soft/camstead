@@ -1,0 +1,7 @@
+{
+  "plan": "plus",
+  "state": "active",
+  "ai": true,
+  "aiEventsPerDay": 2000,
+  "cloud": { "tier": "ai", "max": true, "retentionDays": 180, "mainRetentionDays": 30, "capBytes": 600000000000 }
+}

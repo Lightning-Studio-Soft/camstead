@@ -1,0 +1,27 @@
+{
+  "id": "0192a8f0-0000-7000-8000-0000000000f1",
+  "name": "Front Door",
+  "brand": "tuya",
+  "model": "Video Doorbell",
+  "firmware": null,
+  "host": "tuya-1047dc7f22c2",
+  "status": "online",
+  "capabilities": {
+    "ptz": null,
+    "siren": false,
+    "light": false,
+    "talk": false,
+    "audio": true,
+    "snapshot": false,
+    "detections": ["motion", "person", "visitor"],
+    "battery": true,
+    "cloudVideo": "tuya"
+  },
+  "streams": [
+    { "id": "main", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 },
+    { "id": "sub", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 }
+  ],
+  "activity": { "motion": false, "person": false, "visitor": false },
+  "lastEventAt": null,
+  "cloudVideo": "ask"
+}

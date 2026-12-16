@@ -1,0 +1,26 @@
+{
+  "id": "0192a8f0-0000-7000-8000-0000000000e1",
+  "name": "Front Door",
+  "brand": "nest",
+  "model": "Nest Doorbell",
+  "firmware": null,
+  "host": "nest-06a4edbee0fb",
+  "status": "online",
+  "capabilities": {
+    "ptz": null,
+    "siren": false,
+    "light": false,
+    "talk": false,
+    "audio": true,
+    "snapshot": false,
+    "detections": ["motion", "person", "visitor"],
+    "cloudVideo": "nest"
+  },
+  "streams": [
+    { "id": "main", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 },
+    { "id": "sub", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 }
+  ],
+  "activity": { "motion": false, "person": false, "visitor": false },
+  "lastEventAt": null,
+  "cloudVideo": "ask"
+}

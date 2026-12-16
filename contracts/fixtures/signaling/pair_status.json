@@ -1,0 +1,80 @@
+{
+  "_comment": "Synthetic vector, never used outside tests. Device seed = bytes 32..63, hub seed = bytes 64..95, as pair.json. A phone waiting for approval away from home asks where its request stands, signed with the key it asked with (signaling.md, Waiting for approval away from home). pairBody is pair.json's request from an app that asks (requests: 1; the proof doesn't cover it).",
+  "answers": [
+    {
+      "kind": "pairStatus",
+      "state": "pending"
+    },
+    {
+      "deviceId": "0192a8f0-0000-7000-8000-0000000000d4",
+      "kind": "pairStatus",
+      "role": "viewer",
+      "state": "approved"
+    },
+    {
+      "kind": "pairStatus",
+      "state": "denied"
+    },
+    {
+      "kind": "pairStatus",
+      "state": "expired"
+    }
+  ],
+  "deviceSeed": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+  "envelope": {
+    "body": "eyJraW5kIjoicGFpclN0YXR1cyIsInJlcXVlc3RJZCI6IjAxOTJhOGYwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDBmMSJ9",
+    "from": "pair",
+    "sentAt": "2026-10-26T11:00:00.000Z",
+    "seq": 1,
+    "signature": "E59DNX2EHTK4nl06MJsBX7ldA-byZr6RckvnfOmS-eH4BF5G7k_BWPB2t_7mc5GmI_04i-lNLGI46KS0CzLwAg"
+  },
+  "envelopeBody": {
+    "kind": "pairStatus",
+    "requestId": "0192a8f0-0000-7000-8000-0000000000f1"
+  },
+  "hubPublicKey": "JUO5L_EJVRFHatyDadtt3JM2ZaEZeN2hQE7hBmypVZ0",
+  "hubSeed": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+  "pairBody": {
+    "deviceName": "Pixel 9",
+    "kind": "pair",
+    "platform": "android",
+    "proof": "yhJr_L-NywU8FQF5PjcTRVTCQ3mBbKczxgwq6d5IpyU",
+    "publicKey": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
+    "requests": 1,
+    "tokenHash": "63df81ba993d73b5f3b5771babada7eb75f1573054ed995da264441e2e7fbb6b"
+  },
+  "publicKey": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
+  "reply": {
+    "body": "eyJkZXZpY2VJZCI6IjAxOTJhOGYwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDBkNCIsImtpbmQiOiJwYWlyU3RhdHVzIiwicm9sZSI6InZpZXdlciIsInN0YXRlIjoiYXBwcm92ZWQifQ",
+    "from": "0192a8f0-0000-7000-8000-000000000001",
+    "sentAt": "2026-10-26T11:00:00.100Z",
+    "seq": 1,
+    "signature": "uYlXg6tH4TEkDuHXUyhifIo77dYdjZCbkBYrvMSnmnDEtC0ojcG-ciHG5nwnCRbKG1e9_mgIcS3DMjlU829CDA"
+  },
+  "replyBody": {
+    "deviceId": "0192a8f0-0000-7000-8000-0000000000d4",
+    "kind": "pairStatus",
+    "role": "viewer",
+    "state": "approved"
+  },
+  "requestId": "0192a8f0-0000-7000-8000-0000000000f1",
+  "requested": {
+    "expiresAt": "2026-10-27T10:00:00.000Z",
+    "hub": {
+      "cameraCount": 2,
+      "id": "0192a8f0-0000-7000-8000-000000000001",
+      "lanAddresses": [
+        "192.168.1.76:8443"
+      ],
+      "mode": "home",
+      "name": "Home",
+      "publicKey": "Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmE",
+      "time": "2026-10-26T10:00:00.000Z",
+      "version": "0.1.0",
+      "vpnAddresses": []
+    },
+    "kind": "requested",
+    "requestId": "0192a8f0-0000-7000-8000-0000000000f1"
+  },
+  "sessionId": "0192a8f0-0000-7000-8000-0000000000a4"
+}

@@ -1,0 +1,57 @@
+{
+  "hubRecordingTitle": "Record to the hub",
+  "hubRecordingTitlePhone": "Record to this phone",
+  "hubRecordingPhoneNote": "Records only while Camstead is open",
+  "hubRecordingSettingsHint": "Events, 24/7 or a schedule",
+  "hubRecordingRecord": "Record",
+  "hubRecordingOff": "Off",
+  "hubRecordingEvents": "Events",
+  "hubRecordingAllDay": "24/7",
+  "hubRecordingSchedule": "Schedule",
+  "hubRecordingOffHint": "No video. Events keep their pictures",
+  "hubRecordingEventsHint": "A clip for each event",
+  "hubRecordingAllDayHint": "Every minute, plus event clips",
+  "hubRecordingScheduleHint": "Every minute while it's on",
+  "hubRecordingBattery": "Battery cameras record events only",
+  "hubRecordingWhen": "When",
+  "hubRecordingVideo": "Video",
+  "hubRecordingSingleStream": "Records HD while someone watches HD",
+  "hubRecordingKeep": "Keep for",
+  "hubRecordingDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@hubRecordingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubRecordingStatusOff": "Recording is off",
+  "hubRecordingStatusEvents": "Recording events",
+  "hubRecordingStatusCapturing": "Recording now",
+  "hubRecordingStatusIdle": "Waiting for the schedule",
+  "hubRecordingSince": "Since {time}",
+  "@hubRecordingSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hubRecordingStored": "{count, plural, =1{1 minute kept} other{{count} minutes kept}} · {size}",
+  "@hubRecordingStored": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "hubRecordingNoVideo": "No video from the camera",
+  "hubRecordingPrivacy": "Privacy mode",
+  "hubRecordingDiskFull": "Disk full",
+  "hubRecordingHubPaused": "Hub not running",
+  "hubRecordingAppPaused": "App not running"
+}

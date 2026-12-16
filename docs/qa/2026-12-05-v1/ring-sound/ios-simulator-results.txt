@@ -1,0 +1,12 @@
+00:00 +0: loading app/integration_test/ring_sound_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: a long WAV keeps its first 29 s
+00:00 +1: a short WAV stays whole
+00:00 +2: tone.mp3 is decoded
+00:00 +3: tone.m4a is decoded
+00:00 +4: tone.ogg is refused on iOS
+00:00 +5: what is not sound is refused
+00:00 +6: a ring push rings with the picked sound
+00:00 +6 ~1: (tearDownAll)
+00:00 +6 ~1: All tests passed!
+exit 0

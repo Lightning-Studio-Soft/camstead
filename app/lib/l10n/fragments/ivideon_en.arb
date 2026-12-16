@@ -1,0 +1,4 @@
+{
+  "ivideonRtspNote": "Works on your Wi-Fi without the app's cloud",
+  "@ivideonRtspNote": { "description": "ADR 0101: the note under Ivideon's sign-in title: an Ivideon camera with its RTSP or ONVIF turned on can be added by its address instead, with no cloud. One line" }
+}

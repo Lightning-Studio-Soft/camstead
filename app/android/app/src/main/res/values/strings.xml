@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The hub of the home (HubService): its ongoing notification. -->
+    <string name="hub_channel">Hub</string>
+    <string name="hub_running">Camstead hub is on</string>
+    <string name="hub_running_text">Keep this phone plugged in at home.</string>
+</resources>

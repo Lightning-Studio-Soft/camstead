@@ -1,0 +1,189 @@
+[package]
+name = "camstead-hub"
+description = "The Camstead hub: local HTTPS + WebSocket API, pairing, cameras, events, live video"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "camstead-hub"
+path = "src/main.rs"
+
+[features]
+default = ["keyframe-pictures", "sound-classifier"]
+# Pictures from one H.264 keyframe for cameras with none of their own
+# (ADR 0106): OpenH264, built from source, in camstead-picture.
+keyframe-pictures = ["dep:camstead-picture"]
+# Crying heard by the hub (ADR 0117): YAMNet on tract, 16 MB embedded.
+# Without it the hub hears loud sounds only.
+sound-classifier = ["camstead-sound/yamnet"]
+# QA builds only (docs/qa/2026-10-21-cloud-keys): the maker-cloud drivers
+# take their endpoints from the environment, so the fakes stand in for
+# Xiaomi's and eufy's servers (ADR 0060), and Ring's (ADR 0061). Never in a
+# release build.
+qa = ["camstead-xiaomi/qa", "camstead-eufy/qa", "camstead-ring/qa", "camstead-nest/qa", "camstead-arlo/qa", "camstead-blink/qa", "camstead-tuya/qa", "camstead-simplisafe/qa", "camstead-wyze/qa", "camstead-vivint/qa", "camstead-verkada/qa", "camstead-roborock/qa", "camstead-ivideon/qa"]
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core = { workspace = true, features = ["http"] }
+camstead-reolink.workspace = true
+camstead-onvif.workspace = true
+camstead-hikvision.workspace = true
+camstead-dahua.workspace = true
+camstead-dvrip.workspace = true
+camstead-unifi.workspace = true
+camstead-homeassistant.workspace = true
+camstead-synology.workspace = true
+camstead-frigate.workspace = true
+camstead-blueiris.workspace = true
+camstead-kasa.workspace = true
+camstead-doorbird.workspace = true
+camstead-bubble.workspace = true
+camstead-gopro.workspace = true
+camstead-flussonic.workspace = true
+camstead-xprotect.workspace = true
+camstead-creality.workspace = true
+camstead-roborock.workspace = true
+camstead-ring.workspace = true
+camstead-nest.workspace = true
+camstead-arlo.workspace = true
+camstead-blink.workspace = true
+camstead-tuya.workspace = true
+camstead-simplisafe.workspace = true
+camstead-wyze.workspace = true
+camstead-tapo.workspace = true
+camstead-homekit.workspace = true
+camstead-xiaomi.workspace = true
+camstead-eufy.workspace = true
+camstead-vivint.workspace = true
+camstead-verkada.workspace = true
+camstead-ivideon.workspace = true
+camstead-rtsp.workspace = true
+camstead-media.workspace = true
+camstead-picture = { workspace = true, optional = true }
+camstead-sound.workspace = true
+camstead-store.workspace = true
+camstead-ai.workspace = true
+camstead-alerts.workspace = true
+camstead-clipseal.workspace = true
+camstead-extdriver.workspace = true
+camstead-mqtt.workspace = true
+camstead-presets.workspace = true
+camstead-rtsps.workspace = true
+tokio.workspace = true
+futures.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+axum.workspace = true
+axum-server = { version = "0.8.0", features = ["tls-rustls"] }
+tower-http.workspace = true
+async-trait.workspace = true
+rustls.workspace = true
+rcgen.workspace = true
+aws-lc-rs = "1.18.1"
+sha2.workspace = true
+base64.workspace = true
+hex.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+clap.workspace = true
+qrcode.workspace = true
+if-addrs.workspace = true
+url.workspace = true
+tokio-tungstenite.workspace = true
+tower = { workspace = true, features = ["util"] }
+reqwest = { workspace = true, features = ["json"] }
+# Cloud AI shrinks a snapshot before it leaves (cloud_ai.rs).
+zune-jpeg.workspace = true
+jpeg-encoder.workspace = true
+object_store.workspace = true
+lettre.workspace = true
+
+# Free disk space (src/disk.rs); on Windows, the console's colour codes (main.rs, the pairing QR).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.190"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Storage_FileSystem", "Win32_System_Console"] }
+
+# Matter cameras (ADR 0063), but not in an iOS build: the iPhone app's own
+# hub (camstead-embed) leaves rs-matter out until it's CSA-certified (App
+# Store guideline 2.5.17, ADR 0102).
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+camstead-matter.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+camstead-rtsps = { workspace = true, features = ["fake"] }
+# tests/pictures.rs: reads the hub's masked pictures back (ADR 0112).
+zune-jpeg.workspace = true
+# tests/ring.rs: the fake Ring cloud (ADR 0061).
+camstead-ring = { workspace = true, features = ["fake"] }
+# tests/nest.rs: the fake Google for Nest (ADR 0064).
+camstead-nest = { workspace = true, features = ["fake"] }
+# tests/arlo.rs: the fake Arlo cloud (ADR 0065).
+camstead-arlo = { workspace = true, features = ["fake"] }
+# tests/blink.rs: the fake Blink cloud (ADR 0066).
+camstead-blink = { workspace = true, features = ["fake"] }
+# tests/tuya.rs: the fake Tuya cloud (ADR 0067).
+camstead-tuya = { workspace = true, features = ["fake"] }
+# tests/vivint.rs: the fake Vivint cloud and its RTSP servers (ADR 0072).
+camstead-vivint = { workspace = true, features = ["fake"] }
+# tests/verkada.rs: the fake Verkada API (ADR 0073).
+camstead-verkada = { workspace = true, features = ["fake"] }
+# tests/simplisafe.rs: the fake SimpliSafe cloud (ADR 0068).
+camstead-simplisafe = { workspace = true, features = ["fake"] }
+# tests/wyze.rs: the fake Wyze cloud (ADR 0070).
+camstead-wyze = { workspace = true, features = ["fake"] }
+# tests/bridges.rs: the bridges' fakes (ADR 0074).
+camstead-homeassistant = { workspace = true, features = ["fake"] }
+camstead-synology = { workspace = true, features = ["fake"] }
+camstead-frigate = { workspace = true, features = ["fake"] }
+camstead-blueiris = { workspace = true, features = ["fake"] }
+camstead-kasa = { workspace = true, features = ["fake"] }
+camstead-doorbird = { workspace = true, features = ["fake"] }
+camstead-bubble = { workspace = true, features = ["fake"] }
+# tests/more_sources.rs: go2rtc's other sources' fakes (ADR 0090 to 0096).
+camstead-gopro = { workspace = true, features = ["fake"] }
+camstead-flussonic = { workspace = true, features = ["fake"] }
+camstead-creality = { workspace = true, features = ["fake"] }
+camstead-roborock = { workspace = true, features = ["fake"] }
+# tests/xprotect.rs: the fake XProtect API Gateway (ADR 0098).
+camstead-xprotect = { workspace = true, features = ["fake"] }
+# tests/ivideon.rs: the fake Ivideon (ADR 0101).
+camstead-ivideon = { workspace = true, features = ["fake"] }
+# tests/homekit.rs: the fake HAP camera (ADR 0062).
+camstead-homekit = { workspace = true, features = ["fake"] }
+# tests/matter.rs: the virtual Matter camera (ADR 0063).
+camstead-matter = { workspace = true, features = ["fake"] }
+camstead-xiaomi = { workspace = true, features = ["fake"] }
+# tests/tutk.rs: TUTK's codec ids for the fake camera at home (ADR 0082).
+camstead-tutk.workspace = true
+camstead-cloudkeys.workspace = true
+tower = { workspace = true, features = ["util"] }
+str0m.workspace = true
+# examples/live_probe.rs talks a tone as Opus, as the app's Talk button.
+opus.workspace = true
+rumqttc.workspace = true
+rumqttd.workspace = true
+# tests/brand_detection.rs runs the ISAPI and Dahua fakes (their digests).
+md-5.workspace = true
+# tests/tapo.rs runs camstead-tapo's fake camera and hub (ADR 0059).
+tokio-rustls.workspace = true
+percent-encoding.workspace = true
+rand.workspace = true
+
+# tests/shutdown.rs stops the hub with Ctrl+Break on Windows.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_Console"] }

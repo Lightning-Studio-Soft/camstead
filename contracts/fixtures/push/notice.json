@@ -1,0 +1,17 @@
+{
+  "_comment": "Sealed to event.json's synthetic seed, test use only. A rejoin notice (push.md → Notices).",
+  "deviceSeed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "devicePublicKey": "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8",
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "plaintext": {
+    "v": 1,
+    "hubId": "0192a8f0-0000-7000-8000-000000000001",
+    "kind": "notice",
+    "notice": "rejoined",
+    "title": "Owner rejoined",
+    "body": "Pixel 9",
+    "deviceName": "Pixel 9",
+    "at": "2026-10-12T16:00:00.000Z"
+  },
+  "ciphertext": "apkYK9GbHEwZPv4xFiH3u9DSRT-PMxM1lyfKDWV3L1TNuEFKP8xRNp_Q_qN2KrTKLCty_m65z32v-18j64hu1lGaK8a9iczXB6pIwmwDsiyRpV0WLAOx7qHoNCXac9kOwUcnmQrQi1MbzWO7SY8GrKQ1jbBKaLqW1cj50owsETq7uOnjioX-t-FkAQZynt7NQliSqoRDTgHzcipHMMPX14t_0z4tjNaArLMucNSUsD13ox108-LwvQln7SA0XBg7rYgnn2s_eUlowNSt0MXAtQAN7aiKXYxWLx1yM1pmejhtav90lSihdxvL2Q_b8z_zM4rPcb6KEw"
+}

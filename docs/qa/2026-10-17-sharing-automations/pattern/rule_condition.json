@@ -1,0 +1,35 @@
+{
+  "id": "01a14c75-03fc-7465-9333-077f29f9a409",
+  "name": "Porch, if Driveway saw someone",
+  "enabled": true,
+  "trigger": {
+    "kind": "detection",
+    "detections": [
+      "person"
+    ],
+    "cameras": [
+      "01a14c73-ea01-7358-9bc0-09979e352cd5"
+    ]
+  },
+  "conditions": {
+    "cameras": [
+      {
+        "camera": "01a14c73-ea33-7444-ab43-b5ca3045d930",
+        "state": "seen",
+        "detections": [
+          "person"
+        ],
+        "withinSeconds": 20
+      }
+    ]
+  },
+  "cooldownSeconds": 10,
+  "actions": [
+    {
+      "action": "webhook",
+      "url": "http://127.0.0.1:18966/cond"
+    }
+  ],
+  "lastRun": null,
+  "createdAt": "2026-10-18T00:41:39.580Z"
+}

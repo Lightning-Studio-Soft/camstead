@@ -1,0 +1,19 @@
+[
+  {
+    "cmd": "GetChannelstatus",
+    "code": 0,
+    "value": {
+      "count": 8,
+      "status": [
+        { "channel": 0, "name": "Front Door", "online": 1, "sleep": 0, "typeInfo": "Reolink Video Doorbell WiFi", "uid": "FAKE00000000000C" },
+        { "channel": 1, "name": "Side Gate", "online": 1, "sleep": 1, "typeInfo": "Argus 4 Pro", "uid": "FAKE00000000000D" },
+        { "channel": 2, "name": "", "online": 0, "sleep": 0 },
+        { "channel": 3, "name": "", "online": 0, "sleep": 0 },
+        { "channel": 4, "name": "", "online": 0, "sleep": 0 },
+        { "channel": 5, "name": "", "online": 0, "sleep": 0 },
+        { "channel": 6, "name": "", "online": 0, "sleep": 0 },
+        { "channel": 7, "name": "", "online": 0, "sleep": 0 }
+      ]
+    }
+  }
+]

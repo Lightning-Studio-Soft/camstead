@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "needs_key",
+    "message": "this clip is sealed with a key this phone does not have",
+    "details": { "keyId": "7t2IPaCpRRWT3Ao45YP7dw" }
+  }
+}

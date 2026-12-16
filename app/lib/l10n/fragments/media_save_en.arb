@@ -1,0 +1,15 @@
+{
+  "mediaSaveDownload": "Download",
+  "@mediaSaveDownload": { "description": "Button: save a video or picture to the phone's Photos / gallery" },
+  "mediaSaveSavedPhotos": "Saved to Photos",
+  "mediaSaveSavedGallery": "Saved to Gallery",
+  "mediaSaveSavedFile": "Saved",
+  "@mediaSaveSavedFile": { "description": "ADR 0109: toast on a computer after Save as wrote the file where the person chose" },
+  "mediaSaveDenied": "Allow Camstead to add to Photos",
+  "@mediaSaveDenied": { "description": "Toast: the phone refused access to the gallery; an action opens Settings" },
+  "mediaSaveSettings": "Settings",
+  "mediaSaveNoSpace": "Not enough space on this device",
+  "mediaSaveUnsupported": "This device can't keep this file",
+  "mediaSaveFailed": "Couldn't download it",
+  "mediaSaveShare": "Share"
+}

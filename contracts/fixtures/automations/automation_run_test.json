@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-17T12:00:00.000Z",
+  "cause": { "kind": "test" },
+  "ok": true,
+  "results": [
+    { "action": "siren", "outcome": "skipped", "reason": "test" },
+    { "action": "push", "outcome": "ok" },
+    { "action": "mqtt", "outcome": "skipped", "reason": "mqtt_off" },
+    { "action": "email", "outcome": "skipped", "reason": "not_set_up" }
+  ]
+}

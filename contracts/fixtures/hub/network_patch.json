@@ -1,0 +1,1 @@
+{"revision":"9a8b7c6d5e4f3a2b","mode":"static","address":"192.168.1.60","mask":"255.255.255.0","gateway":"192.168.1.1","dnsAuto":false,"dnsPrimary":"192.168.1.1","dnsSecondary":"1.1.1.1","services":[{"kind":"onvif","enabled":true,"port":8000},{"kind":"http","enabled":false}],"upnp":false}

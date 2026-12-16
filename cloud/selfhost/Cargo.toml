@@ -1,0 +1,29 @@
+[package]
+name = "camstead-selfhost"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "camstead-helper: the rendezvous and push relay for people who run their own (no AWS, no accounts)"
+
+[[bin]]
+name = "camstead-helper"
+path = "src/main.rs"
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-relay.workspace = true
+camstead-rendezvous = { workspace = true, features = ["local"] }
+axum.workspace = true
+http.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "net", "signal", "fs"] }
+tracing.workspace = true
+
+[dev-dependencies]
+camstead-domain.workspace = true
+futures.workspace = true
+reqwest.workspace = true
+tokio-tungstenite.workspace = true
+uuid.workspace = true

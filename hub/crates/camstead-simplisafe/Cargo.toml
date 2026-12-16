@@ -1,0 +1,57 @@
+[package]
+name = "camstead-simplisafe"
+description = "SimpliSafe cameras and video doorbells for the Camstead hub (ADR 0068): SimpliSafe's sign-in on its own page (Auth0 with PKCE), the account's cameras, motion, people and doorbell presses from its event socket, and live video through SimpliSafe's media servers (FLV) or Kinesis Video WebRTC, restreamed by the hub. Never the alarm."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake SimpliSafe cloud (src/fake): Auth0's sign-in page, token endpoint
+# and refresh tokens, authCheck, subscriptions with cameras, the event
+# socket, FLV live view with a test pattern and a tone, and a Kinesis
+# signalling channel with a WebRTC master. Tests, the example and the QA
+# script use it. It has no alarm to arm or disarm.
+fake = ["dep:axum", "camstead-cloudkeys/testing"]
+# QA builds only (camstead-hub's `qa`): SimpliSafe's endpoints from
+# CAMSTEAD_QA_SIMPLISAFE_CLOUD, so the fake stands in for SimpliSafe's
+# cloud. Never in a release build: the sign-in's code goes only to
+# SimpliSafe's own address.
+qa = []
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core = { workspace = true, features = ["http"] }
+# The opt-in's shared session and frames in (ADR 0059, 0060); the WebRTC
+# viewer (rtc, kvs, stun, turn), shared with Wyze (ADR 0070).
+camstead-cloudkeys = { workspace = true, features = ["webrtc"] }
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json", "stream", "form"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+url.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-simplisafe = { path = ".", features = ["fake"] }
+# The media engine's own sources open the frame source in the tests, as in the hub.
+camstead-media.workspace = true
+
+[[example]]
+name = "fake_simplisafe"
+required-features = ["fake"]

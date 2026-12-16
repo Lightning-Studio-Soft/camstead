@@ -1,0 +1,14 @@
+{
+  "accessToken": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRldi0yMDI2MTAifQ.e30.c2ln",
+  "accessTokenExpiresAt": "2026-10-11T12:15:00Z",
+  "refreshToken": "0192d3a4-0000-7000-8000-00000000a001.c2VjcmV0LXJlZnJlc2gtdG9rZW4tYnl0ZXMtMzI",
+  "isNewUser": true,
+  "user": {
+    "id": "0192d3a4-0000-7000-8000-000000000a01",
+    "kind": "member",
+    "email": "sam@example.com",
+    "providers": ["apple"],
+    "displayName": "Sam",
+    "createdAt": "2026-10-11T12:00:00Z"
+  }
+}

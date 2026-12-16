@@ -1,0 +1,6 @@
+sign-in answered maker_code_needed (sent to ***00): the code step
+the account listed its cameras (kind account)
+the first live view asked: Video through Ring
+Not now: the calm state, no video
+the settings switch turned it on
+back on live view: the video plays

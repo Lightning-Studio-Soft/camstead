@@ -1,0 +1,72 @@
+{
+  "lockOfferTitle": "Lock Camstead?",
+  "lockOfferHelper": "A PIN keeps your cameras private",
+  "lockOfferHelperBiometric": "{method} or a PIN keeps your cameras private",
+  "@lockOfferHelperBiometric": {"placeholders": {"method": {"type": "String"}}},
+  "lockOfferOn": "Turn on",
+  "lockOfferLater": "Not now",
+  "lockOfferSettings": "Change it any time in Settings",
+  "lockTitle": "App lock",
+  "lockUnlockSection": "Unlock",
+  "lockMethod": "Unlock with",
+  "lockMethodPin": "PIN",
+  "lockMethodPattern": "Pattern",
+  "lockChangePin": "Change PIN",
+  "lockChangePattern": "Change pattern",
+  "lockUseFaceId": "Use Face ID",
+  "lockUseTouchId": "Use Touch ID",
+  "lockUseFingerprint": "Use fingerprint",
+  "lockUseFace": "Use face unlock",
+  "lockUseBiometrics": "Use biometrics",
+  "lockUseWindowsHello": "Use Windows Hello",
+  "@lockUseWindowsHello": { "description": "ADR 0109: the app lock switch on Windows (its face, finger or PIN)" },
+  "lockAfter": "Lock after",
+  "lockAfterImmediately": "Immediately",
+  "lockAfterMinutes": "{n, plural, =1{1 minute} other{{n} minutes}}",
+  "@lockAfterMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lockAfterHour": "1 hour",
+  "lockPrivacySection": "Privacy",
+  "lockHideInSwitcher": "Hide in app switcher",
+  "lockHidePictures": "Hide pictures on the lock screen",
+  "lockSecureFootnote": "Hiding also blocks screenshots of Camstead.",
+  "lockOffFootnote": "Locks Camstead on this device only.",
+  "lockForgotFootnote": "If you forget it, you'll start over.",
+  "lockEnterPin": "Enter your PIN",
+  "lockDrawPattern": "Draw your pattern",
+  "lockEnterCurrentPin": "Enter current PIN",
+  "lockDrawCurrentPattern": "Draw current pattern",
+  "lockChoosePin": "Choose a PIN",
+  "lockConfirmPin": "Confirm your PIN",
+  "lockChoosePattern": "Draw a pattern",
+  "lockConfirmPattern": "Draw it again",
+  "lockPinHint": "4 to 6 digits",
+  "lockPatternHint": "Join at least 4 dots",
+  "lockMismatch": "Didn't match. Try again.",
+  "lockWrongPin": "Wrong PIN",
+  "lockWrongPattern": "Wrong pattern",
+  "lockTryAgainIn": "Try again in {time}",
+  "@lockTryAgainIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lockNext": "Next",
+  "lockDelete": "Delete",
+  "lockPatternPad": "Pattern",
+  "lockForgot": "Forgot it?",
+  "lockForgotTitle": "Start over?",
+  "lockForgotHelper": "You'll pair your hubs again.",
+  "lockForgotHelperPhone": "This phone's cameras are removed.",
+  "@lockForgotHelperPhone": { "description": "Forgot the lock, with the hub inside the app: it is erased with its cameras" },
+  "lockForgotConfirm": "Start over",
+  "lockBiometricsReason": "Unlock Camstead",
+  "lockLocked": "Camstead is locked"
+}

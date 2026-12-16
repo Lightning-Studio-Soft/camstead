@@ -1,0 +1,65 @@
+[package]
+name = "camstead-cloudkeys"
+description = "What the drivers of cameras whose keys come from the maker's cloud share (ADR 0060): the opt-in, the login hold, frames in, and their feeds as the media engine's frame source (ADR 0059)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Test patterns for the maker drivers' fakes (their tests and QA builds);
+# with `webrtc`, the fakes' WebRTC sender.
+testing = ["dep:rcgen"]
+# A maker's camera as a WebRTC peer (src/webrtc): the str0m client, STUN,
+# a TURN client and Kinesis Video Streams' viewer (SimpliSafe, ADR 0068;
+# Wyze, ADR 0070).
+webrtc = ["dep:str0m", "dep:tokio-tungstenite", "dep:hmac", "dep:sha1", "dep:md-5", "dep:rand"]
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core = { workspace = true, features = ["http"] }
+# The SPS readers (a probed feed's picture size).
+camstead-media.workspace = true
+# MPEG-TS from makers (Blink's live view, HLS segments): src/ts.rs.
+camstead-mpegts.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+opus.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+# HLS playlists' addresses (src/hls.rs).
+url.workspace = true
+# HLS segments under #EXT-X-KEY (AES-128-CBC), pure Rust.
+aes.workspace = true
+cbc.workspace = true
+# TLS to makers' media servers, checked against the Mozilla roots (src/tls.rs;
+# the hub's own roots for HTTPS are camstead-core's, src/http.rs).
+rustls.workspace = true
+webpki-roots.workspace = true
+# The fakes' certificate authority (the `testing` feature).
+rcgen = { workspace = true, optional = true }
+# The `webrtc` feature's.
+str0m = { workspace = true, optional = true }
+tokio-tungstenite = { workspace = true, optional = true }
+# TURN's long-term credential (MD5 key, HMAC-SHA1 integrity).
+hmac = { workspace = true, optional = true }
+sha1 = { workspace = true, optional = true }
+md-5 = { workspace = true, optional = true }
+rand = { workspace = true, optional = true }
+
+[dev-dependencies]
+# Its own test patterns in its integration tests.
+camstead-cloudkeys = { workspace = true, features = ["testing", "webrtc"] }
+tokio = { workspace = true, features = ["test-util"] }
+rcgen.workspace = true
+tokio-rustls.workspace = true
+# The STUN tests' vectors.
+hex.workspace = true

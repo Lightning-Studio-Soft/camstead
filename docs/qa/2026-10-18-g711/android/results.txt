@@ -1,0 +1,13 @@
+capabilities.audio true
+the Sound button shows; muted true
+just unmuted, video: frames 39 freezes 0 (0.0 s) fps 10.0 640x360
+span live_standard 1792389304312 1792389314060 stream sub muted false; video before: frames 39 freezes 0 (0.0 s) fps 10.0 640x360; after: frames 137 freezes 0 (0.0 s) fps 10.0 640x360
+span live_hd 1792389319350 1792389329144 stream main muted false; video before: frames 27 freezes 0 (0.0 s) fps 21.0 1280x720; after: frames 223 freezes 0 (0.0 s) fps 20.0 1280x720
+recording: 11050 ms, 2940955 bytes
+live view muted true
+span clip_player_hd 1792389349379 1792389357402 initialized true error null size 1280x720 duration 11010 position 8349 volume 1.0
+span file_porch_minute.mp4 1792389364643 1792389372691 bytes 3504451 initialized true error null duration 1 position 1
+span file_porch_event.mp4 1792389374060 1792389382108 bytes 497506 initialized true error null duration 8510 position 7899
+span file_porch_export.mp4 1792389385788 1792389393891 bytes 5277365 initialized true error null duration 1 position 1
+span file_yard_manual_main.mp4 1792389395517 1792389403574 bytes 5183476 initialized true error null duration 19410 position 7770
+span file_yard_export.mp4 1792389407001 1792389415058 bytes 5281541 initialized true error null duration 1 position 1

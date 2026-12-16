@@ -1,0 +1,40 @@
+{
+  "id": "sunrise",
+  "version": 1,
+  "name": "Sunrise",
+  "brightness": "light",
+  "radiusScale": 1.15,
+  "fontPair": "jakarta-inter",
+  "shadowOpacity": 0.08,
+  "heroGradient": [
+    "#FFE3C7",
+    "#FFF8F3"
+  ],
+  "colors": {
+    "bg": "#FFF8F3",
+    "surface": "#FCEDE2",
+    "surfaceRaised": "#FFFFFF",
+    "primary": "#C2410C",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#FFE1CC",
+    "onPrimaryContainer": "#5A1C02",
+    "ink": "#2B1A12",
+    "inkMuted": "#6E5448",
+    "line": "#F3DCCB",
+    "success": "#2F8046",
+    "warning": "#A35A00",
+    "danger": "#B42318",
+    "onDanger": "#FFFFFF",
+    "live": "#E0373D",
+    "motion": "#985200",
+    "person": "#1F5FBF",
+    "pet": "#8A3FB0",
+    "vehicle": "#525866",
+    "onBadge": "#FFFFFF",
+    "scrim": "#1A0E08",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#C2410C",
+    "hover": "#142B1A12",
+    "focusRing": "#C2410C"
+  }
+}

@@ -1,0 +1,16 @@
+63612:12-05 12:58:40.958  1092  1572 D RingtonePlayer: playAsync(uri=content://com.mycamstead.app.ringsound/camstead-ring-300dcd20.wav, user=UserHandle{0})
+63613:12-05 12:58:40.959  1092  1572 D RingtonePlayer: play uri=content://com.mycamstead.app.ringsound/camstead-ring-300dcd20.wav
+63614:12-05 12:58:40.964  1092  5871 D RingtonePlayer: RemoveFirst
+63615:12-05 12:58:40.965  1092  5871 D RingtonePlayer: PLAY
+63616:12-05 12:58:40.965  1092  5871 D RingtonePlayer: startSound()
+63624:12-05 12:58:40.978  1092  5872 D RingtonePlayer: in run: new looper Looper (Thread-3, tid 89) {60df2cd}
+63643:12-05 12:58:41.276  1092  5872 D RingtonePlayer: requesting AudioFocus
+63646:12-05 12:58:41.285  1092  5872 D RingtonePlayer: notification will be delayed by 500ms
+63650:12-05 12:58:41.788  1092  5872 D RingtonePlayer: player.start piid:159
+63856:12-05 12:58:44.294  1092  2486 D RingtonePlayer: stopAsync()
+63857:12-05 12:58:44.294  1092  2486 D RingtonePlayer: stop
+63860:12-05 12:58:44.330  1092  5900 D RingtonePlayer: RemoveFirst
+63861:12-05 12:58:44.330  1092  5900 D RingtonePlayer: STOP
+63865:12-05 12:58:44.365  1092  5900 I RingtonePlayer: About to release MediaPlayer piid:159 due to notif cancelled
+63875:12-05 12:58:44.563  1092  5900 D RingtonePlayer: in STOP: abandonning AudioFocus
+63881:12-05 12:58:44.581  1092  5900 D RingtonePlayer: in STOP: quitting looper Looper (Thread-3, tid 89) {60df2cd}

@@ -1,0 +1,41 @@
+[package]
+name = "camstead-doorbird"
+description = "DoorBird video door stations for the Camstead hub (ADR 0080): its LAN API with a DoorBird user, RTSP video with the API's sound, snapshots, doorbell presses and motion, talk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake DoorBird (src/fake.rs): its LAN API, the monitor's events, sound.
+fake = ["dep:axum", "camstead-bridge/testing"]
+
+[dependencies]
+camstead-core.workspace = true
+camstead-bridge.workspace = true
+# The frame feed (ADR 0059): RTSP video and the API's sound, merged.
+camstead-cloudkeys.workspace = true
+# One DESCRIBE per path when a door station is added.
+camstead-rtsp.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+futures.workspace = true
+reqwest = { workspace = true, features = ["json", "stream"] }
+rustls.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-doorbird = { path = ".", features = ["fake"] }
+camstead-rtsps = { workspace = true, features = ["fake"] }
+
+[[example]]
+name = "fake_doorbird"
+required-features = ["fake"]

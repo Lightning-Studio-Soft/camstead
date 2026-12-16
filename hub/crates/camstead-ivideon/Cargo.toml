@@ -1,0 +1,54 @@
+[package]
+name = "camstead-ivideon"
+description = "Ivideon's cameras for the Camstead hub (ADR 0101): Ivideon's sign-in with the account's email and password (as its web app signs in), the account's cameras as channels, pictures from its live preview, and live video and sound through Ivideon's cloud (fMP4 over its live-stream WebSocket) only once the owner says"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Ivideon (src/fake.rs): the token endpoint with its password grant
+# and refresh, the account's servers and cameras, the live stream as fMP4
+# over a WebSocket (the test pattern and an AAC tone), previews. Tests, the
+# example and the QA script use it.
+fake = ["dep:axum", "dep:camstead-media", "camstead-cloudkeys/testing"]
+# QA builds only (camstead-hub's `qa`): Ivideon's address from
+# CAMSTEAD_QA_IVIDEON_CLOUD, so the fake stands in for Ivideon. Never in a
+# release build: the password goes only to Ivideon's own address.
+qa = []
+
+[dependencies]
+camstead-core.workspace = true
+# The opt-in's shared session, fMP4 in, frames out, the login hold (ADR
+# 0059, 0061, 0073).
+camstead-cloudkeys.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+axum = { workspace = true, optional = true }
+# The fake's fMP4 (the media engine's writer).
+camstead-media = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-ivideon = { path = ".", features = ["fake"] }
+# The media engine's own sources open the frame source in the tests, as in the hub.
+camstead-media.workspace = true
+
+[[example]]
+name = "fake_ivideon"
+required-features = ["fake"]

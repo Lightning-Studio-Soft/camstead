@@ -1,0 +1,52 @@
+{
+  "kind": "account",
+  "name": "Vivint",
+  "model": null,
+  "channels": [
+    {
+      "channel": 0,
+      "name": "Front Door",
+      "online": true,
+      "model": "Doorbell Camera Pro Gen 2, Home",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "snapshot": true,
+        "detections": ["motion", "person", "visitor"]
+      }
+    },
+    {
+      "channel": 1,
+      "name": "Backyard",
+      "online": true,
+      "model": "Outdoor Camera Pro Gen 2, Home",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "snapshot": true,
+        "detections": ["motion", "person"]
+      }
+    },
+    {
+      "channel": 2,
+      "name": "Garage",
+      "online": true,
+      "model": "Outdoor Camera Pro, Cabin",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "snapshot": true,
+        "detections": ["motion", "person"]
+      }
+    }
+  ]
+}

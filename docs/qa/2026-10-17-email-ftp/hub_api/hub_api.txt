@@ -1,0 +1,45 @@
+camera E1 Pro v3.1.0.4417_2412122130
+ok    capabilities.cameraEmail
+ok    capabilities.cameraFtp
+ok    GET email has no password
+ok    GET ftp has no password
+before: email {"enabled":true,"server":"smtp.gmail.com","port":465,"tls":true,"hasPassword":false,"attachment":"picture","intervalSeconds":300}
+before: ftp {"enabled":true,"server":"","port":21,"security":"ftps","transfer":"auto","hasPassword":false,"folder":"","stream":"main","content":"videoAndPictures"}
+ok    a stale revision is refused (409)
+ok    a bad address is refused (400)
+PUT email (sink, test login, picture, 30 s, every detection): 281 ms
+ok    the answer has no password
+ok    read back: the sink, plain, a password
+ok    read back: one recipient (masked)
+ok    read back: the picture every 30 s
+ok    video isn't offered (its range)
+  shown as: login ca**ra@qa.test, recipient o***r@qa.test
+ok    the camera's test mail (plain)
+  test: 910 ms
+ok    the camera's test mail (STARTTLS)
+ok    a folder with .. is refused (400)
+ok    the answer has no password
+ok    read back: the sink, FTPS, passive, qa/hub
+ok    read back: the sub stream's video
+ok    not cloud recording's
+ok    the camera's test upload (FTPS)
+  test: 3388 ms
+ok    hub email saved, password not shown
+ok    the hub's test mail
+ok    a person mails, with the camera's picture
+ok    motion isn't chosen: no mail
+ok    the hub's login on its server
+ok    lastSentAt set
+  hub sink: 16:30:27 smtp 127.0.0.1:46148 AUTH PLAIN user 11 chars, password matches: true, over plain
+  hub sink: 16:30:27 smtp 127.0.0.1:46148 mail from <hub@qa.test> to <me@qa.test>, subject 'Camstead test mail', attachments: none -> mail-1.eml
+  hub sink: 16:30:31 smtp 127.0.0.1:46150 AUTH PLAIN user 11 chars, password matches: true, over plain
+  hub sink: 16:30:31 smtp 127.0.0.1:46150 mail from <hub@qa.test> to <me@qa.test>, subject 'Person at QA camera', attachments: qa-camera-20261017-203031.jpg image/jpeg 31899 bytes -> mail-2.eml
+both set to the sink for 300 s (a real alert from the camera mails and uploads)
+ok    email put back: GET equals before (revision too)
+ok    ftp put back: GET equals before (revision too)
+ok    raw GetEmailV20 equals the first read (value, range, initial)
+ok    raw GetFtpV20 equals the first read (value, range, initial)
+ok    no password in the hub log
+ok    no hub password in the hub log
+hub log lines with an error: 0
+0 failure(s)

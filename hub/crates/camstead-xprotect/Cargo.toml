@@ -1,0 +1,51 @@
+[package]
+name = "camstead-xprotect"
+description = "Milestone XProtect's cameras for the Camstead hub (ADR 0098): the API Gateway's OAuth with a basic or Windows user, its cameras as channels, live video and sound over its WebRTC (REST signalling), events from its Events and State WebSocket, live JPEGs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake XProtect (src/fake.rs): the identity provider (basic and Windows
+# users), the configuration API, WebRTC sessions with a test pattern and a
+# tone, the Events and State WebSocket.
+fake = ["dep:axum", "dep:serde", "camstead-bridge/testing", "camstead-cloudkeys/testing"]
+
+[dependencies]
+camstead-core.workspace = true
+camstead-bridge.workspace = true
+# The frame feed (ADR 0059), the maker-session sharing and the str0m client
+# (camstead_cloudkeys::webrtc::rtc, the server offers).
+camstead-cloudkeys = { workspace = true, features = ["webrtc"] }
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+hmac.workspace = true
+md4.workspace = true
+md-5.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+url.workspace = true
+axum = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+rustls.workspace = true
+camstead-xprotect = { path = ".", features = ["fake"] }
+
+[[example]]
+name = "fake_xprotect"
+required-features = ["fake"]

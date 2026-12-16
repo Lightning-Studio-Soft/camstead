@@ -1,0 +1,29 @@
+[
+  {
+    "cmd": "GetDevInfo",
+    "code": 0,
+    "value": {
+      "DevInfo": {
+        "B485": 0,
+        "IOInputNum": 0,
+        "IOOutputNum": 0,
+        "audioNum": 1,
+        "buildDay": "build 24082200",
+        "cfgVer": "v3.1.0.0",
+        "channelNum": 8,
+        "detail": "HOMEHUB_FAKE_8_V1",
+        "diskNum": 1,
+        "exactType": "HOMEHUB",
+        "firmVer": "v3.3.0.371_24082200",
+        "frameworkVer": 1,
+        "hardVer": "HUB01",
+        "model": "Reolink Home Hub",
+        "name": "Home Hub",
+        "pakSuffix": "pak",
+        "serial": "00000000000000",
+        "type": "HOMEHUB",
+        "wifi": 1
+      }
+    }
+  }
+]

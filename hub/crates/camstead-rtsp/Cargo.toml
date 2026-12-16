@@ -1,0 +1,31 @@
+[package]
+name = "camstead-rtsp"
+description = "Generic RTSP camera driver for the Camstead hub (live view + clips, no PTZ/events)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+camstead-core.workspace = true
+camstead-rtsps.workspace = true
+md-5.workspace = true
+rand.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+futures.workspace = true
+bytes.workspace = true
+retina.workspace = true
+url.workspace = true
+percent-encoding.workspace = true
+serde_json.workspace = true
+# A camera's picture over HTTP (`snapshot.rs`: Digest or Basic), shared
+# with the ONVIF driver.
+reqwest.workspace = true
+base64.workspace = true
+hex.workspace = true
+aws-lc-rs = "1.18.1"
+
+[dev-dependencies]
+camstead-rtsps = { workspace = true, features = ["fake"] }

@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-17T21:33:57.577Z",
+  "cause": {
+    "kind": "detection",
+    "cameraId": "01a14bc9-18f6-750f-9e7d-a7d1c9c0d546",
+    "cameraName": "Porch",
+    "detection": "person",
+    "eventId": "01a14bc9-2bc8-7579-b025-ae290c6f0262"
+  },
+  "ok": true,
+  "results": [
+    {
+      "action": "webhook",
+      "outcome": "ok"
+    },
+    {
+      "action": "record",
+      "outcome": "ok"
+    }
+  ]
+}

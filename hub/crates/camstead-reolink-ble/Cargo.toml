@@ -1,0 +1,24 @@
+[package]
+name = "camstead-reolink-ble"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+p256.workspace = true
+pbkdf2.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+aes.workspace = true
+cfb-mode.workspace = true
+base64.workspace = true
+rand.workspace = true
+serde = { workspace = true }
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+hex.workspace = true

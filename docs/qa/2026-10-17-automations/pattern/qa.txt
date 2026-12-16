@@ -1,0 +1,21 @@
+cameras: Porch 01a14bc9-18f6-750f-9e7d-a7d1c9c0d546 (main 1280x720 20 fps, sub 896x512 10 fps), Garage 01a14bc9-192a-742e-a040-491742e229a2 (640x360 10 fps)
+disk: 94G free of 1.7T (95% used); Clip storage keeps 1 % free
+
+## 1. A person on the porch → a webhook and a clip on the garage
+rule 01a14bc9-1bed-71c3-b6b8-c7a6cd70132e saved; shown with hasSecret true, no secret
+ran 62 ms after the person (polled every 250 ms): webhook ok, record ok; ok true
+webhook: 1 request(s); path /porch; secret header true; user agent Camstead-Hub/0.1.0
+payload: automation Person at the porch, cause detection person on Porch
+a second person 8 s later: lastRun unchanged, webhook requests 1 (cooldown 60 s)
+garage clip: title "Person at the porch", durationMs 18700, 945674 bytes, kinds [], thumbnail false; ffprobe frames, seconds: 187 18.700000 ; decode errors 0
+test run: webhook ok, record ok (cause test); webhook requests now 2
+
+## 2. A time lapse: Porch's sub stream, one frame every 2 s for 3 min at 30 fps
+started: clip 01a14bc9-68e9-716b-982d-b330b46980d2, ends 2026-10-17T21:37:13.225Z
+after 30 s: frames 15, capturing true; in History: {"timelapse":true,"kept":true,"recording":true,"durationMs":500}
+the file so far: 15 frames, decode errors 0
+done: durationMs 3000, 1692511 bytes, timelapse true, kept true, recording false, thumbnail false
+timelapse: frames 90 (expected 90 ± 1), 3.000000 s at 30/1 (expected 3.00 s), 896x512, frame types:  90 I , decode errors: 0
+on the timeline: 0 item(s) (expected 0)
+
+hub log lines with errors: 0

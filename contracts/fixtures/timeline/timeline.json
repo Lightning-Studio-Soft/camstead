@@ -1,0 +1,29 @@
+{
+  "cameraId": "0192a8f0-0000-7000-8000-0000000000c1",
+  "date": "2026-10-17",
+  "timeZone": "America/New_York",
+  "from": "2026-10-17T04:00:00.000Z",
+  "to": "2026-10-18T04:00:00.000Z",
+  "items": [
+    { "source": "sd", "start": "2026-10-17T06:10:02.000Z", "end": "2026-10-17T06:10:31.000Z",
+      "recordingId": "TXA0UmVjLzIwMjYxMDE3LzE0MTAwMg", "stream": "sub" },
+    { "source": "event", "start": "2026-10-17T09:31:05.200Z", "end": "2026-10-17T09:31:20.000Z",
+      "eventId": "0192a8f0-0000-7000-8000-0000000000e9", "kind": "motion" },
+    { "source": "continuous", "start": "2026-10-17T14:00:00.120Z", "end": "2026-10-17T14:41:00.120Z",
+      "stream": "sub", "segments": 41, "recording": false },
+    { "source": "clip", "start": "2026-10-17T14:12:30.400Z", "end": "2026-10-17T14:12:48.900Z",
+      "clipId": "0192a8f0-0000-7000-8000-0000000000f1", "kinds": ["person"], "manual": false, "kept": false, "recording": false },
+    { "source": "cloud", "start": "2026-10-17T14:12:30.400Z", "end": "2026-10-17T14:12:47.000Z",
+      "cloudClipId": "r7~sub~2026-10-17~1792246350400_16600_e_0192a8f0-0000-7000-8000-00000000c101.mp4.sealed",
+      "stream": "sub", "kind": "event" },
+    { "source": "clip", "start": "2026-10-17T14:20:00.000Z", "end": "2026-10-17T14:20:09.400Z",
+      "clipId": "0192a8f0-0000-7000-8000-0000000000f2", "kinds": [], "manual": true, "kept": true, "recording": false },
+    { "source": "gap", "start": "2026-10-17T14:41:00.120Z", "end": "2026-10-17T14:41:58.000Z",
+      "reason": "no_video", "ongoing": false },
+    { "source": "continuous", "start": "2026-10-17T14:41:58.000Z", "end": "2026-10-17T15:02:58.000Z",
+      "stream": "sub", "segments": 21, "recording": true },
+    { "source": "gap", "start": "2026-10-17T15:02:58.000Z", "end": "2026-10-17T15:03:30.000Z",
+      "reason": "privacy", "ongoing": true }
+  ],
+  "sources": { "hub": "ok", "sd": "ok", "cloud": "ok" }
+}

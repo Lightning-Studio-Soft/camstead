@@ -1,0 +1,55 @@
+[package]
+name = "camstead-aws"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Camstead cloud on AWS (ADR 0026): DynamoDB stores for the AWS-free crates' traits (hub keys, the rendezvous registry, rate limits, replies, alert channels, pictures, homes), SES for the homes emails, SSM, the shared AWS context, the Lambda HTTP adapter and the rendezvous' API Gateway WebSocket adapter."
+
+[features]
+# Isolated DynamoDB Local tables for tests (ddb::testing).
+test-util = []
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-rendezvous.workspace = true
+camstead-relay.workspace = true
+camstead-homes.workspace = true
+camstead-domain.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+http.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+aws-config.workspace = true
+aws-sdk-dynamodb.workspace = true
+aws-sdk-sesv2.workspace = true
+aws-sdk-ssm.workspace = true
+aws-sdk-lambda.workspace = true
+aws-sdk-apigatewaymanagement.workspace = true
+aws_lambda_events.workspace = true
+lambda_runtime.workspace = true
+lambda_http.workspace = true
+
+[dev-dependencies]
+camstead-aws = { path = ".", features = ["test-util"] }
+camstead-alerts.workspace = true
+camstead-domain.workspace = true
+camstead-platform.workspace = true
+camstead-rendezvous.workspace = true
+camstead-relay.workspace = true
+camstead-homes.workspace = true
+camstead-plans.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+wiremock.workspace = true
+aws-lc-rs.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+http.workspace = true

@@ -1,0 +1,14 @@
+machine: macOS 26.6 arm64
+hub: camstead-hub 0.1.0
+default data dir: default: "/Users/<user>/Library/Application Support/Camstead"
+api: "name":"Home", lan "lanAddresses":["192.0.2.20:8443"]
+paired: "role":"owner"
+camera: E1 Pro, status online
+snapshot: 200 image/jpeg 29363
+live (headless Chrome, WebRTC): report={"soak":"sub","second":15,"sinceStartMs":15050,"frames":138,"dropped":2,"size":"896x512","state":"connected"}
+recording: durationMs 10124, sizeBytes 181603
+clip download: 200 video/mp4 181603
+stop (Ctrl+C): exit 0, 1 "shutting down"
+owner-only: -rw------- hub.db -rw------- identity.pk8 -rw------- tls/key.pem 
+clip (ffprobe here): codec_name=h264|profile=High|width=896|height=512|nb_read_packets=101 format_name=mov,mp4,m4a,3gp,3g2,mj2|duration=10.124144 
+snapshot (ffprobe here): codec_name=mjpeg|width=896|height=512

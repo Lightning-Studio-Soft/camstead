@@ -1,0 +1,22 @@
+[package]
+name = "camstead-ai"
+description = "The hub's local AI (ADR 0113): object detection, picture and text embeddings for search, captions; ONNX models run by tract on the CPU, downloaded on demand and checked by SHA-256"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tract-onnx.workspace = true
+zune-jpeg.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+libc = "0.2.190"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_SystemInformation"] }

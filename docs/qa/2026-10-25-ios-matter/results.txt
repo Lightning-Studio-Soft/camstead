@@ -1,0 +1,4 @@
+support=supported
+phone only=Matter needs a hub on iPhone
+pair=AppleFailed(AppFailure(FailureKind.unknown, apple_failed, null, com.apple.MatterSupport 1))
+demo=added

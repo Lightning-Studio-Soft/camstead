@@ -1,0 +1,32 @@
+{
+  "id": "0192a8f0-0000-7000-8000-0000000000a1",
+  "name": "Person at night",
+  "enabled": true,
+  "trigger": { "kind": "detection", "detections": ["person"], "cameras": ["0192a8f0-0000-7000-8000-0000000000c1"] },
+  "conditions": {
+    "hours": { "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], "start": "22:00", "end": "06:00", "timeZone": "Europe/Lisbon" }
+  },
+  "cooldownSeconds": 60,
+  "actions": [
+    { "action": "light", "camera": "trigger", "seconds": 60, "brightness": 100 },
+    { "action": "push" },
+    { "action": "record", "camera": "0192a8f0-0000-7000-8000-0000000000c2", "seconds": 30 },
+    { "action": "webhook", "url": "http://192.168.1.20:8123/api/webhook/porch-person", "header": "X-Camstead-Secret", "hasSecret": true },
+    { "action": "preset", "camera": "trigger", "preset": 3, "delaySeconds": 2 },
+    { "action": "preset", "camera": "trigger", "preset": 0, "delaySeconds": 20 }
+  ],
+  "lastRun": {
+    "at": "2026-10-16T23:12:04.512Z",
+    "cause": { "kind": "detection", "cameraId": "0192a8f0-0000-7000-8000-0000000000c1", "cameraName": "Porch", "detection": "person", "eventId": "0192a8f0-0000-7000-8000-0000000000e1" },
+    "ok": false,
+    "results": [
+      { "action": "light", "outcome": "ok" },
+      { "action": "push", "outcome": "skipped", "reason": "already_sent" },
+      { "action": "record", "outcome": "ok" },
+      { "action": "webhook", "outcome": "failed", "reason": "timeout" },
+      { "action": "preset", "outcome": "ok" },
+      { "action": "preset", "outcome": "ok" }
+    ]
+  },
+  "createdAt": "2026-10-16T20:00:00.000Z"
+}

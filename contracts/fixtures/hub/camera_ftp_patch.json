@@ -1,0 +1,15 @@
+{
+  "revision": "a17c3e9b20d45f81",
+  "security": "ftps",
+  "username": "front-door",
+  "password": "example-only-password",
+  "folder": "cameras/porch",
+  "content": "video",
+  "stream": "main",
+  "schedule": [
+    {
+      "trigger": "timer",
+      "hours": "111111100000000000000011111111100000000000000011111111100000000000000011111111100000000000000011111111100000000000000011111111100000000000000011111111100000000000000011"
+    }
+  ]
+}

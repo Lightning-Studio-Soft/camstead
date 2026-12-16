@@ -1,0 +1,33 @@
+name: Feature Request
+description: Suggest an improvement to the hub, app, Home Assistant integration, or self-hosted helper
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Hub & Automations (Home/Away, recording, storage, webhooks, MQTT)
+        - Mobile & Desktop App (UI, themes, playback, notifications)
+        - Self-Hosted Helper / Remote Access
+        - External Driver SDK & Protocol
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What are you trying to do in your home setup, and what gets in the way today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: "How should it work? (Keep Camstead's core rules in mind: local-first with no account required at home, and cameras stay on the LAN.)"
+    validations:
+      required: true

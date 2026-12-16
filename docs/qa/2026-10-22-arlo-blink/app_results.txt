@@ -1,0 +1,10 @@
+Arlo has two lines: Cameras and doorbells, Base station by HomeKit
+Arlo's sign-in: the HomeKit line and where the password is kept
+Arlo asked for its code: the code step
+Arlo's account listed a base station's two cameras and a doorbell
+Blink's sign-in: no note, its password isn't kept
+Blink's account listed a Sync Module's two cameras, a Mini, a doorbell
+the first live view asked: Video through Blink, with its line
+Turn on: the video plays
+the first live view asked: Video through Arlo
+Not now: the calm state, no video

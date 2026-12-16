@@ -1,0 +1,8 @@
+      3 android.media.mediacodec.codec=c2.android.g711.alaw.decoder	android.media.mediacodec.mime=audio/g711-alaw
+      3 android.media.mediacodec.codec=c2.android.g711.mlaw.decoder	android.media.mediacodec.mime=audio/g711-mlaw
+      9 android.media.mediacodec.codec=c2.android.vorbis.decoder	android.media.mediacodec.mime=audio/vorbis
+      8 android.media.mediacodec.codec=c2.goldfish.h264.decoder	android.media.mediacodec.mime=video/avc
+      1 android.media.mediacodec.codec=c2.goldfish.hevc.decoder	android.media.mediacodec.mime=video/hevc
+      3 Created component [c2.android.g711.alaw.decoder]
+      3 Created component [c2.android.g711.mlaw.decoder]
+      8 Created component [c2.goldfish.h264.decoder]

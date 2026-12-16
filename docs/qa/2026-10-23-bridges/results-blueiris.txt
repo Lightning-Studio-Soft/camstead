@@ -1,0 +1,31 @@
+Blue Iris QA, 2026-10-23T05:26:52Z, 8c1ee743 docs: Frigate as a camera source, its QA (ADR 0077) (and the working tree)
+a wrong password, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong password, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong password reached Blue Iris once, not twice, and no ban (refused: 1)
+Blue Iris's cameras: {"kind":"nvr","name":"Blue Iris","channels":[{"channel":0,"name":"Front door","online":true},{"channel":1,"name":"Driveway","online":true},{"channel":2,"name":"Old garage","online":false}]}
+PASS  the preset answers choose_channel with its three cameras (no group, no cycle)
+PASS  the disabled camera is refused ("Old garage is disabled in Blue Iris")
+added: {"name":"Front door","brand":"blueiris","host":"127.0.0.1:19770","streams":[{"id":"main","codec":"h264","width":1920,"height":1080},{"id":"sub","codec":"h264","width":1920,"height":1080}],"audio":true}
+added: {"name":"Driveway","brand":"blueiris","host":"127.0.0.1:19770","streams":[{"id":"main","codec":"h264","width":1280,"height":720},{"id":"sub","codec":"h264","width":1280,"height":720}],"audio":null}
+PASS  both added with the blueiris driver
+PASS  the front door came online
+PASS  the driveway came online
+the front door (Blue Iris's RTSP, Digest), the last second of a 20 s soak: {"second":20,"frames":189,"size":"1920x1080","state":"connected","audio":{"packets":960,"samples":919680,"concealed":4080}}
+PASS  the front door (Blue Iris's RTSP, Digest): live frames in headless Chrome for 20 s
+PASS  the front door (Blue Iris's RTSP, Digest): sound in headless Chrome
+the driveway, the last second of a 20 s soak: {"second":20,"frames":200,"size":"1280x720","state":"connected","audio":{"packets":992,"samples":939840,"concealed":0}}
+PASS  the driveway: live frames in headless Chrome for 20 s
+PASS  the driveway: sound in headless Chrome
+PASS  the front door's motion became a hub event
+PASS  an AI alert on the driveway became a person event
+PASS  and a vehicle event
+PASS  the driveway's alert didn't reach the front door
+PASS  a snapshot from /image (HTTP 200)
+a PTZ preset: null; Blue Iris saw: [{"button":102,"camera":"drive"}]
+PASS  the driveway went to its preset 2 (button 102)
+PASS  after Blue Iris ended its sessions, an alert still became an event
+PASS  logged in again (4 logins), no wrong try, no ban, every request with a real User-Agent
+PASS  Blue Iris: nothing secret in the hub's log
+PASS  Blue Iris: nothing secret in the cameras' stored details
+
+Blue Iris QA: 0 failed

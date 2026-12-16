@@ -1,0 +1,182 @@
+{
+  "automationsTitle": "Automations",
+  "automationsSettingsHint": "When this happens, do that",
+  "automationsPhoneNote": "Runs only while Camstead is open",
+  "automationsEmpty": "No automations yet",
+  "automationsEmptyHelper": "Lights, alerts and more, on their own",
+  "automationsAdd": "Add",
+  "automationsTemplatesTitle": "Start from",
+  "automationsTemplatePersonNight": "Person at night",
+  "automationsTemplatePersonNightHint": "Light on and an alert",
+  "automationsTemplateLeft": "Everyone left",
+  "automationsTemplateLeftHint": "Privacy off on every camera",
+  "automationsTemplateHome": "Someone home",
+  "automationsTemplateHomeHint": "Every camera goes private",
+  "automationsTemplateDoorbell": "Doorbell",
+  "automationsTemplateDoorbellHint": "Record a clip and alert",
+  "automationsTemplateBlank": "Blank",
+  "automationsTemplateBlankHint": "Build it step by step",
+  "automationsRanAt": "Ran {time}",
+  "@automationsRanAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsFailedAt": "Failed {time}",
+  "@automationsFailedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsNeverRan": "Never ran",
+  "automationsAnyCamera": "Any camera",
+  "automationsWhenAway": "Everyone left",
+  "automationsWhenHome": "Someone home",
+  "automationsDoorbell": "Doorbell",
+  "automationsNewTitle": "New automation",
+  "automationsEditTitle": "Edit automation",
+  "automationsName": "Name",
+  "automationsWhen": "When",
+  "automationsIf": "If",
+  "automationsThen": "Then",
+  "automationsTriggerDetection": "Detection",
+  "automationsTriggerMode": "Home or Away",
+  "automationsAnyMode": "Any mode",
+  "automationsOnlyHours": "Only at set hours",
+  "automationsOnlyHoursHint": "In this device's time zone",
+  "automationsCooldown": "Rest between runs",
+  "automationsCooldownHint": "It won't run again sooner",
+  "automationsAddStep": "Add step",
+  "automationsStepsTitle": "Add a step",
+  "automationsActionPush": "Alert",
+  "automationsActionPushHint": "Follows each device's alert settings",
+  "automationsActionEmail": "Email",
+  "automationsActionEmailHint": "The hub's mail, with the picture",
+  "automationsActionEmailOff": "Set up Settings → Email first",
+  "automationsActionRecord": "Record clip",
+  "automationsActionRecordHint": "From a few seconds before",
+  "automationsActionLight": "Light on",
+  "automationsActionLightHint": "Then off again",
+  "automationsActionPreset": "Go to preset",
+  "automationsActionPresetHint": "Turn the camera",
+  "automationsActionPrivacyOn": "Privacy on",
+  "automationsActionPrivacyOff": "Privacy off",
+  "automationsActionPrivacyHint": "Hide or wake cameras",
+  "automationsActionPrivacyOnHint": "No video or events",
+  "automationsActionPrivacyOffHint": "Cameras watch again",
+  "automationsActionMode": "Switch mode",
+  "automationsActionModeHint": "Home or Away",
+  "automationsActionWebhook": "Webhook",
+  "automationsActionWebhookHint": "Post to an address",
+  "automationsActionMqtt": "MQTT",
+  "automationsActionMqttHint": "Publish on the MQTT bridge",
+  "automationsActionMqttOff": "The hub has no MQTT bridge",
+  "automationsActionSiren": "Siren",
+  "automationsActionSirenHint": "Loud. Tests never sound it",
+  "automationsLoud": "Loud",
+  "automationsActionOther": "Other step",
+  "automationsCameraTrigger": "The camera that saw it",
+  "automationsCameraAll": "Every camera",
+  "automationsCamera": "Camera",
+  "automationsFor": "For",
+  "automationsDelay": "Wait first",
+  "automationsNoDelay": "At once",
+  "automationsAfter": "After {time}",
+  "@automationsAfter": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsSeconds": "{count} s",
+  "@automationsSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "automationsMinutes": "{count} min",
+  "@automationsMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "automationsPreset": "Preset",
+  "automationsPresetNumber": "Preset {number}",
+  "@automationsPresetNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "automationsWebhookUrl": "Address",
+  "automationsWebhookHeader": "Header",
+  "automationsWebhookSecret": "Secret",
+  "automationsWebhookSecretSaved": "Saved",
+  "automationsWebhookSecretNone": "None",
+  "automationsWebhookSecretHint": "Sent in the header, never shown",
+  "automationsDone": "Done",
+  "automationsRemoveStep": "Remove",
+  "automationsSave": "Save",
+  "automationsTest": "Test",
+  "automationsDelete": "Delete",
+  "automationsDeleteConfirm": "Delete automation?",
+  "automationsDeleteHelper": "It stops at once",
+  "automationsSaved": "Saved",
+  "automationsTestTitle": "Test results",
+  "automationsOutcomeOk": "Done",
+  "automationsOutcomeSkipped": "Skipped",
+  "automationsOutcomeFailed": "Failed",
+  "automationsReasonCameraOffline": "Camera offline",
+  "automationsReasonUnsupported": "The camera can't",
+  "automationsReasonPrivacy": "Privacy mode is on",
+  "automationsReasonNotSetUp": "Email isn't set up",
+  "automationsReasonMqttOff": "MQTT is off",
+  "automationsReasonNeedsHub": "Needs a hub at home",
+  "automationsReasonAlreadySent": "Alerted already",
+  "automationsReasonTest": "Never in a test",
+  "automationsReasonNobody": "No device took it",
+  "automationsReasonRate": "Too many at once",
+  "automationsReasonRefused": "The server refused",
+  "automationsReasonTimeout": "No answer",
+  "automationsReasonDiskFull": "The disk is full",
+  "automationsReasonUnchanged": "Nothing to change",
+  "automationsReasonFailed": "Didn't work",
+  "automationsNeedName": "Give it a name",
+  "automationsNeedStep": "Add a step",
+  "automationsNeedDetection": "Pick a detection",
+  "automationsNoticeTitle": "Automation",
+  "automationsActivityChanged": "Changed {name}",
+  "@automationsActivityChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsActivityRan": "Ran {name}",
+  "@automationsActivityRan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsActivityFailed": "{name} failed",
+  "@automationsActivityFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

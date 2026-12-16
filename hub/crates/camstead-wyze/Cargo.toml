@@ -1,0 +1,62 @@
+[package]
+name = "camstead-wyze"
+description = "Wyze cameras and video doorbells for the Camstead hub (ADR 0070): Wyze's sign-in with the owner's developer API key and its two-factor code, the account's cameras, motion, people and doorbell presses from Wyze's event list, thumbnails as pictures, and live video through Amazon Kinesis Video Streams WebRTC from Wyze's cloud, restreamed by the hub."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Wyze cloud (src/fake): the sign-in with its two-factor code and the
+# developer key checked, refresh tokens, the device list, the event list,
+# thumbnails and a Kinesis signalling channel with a str0m master sending a
+# test pattern and a tone. Tests, the example and the QA script use it.
+fake = ["dep:axum", "camstead-cloudkeys/testing", "camstead-tutk/fake"]
+# QA builds only (camstead-hub's `qa`): Wyze's endpoints from
+# CAMSTEAD_QA_WYZE_CLOUD, so the fake stands in for Wyze's cloud. Never in
+# a release build: the account's password goes only to Wyze's own address.
+qa = []
+
+[dependencies]
+camstead-core.workspace = true
+# The opt-in's shared session, frames in, and the Kinesis WebRTC viewer
+# moved there from SimpliSafe (ADR 0059, 0060, 0068).
+camstead-cloudkeys = { workspace = true, features = ["webrtc"] }
+# The cameras at home over TUTK with DTLS (ADR 0082).
+camstead-tutk.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+# The web viewer's request signature (HMAC-MD5).
+hmac.workspace = true
+# Wyze's sign-in sends the password hashed three times with MD5.
+md-5.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+# Mozilla's roots for Wyze's cloud on Android.
+webpki-roots.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-wyze = { path = ".", features = ["fake"] }
+# The media engine's own sources open the frame source in the tests, as in the hub.
+camstead-media.workspace = true
+
+[[example]]
+name = "fake_wyze"
+required-features = ["fake"]

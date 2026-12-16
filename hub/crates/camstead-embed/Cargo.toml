@@ -1,0 +1,76 @@
+[package]
+name = "camstead-embed"
+description = "The Camstead hub inside the app (\"Just this phone\", ADR 0012 and 0018): a C interface the app calls through dart:ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# cdylib: Android (libcamstead_embed.so per ABI); staticlib: iOS (linked
+# into the app); rlib: tests.
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+camstead-core.workspace = true
+camstead-hub = { path = "../camstead-hub" }
+camstead-reolink.workspace = true
+camstead-reolink-ble.workspace = true
+camstead-onvif.workspace = true
+camstead-hikvision.workspace = true
+camstead-dahua.workspace = true
+camstead-dvrip.workspace = true
+camstead-unifi.workspace = true
+camstead-homeassistant.workspace = true
+camstead-synology.workspace = true
+camstead-frigate.workspace = true
+camstead-blueiris.workspace = true
+camstead-kasa.workspace = true
+camstead-doorbird.workspace = true
+camstead-bubble.workspace = true
+camstead-gopro.workspace = true
+camstead-flussonic.workspace = true
+camstead-xprotect.workspace = true
+camstead-creality.workspace = true
+camstead-roborock.workspace = true
+camstead-ring.workspace = true
+camstead-nest.workspace = true
+camstead-arlo.workspace = true
+camstead-blink.workspace = true
+camstead-tuya.workspace = true
+camstead-simplisafe.workspace = true
+camstead-wyze.workspace = true
+camstead-tapo.workspace = true
+camstead-homekit.workspace = true
+camstead-xiaomi.workspace = true
+camstead-eufy.workspace = true
+camstead-vivint.workspace = true
+camstead-verkada.workspace = true
+camstead-ivideon.workspace = true
+camstead-rtsp.workspace = true
+camstead-store.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+axum-server = { version = "0.8.0", features = ["tls-rustls"] }
+rustls.workspace = true
+
+# The Android service starts the hub without Dart (src/jni.rs).
+[target.'cfg(target_os = "android")'.dependencies]
+jni-sys = "=0.4.1"
+
+# Matter cameras (ADR 0063) everywhere but the iPhone app's own hub: App
+# Store guideline 2.5.17 wants any Matter component in an iOS app other
+# than Apple's SDK certified by the CSA, and rs-matter isn't (ADR 0102).
+# hub/vendor/nix stays for when it comes back.
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+camstead-matter.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+hex.workspace = true
+reqwest.workspace = true

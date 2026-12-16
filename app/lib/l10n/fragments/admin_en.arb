@@ -1,0 +1,246 @@
+{
+  "adminOwnerOnly": "Only the owner changes these",
+  "adminUnsupported": "Not on this camera",
+  "adminUsersTitle": "Users",
+  "adminUsersHint": "Who can sign in to the camera",
+  "adminTimeTitle": "Time",
+  "adminTimeHint": "Time zone and clock",
+  "adminFirmwareTitle": "Firmware",
+  "adminFirmwareHint": "Version and updates",
+  "adminNetworkTitle": "Network",
+  "adminNetworkHint": "Address, DNS and ports",
+  "adminRestartTitle": "Restart and reset",
+  "adminRestartHint": "Restart now or factory reset",
+
+  "adminSecureTitle": "Secure this camera",
+  "adminSecureWhy": "No password: open to your Wi-Fi",
+  "adminSecurePhoneNote": "Deleting the app means resetting the camera",
+  "@adminSecurePhoneNote": { "description": "Secure this camera, Phone only: only this app knows the new password, so after the app is deleted the camera needs a factory reset" },
+  "adminSecureAction": "Secure",
+  "adminSecureDone": "Camera secured",
+  "adminSecuredNote": "Only your hub knows its password",
+  "adminSecuredNotePhone": "Only this phone knows its password",
+  "@adminSecuredNotePhone": { "description": "After Secure, Phone only: the password the app set is kept on this phone only" },
+  "adminSecureFailed": "Couldn't set a new password",
+
+  "adminLevelAdmin": "Admin",
+  "adminLevelGuest": "Guest",
+  "adminHubLogin": "The hub signs in with it",
+  "adminHubLoginPhone": "This phone signs in with it",
+  "@adminHubLoginPhone": { "description": "Phone only: this camera user is the one the app signs in with" },
+  "adminOnlyAdmin": "The camera needs an admin",
+  "adminAddUser": "Add user",
+  "adminAddUserTitle": "New camera user",
+  "adminUserName": "Name",
+  "adminPassword": "Password",
+  "adminAddAction": "Add",
+  "adminUserAdded": "User added",
+  "adminNewPassword": "New password",
+  "adminPasswordTitle": "Password for {name}",
+  "@adminPasswordTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminPasswordSaved": "Password changed",
+  "adminDeleteUser": "Delete",
+  "adminDeleteUserTitle": "Delete {name}?",
+  "@adminDeleteUserTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDeleteUserHelper": "They can't sign in to the camera any more",
+  "adminUserDeleted": "User deleted",
+  "adminPasswordsHidden": "Passwords are never shown again",
+  "adminNameProblem": "Letters, digits, . _ or -, not in use",
+  "adminPasswordProblem": "{min} to {max} characters, no spaces",
+  "@adminPasswordProblem": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+
+  "adminClock": "Camera clock",
+  "adminClockRight": "On time",
+  "adminClockFast": "{n} fast",
+  "@adminClockFast": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "adminClockSlow": "{n} slow",
+  "@adminClockSlow": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSyncClock": "Sync clock",
+  "adminClockSynced": "Clock synced",
+  "adminTimeZone": "Time zone",
+  "adminZoneTitle": "Camera time zone",
+  "adminZoneThisPhone": "This device's",
+  "adminZoneThisPhoneHint": "{zone}, summer time included",
+  "@adminZoneThisPhoneHint": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "adminZoneOffsets": "Or a fixed offset",
+  "adminSummerTime": "Summer time",
+  "adminSummerTimeRule": "{start} to {end}",
+  "@adminSummerTimeRule": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRuleWeek": "{n, select, 1{1st} 2{2nd} 3{3rd} 4{4th} other{last}}",
+  "@adminRuleWeek": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDisplay": "On the picture",
+  "adminHourFormat": "Hours",
+  "adminHours24": "24 h",
+  "adminHours12": "12 h",
+  "adminDateOrder": "Date",
+  "adminTimeServer": "Time server",
+  "adminTimeSaved": "Time saved",
+  "adminTimeChanged": "Changed elsewhere. Showing the latest",
+
+  "adminVersion": "Version",
+  "adminBuild": "Built",
+  "adminHardware": "Hardware",
+  "adminCheckOnline": "Check online",
+  "adminCheckWhy": "Asks Reolink's servers once",
+  "adminCheckedLatest": "Up to date",
+  "adminCheckedAvailable": "Update available",
+  "adminCheckedVersion": "{version} available",
+  "@adminCheckedVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "adminCheckedUnknown": "Reolink didn't answer",
+  "adminInstallFile": "Install a file",
+  "adminInstallFileHint": "From reolink.com, for this model",
+  "adminChooseFile": "Choose file",
+  "adminInstallTitle": "Install this firmware?",
+  "adminInstallWarning": "Keep it powered. A wrong file can break it",
+  "adminInstallAction": "Install",
+  "adminInstallSending": "Sending the file",
+  "adminInstallInstalling": "Installing",
+  "adminInstallFailed": "Not installed",
+  "adminInstallRestarts": "It restarts by itself when done",
+  "adminInstallBadFile": "Not a firmware file for this camera",
+  "adminInstallAtHome": "Install it on the home network",
+
+  "adminRestartNow": "Restart now",
+  "adminRestartNowHint": "Offline for about a minute",
+  "adminRestartConfirm": "Restart the camera?",
+  "adminRestartAction": "Restart",
+  "adminRestarting": "Restarting",
+  "adminScheduledRestart": "Scheduled restart",
+  "adminFactoryReset": "Factory reset",
+  "adminFactoryResetHint": "Erases its settings, users and password",
+  "adminResetConfirm1": "Reset to factory settings?",
+  "adminResetConfirm1Helper": "Everything on the camera is erased",
+  "adminResetContinue": "Continue",
+  "adminResetConfirm2": "Remove it from the hub?",
+  "adminResetConfirm2Phone": "Remove it from this phone?",
+  "@adminResetConfirm2Phone": { "description": "Factory reset, second step, Phone only" },
+  "adminResetConfirm2Helper": "Its clips and history go too",
+  "adminResetAction": "Reset",
+  "adminResetDone": "Camera reset",
+
+  "adminAddressType": "Address",
+  "adminDhcp": "From the router",
+  "adminStatic": "Fixed",
+  "adminIpAddress": "IP address",
+  "adminMask": "Mask",
+  "adminGateway": "Gateway",
+  "adminAddressTitle": "Camera address",
+  "adminAddressProblem": "Check the address, mask and gateway",
+  "adminMoveConfirm": "Move the camera?",
+  "adminMoveHelper": "Camstead follows it to the new address",
+  "adminMoveAction": "Move",
+  "adminDnsAuto": "DNS from the router",
+  "adminDnsPrimary": "DNS server",
+  "adminDnsSecondary": "Second DNS",
+  "adminDnsProblem": "Not an IPv4 address",
+  "adminServices": "Services",
+  "adminPort": "Port {port}",
+  "@adminPort": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPortTitle": "{service} port",
+  "@adminPortTitle": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "adminPortProblem": "1 to 65535, not used by another service",
+  "adminNeeded": "Camstead needs it",
+  "adminAlwaysOn": "Always on",
+  "adminRemoteAccess": "Outside access",
+  "adminUpnp": "UPnP",
+  "adminUpnpHint": "Opens router ports. Turns off only",
+  "adminOn": "On",
+  "adminOff": "Off",
+  "adminNetworkSaved": "Network saved",
+  "adminFollowing": "Following the camera",
+  "adminMoved": "Now at {address}",
+  "@adminMoved": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLost": "Camera not found",
+  "adminFindIt": "Find it",
+  "adminMac": "MAC {mac}",
+  "@adminMac": {
+    "placeholders": {
+      "mac": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNotHubNetwork": "The hub isn't on that network",
+  "adminNotHubNetworkPhone": "This phone isn't on that network",
+  "@adminNotHubNetworkPhone": { "description": "Phone only: a fixed address on a network this phone is not on" },
+  "adminAddressInUse": "That address is taken",
+  "adminCantFollow": "Couldn't find it at that address"
+}

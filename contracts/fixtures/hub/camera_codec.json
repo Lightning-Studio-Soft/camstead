@@ -1,0 +1,1 @@
+{"encoders":[{"codec":"h265","width":2560,"height":1440,"fps":20,"codecs":["h264","h265"]},{"codec":"h264","width":640,"height":360,"fps":20,"codecs":[],"stream":"main"}],"canSwitch":true}

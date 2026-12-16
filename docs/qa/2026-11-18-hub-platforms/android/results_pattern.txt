@@ -1,0 +1,41 @@
+run on moto g play - 2023, Android 12, ABIs armeabi-v7a,armeabi
+1. journey: Phone only, the camera, live view on the phone, Use as hub
+test pattern: main 1280x720 20 fps, sub 896x512 10 fps, on the phone's 127.0.0.1:18554 (adb reverse)
+   test-pattern camera 01a1f0b5-ed44-705f-84b0-5160ecf24d41 added by its link
+   phone live view: first frame in 3976 ms
+   phone live view: 101 frames decoded in 10 s, 896x512, dropped 0
+   use as hub: restarted at home in 3136 ms
+   at home on 1 address(es); service running
+   HUB_QA_READY
+2. the hub answers on the phone's LAN address <lan>:47443
+   pin: the certificate served on the LAN is the invite's fingerprint
+   paired this machine as admin
+   /v1/cameras without a token: HTTP 401
+   cameras: [{"brand":"rtsp","model":null,"status":"online"}]
+   live video from the phone hub to this machine (WebRTC, live_probe)
+   live_sub (sub, 20 s): asked sub offering both: served sub in h264 (answer in 228.043841ms) received H264: 202 frames, 21 keyframes, 0 after a gap, 202 written from the first keyframe, 10.1 fps, 4142761 bytes, first frame after 715 ms; sound: 0 Opus frames, 0 bytes  | ffprobe: h264,896,512,202
+   live_main (main, 20 s): asked main offering both: served main in h264 (answer in 145.236002ms) received H264: 400 frames, 10 keyframes, 1 after a gap, 400 written from the first keyframe, 22.3 fps, 14011851 bytes, first frame after 2219 ms; sound: 0 Opus frames, 0 bytes  | ffprobe: h264,1280,720,400
+3. manual recordings on the phone hub
+   clip_sub (sub, 30 s): durationMs 29900, sizeBytes 6138919 | downloaded 6138919 bytes | ffprobe: codec_name=h264 width=896 height=512 nb_read_packets=299 duration=29.900000 
+   clip_sub: decodes to the end with ffmpeg (0 error lines)
+   clip_main (main, 30 s): durationMs 28700, sizeBytes 20126432 | downloaded 20126432 bytes | ffprobe: codec_name=h264 width=1280 height=720 nb_read_packets=574 duration=28.700000 
+   clip_main: decodes to the end with ffmpeg (0 error lines)
+   recordings listed by the hub: 
+4. the app in the background for 3 min
+   before: service isForeground=true, app process 26017
+   background: the hub answered 9 of 9 looks over 3 min; service isForeground=true, app process 26017
+   bg_live_sub (sub, 15 s): asked sub offering both: served sub in h264 (answer in 213.452562ms) received H264: 153 frames, 16 keyframes, 0 after a gap, 153 written from the first keyframe, 10.2 fps, 3151274 bytes, first frame after 331 ms; sound: 0 Opus frames, 0 bytes  | ffprobe: h264,896,512,153
+   journey exit=0; back in the app; the hub stays on (home=true)
+5. the normal build, opened once, then swiped away for 3 min
+   opened: Status: timeout
+   the app runs the same hub; service isForeground=true, app process 26908
+   swiped away: 2 Camstead card(s) swiped up in Recents, none left (app process before: 26908)
+   swiped away: the hub answered 9 of 9 looks over 3 min; service isForeground=true, app process 26908
+   away_live_sub (sub, 20 s): asked sub offering both: served sub in h264 (answer in 241.028395ms) received H264: 209 frames, 21 keyframes, 1 after a gap, 209 written from the first keyframe, 11.7 fps, 4255442 bytes, first frame after 2343 ms; sound: 0 Opus frames, 0 bytes  | ffprobe: h264,896,512,209
+   away_live_main (main, 15 s): asked main offering both: served main in h264 (answer in 229.778865ms) received H264: 271 frames, 7 keyframes, 0 after a gap, 271 written from the first keyframe, 20.1 fps, 9506886 bytes, first frame after 1803 ms; sound: 0 Opus frames, 0 bytes  | ffprobe: h264,1280,720,271
+6. cleanup journey: Use as hub off, the camera removed
+   use as hub off: home=false, service running=false
+   cameras left on the phone hub: 0
+   cleanup journey exit=0
+   afterwards: the phone's LAN address answers HTTP 000 (000: closed); service not running, app process none
+done

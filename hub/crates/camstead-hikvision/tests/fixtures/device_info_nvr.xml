@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DeviceInfo version="2.0" xmlns="http://www.hikvision.com/ver20/XMLSchema">
+<deviceName>Network Video Recorder</deviceName>
+<deviceID>00000000-0000-4000-8000-000000000002</deviceID>
+<model>DS-7608NXI-K2</model>
+<serialNumber>DS-7608NXI-K20820260101CCRRQA0000002</serialNumber>
+<macAddress>00:00:5e:00:53:02</macAddress>
+<firmwareVersion>V4.75.010</firmwareVersion>
+<firmwareReleasedDate>build 240105</firmwareReleasedDate>
+<encoderVersion>V5.0</encoderVersion>
+<encoderReleasedDate>build 240105</encoderReleasedDate>
+<deviceType>NVR</deviceType>
+<telecontrolID>255</telecontrolID>
+</DeviceInfo>

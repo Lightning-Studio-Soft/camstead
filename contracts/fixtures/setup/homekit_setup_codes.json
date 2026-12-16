@@ -1,0 +1,83 @@
+{
+  "source": "HAP-python's Accessory.xhm_uri (docs/qa/2026-10-22-homekit/make_setup_fixture.py); made-up codes",
+  "codes": [
+    {
+      "input": "X-HM://00GW95DQA7OSX",
+      "code": "031-45-154",
+      "category": 17,
+      "flags": 2,
+      "setupId": "7OSX"
+    },
+    {
+      "input": "X-HM://00HWIL1I5AB12",
+      "code": "482-91-037",
+      "category": 18,
+      "flags": 2,
+      "setupId": "AB12"
+    },
+    {
+      "input": "X-HM://00GW7IJRJZZ9Q",
+      "code": "004-00-271",
+      "category": 17,
+      "flags": 2,
+      "setupId": "ZZ9Q"
+    },
+    {
+      "input": "X-HM://00253VQIHHK01",
+      "code": "990-12-345",
+      "category": 2,
+      "flags": 2,
+      "setupId": "HK01"
+    },
+    {
+      "input": "031-45-154",
+      "code": "031-45-154"
+    },
+    {
+      "input": "03145154",
+      "code": "031-45-154"
+    },
+    {
+      "input": " 482 91 037 ",
+      "code": "482-91-037"
+    },
+    {
+      "input": "x-hm://00gw95dqa7osx",
+      "code": "031-45-154"
+    }
+  ],
+  "refusals": [
+    {
+      "input": "",
+      "error": "homekitSetup:badCode"
+    },
+    {
+      "input": "1234-5678",
+      "error": "homekitSetup:trivialCode"
+    },
+    {
+      "input": "123-45-67",
+      "error": "homekitSetup:badCode"
+    },
+    {
+      "input": "abc-de-fgh",
+      "error": "homekitSetup:badCode"
+    },
+    {
+      "input": "111-11-111",
+      "error": "homekitSetup:trivialCode"
+    },
+    {
+      "input": "876-54-321",
+      "error": "homekitSetup:trivialCode"
+    },
+    {
+      "input": "X-HM://ZZ",
+      "error": "homekitSetup:badCode"
+    },
+    {
+      "input": "https://example.com/X-HM://0",
+      "error": "homekitSetup:badCode"
+    }
+  ]
+}

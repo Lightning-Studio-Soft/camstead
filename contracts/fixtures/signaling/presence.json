@@ -1,0 +1,14 @@
+{
+  "_comment": "Synthetic Ed25519 vector (device seed bytes 0..31); never used outside tests. A background presence report sent in a connect frame.",
+  "sessionId": "0192a8f0-0000-7000-8000-0000000000a2",
+  "publicKey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+  "envelope": {
+    "from": "0192a8f0-0000-7000-8000-0000000000d1",
+    "seq": 1,
+    "sentAt": "2026-10-05T12:00:00.000Z",
+    "body": "eyJraW5kIjoicHJlc2VuY2UiLCJob21lIjpmYWxzZX0",
+    "signature": "H4jp-65xdIWOQVqs2CR-VhGp-U5A3ohOp1p4zYN-DIDom6Q8-F2G4scD3-PmE9Tt5ASzEkvKA1mg5MSTDjFlCA"
+  },
+  "decodedBody": { "kind": "presence", "home": false },
+  "ackBody": { "kind": "ack" }
+}

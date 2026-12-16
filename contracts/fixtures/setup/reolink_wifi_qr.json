@@ -1,0 +1,10 @@
+{
+  "request": { "ssid": "Café Test", "password": "test-pass-123", "code": " 0000000testuid42 " },
+  "answer": { "code": "ID42", "bytesHex": "3c51523e3c533e436166e920546573743c2f533e3c503e746573742d706173732d3132333c2f503e3c433e494434323c2f433e3c2f51523e" },
+  "refusals": [
+    { "request": { "ssid": "Łódź", "password": "x", "code": "ID42" }, "error": "wifiQr:notLatin1" },
+    { "request": { "ssid": "", "password": "x", "code": "ID42" }, "error": "wifiQr:emptySsid" },
+    { "request": { "ssid": "Home", "password": "a>b", "code": "ID42" }, "error": "wifiQr:unsupported" },
+    { "request": { "ssid": "Home", "password": "x", "code": "I4" }, "error": "wifiQr:badCode" }
+  ]
+}

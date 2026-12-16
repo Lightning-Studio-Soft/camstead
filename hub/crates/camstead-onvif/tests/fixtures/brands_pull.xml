@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A PullMessagesResponse with other brands' messages, written by hand in
+     ONVIF's tt:Message shape (Core spec §9) from documented topics and item
+     names: Tapo's TPSmartEvent with IsVehicle and Hikvision's MotionAlarm
+     (onvif-parsers' test cases, Apache-2.0), a line crossing with an
+     ObjectId (ONVIF Analytics spec; onvif-parsers' generic case), i-PRO's
+     field detector with ClassTypes (i-PRO's ONVIF event notes), Axis VMD3
+     (the axis library's topic list, MIT) and a storage failure. Addresses
+     and tokens are made up. -->
+<env:Envelope xmlns:env="http://www.w3.org/2003/05/soap-envelope" xmlns:tev="http://www.onvif.org/ver10/events/wsdl" xmlns:wsnt="http://docs.oasis-open.org/wsn/b-2" xmlns:tt="http://www.onvif.org/ver10/schema" xmlns:tns1="http://www.onvif.org/ver10/topics" xmlns:tnsaxis="http://www.axis.com/2009/event/topics">
+<env:Body>
+<tev:PullMessagesResponse>
+<tev:CurrentTime>2026-10-18T12:00:01Z</tev:CurrentTime>
+<tev:TerminationTime>2026-10-18T12:01:01Z</tev:TerminationTime>
+<wsnt:NotificationMessage>
+<wsnt:Topic Dialect="http://www.onvif.org/ver10/tev/topicExpression/ConcreteSet">tns1:RuleEngine/TPSmartEventDetector/TPSmartEvent</wsnt:Topic>
+<wsnt:Message><tt:Message UtcTime="2026-10-18T12:00:00Z" PropertyOperation="Changed">
+<tt:Source><tt:SimpleItem Name="VideoSourceConfigurationToken" Value="vsconf"/><tt:SimpleItem Name="VideoAnalyticsConfigurationToken" Value="VideoAnalyticsToken"/><tt:SimpleItem Name="Rule" Value="MyTPSmartEventDetectorRule"/></tt:Source>
+<tt:Data><tt:SimpleItem Name="IsVehicle" Value="true"/></tt:Data>
+</tt:Message></wsnt:Message>
+</wsnt:NotificationMessage>
+<wsnt:NotificationMessage>
+<wsnt:Topic Dialect="http://www.onvif.org/ver10/tev/topicExpression/ConcreteSet">tns1:VideoSource/MotionAlarm</wsnt:Topic>
+<wsnt:Message><tt:Message UtcTime="0000-00-00T00:00:00Z" PropertyOperation="Changed">
+<tt:Source><tt:SimpleItem Name="Source" Value="VideoSource_1"/></tt:Source>
+<tt:Data><tt:SimpleItem Name="State" Value="true"/></tt:Data>
+</tt:Message></wsnt:Message>
+</wsnt:NotificationMessage>
+<wsnt:NotificationMessage>
+<wsnt:Topic Dialect="http://www.onvif.org/ver10/tev/topicExpression/ConcreteSet">tns1:RuleEngine/LineDetector/Crossed</wsnt:Topic>
+<wsnt:Message><tt:Message UtcTime="2026-10-18T12:00:00Z">
+<tt:Source><tt:SimpleItem Name="VideoSourceConfigurationToken" Value="VideoSourceToken"/><tt:SimpleItem Name="VideoAnalyticsConfigurationToken" Value="VideoAnalyticsToken"/><tt:SimpleItem Name="Rule" Value="MyLineDetector1"/></tt:Source>
+<tt:Data><tt:SimpleItem Name="ObjectId" Value="0"/></tt:Data>
+</tt:Message></wsnt:Message>
+</wsnt:NotificationMessage>
+<wsnt:NotificationMessage>
+<wsnt:Topic Dialect="http://www.onvif.org/ver10/tev/topicExpression/ConcreteSet">tns1:RuleEngine/FieldDetector/ObjectsInside</wsnt:Topic>
+<wsnt:Message><tt:Message UtcTime="2026-10-18T12:00:00Z" PropertyOperation="Changed">
+<tt:Source><tt:SimpleItem Name="VideoSourceConfigurationToken" Value="VideoSourceToken"/><tt:SimpleItem Name="VideoAnalyticsConfigurationToken" Value="VideoAnalyticsToken"/><tt:SimpleItem Name="Rule" Value="MyFieldDetector1"/></tt:Source>
+<tt:Data><tt:SimpleItem Name="IsInside" Value="true"/><tt:SimpleItem Name="ClassTypes" Value="Human"/></tt:Data>
+</tt:Message></wsnt:Message>
+</wsnt:NotificationMessage>
+<wsnt:NotificationMessage>
+<wsnt:Topic Dialect="http://www.onvif.org/ver10/tev/topicExpression/ConcreteSet">tns1:RuleEngine/tnsaxis:VMD3/vmd3_video_1</wsnt:Topic>
+<wsnt:Message><tt:Message UtcTime="2026-10-18T12:00:00Z" PropertyOperation="Changed">
+<tt:Source><tt:SimpleItem Name="areaid" Value="0"/></tt:Source>
+<tt:Data><tt:SimpleItem Name="active" Value="1"/></tt:Data>
+</tt:Message></wsnt:Message>
+</wsnt:NotificationMessage>
+<wsnt:NotificationMessage>
+<wsnt:Topic Dialect="http://www.onvif.org/ver10/tev/topicExpression/ConcreteSet">tns1:Device/HardwareFailure/StorageFailure</wsnt:Topic>
+<wsnt:Message><tt:Message UtcTime="2026-10-18T12:00:00Z" PropertyOperation="Changed">
+<tt:Source><tt:SimpleItem Name="Token" Value="SD_1"/></tt:Source>
+<tt:Data><tt:SimpleItem Name="Failed" Value="false"/></tt:Data>
+</tt:Message></wsnt:Message>
+</wsnt:NotificationMessage>
+</tev:PullMessagesResponse>
+</env:Body>
+</env:Envelope>

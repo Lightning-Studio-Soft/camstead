@@ -1,0 +1,61 @@
+Tapo QA, 2026-10-22T14:39:38Z, a11fecf Merge main into the Tapo branch (maker-cloud cameras, ADR 0060) (and the working tree)
+PASS  the owner paired
+the Camera Account's pattern: h264,640,360 pcm_alaw 
+PASS  the hub took Tapo's moved ports
+wrong TP-Link password, try 1: {"code":"camera_auth_failed","message":"camera rejected the TP-Link password or its Camera Account"}
+wrong TP-Link password, try 2: {"code":"camera_auth_failed","message":"camera rejected the TP-Link password or its Camera Account"}
+the camera saw: {"loginRequests":2,"passwordTries":0,"refusals":0}
+PASS  the wrong password cost one login (discover and the first step) and nothing made from it
+added: {"brand":"tapo","model":"C520WS","streams":[{"id":"main","codec":"h264","width":1920,"height":1080},{"id":"sub","codec":"h264","width":640,"height":360}],"ptz":{"pan":true,"tilt":true,"zoom":false,"presets":true,"calibrate":true},"light":true,"siren":true,"talk":true,"privacy":true,"detections":["motion","person","vehicle","pet"]}
+PASS  the preset added it with the tapo driver
+PASS  it came online
+PASS  its video is the Camera Account's RTSP (ONVIF's links)
+the wired camera's sub, the last second: {"second":15,"frames":142,"state":"connected","audio":{"packets":710,"samples":673920}}
+PASS  live frames and sound reach the WebRTC viewer
+PASS  a person over ONVIF became a person event
+PASS  and a clip (finished)
+the clip: codec_name=h264|width=640|height=360 codec_name=pcm_alaw duration=12.728000 
+PASS  the clip has the picture and the sound
+preset saved: {"id":2,"name":"Gate"}
+PASS  the camera keeps it
+PASS  going to it answers 204
+PASS  deleting it answers 204
+PASS  only Door is left
+PASS  a move and its stop answer 204
+steps the camera took: 1
+PASS  the white light on, read back ({"on":true})
+the hub without a channel: {"code":"choose_channel","channels":[{"channel":0,"name":"Garden 1","model":"C420"},{"channel":1,"name":"Front door","model":"D230"}]}
+PASS  the hub answered choose_channel with 2 cameras
+its camera 1: {"name":"Garden 1","brand":"tapo","model":"C420","battery":true,"streams":[{"id":"main","codec":"h264"},{"id":"sub","codec":"h264"}]}
+PASS  the battery camera was added
+PASS  it came online (its hub answers for it)
+PASS  nothing woke it while nobody watched (wakes 4, then 4)
+the battery camera's sub, the last second: {"second":15,"frames":145,"state":"connected","audio":{"packets":740,"samples":698880}}
+PASS  live frames and sound through the hub's encrypted stream
+PASS  its picture is the camera's, byte for byte (HTTP 200)
+the hub's device: {"loginRequests":6,"passwordTries":5,"streamLogins":3,"previews":2,"pictures":1,"wakes":{"FAKE-TAPO-CHILD-0001":7},"childCalls":8}
+PASS  the doorbell was added
+PASS  it came online
+PASS  a press became a visitor event
+added: {"brand":"tapo","streams":[{"id":"main","codec":"h265"},{"id":"sub","codec":"h264"}]}
+PASS  main says H.265
+PASS  it came online
+main through tapo:// (live_probe, H.264 and H.265 offered): asked main offering both: served main in h265 (answer in 18.733369ms) received H265: 54 frames, 5 keyframes, 0 after a gap, 0 written from the first keyframe, 11.0 fps, 150214 bytes, first frame after 126 ms; sound: 252 Opus frames, 20109 bytes 
+PASS  main played H.265
+PASS  its login was TPAP's
+127.0.0.2: {"loginRequests":5,"passwordTries":5,"refusals":0,"streamLogins":4,"streamRefusals":0,"previews":0}
+127.0.0.3: {"loginRequests":6,"passwordTries":7,"refusals":0,"streamLogins":5,"streamRefusals":0,"previews":3}
+127.0.0.4: {"loginRequests":3,"passwordTries":4,"refusals":0,"streamLogins":3,"streamRefusals":0,"previews":3}
+PASS  no password in the hub log
+PASS  the database keeps no password in a camera's details
+PASS  it keeps the TP-Link password beside each camera
+INFO camstead_hub::presets: added with the brand's own driver preset=tapo driver="tapo"
+INFO camstead_hub: Tapo ports moved (CAMSTEAD_TAPO_PORTS) ports=Ports { api: 18443, stream: 8800, rtsp: 554, onvif: 2020, doorbell: 20005 }
+INFO camstead_media::engine: stream protocol added scheme=tapo
+INFO camstead_tapo::driver: Tapo camera connected camera=127.0.0.2 model=Some("C520WS") via="RTSP and ONVIF (Camera Account)" battery=false
+INFO camstead_tapo::driver: Tapo camera connected camera=127.0.0.4 model=Some("C520WS") via="Tapo's stream" battery=false
+INFO camstead_tapo::driver: Tapo hub camera connected camera=127.0.0.3 child=FAKE-TAPO-CHILD-0001 model=Some("C420")
+INFO camstead_tapo::driver: Tapo hub camera connected camera=127.0.0.3 child=FAKE-TAPO-CHILD-0002 model=Some("D230")
+INFO camstead_tapo::events: listening for Tapo doorbell presses port=20005
+WARN camstead_tapo::api: the camera refused the TP-Link password; not trying again for 30 min camera=127.0.0.2
+-- 0 failed

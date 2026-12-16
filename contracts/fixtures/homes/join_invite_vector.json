@@ -1,0 +1,8 @@
+{
+  "_comment": "Sealed to push/event.json's synthetic seed, test use only. A join request's invite (contracts/homes.md §3).",
+  "deviceSeed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "devicePublicKey": "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8",
+  "requestId": "01k7a8m2x4q9r5t6v7w8y9z0ab",
+  "uri": "camstead://pair?v=1&h=0192a8f0-0000-7000-8000-000000000001&n=Home&a=192.168.1.76:8443&fp=bW9ja2ZpbmdlcnByaW50bW9ja2ZpbmdlcnByaW50MDA&c=c3ludGhldGljLXRlc3QtY29kZS0wMDAwMDAwMDAwMDA&k=Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmE",
+  "invite": "k1qfhwg9CB1sMIi_-xmSlTyh_g3mWE2g6WE2cTdtnSWGR8unbSyPqh26sKIH9wLp_XVGdQDvwfzmf01XyRnwKOJ81GclzM8QL7lus2kFtxyMPR5QUiaOPrpiEdEbkUIqesfAfbLfrrEwiSNbQpfr81yhTWXN2alkqPzov4HoCmc_H7vPAwpvShcePISmaCRwRox2-jk1UN1FPH9hJ_tyENpyMp70StKAnJfzrfAlzwGMrcUHlF26sQQcijHL0s2tZwjvHpPdpZiAVLIlvkhrhQ3ieOZNLBO8ZfRicBUHgtBAupwFcuDFRgAJPGMPLHcTBGZiNL2Zmdob0ZcOs2CAPQQwJBz5lbxbetV-gI7vkdPr_SvYLlQmFCnLbmU"
+}

@@ -1,0 +1,43 @@
+disk: 104G free of 1.7T (94% used); Clip storage keeps 1 % free
+camera 01a14b27-2df5-747c-ac6e-61a618362a08: main 1280x720 20 fps keyframe 2 s, sub 896x512 10 fps keyframe 1 s
+the hub: d9cea87 fix(cloud): the Lightsail host reloads systemd before a restart; ADR 003
+phase A: 24/7 on sub from 2026-10-17T18:37:02.509Z for 240 s: {"record":"continuous","stream":"sub","retentionDays":1,"schedule":null}
+  40s: a person (simulated, 5 s)
+  70s: a manual recording of 10 s (01a14b28-45e2-733e-9018-8b20d088d519)
+  110s: the camera's video paused for 6 s from 2026-10-17T18:38:53.254Z
+  160s: the camera gone for 15 s from 2026-10-17T18:39:42.531Z (ffmpeg killed, started again)
+  status before the switch: {"recording":true,"capturing":true,"stream":"sub","waitingSince":null,"reason":null,"segments":5,"bytes":13558496,"oldestAt":"2026-10-17T18:37:02.932Z"}
+phase B: schedule sat 18:43–18:44 UTC: {"kind":"hours","rules":[{"days":["sat"],"start":"18:43","end":"18:44"}]}
+
+### A: segments from 2026-10-17T18:37:02.509Z to 2026-10-17T18:41:03.038Z
+# | start (UTC) | durationMs | ffprobe s | frames | sizeBytes | hole before ms
+1 | 2026-10-17T18:37:02.932Z | 60000 | 60.000000 | 600 | 3771569 | -
+2 | 2026-10-17T18:38:02.932Z | 50400 | 50.400000 | 504 | 3165480 | 0
+3 | 2026-10-17T18:38:53.932Z | 45200 | 45.200000 | 452 | 2848646 | 600
+4 | 2026-10-17T18:40:01.054Z | 60000 | 60.000000 | 600 | 3772801 | 21922
+5 | 2026-10-17T18:41:01.054Z | 2000 | 2.000000 | 20 | 121182 | 0
+
+A totals: 5 segments; sum of durations 217600 ms; first to last 240122 ms; wall 240529 ms
+A: first segment starts 423 ms after the phase began; last ends -16 ms before it ended
+A: holes between segments 22522 ms (1 over 1 s), overlaps 0 ms; ffprobe vs durationMs mismatches: 0
+
+### B: segments from 2026-10-17T18:42:30.000Z to 2026-10-17T18:44:21.600Z
+# | start (UTC) | durationMs | ffprobe s | frames | sizeBytes | hole before ms
+1 | 2026-10-17T18:43:00.052Z | 60000 | 60.000000 | 600 | 3767740 | -
+
+B totals: 1 segments; sum of durations 60000 ms; first to last 60000 ms; wall 111600 ms
+B: first segment starts 30052 ms after the phase began; last ends 21548 ms before it ended
+B: holes between segments 0 ms (0 over 1 s), overlaps 0 ms; ffprobe vs durationMs mismatches: 0
+
+phase B: the window is 2026-10-17T18:43:00.000Z to 2026-10-17T18:44:00.000Z
+phase B: first segment starts 52 ms after the window opened; last ends 52 ms after it closed
+
+timeline 2026-10-17 (sources: {"hub":"ok","sd":"off","cloud":"off"})
+  continuous 2026-10-17T18:37:02.932Z → 2026-10-17T18:39:39.132Z sub 3 segments
+  clip 2026-10-17T18:37:38.979Z → 2026-10-17T18:37:47.879Z person
+  clip 2026-10-17T18:38:13.935Z → 2026-10-17T18:38:23.035Z manual recording
+  gap 2026-10-17T18:39:39.132Z → 2026-10-17T18:40:01.054Z no_video
+  continuous 2026-10-17T18:40:01.054Z → 2026-10-17T18:41:03.054Z sub 2 segments
+  continuous 2026-10-17T18:43:00.052Z → 2026-10-17T18:44:00.052Z sub 1 segments
+
+timeline: 3 continuous runs, 1 event clip(s), 1 manual recording(s), 1 gap(s)

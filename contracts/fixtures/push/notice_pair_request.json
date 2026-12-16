@@ -1,0 +1,17 @@
+{
+  "_comment": "Sealed to event.json's synthetic seed, test use only. An access request's notice (push.md → Notices, ADR 0107).",
+  "ciphertext": "wd_--dbZTrZMrkzuwe02Qsq3I4Wc7iiXaEFBAwhU42diTRGV7xW2uTs3TkoAxzauVAa_pXfiHgAs2Wclwx39MUsYlE_nHbhjdeG9DouEDJBv6-EgrWT1s7Gj0xB2LGH5itzzQF-yRCrps_s2_tjT8KQ71S28poi_B3OPDsOqisaJhHJqVsoixspZppC1MokMijZKd5gcwwFXkUoXvlPVHDESFrdE9BDY0b-HA_Ib6pKo2Mlz84lK-PHwUJhXvwdGIfZxm6XoAP-ChxcokMGpZSePRGMjCdrac6q8tTweR9IBId3_yYBHXxwBnM0S6ZYsf8Blyxo1UT4m",
+  "devicePublicKey": "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8",
+  "deviceSeed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "plaintext": {
+    "at": "2026-10-26T10:00:00.000Z",
+    "body": "Pixel 9",
+    "deviceName": "Pixel 9",
+    "hubId": "0192a8f0-0000-7000-8000-000000000001",
+    "kind": "notice",
+    "notice": "pairRequest",
+    "title": "Wants to join",
+    "v": 1
+  }
+}

@@ -1,0 +1,14 @@
+platform linux stripe true
+signed in as a new account
+Plus shows Refresh, no Restore, no Manage yet
+Checkout opened: /_local/stripe/checkout/cs_fake01M5XRY1S6KQZTKX0Q1N53K849
+the browser went back to https://mycamstead.com/plus/done
+second launch with camstead://plans exited 0
+plan plus trial store stripe
+top-up: 10 GB left
+Manage opened /_local/stripe/portal
+the portal went back to https://mycamstead.com/plus
+a second Plus: "You have this already", with Manage
+Extra relay left on the cancel page: no longer waiting
+the delete sheet says to cancel the plan first
+account deleted

@@ -1,0 +1,41 @@
+{
+  "kind": "hub",
+  "name": "Arlo Base Station",
+  "model": "Arlo VMB4540",
+  "channels": [
+    {
+      "channel": 0,
+      "name": "Garden",
+      "online": true,
+      "model": "Arlo Pro 3",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": true,
+        "detections": ["motion"],
+        "battery": true
+      }
+    },
+    {
+      "channel": 1,
+      "name": "Front Door",
+      "online": true,
+      "model": "Arlo Video Doorbell",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": false,
+        "audio": true,
+        "snapshot": true,
+        "detections": ["motion", "visitor"],
+        "battery": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "dayBarBusy": "Card busy, retrying…",
+  "@dayBarBusy": { "description": "History → Day: the camera's card didn't answer (busy); it's read again on its own" },
+  "dayBarList": "Show list",
+  "@dayBarList": { "description": "History → Day: button, the day's videos as a list" },
+  "dayBarListTitle": "The day's video",
+  "dayBarRun": "24/7 video",
+  "@dayBarRun": { "description": "A run of around-the-clock video on the hub (or this phone)" },
+  "dayBarCardItem": "Card recording",
+  "dayBarCloudItem": "Cloud clip",
+  "dayBarHours": "{h} h {m} min",
+  "@dayBarHours": {
+    "description": "How long a long video is: hours and minutes",
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "dayBarItem": "{what}, {at}, {length}",
+  "@dayBarItem": {
+    "description": "Screen reader label of one video on the day: what it is, when it starts, how long it is",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "at": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "detectionTitle": "Detection",
+  "detectionHint": "What counts, how much and where",
+  "detectionUnsupported": "This camera can't change detection",
+  "detectionOwnerOnly": "Only the owner changes these",
+  "detectionAlwaysOn": "Always on",
+  "detectionSensitivity": "Sensitivity",
+  "detectionDelay": "Delay",
+  "detectionSeconds": "{n} s",
+  "@detectionSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "detectionZone": "Zone",
+  "detectionZoneWhole": "Whole picture",
+  "detectionZonePart": "{percent} % of the picture",
+  "@detectionZonePart": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "detectionZoneNone": "Nowhere",
+  "detectionZoneTitle": "{kind} zone",
+  "@detectionZoneTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "detectionZoneHelper": "Paint where it counts",
+  "detectionZoneDraw": "Draw",
+  "detectionZoneErase": "Erase",
+  "detectionZoneAll": "All",
+  "detectionZoneClear": "Clear",
+  "detectionNoPicture": "No picture right now",
+  "detectionSize": "Object size",
+  "detectionSizeAny": "Any size",
+  "detectionSizeCustom": "Custom",
+  "detectionSizeHelper": "Smaller or larger ones don't count",
+  "detectionSizeWidth": "Width",
+  "detectionSizeHeight": "Height",
+  "detectionSizeRange": "{min} to {max} %",
+  "@detectionSizeRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "detectionSizeReset": "Any size",
+  "detectionPeriods": "By time of day",
+  "detectionPeriodsHelper": "Its own sensitivity at these times",
+  "detectionPeriodsOff": "Off",
+  "detectionPeriodsOn": "{n} on",
+  "@detectionPeriodsOn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "detectionPeriodRange": "{start} to {end}",
+  "@detectionPeriodRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "detectionPeriodStart": "Starts",
+  "detectionPeriodEnd": "Ends",
+  "detectionSaved": "Saved on the camera",
+  "detectionChanged": "Changed elsewhere. Showing the latest",
+  "detectionMasks": "Privacy masks",
+  "detectionMasksHint": "Black out parts of the picture",
+  "detectionMasksUnsupported": "No masks on this camera",
+  "detectionMasksOn": "Masks on",
+  "detectionMasksHelper": "Hidden in live video and recordings",
+  "detectionMasksCount": "{n} of {max} areas",
+  "@detectionMasksCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "detectionMasksAdd": "Add area",
+  "detectionMasksArea": "Area {n}",
+  "@detectionMasksArea": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "detectionMasksDragHint": "Drag to move, corners to resize",
+  "detectionDiscardTitle": "Discard changes?",
+  "detectionDiscard": "Discard",
+  "detectionKeepEditing": "Keep editing",
+  "detectionHubTitle": "Motion zones",
+  "detectionHubHint": "Where motion counts",
+  "detectionHubMasks": "Privacy zones",
+  "detectionHubMasksHint": "Hidden from pictures and alerts",
+  "detectionHubMasksOn": "Zones on",
+  "detectionHubMasksHelper": "Recordings still show these areas",
+  "detectionHubPixels": "Every frame checked",
+  "detectionHubPixelsCpu": "Every frame checked · {cpu} % CPU",
+  "@detectionHubPixelsCpu": {
+    "placeholders": {
+      "cpu": {
+        "type": "String"
+      }
+    }
+  },
+  "detectionHubKeyframes": "One picture checked every few seconds",
+  "detectionHubPositions": "Placed by what the camera sees",
+  "detectionHubH265": "H.265 video can't be checked",
+  "detectionHubBattery": "Battery cameras can't be checked",
+  "detectionHubOnDemand": "This stream can't be checked",
+  "detectionHubNoStream": "No stream to check",
+  "detectionHubNoDecoder": "Video can't be checked here",
+  "detectionHubUpdate": "Update your hub",
+  "detectionTuneTitle": "Tune this camera",
+  "detectionTuneShort": "Tune camera",
+  "detectionTuneHint": "Fewer alerts you don't need",
+  "detectionTuneStep": "Step {n} of {count}",
+  "@detectionTuneStep": {
+    "placeholders": {
+      "n": { "type": "int" },
+      "count": { "type": "int" }
+    }
+  },
+  "detectionTuneNext": "Next",
+  "detectionTuneSkip": "Skip",
+  "detectionTuneKindsTitle": "What matters here?",
+  "detectionTuneKindsHelper": "Turn off what you don't need",
+  "detectionTuneAreaTitle": "Where should it look?",
+  "detectionTuneAreaHelper": "Choose what, then paint where",
+  "@detectionTuneAreaHelper": { "description": "Over chips (People, Pets, Vehicles, Motion) and the camera's picture: the area painted is for the chosen ones" },
+  "detectionTuneAreaEmpty": "Paint some of the picture",
+  "detectionTuneAreaNone": "No area yet: {kind}",
+  "@detectionTuneAreaNone": {
+    "description": "Everything was erased for this kind (People, Pets, Vehicles, Motion)",
+    "placeholders": { "kind": { "type": "String" } }
+  },
+  "detectionTuneAreaFailed": "{kinds} not saved. {reason}",
+  "@detectionTuneAreaFailed": {
+    "description": "Some kinds' areas (People, Pets) weren't saved; the reason is a sentence of its own, like Camera is offline",
+    "placeholders": {
+      "kinds": { "type": "String" },
+      "reason": { "type": "String" }
+    }
+  },
+  "detectionTuneSensitivityTitle": "How sensitive?",
+  "detectionTuneSensitivityHelper": "Lower means fewer alerts",
+  "detectionTuneDone": "Camera tuned",
+  "detectionTuneUnchanged": "Nothing changed",
+  "detectionTuneKindsAiHelper": "Pick what Cloud AI describes",
+  "detectionTuneResult": "Events a day",
+  "detectionTuneResultValue": "{before} before · {after} now",
+  "@detectionTuneResultValue": {
+    "placeholders": {
+      "before": { "type": "int", "format": "decimalPattern" },
+      "after": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "detectionBusyTune": "Tune {camera}",
+  "@detectionBusyTune": {
+    "placeholders": { "camera": { "type": "String" } }
+  },
+  "detectionBusyEvents": "{count} events in 24 hours",
+  "@detectionBusyEvents": {
+    "placeholders": {
+      "count": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "detectionBusyDismiss": "Not now"
+}

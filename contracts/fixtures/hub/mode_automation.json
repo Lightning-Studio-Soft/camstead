@@ -1,0 +1,1 @@
+{"presence":true,"schedule":[{"days":["mon","tue","wed","thu","fri"],"start":"09:00","end":"17:30","mode":"away"},{"days":["fri","sat"],"start":"23:00","end":"07:00","mode":"home"}],"timeZone":"Europe/Lisbon"}

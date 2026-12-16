@@ -1,0 +1,13 @@
+{
+  "name": "camstead",
+  "version": "0.1.0",
+  "build": 23,
+  "commit": "275b1490f333f30e142c7146c01af5b41a0772f1",
+  "commitDate": "2026-10-27T11:38:20Z",
+  "builtAt": "2026-10-27T11:52:56Z",
+  "files": [
+    { "file": "camstead-0.1.0-linux-x86_64.AppImage", "platform": "linux-x86_64", "sha256": "e91b8cd89ee3efe960366056535aaeeab10a31c3297d9263304bd61967086681", "size": 51137016 },
+    { "file": "camstead-0.1.0-macos-universal.dmg", "platform": "macos-universal", "sha256": "062b570d62e23eacf6b250425e2655437a65910b1d3e1b75cd74b1183d7bb01a", "size": 91424876 },
+    { "file": "camstead-0.1.0-windows-x86_64-setup.exe", "platform": "windows-x86_64", "sha256": "fd1fa13eeb6e18b98336423eb1ceef914d764f5bbe7cda5c116b34013aa02479", "size": 37710444 }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "model": "claude-haiku-5-5",
+  "max_tokens": 1024,
+  "output_config": {
+    "effort": "low",
+    "format": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "description": { "type": "string" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["person", "vehicle", "animal", "package"] }
+          }
+        },
+        "required": ["description", "tags"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "system": [
+    { "type": "text", "text": "You write the one-line description … (prompts::DESCRIBE_SYSTEM)", "cache_control": { "type": "ephemeral" } }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        { "type": "image", "source": { "type": "base64", "media_type": "image/jpeg", "data": "/9j/2Q==" } },
+        { "type": "text", "text": "Camera: Porch\nReported kind: person\nLocal time: 2026-12-04 15:42\nFrames: 1" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+[package]
+name = "camstead-xiaomi"
+description = "Xiaomi Mi Home driver (ADR 0060): a key from Xiaomi's cloud on every connect, the camera's \"miss\" stream over CS2 on the home network only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# QA builds only: Xiaomi's endpoints from CAMSTEAD_QA_XIAOMI_CLOUD,
+# CAMSTEAD_QA_XIAOMI_CS2_PORT and CAMSTEAD_QA_TUTK_PORT (the fakes). Release
+# builds can't point the account's login anywhere but Xiaomi.
+qa = []
+# The fake Xiaomi cloud and camera (tests, and `examples/fake_xiaomi.rs`).
+fake = ["dep:axum", "dep:opus", "camstead-cloudkeys/testing", "camstead-tutk/fake"]
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core.workspace = true
+camstead-cloudkeys.workspace = true
+# miss over the older TUTK, at home (ADR 0082).
+camstead-tutk.workspace = true
+async-trait.workspace = true
+# X25519 and the hashes (already in every hub build)
+aws-lc-rs = "1.18.1"
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+md-5.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+axum = { workspace = true, optional = true }
+opus = { workspace = true, optional = true }
+
+[dev-dependencies]
+camstead-xiaomi = { path = ".", features = ["fake"] }
+rand.workspace = true
+camstead-media.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+
+[[example]]
+name = "fake_xiaomi"
+required-features = ["fake"]

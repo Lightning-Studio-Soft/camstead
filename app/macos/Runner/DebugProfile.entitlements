@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Direct download, no App Sandbox (ADR 0109); the hardened runtime is
+	     on (project.pbxproj). Debug and profile builds run Dart's JIT. -->
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<!-- A hub's or a camera's QR code (mobile_scanner). -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<!-- Talking through a doorbell or a camera (WebRTC). -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+</dict>
+</plist>
