@@ -1,7 +1,7 @@
 name: camstead
 description: "Camstead: pair with your home hub and watch your cameras."
 publish_to: "none"
-version: 1.0.7+35
+version: 1.0.7+36
 
 environment:
   sdk: ^3.13.0
