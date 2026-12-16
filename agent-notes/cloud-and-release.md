@@ -64,6 +64,16 @@ Uploading is a maintainer's (rule 9): only with their OK, never a `v*` tag.
   release bundle failed with "No space left on device" while `/tmp` was
   99% full. Build with `JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=$PWD/build/tmp/java`
   after `./gradlew --stop`.
+- **Play production goes through Play Console.** The publisher key can
+  upload a bundle and change internal testing, but an edit that touches
+  production fails to validate ("The caller does not have permission").
+  Put the build on internal by API, then in Play Console: Production,
+  Create new release, Add from library, the notes in `<en-US>` tags, Save,
+  Publishing overview, Send for review.
+- **`changesNotSentForReview` depends on the app's state.** While Play
+  holds a rejected or unsent change, a commit needs `?changesNotSentForReview=true`;
+  once the app is live with nothing pending, Play refuses that parameter
+  ("Changes are sent for review automatically"). Try without it first.
 
 ## Plans and listings in the stores
 

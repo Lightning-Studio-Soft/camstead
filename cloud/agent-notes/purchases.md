@@ -75,12 +75,15 @@ and the fake in `fakes.rs`.
     a dispute won). Run it from a script that reads the key from SSM into
     the environment.
 
-## Cloud AI Max (ADR 0123, not on sale yet)
+## Cloud AI Max (ADR 0123)
 
 The catalog knows `cloud.ai.max.monthly` and `.yearly`; its price is only in
-`catalog.rs` (`cloud_cents`) and `contracts/purchases.md`. Nothing sells it
-yet: the three `*_plans.sh` know it, and a price Stripe doesn't have is left
-out of `GET /v1/plans/stripe/prices`. What each run changes:
+`catalog.rs` (`cloud_cents`) and `contracts/purchases.md`. Since 2026-12-16
+both stores have it, in review with 1.0.7: the App Store's two at level 1
+with the bundles and Plus one level down (`levels` applied), Play's
+`cloud.ai.max` active in 174 regions. Stripe doesn't have it yet, and a price
+Stripe doesn't have is left out of `GET /v1/plans/stripe/prices`. What each
+run changes:
 
 - **App Store:** `asc_plans.sh create cloud.ai.max.monthly
   cloud.ai.max.yearly` makes the two at level 1 and touches no other product.
