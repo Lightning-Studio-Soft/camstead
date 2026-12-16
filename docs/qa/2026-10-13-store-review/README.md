@@ -23,7 +23,8 @@ demo data, with ffmpeg, at 1170 × 2532 (the iPhone 6.1" size):
 | 3 | A camera's cloud recording plan builder | `03_review_recording.png` | `recording.*` |
 | 4 | Settings → Camstead Plus, a free account, Unlimited 30 tab | `04_review_cloud_unlimited_30.png` | `cloud.unlimited.30.*` |
 | 5 | The same, Unlimited 180 tab | `05_review_cloud_unlimited_180.png` | `cloud.unlimited.180.*` |
-| 6 | The same, Cloud AI tab | `06_review_cloud_ai.png` | `cloud.ai.*` |
+| 6 | The same, Cloud AI tab | `06_review_cloud_ai.png` | `cloud.ai.monthly`, `cloud.ai.yearly` |
+| 7 | The same, Cloud AI Max tab | `07_review_cloud_ai_max.png` | `cloud.ai.max.*` |
 
 Each product's review note says where its screen is. The texts are in
 the script (`NOTE_PLANS`, `NOTE_RELAY`, `NOTE_RECORDING`, `NOTE_BUNDLES`).
@@ -34,3 +35,8 @@ the script (`NOTE_PLANS`, `NOTE_RELAY`, `NOTE_RECORDING`, `NOTE_BUNDLES`).
 the cloud offers Cloud AI), `crop=389:843:0:31,scale=1170:2532`. Uploaded
 with `asc_review_screenshots.sh --apply cloud.ai.monthly …` (only the six
 bundle subscriptions).
+
+**7 (2026-12-16, ADR 0123):** cut the same way from
+`plans_review_aiMax.png` (the store answers with the Max products), and
+uploaded with `asc_review_screenshots.sh --apply cloud.ai.max.monthly
+cloud.ai.max.yearly`.

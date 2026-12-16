@@ -9,7 +9,7 @@
 #
 # Images (docs/qa/2026-10-13-store-review): plus.* and plus.lifetime* get
 # the Plus screen, relay.* the "Get more" sheet, recording.* the plan
-# builder, cloud.unlimited.30.*, cloud.unlimited.180.* and cloud.ai.* the
+# builder, cloud.unlimited.30.*, cloud.unlimited.180.*, cloud.ai.* and cloud.ai.max.* the
 # plans screen on that bundle's tab (ADR 0118). Run it from the dev shell (curl, jq, openssl).
 set -euo pipefail
 MODE=dry-run
@@ -38,7 +38,7 @@ trap 'rm -f "$RESP" "$RESP.part"' EXIT
 NOTE_PLANS="Plans are on Settings > Camstead Plus (sign in first: Settings > Account; App Review Information has the review account). Every purchase is checked by our server."
 NOTE_RELAY="Relay products are on Settings > Camstead Plus > More relay, and in the Get more sheet when remote video reaches the free monthly relay limit."
 NOTE_RECORDING="Cloud recording plans are per camera: open a camera > Cloud recording. The plan builder shows the price for the chosen streams and retention; Subscribe buys the matching price point."
-NOTE_BUNDLES="Cloud plans are on Settings > Camstead Plus > Choose a plan (sign in first: Settings > Account; App Review Information has the review account). Pick the plan's tab, Monthly or Yearly, then Subscribe. The Cloud AI tab shows while our cloud offers Cloud AI. Every purchase is checked by our server."
+NOTE_BUNDLES="Cloud plans are on Settings > Camstead Plus > Choose a plan (sign in first: Settings > Account; App Review Information has the review account). Pick the plan's tab, Monthly or Yearly, then Subscribe. The Cloud AI and Cloud AI Max tabs show while our cloud offers Cloud AI. Every purchase is checked by our server."
 
 die() { echo "error: $*" >&2; exit 1; }
 b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
@@ -85,6 +85,7 @@ shot_for() {
     recording.*) echo "$SHOTS/03_review_recording.png" ;;
     cloud.unlimited.30.*) echo "$SHOTS/04_review_cloud_unlimited_30.png" ;;
     cloud.unlimited.180.*) echo "$SHOTS/05_review_cloud_unlimited_180.png" ;;
+    cloud.ai.max.*) echo "$SHOTS/07_review_cloud_ai_max.png" ;;
     cloud.ai.*) echo "$SHOTS/06_review_cloud_ai.png" ;;
     *) die "no screenshot for $1" ;;
   esac
