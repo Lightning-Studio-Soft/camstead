@@ -12,13 +12,19 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 | Version | Date | State |
 |---|---|---|
 | 1.0.7 (34) | 2026-12-15 | In internal testing on TestFlight, not released. The production cloud runs its code |
-| 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on GitHub and mycamstead.com. In review at the App Store (released by hand after approval) and at Google Play (first production release) |
+| 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on mycamstead.com. In review at the App Store (released by hand after approval) and at Google Play (first production release; it goes live by itself when approved) |
 | 1.0.5 (29; iPhone 28) | 2026-12-10 | Downloads, Play internal testing, TestFlight |
 | 1.0.4 (28) | 2026-12-10 | The same |
 | 1.0.3 (27), 1.0.2 (26) | 2026-12-09 | The same |
 | 1.0.1 (25) | 2026-12-08 | The same |
 | 1.0.0 (24) | 2026-12-06 | First release, with the production cloud and the container images |
 
+- **Store name:** "My Camstead: Home Cameras" in both stores since 2026-12-16
+  (it was "Camstead: Home Cameras"). From 1.0.7 the phone's home screen says
+  "My Camstead"; the app, the site and the code keep "Camstead".
+- **Google Play** sent 1.0.6 back on 2026-12-16: the privacy policy didn't say
+  how the app uses location. The policy now has a "Location" paragraph, and
+  it went back for review the same day.
 - **1.0.7 adds** quick settings on the camera page, Cloud AI by scenes, "Tune
   this camera" and the code for Cloud AI Max (not on sale). Left before its
   release: the stores' answers on 1.0.6, one full check with the journeys, and
