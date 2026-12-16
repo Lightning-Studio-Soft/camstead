@@ -4,13 +4,13 @@ import 'package:camstead/core/clock/app_clock.dart';
 import 'package:camstead/core/design/design.dart';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/i18n/labels.dart';
-import 'package:camstead/core/links/links.dart';
 import 'package:camstead/core/widgets/device_icon.dart';
 import 'package:camstead/features/account/account_routes.dart';
 import 'package:camstead/features/account/domain/account.dart';
 import 'package:camstead/features/account/domain/account_repository.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/account/presentation/widgets/account_labels.dart';
+import 'package:camstead/features/account/presentation/widgets/terms_line.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/settings_sync_cubit.dart';
 import 'package:camstead/features/homes/presentation/widgets/homes_section.dart';
@@ -198,8 +198,6 @@ class AccountSignInOptions extends StatelessWidget {
                 : _buttons(context, cubit, busy),
           ),
         ),
-        const SizedBox(height: CsSpace.s24),
-        const LegalLinks(),
       ],
     );
   }
@@ -210,6 +208,10 @@ class AccountSignInOptions extends StatelessWidget {
       key: const Key('account.buttons'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Clickwrap: the line sits right above the buttons it names
+        // (contracts/accounts.md "Accepting the terms").
+        TermsLine(button: l.commonContinue),
+        const SizedBox(height: CsSpace.s16),
         // Provider buttons keep the providers' own wording ("Continue
         // with Apple"), an exception to the two-word rule.
         if (state.appleAvailable) ...[
@@ -298,41 +300,6 @@ class _BrowserWaitCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// "Continuing means you accept our terms." with Terms and Privacy.
-class LegalLinks extends StatelessWidget {
-  const LegalLinks({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.cs;
-    final l = context.l10n;
-    return Column(
-      children: [
-        Text(
-          l.accountLegalNote,
-          style: t.text.caption,
-          textAlign: TextAlign.center,
-        ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          children: [
-            CsButton.ghost(
-              key: const Key('account.terms'),
-              label: l.accountTerms,
-              onPressed: () => unawaited(Links.open(SiteLinks.terms)),
-            ),
-            CsButton.ghost(
-              key: const Key('account.privacy'),
-              label: l.accountPrivacy,
-              onPressed: () => unawaited(Links.open(SiteLinks.privacy)),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

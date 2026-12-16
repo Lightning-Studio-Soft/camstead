@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:camstead/core/errors/result.dart';
+import 'package:camstead/core/legal/terms.dart';
 import 'package:camstead/features/account/data/social_sign_in.dart';
 import 'package:camstead/features/account/domain/account.dart';
 import 'package:camstead/features/account/domain/account_repository.dart';
@@ -226,6 +227,23 @@ class FakeAccountRepository implements AccountRepository {
         (stored == null
             ? const Err(AppFailure(FailureKind.unauthorized))
             : Ok(stored!));
+  }
+
+  /// What `POST /v1/me/terms` answers; by default the version accepted
+  /// now (the cloud only takes its current one).
+  Result<TermsRecord>? termsAnswer;
+
+  @override
+  Future<Result<TermsRecord>> acceptTerms(String version) async {
+    calls.add('terms $version');
+    return termsAnswer ??
+        Ok(
+          TermsRecord(
+            current: version,
+            accepted: version,
+            acceptedAt: DateTime.utc(2026, 12, 16, 21),
+          ),
+        );
   }
 
   @override

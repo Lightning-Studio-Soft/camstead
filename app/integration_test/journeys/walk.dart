@@ -8,6 +8,7 @@ import 'package:camstead/core/di/core_module.dart';
 import 'package:camstead/core/env/env.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/phone_hub_key.dart';
+import 'package:camstead/core/legal/terms.dart';
 import 'package:camstead/core/links/links.dart';
 import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/push/alert_permission.dart';
@@ -68,8 +69,14 @@ class Walk {
 
   String? get currentStep => _step;
 
-  /// Starts the app as a phone would: an iPhone 17 Pro's size.
-  Future<void> launch({bool freeMonth = false}) async {
+  /// Starts the app as a phone would: an iPhone 17 Pro's size. [terms] is
+  /// the terms version this device agreed to (this build's unless said;
+  /// null: none), so the agreement stays out of journeys about something
+  /// else.
+  Future<void> launch({
+    bool freeMonth = false,
+    String? terms = kTermsVersion,
+  }) async {
     PlatformCaps.debugOverride(caps);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(402, 874);
@@ -89,6 +96,12 @@ class Walk {
       LocalPrefs.kLockOffered,
       true,
     );
+    final prefs = await SharedPreferences.getInstance();
+    if (terms == null) {
+      await prefs.remove(LocalPrefs.kTermsVersion);
+    } else {
+      await prefs.setString(LocalPrefs.kTermsVersion, terms);
+    }
     final app = await prepareApp(
       Env(
         name: 'journeys',

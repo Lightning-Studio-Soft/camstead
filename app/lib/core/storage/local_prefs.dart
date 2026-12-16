@@ -26,6 +26,12 @@ class LocalPrefs {
   /// App lock was offered once, after setting Camstead up.
   static const kLockOffered = 'lock.offered';
 
+  /// The terms version this device agreed to, and when (ISO, UTC): kept
+  /// with no account and posted at the next sign-in
+  /// (contracts/accounts.md "Accepting the terms").
+  static const kTermsVersion = 'terms.version';
+  static const kTermsAcceptedAt = 'terms.acceptedAt';
+
   /// The camera a wide window last showed beside the list, per hub
   /// (`cameras.last.<hub id>`): it opens again on the next start.
   static String lastCamera(String hubId) => 'cameras.last.$hubId';

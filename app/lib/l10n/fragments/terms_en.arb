@@ -1,0 +1,29 @@
+{
+  "termsLine": "By tapping {button}, you agree to the {terms}.",
+  "@termsLine": {
+    "description": "Directly above the button it names. {terms} is termsLinkTerms, shown as a link.",
+    "placeholders": {
+      "button": {
+        "type": "String"
+      },
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "termsLinkTerms": "Terms of Service",
+  "termsPrivacyLine": "How we use your data: {policy}.",
+  "@termsPrivacyLine": {
+    "description": "{policy} is termsLinkPrivacy, shown as a link.",
+    "placeholders": {
+      "policy": {
+        "type": "String"
+      }
+    }
+  },
+  "termsLinkPrivacy": "Privacy Policy",
+  "termsAgree": "Agree",
+  "termsNotNow": "Not now",
+  "termsFirstTitle": "Before you start",
+  "termsUpdatedTitle": "We've updated our terms"
+}

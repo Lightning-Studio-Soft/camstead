@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/errors/result.dart';
+import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
 import 'package:camstead/features/pairing/data/pairing_repository.dart';
 import 'package:camstead/features/pairing/domain/pair_link.dart';
 import 'package:camstead/features/pairing/domain/pending_pair.dart';
@@ -72,6 +73,7 @@ class PairingCubit extends Cubit<PairingState> {
     this.onLeave,
     this.longPoll = const Duration(seconds: 25),
     this.pollEvery = const Duration(seconds: 10),
+    this.agreeFirst = agreeToTermsBeforeSetup,
   }) : _clock = clock,
        _delay = delay ?? Future<void>.delayed,
        super(const PairingState());
@@ -87,6 +89,11 @@ class PairingCubit extends Cubit<PairingState> {
   final void Function()? onLeave;
   final Duration longPoll;
   final Duration pollEvery;
+
+  /// The terms, agreed before the first pairing ("Before you start"):
+  /// false leaves the screen as it was.
+  final Future<bool> Function() agreeFirst;
+  var _agreeing = false;
 
   /// Bumped to stop a running check loop.
   var _watch = 0;
@@ -153,6 +160,11 @@ class PairingCubit extends Cubit<PairingState> {
   }
 
   Future<void> _connect(PairLink link) async {
+    if (_agreeing) return;
+    _agreeing = true;
+    final agreed = await agreeFirst();
+    _agreeing = false;
+    if (!agreed || isClosed) return;
     emit(
       PairingState(
         stage: PairStage.connecting,

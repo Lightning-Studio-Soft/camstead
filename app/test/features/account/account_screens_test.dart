@@ -75,8 +75,13 @@ void main() {
     expect(find.byKey(const Key('account.apple')), findsOneWidget);
     expect(find.byKey(const Key('account.google')), findsOneWidget);
     expect(find.byKey(const Key('account.email')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('account.terms')));
-    await tester.tap(find.byKey(const Key('account.privacy')));
+    // Clickwrap: the terms line sits right above the first button.
+    final line = tester.getRect(find.byKey(const Key('terms.line')));
+    final first = tester.getRect(find.byKey(const Key('account.apple')));
+    expect(line.bottom, lessThanOrEqualTo(first.top));
+    expect(first.top - line.bottom, lessThan(40));
+    await tester.tapOnText(find.textRange.ofSubstring('Terms of Service'));
+    await tester.tapOnText(find.textRange.ofSubstring('Privacy Policy'));
     expect(opened, [SiteLinks.terms, SiteLinks.privacy]);
   });
 

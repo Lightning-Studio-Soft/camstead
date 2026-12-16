@@ -5,6 +5,7 @@ import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/core/theme/appearance.dart';
 import 'package:camstead/core/theme/theme_cubit.dart';
+import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
 import 'package:camstead/features/homes/domain/homes_dto.dart';
 import 'package:camstead/features/homes/domain/homes_repository.dart';
 import 'package:equatable/equatable.dart';
@@ -95,11 +96,15 @@ class SettingsSyncCubit extends Cubit<SettingsSyncState> {
     required SyncedAppearance appearance,
     required LocalPrefs prefs,
     required Future<String?> Function() accountId,
+    this.agreeFirst = agreeToTermsFirst,
   }) : _homes = homes,
        _appearance = appearance,
        _prefs = prefs,
        _accountId = accountId,
        super(SettingsSyncState(enabled: prefs.getBool(enabledKey) ?? false));
+
+  /// Turning sync on waits for the terms when they changed.
+  final Future<bool> Function() agreeFirst;
 
   static const enabledKey = 'homes.settingsSync';
 
@@ -158,6 +163,7 @@ class SettingsSyncCubit extends Cubit<SettingsSyncState> {
       if (!isClosed) emit(state.copyWith(needsSignIn: true));
       return;
     }
+    if (!await agreeFirst() || isClosed) return;
     if (isClosed) return;
     await _prefs.setBool(enabledKey, value: true);
     await _prefs.setString(accountKey, account);

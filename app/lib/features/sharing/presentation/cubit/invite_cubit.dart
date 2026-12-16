@@ -1,6 +1,7 @@
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
+import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
 import 'package:camstead/features/sharing/domain/access_draft.dart';
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
@@ -95,6 +96,7 @@ class InviteCubit extends Cubit<InviteState> {
     required Clock clock,
     Future<String> Function()? timeZone,
     this.cameraId,
+    this.agreeFirst = agreeToTermsFirst,
   }) : _hub = hub,
        _clock = clock,
        _timeZone = timeZone ?? _utc,
@@ -102,6 +104,9 @@ class InviteCubit extends Cubit<InviteState> {
 
   /// The camera whose page this was opened from, or null for every camera.
   final String? cameraId;
+
+  /// Sharing waits for the terms when they changed (an account action).
+  final Future<bool> Function() agreeFirst;
 
   /// Every camera for a member; one camera for a viewer, who watches it
   /// and looks back but can't steer it, sound its siren or set Home/Away
@@ -169,6 +174,7 @@ class InviteCubit extends Cubit<InviteState> {
 
   Future<void> create() async {
     if (!canCreate) return;
+    if (!await agreeFirst() || isClosed || !canCreate) return;
     emit(state.copyWith(creating: true));
     final d = state.draft;
     final r = await _hub.createInvite(

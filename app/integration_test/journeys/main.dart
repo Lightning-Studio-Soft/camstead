@@ -11,6 +11,7 @@ import 'journey.dart';
 import 'money.dart';
 import 'setup.dart';
 import 'sweep.dart';
+import 'terms.dart';
 import 'walk.dart';
 import 'world.dart';
 
@@ -23,6 +24,7 @@ final List<Journey> journeys = [
   ...moneyJourneys,
   ...historyJourneys,
   ...sweepJourneys,
+  ...termsJourneys,
 ];
 
 void main() {

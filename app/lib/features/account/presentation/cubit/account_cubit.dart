@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/features/account/domain/account.dart';
 import 'package:camstead/features/account/domain/account_repository.dart';
+import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -89,8 +90,9 @@ class AccountState extends Equatable {
 /// Settings → Account: who is signed in, signing in and out, this account's
 /// phones, and deleting the account (App Review 5.1.1(v)).
 class AccountCubit extends Cubit<AccountState> {
-  AccountCubit({required AccountRepository repository})
+  AccountCubit({required AccountRepository repository, TermsCubit? terms})
     : _repo = repository,
+      _terms = terms,
       super(const AccountState()) {
     _revoked = _repo.revoked.listen((_) {
       if (!isClosed) {
@@ -101,11 +103,16 @@ class AccountCubit extends Cubit<AccountState> {
             sessionEnded: true,
           ),
         );
+        _terms?.signedOut();
       }
     });
   }
 
   final AccountRepository _repo;
+
+  /// The sign-in buttons sit under the terms line: a sign-in records the
+  /// agreement for the account.
+  final TermsCubit? _terms;
   late final StreamSubscription<void> _revoked;
 
   /// Reads the stored account and which sign-ins this device offers.
@@ -155,6 +162,7 @@ class AccountCubit extends Cubit<AccountState> {
     if (isClosed) return out;
     if (out is SignedIn) {
       emit(_signedIn(out.account).copyWith(busy: () => null));
+      await _terms?.signedIn(out.account);
       await _loadDevices();
     } else {
       emit(state.copyWith(busy: () => null));
@@ -166,6 +174,7 @@ class AccountCubit extends Cubit<AccountState> {
   /// and loads its phones.
   Future<void> signedIn(Account account) async {
     emit(_signedIn(account));
+    await _terms?.signedIn(account);
     await _loadDevices();
   }
 
@@ -223,6 +232,7 @@ class AccountCubit extends Cubit<AccountState> {
 
   Future<void> signOut() async {
     await _repo.signOut();
+    _terms?.signedOut();
     if (!isClosed) {
       emit(state.copyWith(account: () => null, devices: () => null));
     }
@@ -241,6 +251,7 @@ class AccountCubit extends Cubit<AccountState> {
             )
           : state.copyWith(deleting: false),
     );
+    if (r.isOk) _terms?.signedOut();
     return r;
   }
 

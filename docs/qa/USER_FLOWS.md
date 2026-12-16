@@ -37,9 +37,9 @@ admin, member, viewer, guest); the hub offline; the cloud offline.
 
 | | Flows | J | S only | I | W only | none or by hand |
 |---|---|---|---|---|---|---|
-| All | 118 | 46 | 7 | 30 | 28 | 7 |
+| All | 120 | 48 | 7 | 30 | 28 | 7 |
 
-So **46 of 118 flows (39 %) have a journey**, 72 don't (7 of those are at
+So **48 of 120 flows (40 %) have a journey**, 72 don't (7 of those are at
 least opened and tapped by the sweeps; 30 have a script someone runs by
 hand). None is marked **known bug** now; one that is fails on purpose
 until its fix lands (`KnownBug` in the journey: the run calls it
@@ -144,6 +144,8 @@ taps on what's already chosen. A new one fails the run.
 | Sign in by email code | any | Settings, Account, Continue with email | signed in | J `account-sign-in-out` |
 | Sign out | signed in | Account, Sign out | signed out | J `account-sign-in-out` |
 | Sign in with Apple / Google | any | Account, Apple | signed in | I `browser_sign_in_desktop_test.dart` (desktop); phone by hand |
+| Agree to the terms at sign-in | any | Account: the line above the buttons, its two pages, sign in | the cloud has the account's agreement | J `account-terms-sign-in` |
+| Terms: before pairing, and after they change | no agreement, then older terms | Pair (Not now, then Agree); home: "We've updated our terms", live view, Share | asked once at home; live view never waits; sharing waits | J `terms-gate` |
 | Delete the account | signed in | Account, Delete, confirm | gone; same email is a new account | J `account-delete` |
 | Signed-in devices, sign one out | signed in | Account, a device | out | W |
 | Link the hub to the account | H, owner, signed in | Hub, Account, Link | linked; the cloud lists the home | J `hub-link-unlink` |

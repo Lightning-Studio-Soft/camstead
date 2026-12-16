@@ -226,6 +226,11 @@ Open points that only real hardware answers:
   Signed out, with the likely reason and Try again
   ([ADR 0121](decisions/0121-hub-connection-status.md)). Screens show what the
   phone kept at once ([ADR 0120](decisions/0120-hub-read-cache.md)).
+- **Agreeing to the terms** (built for 1.0.7 build 36, not yet in a store): the
+  line above the sign-in buttons, "Before you start" before the first setup,
+  and "We've updated our terms" at home; alerts, live view and the hub never
+  wait for it ([ADR 0124](decisions/0124-legal-lines.md),
+  contracts/accounts.md "Accepting the terms").
 - **Quick settings on the camera page** (1.0.7): Cloud recording, Alerts and Hub
   recording tiles with their state, for what each role may change
   ([pictures](qa/2026-12-15-camera-quick/)). Alerts "On" means any kind is on.

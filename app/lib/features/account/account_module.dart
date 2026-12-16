@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:camstead/core/clock/app_clock.dart';
 import 'package:camstead/core/env/env.dart';
 import 'package:camstead/core/platform/platform_caps.dart';
+import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/features/account/data/browser_sign_in.dart';
 import 'package:camstead/features/account/data/cloud_account_repository.dart';
 import 'package:camstead/features/account/data/cloud_api.dart';
 import 'package:camstead/features/account/data/social_sign_in.dart';
 import 'package:camstead/features/account/domain/account_repository.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
+import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
+import 'package:camstead/features/account/presentation/widgets/terms_line.dart';
 import 'package:get_it/get_it.dart';
 
 /// The optional Camstead account (ADR 0014). Hidden when the build has no
@@ -47,8 +50,23 @@ void registerAccount(GetIt getIt) {
       );
     });
   }
+  // Who agreed to which terms (contracts/accounts.md "Accepting the
+  // terms"): asked on the root navigator, and with no account too.
+  getIt.registerLazySingleton<TermsCubit>(
+    () => TermsCubit(
+      prefs: getIt<LocalPrefs>(),
+      clock: getIt<AppClock>(),
+      repository: getIt<Env>().accountsEnabled
+          ? getIt<AccountRepository>()
+          : null,
+      presenter: presentTermsOverRoot,
+    )..start().ignore(),
+    dispose: (c) => unawaited(c.close()),
+  );
   getIt.registerLazySingleton<AccountCubit>(
-    () => AccountCubit(repository: getIt())..load().ignore(),
+    () =>
+        AccountCubit(repository: getIt(), terms: getIt<TermsCubit>())
+          ..load().ignore(),
     dispose: (c) => unawaited(c.close()),
   );
 }
