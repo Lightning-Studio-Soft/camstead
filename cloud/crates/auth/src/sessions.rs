@@ -12,7 +12,7 @@
 
 use aws_sdk_dynamodb::types::AttributeValue;
 use camstead_aws::ddb::{self, Item};
-use camstead_domain::auth::Session;
+use camstead_domain::auth::{Session, User};
 use camstead_domain::common::Platform;
 use camstead_platform::auth::mint_access;
 use camstead_platform::error::{ApiError, ErrorCode};
@@ -241,7 +241,11 @@ pub fn respond(
         access_token_expires_at: DateTime::from_timestamp(exp, 0).unwrap_or_default(),
         refresh_token: format!("{sid}.{secret}"),
         is_new_user,
-        user: profile.to_user(),
+        // Sign-in answers carry no `terms` (`session.json`).
+        user: User {
+            terms: None,
+            ..profile.to_user()
+        },
     })
 }
 

@@ -1442,3 +1442,103 @@ async fn deleting_the_account_deletes_its_cloud_clips() {
     assert!(store.load(other).await.unwrap().is_some());
     h.cleanup().await;
 }
+
+/// `POST /v1/me/terms` (`contracts/accounts.md` "Accepting the terms").
+#[tokio::test]
+#[ignore = "needs DynamoDB Local (make test-integration)"]
+async fn terms_are_recorded_once_and_deleted_with_the_account() {
+    let h = Harness::new().await;
+    let version = camstead_domain::auth::TERMS_VERSION;
+    let (_, s) = h.email_sign_in("terms@example.com", None).await;
+    let at = tok(&s, "accessToken");
+    let uid = s["user"]["id"].as_str().unwrap().to_string();
+    let body = json!({ "version": version });
+
+    // Not signed in.
+    let (st, _) = h
+        .call(Method::POST, "/v1/me/terms", None, Some(body.clone()))
+        .await;
+    assert_eq!(st, StatusCode::UNAUTHORIZED);
+
+    // Nothing accepted yet; sign-in answers carry no `terms`.
+    assert!(s["user"].get("terms").is_none());
+    let (st, me) = h.call(Method::GET, "/v1/me", Some(&at), None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(
+        me["terms"],
+        json!({ "current": version, "accepted": null, "acceptedAt": null })
+    );
+
+    // Any version but the current one.
+    for bad in [json!({ "version": "2020-01-01" }), json!({ "version": "" })] {
+        let (st, v) = h
+            .call(Method::POST, "/v1/me/terms", Some(&at), Some(bad))
+            .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert_eq!(v["error"]["code"], "terms_version");
+    }
+    let (_, me) = h.call(Method::GET, "/v1/me", Some(&at), None).await;
+    assert!(me["terms"]["accepted"].is_null());
+
+    // 200, and `GET /v1/me` and the export show it.
+    let first = h.clock.now();
+    let (st, v) = h
+        .call(Method::POST, "/v1/me/terms", Some(&at), Some(body.clone()))
+        .await;
+    assert_eq!(st, StatusCode::OK, "{v}");
+    let accepted_at = v["acceptedAt"].as_str().unwrap().to_string();
+    assert_eq!(
+        v,
+        json!({ "current": version, "accepted": version, "acceptedAt": accepted_at })
+    );
+    assert_eq!(
+        accepted_at,
+        camstead_platform::clock::rfc3339(first),
+        "UTC time of the call"
+    );
+    let (_, me) = h.call(Method::GET, "/v1/me", Some(&at), None).await;
+    assert_eq!(me["terms"], v);
+    let (_, export) = h.call(Method::GET, "/v1/me/export", Some(&at), None).await;
+    assert_eq!(export["user"]["terms"], v);
+
+    // Idempotent: the first `acceptedAt` stays.
+    h.clock.advance(Duration::minutes(5));
+    let (st, again) = h
+        .call(Method::POST, "/v1/me/terms", Some(&at), Some(body))
+        .await;
+    assert_eq!((st, &again), (StatusCode::OK, &v));
+    // Other writes to the profile keep it.
+    let (_, patched) = h
+        .call(
+            Method::PATCH,
+            "/v1/me",
+            Some(&at),
+            Some(json!({ "displayName": "Tee" })),
+        )
+        .await;
+    assert_eq!(patched["terms"], v);
+
+    // Deleted with the account.
+    let (st, _) = h.call(Method::DELETE, "/v1/me", Some(&at), None).await;
+    assert_eq!(st, StatusCode::ACCEPTED);
+    let left = h
+        .client
+        .query()
+        .table_name(&h.tables.identity)
+        .key_condition_expression("pk = :p")
+        .expression_attribute_values(":p", ddb::s(format!("USER#{uid}")))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(left.count(), 0);
+    let (st, _) = h
+        .call(
+            Method::POST,
+            "/v1/me/terms",
+            Some(&at),
+            Some(json!({ "version": version })),
+        )
+        .await;
+    assert_eq!(st, StatusCode::UNAUTHORIZED);
+    h.cleanup().await;
+}

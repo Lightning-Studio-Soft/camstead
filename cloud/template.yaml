@@ -382,6 +382,7 @@ Resources:
         MeGet: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me } }
         MePatch: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PATCH, Path: /v1/me } }
         MeDelete: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: /v1/me } }
+        MeTerms: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/me/terms } }
         MeExport: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me/export } }
         Jwks: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /.well-known/jwks.json } }
 

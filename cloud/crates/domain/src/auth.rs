@@ -27,6 +27,31 @@ pub struct User {
     pub providers: Vec<Provider>,
     pub display_name: Option<String>,
     pub created_at: Timestamp,
+    /// `GET /v1/me` and `PATCH /v1/me` only; sign-in answers leave it out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub terms: Option<Terms>,
+}
+
+/// The version of the terms in force: their effective date. The app has
+/// its own constant; both are asserted equal to `terms.json`'s `current`
+/// (`contracts/accounts.md` "Accepting the terms").
+pub const TERMS_VERSION: &str = "2026-12-16";
+
+/// Which terms an account accepted (`User.terms`; the answer of
+/// `POST /v1/me/terms`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Terms {
+    pub current: String,
+    pub accepted: Option<String>,
+    pub accepted_at: Option<Timestamp>,
+}
+
+/// `POST /v1/me/terms`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AcceptTermsRequest {
+    pub version: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -215,6 +240,24 @@ mod tests {
         let u: User = round_trip(fixture!("user.json"));
         assert_eq!(u.providers, vec![Provider::Email, Provider::Google]);
         assert!(u.display_name.is_none());
+        let t = u.terms.unwrap();
+        assert_eq!(t.current, TERMS_VERSION);
+        assert!(t.accepted.is_none() && t.accepted_at.is_none());
+    }
+
+    /// The terms (`contracts/accounts.md` "Accepting the terms"): the
+    /// constant is the fixture's `current`.
+    #[test]
+    fn terms_round_trip() {
+        let t: Terms = round_trip(fixture!("terms.json"));
+        assert_eq!(t.current, TERMS_VERSION);
+        assert_eq!(t.accepted.as_deref(), Some(TERMS_VERSION));
+        assert_eq!(
+            t.accepted_at.unwrap().to_rfc3339(),
+            "2026-12-16T21:00:00+00:00"
+        );
+        let r: AcceptTermsRequest = round_trip(fixture!("terms_accept_request.json"));
+        assert_eq!(r.version, TERMS_VERSION);
     }
 
     #[test]
