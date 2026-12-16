@@ -1,0 +1,24 @@
+machine: macOS 26.6 arm64
+checksum: camstead-hub-0.1.0-macos-arm64.tar.gz: OK
+archive: LICENSE NOTICE README.txt camstead-hub 
+LICENSE: Mozilla Public License Version 2.0
+README.txt: Camstead hub 0.1.0
+binary: Mach-O 64-bit executable arm64
+minimum macOS: 11.0
+signature: Signature=adhoc 
+quarantined after tar: yes
+Gatekeeper before README's step: /Users/<user>/camstead-hub-dl-qa/unpacked/camstead-hub-0.1.0-macos-arm64/camstead-hub: rejected
+quarantine after README's step: gone
+hub: camstead-hub 0.1.0
+default data dir: default: "/Users/<user>/Library/Application Support/Camstead"
+api: "name":"Home"
+paired: "role":"owner"
+camera: Fakecam FC-1, status online, streams "streams":[{"id":"main","codec":"h264","width":1920,"height":1080,"fps":20,"bitrateKbps":2048},{"id":"sub","codec":"h264","width":640,"height":360,"fps":20,"bitrateKbps":2048}]
+snapshot: 200 image/jpeg 20855
+live (headless Chrome, WebRTC): report={"soak":"sub","camera":"01a17575-7d23-770f-b1e3-431c55ba21b4","second":15,"sinceStartMs":15331,"frames":140,"dropped":2,"size":"640x360","state":"connected"}
+events: "kind":"motion" "kind":"vehicle" 
+recording: durationMs 10500, sizeBytes 578014
+clip download: 200 video/mp4 578014
+stop (Ctrl+C): exit 0, 1 "shutting down"
+owner-only: -rw------- hub.db -rw------- identity.pk8 -rw------- tls/key.pem 
+clip (ffprobe here): h264,640,360,N/A 10.500000 

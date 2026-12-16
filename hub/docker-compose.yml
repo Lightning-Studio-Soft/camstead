@@ -1,0 +1,34 @@
+# Camstead hub. Host networking is required: WebRTC offers the hub's LAN
+# addresses to phones, and camera discovery scans the LAN.
+services:
+  camstead-hub:
+    build: .
+    image: camstead-hub:latest
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      # A named volume, not a folder of yours: the image runs as distroless's
+      # nonroot user (uid 65532), which can't write a bind-mounted folder you
+      # own ("unable to open database file"). `docker volume inspect` says
+      # where it lives; to use a folder instead, `sudo chown 65532:65532` it.
+      - camstead-data:/data
+    environment:
+      # Optional: the helper for remote access + push, Camstead's or your own
+      # (cloud/selfhost); leave unset for home and VPN only.
+      # CAMSTEAD_CLOUD_URL: "https://helper.example.net"
+      # Optional: addresses phones try away from home (Tailscale/WireGuard
+      # interfaces are found on their own).
+      # CAMSTEAD_ADVERTISE: "hub.tail1234.ts.net"
+      # Optional: your TURN server and its static-auth-secret.
+      # CAMSTEAD_TURN: "helper.example.net:3478"
+      # CAMSTEAD_TURN_SECRET: "…"
+      # Optional: cameras, detections and Home/Away in Home Assistant through
+      # your MQTT broker. Anyone who can publish there can control them too.
+      # CAMSTEAD_MQTT_URL: "mqtt://camstead@homeassistant.local:1883"
+      # CAMSTEAD_MQTT_PASSWORD: "…"
+      CAMSTEAD_PORT: "8443"
+      CAMSTEAD_UDP_PORT: "8555"
+volumes:
+  camstead-data:
+# First run: `docker compose logs camstead-hub` shows the pairing QR code;
+# later: `docker compose exec camstead-hub camstead-hub --data-dir /data pair`.

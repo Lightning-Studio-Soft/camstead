@@ -1,0 +1,9 @@
+Vivint's sign-in: the line, email, password, the opt-in off
+with the opt-in off: nothing sent, the switch says so
+Vivint's code asked for: sent to your phone or email
+the account's cameras: a doorbell and two cameras, with their system
+a Vivint doorbell's live view plays, no first-view question
+Verkada's form: the Organization ID and the API key
+the organization's cameras: Lobby, Loading Dock, Front Desk
+the first live view asked: Video through Verkada, with its line
+Turn on: the video plays

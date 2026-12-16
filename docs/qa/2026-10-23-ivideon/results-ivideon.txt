@@ -1,0 +1,49 @@
+the hub: a413445b (and the working tree); the fake Ivideon on http://127.0.0.1:20350
+
+### 1. a wrong password
+a wrong password: {"code":"camera_auth_failed"}
+ok: camera_auth_failed, Ivideon refused it once
+ok: the same password again: refused by the hub, not sent to Ivideon
+
+### 2. the password: the account's cameras
+the password: {"code":"choose_channel","device":{"kind":"account","name":"Ivideon","channels":[{"channel":0,"name":"Shop floor","model":"Ivideon camera, Shop","online":true,"audio":true,"cloudVideo":"ivideon"},{"channel":1,"name":"Back room","model":"Ivideon camera, Shop","online":true,"audio":null,"cloudVideo":"ivideon"},{"channel":2,"name":"Porch","model":"Ivideon camera, Home","online":false,"audio":null,"cloudVideo":"ivideon"}]}}
+ok: three cameras to choose, the porch offline
+
+### 3. two cameras added
+the shop floor: {"name":"Shop floor","brand":"ivideon","model":"Ivideon camera, Shop","host":"ivideon-c8cd3c642730","status":"connecting","cloudVideo":"ask","capabilities":{"audio":true,"snapshot":true,"cloudVideo":"ivideon"}}
+ok: video through Ivideon's cloud: not asked yet
+the shop floor's details: {"camera":"100-fakeshop0001:0"}; its password: iv1.… (182 characters)
+ok: one sign-in for both; kept: Ivideon's camera id, and a login (iv1.) as each camera's password, never the account's password
+
+### 4. online, a preview, no video asked
+ok: the shop floor online; its picture Ivideon's live preview (HTTP 200); no live stream asked
+
+### 5. no video before the owner says
+ok: live view: 409 cloud_video_off
+a soak on the console meanwhile, the last second: {"second":8,"frames":0,"state":"closed"}
+ok: the console's viewer got no frame; nothing asked of Ivideon's live stream
+
+### 6. turned on: live view through Ivideon, with sound
+ok: video through Ivideon turned on for the shop floor
+the shop floor, main, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":992,"samples":947040,"concealed":576}}
+ok: the shop floor's main plays from Ivideon's live stream (fMP4 over its WebSocket), with its AAC sound
+the shop floor, sub, the last second: {"second":20,"frames":199,"size":"320x180","state":"connected","audio":{"packets":995,"samples":951360,"concealed":720}}
+ok: the shop floor's sub plays from Ivideon's live stream (fMP4 over its WebSocket), with its AAC sound
+the fake: {"streamsAsked":{"100-fakeshop0001:0":1},"tokenInUrl":1,"streamsOpen":1,"streamsNow":1,"streamsEnded":0,"framesSent":640,"soundSent":1000}
+ok: the account's token on Ivideon's live stream; frames and sound sent
+50634 ms after the soaks: {"streamsOpen":1,"streamsNow":0,"streamsEnded":1}
+ok: Ivideon's live stream ended once nobody watches
+
+### 7. the sign-in revoked, the password again
+ok: revoked: auth_failed (the app says Sign in to Ivideon again), after 46333 ms
+the password again: {"status":"connecting"}
+ok: both cameras of the account online again
+ok: both keep the new login
+ok: the owner's answer stays
+
+ok: no password, token, stream key or kept login in the hub's log
+ok: no password, token or stream key in the clear in the hub's database
+the fake at the end: {"logins":2,"refusedLogins":1,"wrongClient":0,"refreshes":0,"refusedRefreshes":2,"staleTokens":2,"lists":7,"previews":3,"streamsOpen":1,"streamsEnded":1}
+ok: only the web app's client at Ivideon's token endpoint
+
+failures: 0

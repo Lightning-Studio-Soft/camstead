@@ -1,0 +1,28 @@
+DoorBird QA, 2026-10-23T05:58:51Z, f728759e docs: TP-Link Kasa cameras, their QA (ADR 0079) (and the working tree)
+a wrong password, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong password, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong password reached the DoorBird once, not twice (1)
+added: {"name":"DoorBird D1101V","brand":"doorbird","model":"DoorBird D1101V","firmware":"000136 build 55870439","host":"127.0.0.1","streams":[{"id":"main","codec":"h264","width":1280,"height":720},{"id":"sub","codec":"h264","width":640,"height":480}],"audio":true,"talk":true,"detections":["visitor","motion"]}
+PASS  added with the doorbird driver, its model from info.cgi
+PASS  main is the 720p path, sub the basic one
+PASS  it came online
+the door station (RTSP's video, the API's µ-law), the last second of a 20 s soak: {"second":20,"frames":209,"size":"640x480","state":"connected","audio":{"packets":981,"samples":928320,"concealed":0}}
+PASS  the door station (RTSP's video, the API's µ-law): live frames in headless Chrome for 20 s
+PASS  the door station (RTSP's video, the API's µ-law): sound in headless Chrome
+PASS  a press became a visitor event
+PASS  and rang
+PASS  the motion sensor became a motion event
+PASS  a snapshot from image.cgi (HTTP 200)
+  probe: asked sub offering h264: served sub in h264 (answer in 10.859225ms)
+  probe: received H264: 128 frames, 13 keyframes, 1 after a gap, 0 written from the first keyframe, 12.8 fps, 1908151 bytes, first frame after 2050 ms; sound: 599 Opus frames, 47835 bytes
+  probe: talk: POST 204 in 5 ms, DELETE 204; 400 Opus frames of a 600 Hz tone (8.0 s) from 2064 ms; 15 renewals, 0 refused
+the fake's speaker: {"talks":1,"talkBytes":64000,"talkHz":600.0}
+PASS  the talk reached the DoorBird's speaker (over 6 s of µ-law)
+PASS  it heard a 600 Hz tone (600.0 Hz)
+the fake: {"refused":1,"locked":0,"infos":1,"images":4,"monitors":1,"sounds":2,"talks":1,"minGapMs":1000,"others":[]}
+PASS  a second between the API's connections (the shortest: 1000 ms)
+PASS  never a call to the door's relays, a restart or anything else
+PASS  DoorBird: nothing secret in the hub's log
+PASS  DoorBird: nothing secret in the cameras' stored details
+
+DoorBird QA: 0 failed

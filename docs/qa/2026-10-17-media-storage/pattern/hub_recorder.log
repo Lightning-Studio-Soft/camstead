@@ -1,0 +1,19 @@
+2026-10-18T00:41:48.934844Z  INFO camstead_media::source: streaming source=Porch/sub
+2026-10-18T00:41:49.510581Z  INFO camstead_hub::local_recording: continuous recording: writing camera=01a14c75-2603-744b-b1c9-dbefaad95b6a stream="sub" record=Continuous
+2026-10-18T00:41:49.663443Z  INFO camstead_hub::recorder: recording clip camera=01a14c75-2603-744b-b1c9-dbefaad95b6a clip=01a14c75-2b5f-71d3-8824-509f8dc9c1cb preroll_frames=0 manual=true sound=true
+2026-10-18T00:41:49.934822Z  INFO camstead_hub::recorder: capturing clip=01a14c75-2b5f-71d3-8824-509f8dc9c1cb
+2026-10-18T00:41:50.181561Z  INFO camstead_media::webrtc: viewer streaming session=01a14c75-2d55-768a-8a52-8a0907d1cb27 cached=3
+2026-10-18T00:42:09.719376Z  INFO camstead_hub::recorder: recording clip camera=01a14c75-2603-744b-b1c9-dbefaad95b6a clip=01a14c75-79b7-7606-83ff-c0c7f8f979ad preroll_frames=38 manual=false sound=true
+2026-10-18T00:42:14.735140Z  INFO camstead_hub::recorder: clip done clip=01a14c75-79b7-7606-83ff-c0c7f8f979ad frames=89 duration_ms=8900
+2026-10-18T00:42:20.033555Z  WARN camstead_media::source: rtsp: stream ended; retrying source=Porch/sub attempt=1
+2026-10-18T00:42:21.036071Z  WARN camstead_media::source: rtsp: describe: 404 response to DESCRIBE CSeq=1: Unexpected RTSP response status
+2026-10-18T00:42:23.011993Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14c75-2603-744b-b1c9-dbefaad95b6a ms=30100 bytes=1902032 lag_ms=0
+2026-10-18T00:42:23.012073Z  INFO camstead_hub::local_recording: continuous recording: no video; waiting camera=01a14c75-2603-744b-b1c9-dbefaad95b6a reason="no_video"
+2026-10-18T00:42:23.247859Z  INFO camstead_media::source: streaming source=Porch/sub
+2026-10-18T00:42:23.248466Z  INFO camstead_hub::local_recording: continuous recording: gap camera=01a14c75-2603-744b-b1c9-dbefaad95b6a seconds=3 reason="no_video"
+2026-10-18T00:42:23.248707Z  INFO camstead_hub::local_recording: continuous recording: capturing again camera=01a14c75-2603-744b-b1c9-dbefaad95b6a
+2026-10-18T00:42:23.248796Z  INFO camstead_hub::recorder: clip done clip=01a14c75-2b5f-71d3-8824-509f8dc9c1cb frames=301 duration_ms=30100
+2026-10-18T00:42:46.742597Z  INFO camstead_hub::recorder: recording clip camera=01a14c75-2603-744b-b1c9-dbefaad95b6a clip=01a14c76-0a56-7443-81d0-616c6f60d570 preroll_frames=35 manual=false sound=true
+2026-10-18T00:42:51.744970Z  INFO camstead_hub::recorder: clip done clip=01a14c76-0a56-7443-81d0-616c6f60d570 frames=85 duration_ms=8500
+2026-10-18T00:43:16.862216Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14c75-2603-744b-b1c9-dbefaad95b6a ms=53700 bytes=2712212 lag_ms=-1
+2026-10-18T00:43:16.862311Z  INFO camstead_hub::local_recording: continuous recording: writer stopped camera=01a14c75-2603-744b-b1c9-dbefaad95b6a

@@ -1,0 +1,37 @@
+2026-10-21T21:33:21.488896Z  INFO camstead_hub::cameras: camera added camera=Wyze host=127.0.0.1
+2026-10-21T21:33:22.009525Z  INFO camstead_media::source: streaming source=Wyze/sub
+2026-10-21T21:33:22.440058Z  INFO camstead_media::webrtc: viewer streaming session=01a16062-1265-7141-bebe-14e92c43923b cached=5
+2026-10-21T21:33:27.591130Z  INFO camstead_media::webrtc: viewer streaming session=01a16062-2678-728b-a271-bfb9daca0a0b cached=0
+2026-10-21T21:33:29.089371Z  INFO camstead_media::source: streaming source=Wyze/main
+2026-10-21T21:33:32.608515Z  INFO camstead_hub::cameras: camera added camera=Pasted host=127.0.0.1
+2026-10-21T21:33:33.009829Z  INFO camstead_media::source: streaming source=Pasted/sub
+2026-10-21T21:33:33.400323Z  INFO camstead_media::webrtc: viewer streaming session=01a16062-3d3b-759b-be02-10cb4536c7ca cached=0
+2026-10-21T21:33:35.019801Z  INFO camstead_media::source: streaming source=Pasted/main
+2026-10-21T21:33:38.511906Z  INFO camstead_media::webrtc: viewer streaming session=01a16062-5132-743d-9485-21187f800bc6 cached=6
+2026-10-21T21:33:43.661930Z  INFO camstead_media::webrtc: viewer streaming session=01a16062-653f-757d-9456-30b15303154d cached=7
+2026-10-21T21:34:09.572889Z  INFO camstead_hub::cameras: camera added camera=Ubiquiti UniFi host=127.0.0.1
+2026-10-21T21:34:10.009769Z  INFO camstead_media::source: streaming source=Ubiquiti UniFi/sub
+2026-10-21T21:34:10.395823Z  INFO camstead_media::webrtc: viewer streaming session=01a16062-cdbe-732c-8e95-f428ec2436d5 cached=4
+2026-10-21T21:34:15.549361Z  WARN camstead_media::source: rtsp: tls: the camera's certificate changed; retrying source=Wyze/sub attempt=2
+2026-10-21T21:34:15.549560Z  WARN camstead_hub::cameras: the camera's certificate changed; its video waits for the owner camera=Wyze offered=f97a1c76954ffa80bbd05c6beef8e9225d1241f12e4921105ce7e9cb39e5abf3
+2026-10-21T21:34:15.551184Z  WARN camstead_media::source: rtsp: tls: the camera's certificate changed; retrying source=Ubiquiti UniFi/sub attempt=2
+2026-10-21T21:34:15.551314Z  WARN camstead_hub::cameras: the camera's certificate changed; its video waits for the owner camera=Ubiquiti UniFi offered=f97a1c76954ffa80bbd05c6beef8e9225d1241f12e4921105ce7e9cb39e5abf3
+2026-10-21T21:34:15.551883Z  WARN camstead_media::source: rtsp: tls: the camera's certificate changed; retrying source=Pasted/sub attempt=2
+2026-10-21T21:34:15.551976Z  WARN camstead_hub::cameras: the camera's certificate changed; its video waits for the owner camera=Pasted offered=f97a1c76954ffa80bbd05c6beef8e9225d1241f12e4921105ce7e9cb39e5abf3
+2026-10-21T21:34:17.553792Z  WARN camstead_media::source: rtsp: tls: the camera's certificate changed; retrying source=Wyze/sub attempt=3
+2026-10-21T21:34:17.556603Z  WARN camstead_media::source: rtsp: tls: the camera's certificate changed; retrying source=Ubiquiti UniFi/sub attempt=3
+2026-10-21T21:34:17.558558Z  WARN camstead_media::source: rtsp: tls: the camera's certificate changed; retrying source=Pasted/sub attempt=3
+2026-10-21T21:34:21.206682Z  INFO camstead_hub::cameras: the camera's new certificate was accepted camera=Ubiquiti UniFi
+2026-10-21T21:34:21.206995Z  INFO camstead_hub::cameras: the camera's new certificate was accepted camera=Pasted
+2026-10-21T21:34:21.206979Z  INFO camstead_media::source: rtsp: trying again now (asked to: the network changed, or a certificate was accepted) source=Ubiquiti UniFi/sub
+2026-10-21T21:34:21.207133Z  INFO camstead_hub::cameras: the camera's new certificate was accepted camera=Wyze
+2026-10-21T21:34:21.207240Z  INFO camstead_media::source: rtsp: trying again now (asked to: the network changed, or a certificate was accepted) source=Pasted/sub
+2026-10-21T21:34:21.207259Z  INFO camstead_media::source: rtsp: trying again now (asked to: the network changed, or a certificate was accepted) source=Wyze/sub
+2026-10-21T21:34:21.322850Z  INFO camstead_media::source: streaming source=Wyze/sub
+2026-10-21T21:34:21.323054Z  INFO camstead_media::source: streaming source=Pasted/sub
+2026-10-21T21:34:21.323095Z  INFO camstead_media::source: streaming source=Ubiquiti UniFi/sub
+2026-10-21T21:34:22.630691Z  INFO camstead_media::webrtc: viewer streaming session=01a16062-fd7a-74b6-8a5f-470056f09139 cached=4
+2026-10-21T21:34:30.487767Z  INFO camstead_media::source: streaming source=Ubiquiti UniFi/sub
+2026-10-21T21:34:32.329402Z  WARN camstead_media::source: rtsp: login refused; next try in 30 min source=Wyze/sub
+2026-10-21T21:34:33.365621Z  WARN camstead_media::source: rtsp: login refused; next try in 30 min source=Pasted/sub
+2026-10-21T21:35:32.492806Z  INFO camstead_media::source: streaming source=Wyze/sub

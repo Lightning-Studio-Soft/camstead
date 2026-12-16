@@ -1,0 +1,4 @@
+the form answered maker_consent_needed: Open Google opened nestservices.google.com/partnerconnections/0f1e2d3c-demo-4000-8000-00000000c0de/auth in the browser
+the shared devices listed (kind account)
+the first live view asked: Video through Google
+Turn on: the video plays

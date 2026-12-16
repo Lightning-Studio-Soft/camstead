@@ -1,0 +1,7 @@
+run,mode,down_ms,ui_connecting_ms,ui_online_ms,live_ms,hub_connecting_ms,hub_online_ms,hub_told_ms
+1,airplane,19539,,30327,42159,,27458,
+2,airplane,24184,,29451,40648,,25192,
+3,airplane,19535,,12278,17543,,9764,
+1,wifi,21251,,21194,28192,,16807,
+2,wifi,19085,,24409,35818,,20204,
+3,wifi,20795,,20129,28963,,17794,

@@ -1,0 +1,8 @@
+{
+  "@subject": "Email subject; {code} is the 6-digit sign-in code, keep it first so it shows in the inbox preview",
+  "expires": "It expires in 10 minutes.",
+  "heading": "Your sign-in code",
+  "ignore": "Didn't ask for it? Ignore this email.",
+  "intro": "Your sign-in code is {code}.",
+  "subject": "{code} is your Camstead code"
+}

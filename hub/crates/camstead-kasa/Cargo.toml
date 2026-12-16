@@ -1,0 +1,39 @@
+[package]
+name = "camstead-kasa"
+description = "TP-Link Kasa cameras for the Camstead hub (ADR 0079): the local HTTPS stream on 19443 with the TP-Link login (go2rtc's kasa source ported), the model from get_sysinfo"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Kasa camera (src/fake.rs): the stream with chunks, sysinfo.
+fake = ["camstead-bridge/testing", "camstead-cloudkeys/testing"]
+
+[dependencies]
+camstead-core.workspace = true
+camstead-bridge.workspace = true
+# The frame feed (ADR 0059, 0060): the stream is read by the driver.
+camstead-cloudkeys.workspace = true
+# The SPS's size.
+camstead-media.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+rustls.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-kasa = { path = ".", features = ["fake"] }
+
+[[example]]
+name = "fake_kasa"
+required-features = ["fake"]

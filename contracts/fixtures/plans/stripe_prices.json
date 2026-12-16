@@ -1,0 +1,19 @@
+{
+  "currency": "USD",
+  "prices": {
+    "cloud.ai.monthly": 1499,
+    "cloud.ai.yearly": 14999,
+    "cloud.unlimited.180.monthly": 999,
+    "cloud.unlimited.180.yearly": 9999,
+    "cloud.unlimited.30.monthly": 499,
+    "cloud.unlimited.30.yearly": 4999,
+    "plus.lifetime": 7999,
+    "plus.lifetime.founder": 5999,
+    "plus.monthly": 249,
+    "plus.yearly": 1999,
+    "relay.extra.100": 999,
+    "relay.extra.25": 249,
+    "relay.extra.50": 499,
+    "relay.topup.10": 99
+  }
+}

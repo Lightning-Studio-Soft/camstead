@@ -1,0 +1,74 @@
+building the hub (qa feature) and the fakes
+the hub: a11fecf with the qa feature; fakes: xiaomi 127.0.0.1:18700 / 127.0.0.2:18708, eufy 127.0.0.1:18720 / 127.0.0.3:18728
+
+### 1. the catalog
+presets with a maker's cloud: [{"id":"eufy-p2p","driver":"eufy","makerCloud":"eufy","setup":["Share it to a second eufy account, sign in with that"]},{"id":"xiaomi","driver":"xiaomi","makerCloud":"Xiaomi","setup":["Set it up in Mi Home first, on this network"]}]
+ok: the catalog names Xiaomi and eufy as makers' clouds, no other preset
+
+### 2. without the opt-in
+makerCloud null: "maker_cloud_off"
+ok: refused without the opt-in ({})
+makerCloud false: "maker_cloud_off"
+ok: refused without the opt-in ({"makerCloud":false})
+requests the fake Xiaomi cloud got: 0 before, 0 after
+ok: nothing was sent to Xiaomi
+
+### 3. a code check
+first try: {"code":"maker_code_needed","sentTo":"q***@example.com"}
+ok: the login asks for the code it sent
+a wrong code: "maker_code_needed"
+ok: a wrong code asks again
+the right code: added in 102 ms as {"brand":"xiaomi","model":"chuangmi.camera.fake01","streams":[{"id":"main","codec":"h265","width":320,"height":180},{"id":"sub","codec":"h265","width":320,"height":180}]}
+ok: the right code adds the camera
+online after 59 ms
+ok: the camera goes online
+
+### 4. a refused password
+wrong password: "camera_auth_failed"
+wrong password: "camera_auth_failed"
+logins sent to Xiaomi for two tries: 1
+ok: a refused login is sent once, then held
+
+### 5. added with the opt-in, and played
+added in 98 ms
+online after 60 ms: {"brand":"xiaomi","model":"chuangmi.camera.fake01","status":"online","audio":true,"snapshot":false,"streams":[{"id":"main","codec":"h265","width":320,"height":180,"fps":10},{"id":"sub","codec":"h265","width":320,"height":180,"fps":10}]}
+ok: online from its video, with sound
+Xiaomi sub: asked sub offering both: served sub in h265 (answer in 13.815145ms) received H265: 165 frames, 15 keyframes, 0 after a gap, 158 written from the first keyframe, 11.0 fps, 283657 bytes, first frame after 85 ms; sound: 748 Opus frames, 59674 bytes 
+  ffprobe of what arrived: hevc 320 180 143 
+ok: Xiaomi: live view on sub plays, with sound
+Xiaomi main: asked main offering both: served main in h265 (answer in 39.242302ms) received H265: 165 frames, 15 keyframes, 0 after a gap, 165 written from the first keyframe, 11.0 fps, 283162 bytes, first frame after 106 ms; sound: 748 Opus frames, 59656 bytes 
+  ffprobe of what arrived: hevc 320 180 150 
+ok: Xiaomi: live view on main plays, with sound
+keys Xiaomi handed out so far: 7 (was 6 before live view: one per connection)
+
+### 6. Xiaomi's servers down
+20 s after Xiaomi's servers went down: online
+ok: a camera already streaming keeps streaming
+Xiaomi-cloud-down sub: asked sub offering both: served sub in h265 (answer in 106.74063ms) received H265: 56 frames, 5 keyframes, 0 after a gap, 51 written from the first keyframe, 11.2 fps, 96195 bytes, first frame after 141 ms; sound: 248 Opus frames, 19953 bytes 
+  ffprobe of what arrived: hevc 320 180 46 
+ok: Xiaomi-cloud-down: live view on sub plays, with sound
+adding while it's down: "maker_cloud_down" in 56 ms
+ok: adding answers maker_cloud_down within 20 s
+restarting the hub while the cloud is down
+after the restart: offline in 14641 ms (4 tries the maker's servers failed, logged)
+ok: the camera shows offline, not an endless connecting
+the cloud back: online in 3548 ms
+ok: the camera comes back by itself
+
+### 7. eufy
+eufy without the opt-in: "maker_cloud_off"; the fake eufy cloud's counts: {"requests":1,"logins":0} before, {"requests":2,"logins":0} after (one request is the count itself)
+ok: eufy: refused without the opt-in, nothing sent
+eufy with the opt-in: added in 3338 ms as {"brand":"eufy","model":"T8410","streams":[{"id":"sub","codec":"h265","width":320,"height":180}]}
+ok: eufy: added with the opt-in
+eufy online after 66 ms: {"status":"online","audio":true,"battery":null}
+ok: eufy: online from its video
+eufy sub: asked sub offering both: served sub in h265 (answer in 122.808774ms) received H265: 166 frames, 15 keyframes, 0 after a gap, 159 written from the first keyframe, 11.0 fps, 285034 bytes, first frame after 157 ms; sound: 748 Opus frames, 36630 bytes 
+  ffprobe of what arrived: hevc 320 180 144 
+ok: eufy: live view on sub plays, with sound
+eufy adding while its cloud is down: "maker_cloud_down" in 51 ms
+ok: eufy: adding answers maker_cloud_down within 20 s
+
+### 8. secrets
+ok: no password, account, code or token in the hub's log (107 lines)
+
+failures: 0

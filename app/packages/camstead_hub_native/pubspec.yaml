@@ -1,0 +1,15 @@
+name: camstead_hub_native
+description: "The Camstead hub built into the app (\"Just this phone\", ADR 0012 and 0018): bundles the prebuilt camstead-embed library and binds it."
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  # The build hook protocol Flutter 3.47.5 speaks (its flutter_tools pins
+  # hooks 2.0.2 and code_assets 1.2.1); code_assets 2.x is newer than the
+  # SDK, so it stays on 1.x until Flutter moves (pub.dev, 2026-10-11).
+  hooks: ^2.0.2
+  code_assets: ^1.2.1
+  ffi: ^2.2.0

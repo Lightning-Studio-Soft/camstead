@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PrivacyMask version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">
+<enabled>false</enabled>
+<normalizedScreenSize>
+<normalizedScreenWidth>704</normalizedScreenWidth>
+<normalizedScreenHeight>576</normalizedScreenHeight>
+</normalizedScreenSize>
+<PrivacyMaskRegionList>
+<PrivacyMaskRegion>
+<id>1</id>
+<enabled>true</enabled>
+<RegionCoordinatesList>
+<RegionCoordinates><positionX>40</positionX><positionY>500</positionY></RegionCoordinates>
+<RegionCoordinates><positionX>200</positionX><positionY>500</positionY></RegionCoordinates>
+<RegionCoordinates><positionX>200</positionX><positionY>400</positionY></RegionCoordinates>
+<RegionCoordinates><positionX>40</positionX><positionY>400</positionY></RegionCoordinates>
+</RegionCoordinatesList>
+<maskType>gray</maskType>
+</PrivacyMaskRegion>
+</PrivacyMaskRegionList>
+</PrivacyMask>

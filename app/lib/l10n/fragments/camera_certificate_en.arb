@@ -1,0 +1,16 @@
+{
+  "cameraCertificateChanged": "Certificate changed",
+  "@cameraCertificateChanged": { "description": "An RTSPS camera shows another TLS certificate than the one the hub trusted when it was added (ADR 0055): its picture's state, and the toast for the hub error certificate_changed (live view waits)" },
+  "cameraCertificateBanner": "{count, plural, =1{Certificate changed} other{Certificates changed}}",
+  "@cameraCertificateBanner": { "description": "On the cameras, for the owner: this many RTSPS cameras show a new TLS certificate, so their video stops until the owner trusts it", "placeholders": { "count": { "type": "int" } } },
+  "cameraCertificateBannerHelper": "Tap to check the new one",
+  "@cameraCertificateBannerHelper": { "description": "Under cameraCertificateBanner: a tap asks whether to trust the camera's new certificate" },
+  "cameraCertificateTrustTitle": "Camera changed. Trust it?",
+  "@cameraCertificateTrustTitle": { "description": "Asks the owner to trust an RTSPS camera's new TLS certificate (it changes when the camera is reset, or when another device answers at its address)" },
+  "cameraCertificateTrustHelper": "{camera}: only if you reset or replaced it",
+  "@cameraCertificateTrustHelper": { "description": "Under cameraCertificateTrustTitle: the camera's name, and when trusting is right (otherwise something else may answer at its address)", "placeholders": { "camera": { "type": "String" } } },
+  "cameraCertificateTrust": "Trust",
+  "@cameraCertificateTrust": { "description": "Button: trust the camera's new certificate" },
+  "cameraCertificateTrusted": "Certificate trusted",
+  "@cameraCertificateTrusted": { "description": "Toast after the owner trusted an RTSPS camera's new certificate; its video comes back" }
+}

@@ -1,0 +1,60 @@
+the hub: 5028aeb3 (and the working tree); the fake Verkada API on http://127.0.0.1:19620
+
+### 1. a wrong key
+a wrong key: {"code":"camera_auth_failed"}
+ok: camera_auth_failed, Verkada refused it once
+ok: the same key again: refused by the hub, not sent to Verkada
+
+### 2. the key: the organization's cameras
+the key: {"code":"choose_channel","device":{"kind":"account","name":"Verkada","channels":[{"channel":0,"name":"Lobby","model":"Verkada CD52, HQ","online":true,"cloudVideo":"verkada"},{"channel":1,"name":"Loading Dock","model":"Verkada CB52-E, HQ","online":true,"cloudVideo":"verkada"},{"channel":2,"name":"Front Desk","model":"Verkada CD42, Annex","online":true,"cloudVideo":"verkada"}]}}
+ok: three cameras to choose, in the order Verkada added them (two pages read)
+
+### 3. two cameras added
+the lobby: {"name":"Lobby","brand":"verkada","model":"Verkada CD52","host":"verkada-3802b6555f74","status":"connecting","cloudVideo":"ask","capabilities":{"detections":["motion","person","vehicle"],"audio":true,"cloudVideo":"verkada"}}
+ok: video through Verkada's cloud: not asked yet
+the lobby's details: {"camera":"7c1e0a52-0000-4000-8000-00000000dd01","region":"us"}
+ok: kept: Verkada's camera id and region; the key as each camera's password
+the fake: {"tokenRequests":2,"refusedKeys":1,"devicePages":6}
+
+### 4. online, a thumbnail, no video asked
+ok: the lobby online; its picture Verkada's thumbnail (HTTP 200); no streaming token, no playlist
+
+### 5. no video before the owner says
+ok: live view: 409 cloud_video_off
+a soak on the console meanwhile, the last second: {"second":8,"frames":0,"state":"closed"}
+ok: the console's viewer got no frame; nothing asked of the Streaming API
+
+### 6. turned on: live view through Verkada, with sound
+ok: video through Verkada turned on for the lobby
+the lobby, main, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":992,"samples":948960,"concealed":0}}
+ok: the lobby's main plays from Verkada's HLS, with its AAC sound
+the lobby, sub, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":992,"samples":950880,"concealed":0}}
+ok: the lobby's sub plays from Verkada's HLS, with its AAC sound
+the fake: {"jwtRequests":1,"jwtsRefused":0,"playlists":48,"inits":2,"segments":50,"streams":{"7c1e0a52-0000-4000-8000-00000000dd01/high/h264":66,"7c1e0a52-0000-4000-8000-00000000dd01/low/h264":34}}
+ok: one streaming token for both; main on high_res, sub on low_res, H.264
+53935 ms after the soaks: active streams []
+ok: Verkada's stream no longer read once nobody watches
+
+### 7. motion with a person
+the lobby's events: ["motion","person"], within 5085 ms
+ok: Verkada's motion event with a person, as motion and person events
+
+### 8. tokens lapsing, the rate limit
+a view across both tokens lapsing: {"second":14,"frames":138,"state":"connected"}; {"tokenRequests":3,"staleTokens":1,"jwtRequests":2,"staleJwts":1}
+ok: both tokens made again from the key, the view going on
+after three 429s: {"rateLimited":2}, the lobby online
+ok: Verkada's rate limit held to, the camera online after
+
+### 9. the key deleted, a new one given
+ok: the key deleted: auth_failed (the app says Sign in to Verkada again), after 29490 ms
+the new key: {"status":"connecting"}
+ok: both cameras of the organization online again
+ok: both keep the new key
+ok: the owner's answer stays
+
+ok: no key, token or streaming token in the hub's log
+ok: no token in the hub's database; the key only as the cameras' password
+the fake at the end: {"tokenRequests":5,"refusedKeys":2,"staleTokens":2,"jwtRequests":2,"staleJwts":1,"playlists":95,"segments":98,"thumbnails":5,"eventReads":19,"rateLimited":3,"writes":0,"misplaced":0}
+ok: no write to Verkada; the key and tokens only where Verkada takes them
+
+failures: 0

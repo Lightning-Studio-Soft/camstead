@@ -1,0 +1,13 @@
+machine: Microsoft Windows 11 Home 10.0.26200 AMD64
+hub: camstead-hub 0.1.0
+default data dir: C:\Users\<user>\AppData\Local\Camstead
+api: up after 0.6 s, name Home, lan <lan>:8443, 172.31.192.1:8443
+paired: role owner
+watch: 60 s, no camera (LAN check from outside now)
+stopped: exited True
+owner-only hub.db: protected True, <this user>:FullControl
+owner-only identity.pk8: protected True, <this user>:FullControl
+owner-only tls/key.pem: protected True, <this user>:FullControl
+firewall rules naming camstead-hub: 0
+LAN check from this machine (https://<pc lan>:8443/v1/hub; 000 = no answer):
+  6 api curl: (28) Connection timed out after 5 s 000 | ssh port open

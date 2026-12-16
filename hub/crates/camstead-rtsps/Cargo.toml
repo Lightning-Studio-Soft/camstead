@@ -1,0 +1,34 @@
+[package]
+name = "camstead-rtsps"
+description = "RTSP over TLS (RTSPS) for the hub's RTSP client: a loopback bridge, the camera's certificate pinned (ADR 0055)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake RTSPS camera (TLS, Digest, H.264 or H.265 test frames) for other
+# crates' tests: `camstead_rtsps::fake`.
+fake = ["dep:rcgen"]
+
+[dependencies]
+tokio.workspace = true
+rustls.workspace = true
+tokio-rustls.workspace = true
+bytes.workspace = true
+url.workspace = true
+sha2.workspace = true
+md-5.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+rcgen = { workspace = true, optional = true }
+
+[dev-dependencies]
+# Its own tests use the fake camera.
+camstead-rtsps = { path = ".", features = ["fake"] }
+tokio = { workspace = true, features = ["test-util"] }
+retina.workspace = true
+futures.workspace = true
+rcgen.workspace = true

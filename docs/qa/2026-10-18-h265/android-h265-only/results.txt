@@ -1,0 +1,12 @@
+this phone decodes h264, h265
+camera streams main h265 1280x720, sub h265 640x360
+Standard first frame in 919 ms
+Standard sub: {"codec":"h265","decoder":"c2.goldfish.hevc.decoder","framesDecoded":52,"framesReceived":61,"framesDropped":8,"freezes":0,"freezeSeconds":0.0,"packetsReceived":290,"packetsLost":0,"nacks":0,"plis":0,"bytesReceived":278232,"jitterBufferSeconds":0.688929,"jitterBufferEmitted":61,"fps":9.0,"width":640,"height":360,"rttMs":0.0}
+HD main: {"codec":"h265","decoder":"c2.goldfish.hevc.decoder","framesDecoded":101,"framesReceived":105,"framesDropped":2,"freezes":0,"freezeSeconds":0.0,"packetsReceived":796,"packetsLost":0,"nacks":0,"plis":0,"bytesReceived":826231,"jitterBufferSeconds":6.647774999999999,"jitterBufferEmitted":103,"fps":20.0,"width":1280,"height":720,"rttMs":0.0}
+open 1: first frame 568 ms, HD, h265 1280x720, 68 frames decoded, fps 20.0
+open 2: first frame 538 ms, HD, h265 1280x720, 66 frames decoded, fps 18.0
+open 3: first frame 591 ms, HD, h265 1280x720, 64 frames decoded, fps 19.0
+opens 3: 3 played, missed none; decoders h265 c2.goldfish.hevc.decoder
+recording (HD): 11800 ms, 1840726 bytes
+clip player: initialized true, error null, size 1280x720, duration 11760 ms
+clip player position after 3 s: 3402 ms

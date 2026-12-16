@@ -1,0 +1,19 @@
+ESeeCloud's newer stream QA, 2026-10-23T14:15:36Z, 6648c90a docs(decisions): go2rtc's other sources, Ivideon and Yandex not built ( (and the working tree)
+a wrong password, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong password, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong password reached the camera once, not twice (1)
+added: {"name":"Camera","model":"ESeeCloud camera","brand":"bubble","host":"127.0.0.1:20000","streams":[{"id":"main","codec":"h265","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":true,"snapshot":true}
+PASS  added through the newer stream: H.265 main, H.264 sub, sound and a picture
+PASS  the camera came online
+the camera's sub (H.264, A-law), the last second of a 20 s soak: {"second":20,"frames":199,"size":"320x180","state":"connected","audio":{"packets":996,"samples":951840,"concealed":0}}
+PASS  the camera's sub (H.264, A-law): live frames in headless Chrome for 20 s
+PASS  the camera's sub (H.264, A-law): sound in headless Chrome
+the camera's main, live_probe for 10 s: asked main offering h265: served main in h265 (answer in 8.188217ms) received H265: 108 frames, 9 keyframes, 0 after a gap, 99 written from the first keyframe, 10.9 fps, 182883 bytes, first frame after 111 ms; sound: 494 Opus frames, 22976 bytes 
+ffprobe of what came: hevc,320,180
+PASS  the camera's H.265 main at the hub's headless viewer (108 frames, hevc,320,180)
+PASS  its picture is a JPEG from /snapshot
+events: none (the newer stream carries none; ONVIF on 8888 where the camera has it)
+PASS  ESeeCloud: nothing secret in the hub's log
+PASS  ESeeCloud: nothing secret in the cameras' stored details
+
+ESeeCloud's newer stream QA: 0 failed

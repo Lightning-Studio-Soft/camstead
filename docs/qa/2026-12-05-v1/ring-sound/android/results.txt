@@ -1,0 +1,18 @@
+00:00 +0: loading app/integration_test/ring_sound_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: a long WAV keeps its first 29 s
+RING_SOUND long: camstead-ring-ee82bdea.wav 29.0s trimmed=true uri=content://com.mycamstead.app.ringsound/camstead-ring-ee82bdea.wav
+00:03 +1: a short WAV stays whole
+00:04 +2: tone.mp3 is decoded
+RING_SOUND tone.mp3: 2.0s trimmed=false
+00:05 +3: tone.m4a is decoded
+RING_SOUND tone.m4a: 2.048s trimmed=false
+00:05 +4: tone.ogg is decoded
+RING_SOUND tone.ogg: 2.0s trimmed=false
+00:06 +5: what is not sound is refused
+RING_SOUND refused 3 of 3
+00:06 +6: a ring push rings with the picked sound
+RING_SOUND channels: [doorbell.300dcd20] sound=content://com.mycamstead.app.ringsound/camstead-ring-300dcd20.wav
+RING_SOUND_SHOWN doorbell.300dcd20
+00:17 +7: (tearDownAll)
+00:20 +7: All tests passed!

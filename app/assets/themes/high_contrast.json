@@ -1,0 +1,40 @@
+{
+  "id": "high_contrast",
+  "version": 1,
+  "name": "High Contrast",
+  "brightness": "light",
+  "radiusScale": 0.8,
+  "fontPair": "inter",
+  "shadowOpacity": 0.12,
+  "heroGradient": [
+    "#FFFFFF",
+    "#FFFFFF"
+  ],
+  "colors": {
+    "bg": "#FFFFFF",
+    "surface": "#F2F2F2",
+    "surfaceRaised": "#FFFFFF",
+    "primary": "#0040C1",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#D9E4FF",
+    "onPrimaryContainer": "#001A52",
+    "ink": "#000000",
+    "inkMuted": "#3D3D3D",
+    "line": "#8C8C8C",
+    "success": "#0B6B2E",
+    "warning": "#7A4A00",
+    "danger": "#A30000",
+    "onDanger": "#FFFFFF",
+    "live": "#C40000",
+    "motion": "#7A4A00",
+    "person": "#0040C1",
+    "pet": "#6A1B9A",
+    "vehicle": "#333333",
+    "onBadge": "#FFFFFF",
+    "scrim": "#000000",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#000000",
+    "hover": "#14000000",
+    "focusRing": "#0040C1"
+  }
+}

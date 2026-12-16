@@ -1,0 +1,8 @@
+{
+  "liveCodecUnsupported": "Can't play this video",
+  "@liveCodecUnsupported": { "description": "Live view, when this phone can't decode any stream the camera sends: the camera sends H.265 only (hub error codec_unsupported, ADR 0049). Also the toast text for that error." },
+  "liveCodecUnsupportedHelper": "Switch the camera's format",
+  "@liveCodecUnsupportedHelper": { "description": "Under liveCodecUnsupported in live view: what the owner can do, in the camera's own settings (its app or web page)" },
+  "liveCodecGrid": "Can't play H.265",
+  "@liveCodecGrid": { "description": "A live grid tile whose camera sends H.265 only, on a phone that can't decode it (ADR 0049)" }
+}

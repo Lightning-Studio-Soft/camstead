@@ -1,0 +1,8 @@
+{
+  "name": "Home",
+  "certFingerprint": "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE",
+  "lanAddresses": [
+    "192.168.1.76:8443",
+    "10.0.0.5:8443"
+  ]
+}

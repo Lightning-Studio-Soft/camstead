@@ -1,0 +1,26 @@
+{
+  "name": "Someone walks up",
+  "enabled": true,
+  "trigger": {
+    "kind": "combined",
+    "match": "all",
+    "withinSeconds": 30,
+    "inOrder": true,
+    "triggers": [
+      { "kind": "detection", "detections": ["person"], "cameras": ["0192a8f0-0000-7000-8000-0000000000c1"] },
+      { "kind": "detection", "detections": ["person"], "cameras": ["0192a8f0-0000-7000-8000-0000000000c3"] }
+    ]
+  },
+  "conditions": {
+    "mode": "away",
+    "cameras": [
+      { "camera": "0192a8f0-0000-7000-8000-0000000000c2", "state": "online" },
+      { "camera": "0192a8f0-0000-7000-8000-0000000000c4", "state": "seen", "detections": ["vehicle"], "withinSeconds": 60 }
+    ]
+  },
+  "cooldownSeconds": 120,
+  "actions": [
+    { "action": "push" },
+    { "action": "record", "camera": "trigger", "seconds": 30 }
+  ]
+}

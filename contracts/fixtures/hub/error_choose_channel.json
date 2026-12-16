@@ -1,0 +1,74 @@
+{
+  "error": {
+    "code": "choose_channel",
+    "message": "Home Hub has 4 channels; choose which to add",
+    "device": {
+      "kind": "hub",
+      "name": "Home Hub",
+      "model": "Reolink Home Hub",
+      "channels": [
+        {
+          "channel": 0,
+          "name": "Front Door",
+          "online": true,
+          "model": "Reolink Video Doorbell WiFi",
+          "added": false,
+          "capabilities": {
+            "ptz": null,
+            "siren": false,
+            "light": false,
+            "talk": false,
+            "snapshot": true,
+            "detections": ["motion", "person", "visitor"]
+          }
+        },
+        {
+          "channel": 1,
+          "name": "Side Gate",
+          "online": true,
+          "model": "Argus 4 Pro",
+          "added": false,
+          "capabilities": {
+            "ptz": null,
+            "siren": true,
+            "light": true,
+            "talk": false,
+            "snapshot": true,
+            "detections": ["motion", "person", "vehicle"],
+            "battery": true
+          }
+        },
+        {
+          "channel": 2,
+          "name": "Garage",
+          "online": true,
+          "model": "E1 Outdoor",
+          "added": true,
+          "capabilities": {
+            "ptz": { "pan": true, "tilt": true, "zoom": false, "presets": true },
+            "siren": true,
+            "light": false,
+            "talk": false,
+            "snapshot": true,
+            "detections": ["motion", "person"]
+          }
+        },
+        {
+          "channel": 3,
+          "name": "Channel 4",
+          "online": false,
+          "model": null,
+          "added": false,
+          "capabilities": {
+            "ptz": null,
+            "siren": false,
+            "light": false,
+            "talk": false,
+            "snapshot": false,
+            "detections": []
+          }
+        }
+      ]
+    }
+  }
+}

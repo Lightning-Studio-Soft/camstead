@@ -1,0 +1,26 @@
+camstead-driver-kit 0.1.0: target/debug/examples/sample
+PASS  start                  pid 675575
+PASS  initialize             brand "sample", "Sample cameras (Rust)" 0.1.0, protocol 1 (1 ms)
+PASS  unknown method         method not found (-32601)
+PASS  invalid params         refused (-32602)
+PASS  bad line               still running after a line that isn't JSON
+PASS  discover               1 found: 127.0.0.1 (Test pattern) (1 ms)
+PASS  probe                  127.0.0.1 is this brand's camera (0 ms)
+PASS  wrong password         auth_failed
+PASS  connect                "Test pattern" (Sample 1); streams: sub h264 896x512; ptz(pan+tilt), siren, snapshot, privacy, detections(motion) (0 ms)
+PASS  stream sub             rtsp://127.0.0.1:8564/qa answers DESCRIBE: H.264 896x512 (0 ms)
+PASS  snapshot sub           512-byte JPEG (0 ms)
+PASS  subscribe              subscribed
+PASS  events                 1 in 2.0 s, well formed (kinds seen: motion)
+PASS  ptz                    stop answered (0 ms; the camera wasn't moved)
+SKIP  siren                  not sounded (--allow-siren to try it)
+PASS  privacy                reads off (not switched)
+SKIP  light                  not supported (capabilities agree)
+PASS  restore                same stream from extra (0 ms)
+PASS  close                  closed
+PASS  closed camera          refused (unknown_camera)
+PASS  stdout                 every line was a JSON-RPC 2.0 message
+PASS  passwords              none in its answers or its log (2 log lines)
+PASS  shutdown               answered
+PASS  exit                   exited with status 0
+-- 22 passed, 0 failed, 2 skipped, 0 warnings

@@ -1,0 +1,38 @@
+{
+  "plan": "plus",
+  "state": "active",
+  "store": "apple",
+  "renews": true,
+  "expiresAt": "2026-11-12T16:00:00.000Z",
+  "productId": "plus.monthly",
+  "graceUntil": null,
+  "stripeCustomer": false,
+  "trialEligible": false,
+  "relay": { "monthlyBytes": 20000000000, "extraBytes": 0, "topupBytes": 0 },
+  "features": { "hubBackup": true, "settingsSync": true, "alertHistoryDays": 30, "higherAlertLimits": true },
+  "recording": {
+    "cameras": [
+      {
+        "hubId": "0192a8f0-0000-7000-8000-00000000a001",
+        "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+        "name": "Porch",
+        "state": "active",
+        "streams": [{ "stream": "sub", "record": "continuous", "retentionDays": 7, "schedule": null }],
+        "usage": { "mainBps": 3000000, "subBps": 1000000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 500, "estimated": [] },
+        "priceCents": 316,
+        "pending": null,
+        "endedAt": null,
+        "deleteAt": null
+      }
+    ],
+    "totalCents": 316,
+    "product": "recording.tier.349",
+    "subscription": {
+      "product": "recording.tier.349",
+      "state": "active",
+      "store": "apple",
+      "renews": true,
+      "expiresAt": "2026-11-12T16:00:00.000Z"
+    }
+  }
+}

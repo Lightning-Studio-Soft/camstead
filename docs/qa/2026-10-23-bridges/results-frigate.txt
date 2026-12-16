@@ -1,0 +1,35 @@
+Frigate QA, 2026-10-23T05:13:14Z, c049a431 docs: Synology Surveillance Station as a camera source, its QA (ADR 007 (and the working tree)
+a wrong password, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong password, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong password reached Frigate once, not twice (refused: 1)
+Frigate's cameras: {"kind":"nvr","name":"Frigate","model":"Frigate 0.18.2-fake","channels":[{"channel":0,"name":"Attic","online":false,"detections":["motion","person"]},{"channel":1,"name":"Front door","online":true,"detections":["motion","person","vehicle","pet"]},{"channel":2,"name":"Garage","online":false,"detections":["motion","person"]},{"channel":3,"name":"Yard","online":true,"detections":["motion","person"]}]}
+PASS  the preset answers choose_channel with its four cameras
+the garage (no restream): {"code":"unsupported","message":"Frigate has no restream for Garage: add it to go2rtc's streams"}; the attic (off): {"code":"unsupported","message":"Attic is turned off in Frigate"}
+PASS  a camera without a restream, and one turned off, are refused
+added: {"name":"Front door","brand":"frigate","host":"127.0.0.1:19750","streams":[{"id":"main","codec":"h264","width":1280,"height":720},{"id":"sub","codec":"h264","width":640,"height":360}],"detections":["motion","person","vehicle","pet"],"audio":true}
+added: {"name":"Yard","brand":"frigate","host":"127.0.0.1:19750","streams":[{"id":"main","codec":"h264","width":896,"height":512},{"id":"sub","codec":"h264","width":896,"height":512}],"detections":["motion","person"],"audio":null}
+PASS  both added with the frigate driver
+PASS  the front door's main and sub are its two restreams
+PASS  the front door came online
+PASS  the yard came online
+the front door (H.264, AAC), the last second of a 20 s soak: {"second":20,"frames":197,"size":"640x360","state":"connected","audio":{"packets":995,"samples":949920,"concealed":3680}}
+PASS  the front door (H.264, AAC): live frames in headless Chrome for 20 s
+PASS  the front door (H.264, AAC): sound in headless Chrome
+the yard (H.264, G.711 µ-law), the last second of a 20 s soak: {"second":20,"frames":199,"size":"896x512","state":"connected","audio":{"packets":998,"samples":950400,"concealed":480}}
+PASS  the yard (H.264, G.711 µ-law): live frames in headless Chrome for 20 s
+PASS  the yard (H.264, G.711 µ-law): sound in headless Chrome
+the fake: {"logins":4,"refused":1,"configs":4,"socketOpens":1,"socketsOpen":1,"rtspOk":12,"rtspRefused":0}
+PASS  every restream login was go2rtc's (none refused)
+PASS  one WebSocket for both cameras
+PASS  a person on the front door became a hub event
+PASS  a car in the yard became a vehicle event
+PASS  the front door's motion became a motion event
+PASS  the yard's car didn't reach the front door
+PASS  a snapshot from latest.jpg (HTTP 200)
+PASS  the WebSocket dropped: the hub opened it again
+PASS  a dog in the yard after the reconnect became a pet event
+PASS  still one refused login
+PASS  Frigate: nothing secret in the hub's log
+PASS  Frigate: nothing secret in the cameras' stored details
+
+Frigate QA: 0 failed

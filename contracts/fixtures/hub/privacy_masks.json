@@ -1,0 +1,9 @@
+{
+  "revision": "9c8b7a6f5e4d3c2b",
+  "enabled": true,
+  "maxAreas": 4,
+  "areas": [
+    { "x": 0.0, "y": 0.0, "width": 0.25, "height": 0.5 },
+    { "x": 0.7, "y": 0.6, "width": 0.2, "height": 0.3 }
+  ]
+}

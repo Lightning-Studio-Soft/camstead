@@ -1,0 +1,1 @@
+{"iceServers":[{"urls":["stun:helper.example.net:3478"]},{"urls":["turn:helper.example.net:3478?transport=udp","turn:helper.example.net:3478?transport=tcp"],"username":"1791230112:0192a8f0-0000-7000-8000-0000000000d1","credential":"q1Sx4cbVd1Xb0B2J9o6pGq4pXjA="}],"expiresAt":"2026-10-05T08:15:12.000Z"}

@@ -1,0 +1,29 @@
+[
+  {
+    "cmd": "GetDevInfo",
+    "code": 0,
+    "value": {
+      "DevInfo": {
+        "B485": 0,
+        "IOInputNum": 0,
+        "IOOutputNum": 0,
+        "audioNum": 0,
+        "buildDay": "build 23061923",
+        "cfgVer": "v3.1.0.0",
+        "channelNum": 8,
+        "detail": "NVR_NNT2NA_8_8_V1",
+        "diskNum": 1,
+        "exactType": "NVR",
+        "firmVer": "v3.3.0.282_23061923",
+        "frameworkVer": 1,
+        "hardVer": "N7MB01",
+        "model": "RLN8-410",
+        "name": "NVR",
+        "pakSuffix": "pak",
+        "serial": "00000000000000",
+        "type": "NVR",
+        "wifi": 0
+      }
+    }
+  }
+]

@@ -1,0 +1,27 @@
+Flussonic QA, 2026-10-23T14:19:41Z, 6648c90a docs(decisions): go2rtc's other sources, Ivideon and Yandex not built ( (and the working tree)
+a wrong login, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong login, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong login reached Flussonic once, not twice (1)
+its streams: {"kind":"nvr","name":"Flussonic","channels":[{"channel":0,"name":"Front door","online":true},{"channel":1,"name":"Garage","online":true},{"channel":2,"name":"Back yard","online":false},{"channel":3,"name":"Attic","online":false}]}
+PASS  the preset answers choose_channel with its four streams
+PASS  the disabled stream is refused
+added: {"name":"Front door","brand":"flussonic","host":"127.0.0.1:20020","streams":[{"id":"main","codec":"h264","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":true}
+added: {"name":"Garage","brand":"flussonic","host":"127.0.0.1:20020","streams":[{"id":"main","codec":"h265","width":320,"height":180},{"id":"sub","codec":"h265","width":320,"height":180}],"audio":null}
+PASS  Front door added (H.264 with sound), Garage (H.265)
+PASS  Front door came online
+PASS  Garage came online
+Front door over MSE-LD (H.264, AAC), the last second of a 20 s soak: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":995,"samples":952800,"concealed":2304}}
+PASS  Front door over MSE-LD (H.264, AAC): live frames in headless Chrome for 20 s
+PASS  Front door over MSE-LD (H.264, AAC): sound in headless Chrome
+Garage, live_probe for 15 s: asked sub offering h265: served sub in h265 (answer in 9.521791ms) received H265: 168 frames, 15 keyframes, 0 after a gap, 164 written from the first keyframe, 11.2 fps, 287703 bytes, first frame after 40 ms; sound: 0 Opus frames, 0 bytes 
+PASS  Garage's H.265 at the hub's headless viewer (168 frames, hevc,320,180)
+PASS  a face episode is a person on Front door
+PASS  a vehicle episode is a vehicle
+Front door's events: ["person","vehicle"]
+PASS  its preview is a JPEG
+PASS  after the server dropped its sessions, the hub opened them again
+PASS  and Front door is online
+PASS  Flussonic: nothing secret in the hub's log
+PASS  Flussonic: nothing secret in the cameras' stored details
+
+Flussonic QA: 0 failed

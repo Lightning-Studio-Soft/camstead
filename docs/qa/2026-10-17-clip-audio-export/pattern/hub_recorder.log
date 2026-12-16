@@ -1,0 +1,30 @@
+2026-10-17T22:59:56.492086Z  WARN camstead_media::source: rtsp: play: 200 response to PLAY CSeq=4: Expected rtptime on PLAY with mode Default, missing on stream 0 (Some(Url { scheme: "rtsp", cannot_be_a_base: false, username: "", password: None, host: Some(Domain("127.0.0.1")), port: Some(19154), path: "/sub/trackID=0", query: None, fragment: None })). Consider setting initial timestamp mode permissive.
+2026-10-17T22:59:58.494836Z  INFO camstead_media::source: streaming source=Porch/sub
+2026-10-17T22:59:58.979046Z  INFO camstead_hub::local_recording: continuous recording: writing camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 stream="sub" record=Continuous
+2026-10-17T23:00:14.131922Z  INFO camstead_hub::recorder: recording clip camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 clip=01a14c18-28b3-71de-bf17-f5b30c0609bc preroll_frames=0 manual=true sound=true
+2026-10-17T23:00:14.496177Z  INFO camstead_hub::recorder: capturing clip=01a14c18-28b3-71de-bf17-f5b30c0609bc
+2026-10-17T23:00:34.189041Z  INFO camstead_hub::recorder: clip done clip=01a14c18-28b3-71de-bf17-f5b30c0609bc frames=197 duration_ms=19700
+2026-10-17T23:00:39.274293Z  INFO camstead_hub::recorder: recording clip camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 clip=01a14c18-8ae9-73f0-b2ea-5e8420eba8a6 preroll_frames=38 manual=false sound=true
+2026-10-17T23:00:44.276221Z  INFO camstead_hub::recorder: clip done clip=01a14c18-8ae9-73f0-b2ea-5e8420eba8a6 frames=88 duration_ms=8800
+2026-10-17T23:00:49.354370Z  INFO camstead_hub::recorder: recording clip camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 clip=01a14c18-b24a-71ae-9b8d-6da308857905 preroll_frames=0 manual=true sound=true
+2026-10-17T23:00:49.497565Z  INFO camstead_media::source: streaming source=Porch/main
+2026-10-17T23:00:49.498619Z  INFO camstead_hub::recorder: capturing clip=01a14c18-b24a-71ae-9b8d-6da308857905
+2026-10-17T23:00:59.763672Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 ms=60000 bytes=4009588 lag_ms=0
+2026-10-17T23:01:59.667307Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 ms=60000 bytes=4008686 lag_ms=0
+2026-10-17T23:02:59.495734Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 ms=60000 bytes=4009133 lag_ms=0
+2026-10-17T23:03:22.481258Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 ms=20000 bytes=1339084 lag_ms=0
+2026-10-17T23:03:22.481370Z  INFO camstead_hub::local_recording: continuous recording: no video; waiting camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 reason="no_video"
+2026-10-17T23:03:25.406653Z  INFO camstead_hub::local_recording: continuous recording: capturing again camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8
+2026-10-17T23:03:59.951913Z  WARN camstead_media::source: rtsp: stream ended; retrying source=Porch/sub attempt=1
+2026-10-17T23:04:00.954142Z  WARN camstead_media::source: rtsp: describe: 404 response to DESCRIBE CSeq=1: Unexpected RTSP response status
+2026-10-17T23:04:02.955793Z  WARN camstead_media::source: rtsp: describe: 404 response to DESCRIBE CSeq=1: Unexpected RTSP response status
+2026-10-17T23:04:02.980669Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 ms=36400 bytes=2435186 lag_ms=4157
+2026-10-17T23:04:02.980752Z  INFO camstead_hub::local_recording: continuous recording: no video; waiting camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 reason="no_video"
+2026-10-17T23:04:07.957328Z  WARN camstead_media::source: rtsp: describe: 404 response to DESCRIBE CSeq=1: Unexpected RTSP response status
+2026-10-17T23:04:17.960585Z  WARN camstead_media::source: rtsp: play: 200 response to PLAY CSeq=4: Expected rtptime on PLAY with mode Default, missing on stream 0 (Some(Url { scheme: "rtsp", cannot_be_a_base: false, username: "", password: None, host: Some(Domain("127.0.0.1")), port: Some(19154), path: "/sub/trackID=0", query: None, fragment: None })). Consider setting initial timestamp mode permissive.
+2026-10-17T23:04:28.269740Z  INFO camstead_media::source: streaming source=Porch/sub
+2026-10-17T23:04:28.270062Z  INFO camstead_hub::local_recording: continuous recording: gap camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 seconds=32 reason="no_video"
+2026-10-17T23:04:28.270558Z  INFO camstead_hub::local_recording: continuous recording: capturing again camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8
+2026-10-17T23:04:59.982669Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8 ms=31800 bytes=2129868 lag_ms=0
+2026-10-17T23:04:59.982762Z  INFO camstead_hub::local_recording: continuous recording: writer stopped camera=01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8
+2026-10-17T23:30:49.368133Z  INFO camstead_hub::recorder: clip done clip=01a14c18-b24a-71ae-9b8d-6da308857905 frames=35997 duration_ms=1799850

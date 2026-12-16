@@ -1,0 +1,40 @@
+{
+  "id": "lagoon",
+  "version": 1,
+  "name": "Lagoon",
+  "brightness": "light",
+  "radiusScale": 1.0,
+  "fontPair": "jakarta-inter",
+  "shadowOpacity": 0.08,
+  "heroGradient": [
+    "#D3F1EC",
+    "#F3F7F6"
+  ],
+  "colors": {
+    "bg": "#F3F7F6",
+    "surface": "#E5EEEC",
+    "surfaceRaised": "#FFFFFF",
+    "primary": "#0B7A72",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#CDEEEA",
+    "onPrimaryContainer": "#053F3B",
+    "ink": "#0E1F1E",
+    "inkMuted": "#4D6361",
+    "line": "#D3E1DF",
+    "success": "#1E8A4C",
+    "warning": "#B26A00",
+    "danger": "#C4312B",
+    "onDanger": "#FFFFFF",
+    "live": "#E5484D",
+    "motion": "#A15C00",
+    "person": "#1F5FBF",
+    "pet": "#8241B8",
+    "vehicle": "#4A5563",
+    "onBadge": "#FFFFFF",
+    "scrim": "#0A1414",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#0B7A72",
+    "hover": "#140E1F1E",
+    "focusRing": "#0B7A72"
+  }
+}

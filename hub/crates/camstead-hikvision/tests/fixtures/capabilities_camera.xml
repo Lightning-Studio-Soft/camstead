@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DeviceCap version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">
+<SysCap>
+<isSupportDst>true</isSupportDst>
+<NetworkCap><isSupportWireless>false</isSupportWireless></NetworkCap>
+<VideoCap><videoInputPortNums>1</videoInputPortNums><isSupportPrivacyMask>true</isSupportPrivacyMask></VideoCap>
+<AudioCap><audioInputNums>1</audioInputNums><audioOutputNums>1</audioOutputNums></AudioCap>
+<isSupportSupplementLight>true</isSupportSupplementLight>
+</SysCap>
+<EventCap>
+<isSupportMotionDetection>true</isSupportMotionDetection>
+<isSupportTamperDetection>true</isSupportTamperDetection>
+<isSupportFieldDetection>true</isSupportFieldDetection>
+<isSupportLineDetection>true</isSupportLineDetection>
+<isSupportRegionEntrance>true</isSupportRegionEntrance>
+<isSupportRegionExiting>true</isSupportRegionExiting>
+<isSupportVMDHumanVehicle>true</isSupportVMDHumanVehicle>
+</EventCap>
+<SmartCap>
+<isSupportIntrusionDetection>true</isSupportIntrusionDetection>
+<isSupportLineDetection>true</isSupportLineDetection>
+<isSupportRegionEntrance>true</isSupportRegionEntrance>
+<isSupportRegionExiting>true</isSupportRegionExiting>
+<isSupportAudioDetection>false</isSupportAudioDetection>
+</SmartCap>
+<isSupportTwoWayAudio>true</isSupportTwoWayAudio>
+<isSupportPTZ>false</isSupportPTZ>
+</DeviceCap>

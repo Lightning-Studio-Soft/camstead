@@ -1,0 +1,46 @@
+cycle,kind,result,live_ms,hd_ms,note
+1,0,ok,2566,,
+2,1,crash,2588,4250,MediaStreamTrack has been disposed.
+3,2,crash,,,RtpTransceiver has been disposed.
+4,0,ok,2805,,
+5,1,ok,2623,4375,
+6,2,ok,,,
+7,0,ok,2513,,
+8,1,ok,2615,2543,
+9,2,ok,,,
+10,0,ok,2422,,
+11,1,crash,2475,2587,RtpTransceiver has been disposed.
+12,2,ok,,,
+13,0,ok,3581,,
+14,1,crash,,,RtpReceiver has been disposed.
+15,2,crash,,,RtpTransceiver has been disposed.
+16,0,ok,4571,,
+17,1,ok,3778,4184,
+18,2,ok,,,
+19,0,ok,2489,,
+20,1,crash,2405,2785,RtpTransceiver has been disposed.
+21,2,crash,,,RtpTransceiver has been disposed.
+22,0,crash,,,RtpTransceiver has been disposed.
+23,1,crash,2621,4348,MediaStreamTrack has been disposed.
+24,2,ok,,,
+25,0,ok,2504,,
+26,1,crash,2412,2943,MediaStreamTrack has been disposed.
+27,2,ok,,,
+28,0,crash,,,RtpReceiver has been disposed.
+29,1,crash,,,RtpTransceiver has been disposed.
+30,2,ok,,,
+31,0,ok,2691,,
+32,1,ok,2453,4243,
+33,2,ok,,,
+34,0,crash,,,RtpTransceiver has been disposed.
+35,1,ok,2682,4471,
+36,2,crash,,,RtpTransceiver has been disposed.
+37,0,ok,2538,,
+38,1,crash,2557,4254,RtpTransceiver has been disposed.
+39,2,ok,,,
+40,0,ok,2875,,
+41,1,crash,,,RtpTransceiver has been disposed.
+42,2,ok,,,
+43,0,ok,2460,,
+44,1,ok,2555,4279,
+45,2,crash,,,RtpTransceiver has been disposed.

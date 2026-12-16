@@ -1,0 +1,22 @@
+{
+  "id": "01a15152-148e-7466-8973-308175dd0a5d",
+  "name": "Sam (QA)",
+  "platform": "android",
+  "role": "member",
+  "pairedAt": "2026-10-18T23:21:36.142Z",
+  "lastSeenAt": "2026-10-18T23:21:36.142Z",
+  "current": false,
+  "scope": {
+    "all": true,
+    "groups": [],
+    "cameras": []
+  },
+  "access": "active",
+  "permissions": {
+    "live": true,
+    "history": false
+  },
+  "watching": [
+    "01a15151-e99b-7127-af7f-58322151a4d8"
+  ]
+}

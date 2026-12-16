@@ -1,0 +1,29 @@
+cameras: Porch 01a15151-e99b-7127-af7f-58322151a4d8, Garden 01a15151-e9e1-711e-9e5b-36665375a322 (640x360 10 fps test patterns)
+
+## 1. Mum, a viewer of Porch and Garden: both on the porch, history only on the garden
+her own view: {"role":"viewer","permissions":null,"cameraPermissions":{"Garden":{"live":false,"history":true}}}
+live: Porch 200 , Garden 403 live_off
+the picture now: Porch 409 unsupported (an RTSP camera has none), Garden 403 live_off
+events: Porch, Garden; clips: Porch, Garden
+watching: ["Porch"]
+
+## 2. Sam, a member of every camera: live only on the garden
+events: Porch (the owner: Porch, Garden)
+clips: Porch
+the garden's events: 403 history_off; the porch's: 200 
+an event's picture: Garden 403 history_off, Porch 404 not_found
+a clip's video: Garden 403 history_off, Porch 200 
+the timeline: Garden 403 history_off, Porch 200 
+a manual recording on the garden: 403 history_off
+
+## 3. Sam watches both; the garden's live view goes off
+live: Porch 200 , Garden 200 ; watching ["Porch","Garden"]
+PATCH answered in 73 ms; watching then: ["Porch"]
+live again: Garden 403 live_off; the garden's events now: 200 
+
+## 4. An older app's patch, a camera added later, a camera removed
+`permissions` alone: {"permissions":{"live":true,"history":false},"cameraPermissions":null} (every camera live only)
+Shed, added later: live 200 , its events 403 history_off (the default: live only)
+Garden removed: Mum's entries {}
+
+hub log lines with errors: 0

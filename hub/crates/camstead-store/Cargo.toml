@@ -1,0 +1,25 @@
+[package]
+name = "camstead-store"
+description = "Camstead hub persistence: SQLite (hub identity, cameras, devices, pairing codes, events, mode); secrets sealed with the phone's key in Phone only"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+camstead-core.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+# Secrets sealed at rest (src/sealed.rs, ADR 0044): the aws-lc-rs every hub
+# build already has through rustls.
+aws-lc-rs = "1.18.1"
+base64.workspace = true
+
+# Owner-only files on Windows (src/private.rs): an access list with only the
+# current user, as 0600 is on Unix.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Threading"] }

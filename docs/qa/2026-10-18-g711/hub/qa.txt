@@ -1,0 +1,71 @@
+porch_main as ffprobe reads it: codec_name=h264 codec_name=pcm_alaw|sample_rate=8000|channels=1 
+porch_sub as ffprobe reads it: codec_name=h264 codec_name=pcm_alaw|sample_rate=8000|channels=1 
+yard_main as ffprobe reads it: codec_name=h264 codec_name=pcm_mulaw|sample_rate=16000|channels=1 
+yard_sub as ffprobe reads it: codec_name=h264 codec_name=pcm_mulaw|sample_rate=8000|channels=1 
+disk: 329G free of 1.7T (80% used); Clip storage keeps 1 % free
+the hub: b45fa50 + this change
+
+### the cameras
+Porch: capabilities.audio true; local-recording audio {"available":true,"followsCamera":false}
+ok: Porch has sound
+Yard: capabilities.audio true; local-recording audio {"available":true,"followsCamera":false}
+ok: Yard has sound
+sound source=Porch/sub audio=G.711 A-law 8000 Hz, 1 channel(s)
+sound source=Yard/sub audio=G.711 µ-law 8000 Hz, 1 channel(s)
+
+live view: headless Chrome on the console for 30 s (?soak=sub&audio=1 on Porch, ?soak=main&audio=1 on Yard)
+24/7 on sub of both from 2026-10-19T05:03:49.676Z for 150 s: {"record":"continuous","stream":"sub","retentionDays":1,"schedule":null,"audio":true}
+  40s: a manual recording of 20 s on main of each (01a1528c-0376-737a-9d8f-5269f4c20c88, 01a1528c-03a9-7788-923c-e881da419271)
+  70s: a person on each (simulated, 5 s)
+back to events at 2026-10-19T05:06:19.892Z
+
+### live view (second: frames, Opus packets, samples played, concealed, beep / bed / quiet ticks of 20 ms)
+Porch sub, the last second: {"second":30,"frames":298,"size":"640x360","state":"connected","audio":{"codec":"CIT01_111_minptime=10;useinbandfec=1","packets":1497,"samples":1424640,"concealed":0,"beep":81,"bed":1391,"quiet":16}}
+ok: Porch: live sound arrives (Opus), the beeps and the bed are heard
+Yard main, the last second: {"second":30,"frames":586,"size":"1280x720","state":"connected","audio":{"codec":"CIT01_111_minptime=10;useinbandfec=1","packets":1495,"samples":1425120,"concealed":0,"beep":85,"bed":1394,"quiet":7}}
+ok: Yard: live sound arrives (Opus), the beeps and the bed are heard
+
+per file: video codec first-pts end packets | audio codec first-pts end packets (rate, channels, tag) | sync flashes beeps mean-ms max-ms | dropouts n s | decode errors
+reference: ffmpeg's RTSP client, 20 s of porch_main | video h264 1.799 20.049 365 | audio pcm_s16le 0.000 20.000 379 (sowt,8000,1) | sync 10 11 19 201 | dropouts 0 0.000 | decode errors 0
+reference: ffmpeg's RTSP client, 20 s of porch_sub | video h264 0.500 20.100 196 | audio pcm_s16le 0.000 20.000 199 (sowt,8000,1) | sync 10 10 1 1 | dropouts 0 0.000 | decode errors 0
+reference: ffmpeg's RTSP client, 20 s of yard_main | video h264 1.739 20.039 366 | audio pcm_s16le 0.000 20.000 393 (sowt,16000,1) | sync 10 11 24 261 | dropouts 0 0.000 | decode errors 0
+reference: ffmpeg's RTSP client, 20 s of yard_sub | video h264 0.600 20.100 195 | audio pcm_s16le 0.000 20.000 199 (sowt,8000,1) | sync 10 10 0 1 | dropouts 0 0.000 | decode errors 0
+
+### Porch
+Porch minute 1 (2026-10-19T05:03:49.815Z, 60000 ms) | video h264 0.000 60.000 600 | audio pcm_alaw 0.108 60.013 468 (alaw,8000,1) | sync 30 30 1 1 | dropouts 0 0.000 | decode errors 0
+Porch minute 2 (2026-10-19T05:04:49.815Z, 60000 ms) | video h264 0.000 60.000 600 | audio pcm_alaw 0.013 60.044 469 (alaw,8000,1) | sync 30 30 1 1 | dropouts 0 0.000 | decode errors 0
+Porch minute 3 (2026-10-19T05:05:49.815Z, 30100 ms) | video h264 0.000 30.100 301 | audio pcm_alaw 0.044 29.997 234 (alaw,8000,1) | sync 15 15 1 1 | dropouts 0 0.000 | decode errors 0
+Porch manual recording (main, 20 s): {"durationMs":19400,"sizeBytes":5011043,"manual":true}
+Porch manual (main) | video h264 0.000 19.400 388 | audio pcm_alaw 0.029 19.357 151 (alaw,8000,1) | sync 10 9 1 1 | dropouts 0 0.000 | decode errors 0
+Porch event clip (person): {"durationMs":8600,"sizeBytes":497506,"kinds":["person"]}
+Porch event | video h264 0.000 8.600 86 | audio pcm_alaw 0.052 8.501 66 (alaw,8000,1) | sync 5 4 1 1 | dropouts 0 0.000 | decode errors 0
+Porch export of minutes 2-3: {"state":"ready","durationMs":90100,"sizeBytes":5277365,"segments":2,"skippedMs":0,"audio":true}
+ok: Porch: the export in two Range parts is the whole file (5277365 bytes)
+ok: Porch: the export has sound
+Porch export | video h264 0.000 90.100 901 | audio pcm_alaw 0.013 89.996 703 (alaw,8000,1) | sync 45 45 1 1 | dropouts 0 0.000 | decode errors 0
+
+### Yard
+Yard minute 1 (2026-10-19T05:03:49.816Z, 60000 ms) | video h264 0.000 60.000 600 | audio pcm_mulaw 0.081 59.984 468 (ulaw,8000,1) | sync 30 30 1 1 | dropouts 0 0.000 | decode errors 0
+Yard minute 2 (2026-10-19T05:04:49.816Z, 60000 ms) | video h264 0.000 60.000 600 | audio pcm_mulaw 0.113 60.017 468 (ulaw,8000,1) | sync 30 30 1 1 | dropouts 0 0.000 | decode errors 0
+Yard minute 3 (2026-10-19T05:05:49.816Z, 30200 ms) | video h264 0.000 30.200 302 | audio pcm_mulaw 0.017 30.096 235 (ulaw,8000,1) | sync 15 15 1 1 | dropouts 0 0.000 | decode errors 0
+Yard manual recording (main, 20 s): {"durationMs":19450,"sizeBytes":5183476,"manual":true}
+Yard manual (main) | video h264 0.000 19.450 389 | audio pcm_mulaw 0.041 19.433 303 (ulaw,16000,1) | sync 10 9 1 1 | dropouts 0 0.000 | decode errors 0
+Yard event clip (person): {"durationMs":8600,"sizeBytes":497379,"kinds":["person"]}
+Yard event | video h264 0.000 8.600 86 | audio pcm_mulaw 0.025 8.473 66 (ulaw,8000,1) | sync 5 4 1 1 | dropouts 0 0.000 | decode errors 0
+Yard export of minutes 2-3: {"state":"ready","durationMs":90200,"sizeBytes":5281541,"segments":2,"skippedMs":0,"audio":true}
+ok: Yard: the export in two Range parts is the whole file (5281541 bytes)
+ok: Yard: the export has sound
+Yard export | video h264 0.000 90.200 902 | audio pcm_mulaw 0.113 90.097 703 (ulaw,8000,1) | sync 45 45 1 1 | dropouts 0 0.000 | decode errors 0
+
+ok: every file has G.711 sound with its beeps and decodes without an error
+ok: every file's beeps within 60 ms of where ffmpeg's own client hears them on that stream
+kept: porch_event.mp4 (497506 bytes)
+kept: porch_export.mp4 (5277365 bytes)
+kept: porch_manual_main.mp4 (5011043 bytes)
+kept: porch_minute.mp4 (3504451 bytes)
+kept: yard_event.mp4 (497379 bytes)
+kept: yard_export.mp4 (5281541 bytes)
+kept: yard_manual_main.mp4 (5183476 bytes)
+kept: yard_minute.mp4 (3503282 bytes)
+
+failures: 0

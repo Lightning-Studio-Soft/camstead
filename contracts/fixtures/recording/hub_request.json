@@ -1,0 +1,14 @@
+{
+  "cameras": [
+    {
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+      "name": "Porch",
+      "usage": { "mainBps": 2850000, "subBps": 486000, "eventsPerDay": 37, "eventSecondsPerDay": 702, "awayPermille": 412, "estimated": [] }
+    },
+    {
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c002",
+      "name": "Garage",
+      "usage": { "mainBps": 3000000, "subBps": 512000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 412, "estimated": ["mainBps", "subBps", "eventsPerDay", "eventSecondsPerDay"] }
+    }
+  ]
+}

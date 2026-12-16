@@ -1,0 +1,13 @@
+a test pattern behind the fake ONVIF camera at 127.0.0.1:18135
+1. a fresh hub (no cloud) on :18631, paired by its owner
+2. the camera added: QA pattern, connecting
+3. a second link for the app (camstead-hub pair)
+4. the request ("deviceName":"main","platform":"desktop") approved as a member: HTTP 201
+00:24 +1: All tests passed!
+   app: platform linux desktop
+   app: let in after 0 s
+   app: this device: main · desktop · member
+   app: cameras: QA pattern online
+   app: first frame (sub) in 666 ms
+   app: still live after 5 s
+5. the hub's devices: "name":"Owner (QA)","platform":"android","role":"owner" "name":"main","platform":"desktop","role":"member" 

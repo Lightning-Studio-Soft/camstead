@@ -1,0 +1,14 @@
+{
+  "local_recording.json": "LocalRecording",
+  "local_recording_waiting.json": "LocalRecording",
+  "local_recording_events.json": "LocalRecording",
+  "local_recording_plan.json": "LocalRecordingPlan",
+  "local_recording_plan_schedule.json": "LocalRecordingPlan",
+  "local_recording_plan_mode.json": "LocalRecordingPlan",
+  "local_recording_plan_off.json": "LocalRecordingPlan",
+  "timeline.json": "Timeline",
+  "timeline_hub_only.json": "Timeline",
+  "segment_page.json": "SegmentPage",
+  "clip_segment.json": "Clip",
+  "storage_continuous.json": "Storage"
+}

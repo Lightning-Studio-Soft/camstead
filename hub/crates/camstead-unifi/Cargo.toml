@@ -1,0 +1,39 @@
+[package]
+name = "camstead-unifi"
+description = "UniFi Protect driver for the Camstead hub (ADR 0056): the console's official Protect Integration API with a local API key, its RTSP aliases, events, snapshots, presets and talk-back"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core.workspace = true
+camstead-rtsp.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+opus.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+# The fake Protect console (tests/fake) serves HTTPS and its WebSockets with
+# a throwaway certificate made for each run.
+axum.workspace = true
+rcgen.workspace = true
+tokio-rustls.workspace = true
+tracing-subscriber.workspace = true

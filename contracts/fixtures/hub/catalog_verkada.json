@@ -1,0 +1,1 @@
+{"brands":[{"name":"Verkada","presets":[{"id":"verkada","line":"Cameras through Verkada's cloud","kind":"camera","models":"Dome, bullet, mini, fisheye and PTZ cameras in a Verkada organization","driver":"verkada","signIn":true,"setup":["Make an API key in Verkada Command first"],"verified":"source"}]}]}

@@ -1,0 +1,39 @@
+{
+  "available": true,
+  "enabled": true,
+  "server": "smtp.example.com",
+  "port": 465,
+  "security": "tls",
+  "username": "hub@example.com",
+  "hasPassword": true,
+  "from": "hub@example.com",
+  "recipients": [
+    "me@example.com",
+    "family@example.com"
+  ],
+  "intervalSeconds": 300,
+  "picture": true,
+  "quietHours": {
+    "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "start": "23:00",
+    "end": "07:00",
+    "timeZone": "Europe/Lisbon"
+  },
+  "cameras": [
+    {
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c201",
+      "kinds": [
+        "person",
+        "visitor"
+      ]
+    }
+  ],
+  "lastSentAt": "2026-10-17T19:04:31.000Z",
+  "lastError": null
+}

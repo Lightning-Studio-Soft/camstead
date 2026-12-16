@@ -1,0 +1,30 @@
+Roborock QA, 2026-10-23T15:52:55Z, 1c350331 test(qa): go2rtc's other sources against fakes, and the app's journey (and the working tree)
+without the opt-in: {"code":"maker_cloud_off","message":"Roborock: connecting needs the maker's servers, and that is off for this camera"}
+PASS  nothing sent without the opt-in (maker_cloud_off)
+with it: {"code":"maker_code_needed","message":"Roborock: enter the code sent to o***@example.com","details":{"sentTo":"o***@example.com"}}
+PASS  Roborock emails its code (maker_code_needed, the address masked)
+PASS  a wrong code is refused (maker_code_wrong)
+the account's vacuums: {"kind":"account","channels":[{"channel":0,"name":"Downstairs","model":"Roborock S7 MaxV"},{"channel":1,"name":"Kitchen","model":"Roborock Q7+"},{"channel":2,"name":"Upstairs","model":"Roborock S8 MaxV Ultra"}]}
+PASS  the code signs in: three vacuums as channels
+the Q7+ (no camera): {"code":"unsupported","message":"Kitchen has no camera"}
+PASS  a vacuum without a camera is refused
+a wrong pattern, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong pattern, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+added: {"name":"Downstairs","model":"Roborock S7 MaxV","brand":"roborock","host":"roborock-c8cd3c642730","streams":[{"id":"main","codec":"h264"},{"id":"sub","codec":"h264"}],"audio":true}
+PASS  the S7 MaxV added with its pattern
+PASS  it came online from the broker
+the vacuum's camera over WebRTC on the home network (H.264, Opus as G.711), the last second of a 20 s soak: {"second":20,"frames":175,"size":"320x180","state":"connected","audio":{"packets":870,"samples":834720,"concealed":0}}
+PASS  the vacuum's camera over WebRTC on the home network (H.264, Opus as G.711): live frames in headless Chrome for 20 s
+PASS  the vacuum's camera over WebRTC on the home network (H.264, Opus as G.711): sound in headless Chrome
+the fake: codes 2, logins 1, wrong codes 1, home reads 1, previews 1, stops 1, frames 660, methods ["check_homesec_password", "get_device_sdp", "get_homesec_connect_status", "send_ice_to_robot", "send_sdp_to_robot", "start_camera_preview", "start_voice_chat", "stop_camera_preview"]
+PASS  the wrong pattern reached the vacuum once (1)
+PASS  only the camera's commands, never a move or Roborock's relay ("check_homesec_password", "get_device_sdp", "get_homesec_connect_status", "send_ice_to_robot", "send_sdp_to_robot", "start_camera_preview", "start_voice_chat", "stop_camera_preview")
+PASS  the camera was stopped after (stop_camera_preview)
+the hub's candidates to the vacuum: "127.0.0.1 host"
+PASS  only home-network candidates, never STUN's or a relay's
+PASS  the camera's password is the kept login (rr1.), not the pattern
+PASS  Roborock: nothing secret in the hub's log
+PASS  Roborock: nothing secret in the cameras' stored details
+events: none (the vacuum's camera has none; the broker's connection is its presence)
+
+Roborock QA: 0 failed

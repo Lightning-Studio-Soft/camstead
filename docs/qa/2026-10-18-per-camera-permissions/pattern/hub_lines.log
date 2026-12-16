@@ -1,0 +1,6 @@
+2026-10-18T23:21:25.012999Z  INFO camstead_hub::people: device paired device=Owner (QA script) role="owner"
+2026-10-18T23:21:35.159126Z  INFO camstead_hub::people: device paired device=Mum (QA) role="viewer"
+2026-10-18T23:21:36.142939Z  INFO camstead_hub::people: device paired device=Sam (QA) role="member"
+2026-10-18T23:21:37.777592Z  INFO camstead_hub::people: access changed device=Sam (QA) role="member" all=true cameras_of_their_own=1 by=Owner (QA script)
+2026-10-18T23:21:37.777974Z  INFO camstead_hub::access: live session closed: no longer allowed session="01a15152-1a58-735e-99d6-2c4831fd865c" device="01a15152-148e-7466-8973-308175dd0a5d" camera="01a15151-e9e1-711e-9e5b-36665375a322"
+2026-10-18T23:21:38.188460Z  INFO camstead_hub::people: access changed device=Sam (QA) role="member" all=true cameras_of_their_own=0 by=Owner (QA script)

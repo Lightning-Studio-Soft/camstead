@@ -1,0 +1,42 @@
+{
+  "kind": "account",
+  "name": "Ring",
+  "model": null,
+  "channels": [
+    {
+      "channel": 0,
+      "name": "Front Door",
+      "online": true,
+      "model": "Battery Doorbell Plus",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": false,
+        "light": false,
+        "talk": true,
+        "audio": true,
+        "snapshot": true,
+        "detections": ["motion", "person", "visitor"],
+        "battery": true,
+        "cloudVideo": "ring"
+      }
+    },
+    {
+      "channel": 1,
+      "name": "Driveway",
+      "online": false,
+      "model": "Spotlight Cam",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": true,
+        "light": true,
+        "talk": true,
+        "audio": true,
+        "snapshot": true,
+        "detections": ["motion", "person"],
+        "cloudVideo": "ring"
+      }
+    }
+  ]
+}

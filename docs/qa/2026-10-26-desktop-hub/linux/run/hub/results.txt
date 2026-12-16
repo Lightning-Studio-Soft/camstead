@@ -1,0 +1,10 @@
+platform linux, hub library loads, can be the hub true
+the hub after 8310 ms: 127.0.0.1:8443, home true, home network 192.0.2.10:8443, sealed true
+keep-alive: running true, login item on, tray true
+camera added: QA pattern connecting
+Settings → Hub: use as hub true, open at login on, tray true, keep awake false, 192.0.2.10:8443
+asked to join: main (desktop)
+approved in People
+window closed: hidden, still running
+the tray opened the window again
+devices: main desktop owner, main desktop viewer

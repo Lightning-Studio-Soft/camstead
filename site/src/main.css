@@ -1,0 +1,210 @@
+/* Camstead site. Colors, fonts and radii are the app's Lagoon theme
+   (app/assets/themes/lagoon.json) and Lagoon Night in dark mode. */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/jakarta.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #F3F7F6;
+  --surface: #E5EEEC;
+  --raised: #FFFFFF;
+  --primary: #0B7A72;
+  --on-primary: #FFFFFF;
+  --primary-container: #CDEEEA;
+  --on-primary-container: #053F3B;
+  --ink: #0E1F1E;
+  --ink-muted: #4D6361;
+  --line: #D3E1DF;
+  --hero-from: #D3F1EC;
+  --hero-to: #F3F7F6;
+  --shadow: 0 1px 2px rgb(11 122 114 / 0.06), 0 12px 32px rgb(11 122 114 / 0.08);
+  --frame: #0E1F1E;
+
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --gutter: 16px;
+  --max: 1120px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0A1413;
+    --surface: #12201E;
+    --raised: #172826;
+    --primary: #3CC9B9;
+    --on-primary: #03201C;
+    --primary-container: #0E3B36;
+    --on-primary-container: #CDEEEA;
+    --ink: #E4F1EF;
+    --ink-muted: #93ADA9;
+    --line: #233936;
+    --hero-from: #0F3934;
+    --hero-to: #0A1413;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
+    --frame: #233936;
+  }
+}
+
+@media (min-width: 720px) {
+  :root { --gutter: 32px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--font-body);
+  font-optical-sizing: auto;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5em;
+}
+h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 800; }
+h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+p { margin: 0 0 1em; }
+a { color: var(--primary); }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+img { max-width: 100%; height: auto; display: block; }
+
+.container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.muted { color: var(--ink-muted); }
+.accent { color: var(--primary); }
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.nav-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.nav nav { display: flex; gap: 20px; flex-wrap: wrap; justify-content: flex-end; }
+.nav nav a { color: var(--ink); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+.nav nav a:hover { color: var(--primary); }
+/* Phones keep Download and Support in the bar (the home page has its own How it works button). */
+@media (max-width: 520px) { .nav nav a[href="/#faq"], .nav nav a[href="/#how"] { display: none; } }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 1.15rem/1 var(--font-display); }
+.brand svg { width: 32px; height: 32px; flex: none; }
+
+/* Buttons */
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font: 600 1rem/1 var(--font-body); text-decoration: none; }
+.button.primary { background: var(--primary); color: var(--on-primary); }
+.button.tonal { background: var(--primary-container); color: var(--on-primary-container); }
+
+/* Hero */
+.hero { background: linear-gradient(180deg, var(--hero-from), var(--hero-to)); padding: 56px 0 72px; overflow: hidden; }
+.hero-row { display: grid; gap: 48px; align-items: center; }
+@media (min-width: 900px) { .hero-row { grid-template-columns: 1.1fr 0.9fr; } .hero { padding: 88px 0 96px; } }
+.lede { font-size: 1.2rem; color: var(--ink-muted); max-width: 36em; }
+.soon { margin-top: 16px; font-size: 0.9rem; color: var(--ink-muted); }
+
+/* Phone frames around demo screens */
+.phone { width: min(300px, 78vw); margin: 0 auto; border: 10px solid var(--frame); border-radius: 44px; overflow: hidden; background: var(--bg); box-shadow: var(--shadow); }
+.phone img { width: 100%; aspect-ratio: 1080 / 2208; object-fit: cover; object-position: top; }
+.phone.tilt { transform: rotate(2deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .phone.tilt { transition: transform 300ms ease; }
+  .phone.tilt:hover { transform: rotate(0deg); }
+}
+
+/* Sections */
+section { padding: 72px 0; }
+section.alt { background: var(--surface); }
+.section-head { max-width: 40em; margin-bottom: 40px; }
+
+.cards { display: grid; gap: 16px; }
+@media (min-width: 720px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+.card { background: var(--raised); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
+.card p:last-child { margin-bottom: 0; }
+.icon { width: 48px; height: 48px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--primary-container); color: var(--on-primary-container); margin-bottom: 16px; }
+.icon svg { width: 24px; height: 24px; }
+
+.steps { counter-reset: step; display: grid; gap: 16px; padding: 0; margin: 0; list-style: none; }
+@media (min-width: 720px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.steps li { counter-increment: step; background: var(--raised); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font: 700 1.1rem/1 var(--font-display); margin-bottom: 16px; }
+
+.feature { display: grid; gap: 40px; align-items: center; padding: 32px 0; }
+@media (min-width: 900px) {
+  .feature { grid-template-columns: 1fr 1fr; gap: 72px; }
+  .feature.flip .feature-media { order: -1; }
+}
+.feature-text { max-width: 30em; }
+.ticks { list-style: none; padding: 0; margin: 0; }
+.ticks li { position: relative; padding-left: 30px; margin-bottom: 10px; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: 0.35em; width: 18px; height: 18px; border-radius: 50%; background: var(--primary-container) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B7A72' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 12px no-repeat; }
+
+/* FAQ */
+.faq { max-width: 760px; }
+.faq details { background: var(--raised); border-radius: var(--radius-sm); padding: 0 22px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 0; font: 600 1.05rem/1.4 var(--font-display); display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--primary); font-size: 1.4rem; line-height: 1; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { color: var(--ink-muted); }
+/* The card's own bottom padding: a last child's margin would collapse
+   through the card's edge and leave the text on it. */
+.faq details[open] { padding-bottom: 18px; }
+.faq details > :last-child:not(summary) { margin-bottom: 0; }
+
+/* Prose: legal and support pages */
+.page-head { background: linear-gradient(180deg, var(--hero-from), var(--hero-to)); padding: 56px 0 40px; }
+.prose { max-width: 760px; padding-top: 32px; padding-bottom: 72px; }
+.prose h2 { font-size: 1.4rem; margin-top: 2em; }
+.prose h3 { margin-top: 1.5em; }
+.prose ul { padding-left: 1.3em; }
+.prose li { margin-bottom: 0.5em; }
+.prose table { width: 100%; border-collapse: collapse; margin: 0 0 1.5em; font-size: 0.95rem; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.prose th { font-family: var(--font-display); }
+.table-wrap { overflow-x: auto; }
+.updated { color: var(--ink-muted); font-size: 0.95rem; }
+
+/* Footer */
+.footer { border-top: 1px solid var(--line); padding: 32px 0 40px; }
+.footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.footer nav a { white-space: nowrap; }
+.footer nav a { color: var(--ink-muted); text-decoration: none; }
+.footer nav a:hover { color: var(--primary); }
+.fine { margin: 0; color: var(--ink-muted); font-size: 0.9rem; width: 100%; }
+
+/* Plus Jakarta Sans spaces a full stop wide at heavy weights. */
+.stop { margin-left: -0.06em; }
+
+/* Legal and support pages: the title lines up with the text column. */
+.page-head .container { max-width: 760px; }
+
+/* Set up your hub (/hub): the sections, commands and download notes. */
+.toc { background: var(--raised); border-radius: var(--radius-sm); padding: 18px 22px; box-shadow: var(--shadow); margin-bottom: 8px; }
+.toc-title { font: 600 1.05rem/1.4 var(--font-display); margin-bottom: 8px; }
+.toc ul { margin: 0; }
+.toc li { margin-bottom: 0.25em; }
+.prose [id] { scroll-margin-top: 80px; }
+.prose ol { padding-left: 1.5em; }
+.prose code { font: 0.9em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--surface); border-radius: 6px; padding: 0.1em 0.35em; white-space: nowrap; }
+.prose pre { background: var(--surface); border-radius: var(--radius-sm); padding: 14px 16px; margin: 0 0 1.5em; }
+.prose li pre { margin: 8px 0 4px; }
+.prose pre code { background: none; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.download { background: var(--primary-container); color: var(--on-primary-container); border-radius: var(--radius-sm); padding: 14px 18px; }
+.download a { color: inherit; font-weight: 600; }

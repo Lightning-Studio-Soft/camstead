@@ -1,0 +1,86 @@
+{
+  "defaultLight": "lagoon",
+  "defaultDark": "lagoon_night",
+  "themes": [
+    {
+      "id": "lagoon",
+      "name": "Lagoon",
+      "brightness": "light"
+    },
+    {
+      "id": "lagoon_night",
+      "name": "Lagoon Night",
+      "brightness": "dark"
+    },
+    {
+      "id": "sunrise",
+      "name": "Sunrise",
+      "brightness": "light"
+    },
+    {
+      "id": "graphite",
+      "name": "Graphite",
+      "brightness": "dark"
+    },
+    {
+      "id": "paper",
+      "name": "Paper",
+      "brightness": "light"
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "brightness": "light"
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "brightness": "dark"
+    },
+    {
+      "id": "rose",
+      "name": "Rose",
+      "brightness": "light"
+    },
+    {
+      "id": "sand",
+      "name": "Sand",
+      "brightness": "light"
+    },
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "brightness": "dark"
+    },
+    {
+      "id": "arctic",
+      "name": "Arctic",
+      "brightness": "light"
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "brightness": "dark"
+    },
+    {
+      "id": "mono",
+      "name": "Mono",
+      "brightness": "light"
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "brightness": "dark"
+    },
+    {
+      "id": "high_contrast",
+      "name": "High Contrast",
+      "brightness": "light"
+    },
+    {
+      "id": "high_contrast_dark",
+      "name": "High Contrast Dark",
+      "brightness": "dark"
+    }
+  ]
+}

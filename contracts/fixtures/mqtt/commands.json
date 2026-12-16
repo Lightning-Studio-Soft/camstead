@@ -1,0 +1,42 @@
+[
+  { "topic": "camstead/mode/set", "payload": "away", "command": { "mode": { "mode": "away" } } },
+  { "topic": "camstead/mode/set", "payload": "home", "command": { "mode": { "mode": "home" } } },
+  {
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/privacy/set",
+    "payload": "ON",
+    "command": { "privacy": { "camera": "0192a8f0-0000-7000-8000-0000000000c2", "on": true } }
+  },
+  {
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/privacy/set",
+    "payload": "OFF",
+    "command": { "privacy": { "camera": "0192a8f0-0000-7000-8000-0000000000c2", "on": false } }
+  },
+  {
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/light/set",
+    "payload": "{\"state\":\"ON\",\"brightness\":60}",
+    "command": { "light": { "camera": "0192a8f0-0000-7000-8000-0000000000c2", "on": true, "brightness": 60 } }
+  },
+  {
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/light/set",
+    "payload": "{\"state\":\"ON\"}",
+    "command": { "light": { "camera": "0192a8f0-0000-7000-8000-0000000000c2", "on": true } }
+  },
+  {
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/light/set",
+    "payload": "{\"state\":\"OFF\"}",
+    "command": { "light": { "camera": "0192a8f0-0000-7000-8000-0000000000c2", "on": false } }
+  },
+  {
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/siren/set",
+    "payload": "ON",
+    "command": { "siren": { "camera": "0192a8f0-0000-7000-8000-0000000000c2", "on": true } }
+  },
+  {
+    "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/siren/set",
+    "payload": "OFF",
+    "command": { "siren": { "camera": "0192a8f0-0000-7000-8000-0000000000c2", "on": false } }
+  },
+  { "topic": "camstead/mode/set", "payload": "vacation", "ignored": true },
+  { "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/privacy/set", "payload": "1", "ignored": true },
+  { "topic": "camstead/camera/0192a8f0-0000-7000-8000-0000000000c2/ptz/set", "payload": "ON", "ignored": true }
+]

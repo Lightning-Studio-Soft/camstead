@@ -1,0 +1,46 @@
+UniFi Protect QA, 2026-10-21T21:12:32Z, 7682906 Merge branch 'main' into a work branch (and the working tree)
+PASS  the owner paired
+PASS  the console is up (its certificate: 8d23a2e4a48a1335…)
+wrong key, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+wrong key, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong key reached the console once, not twice (refused: 1)
+the console's cameras: {"kind":"nvr","name":"Home console","model":"UCG-Max","channels":[{"channel":0,"name":"Driveway","online":true,"model":"UVC G4 Bullet","detections":["motion","person","vehicle","pet","cry"],"talk":false},{"channel":1,"name":"Front door","online":true,"model":"UVC G4 Doorbell Pro","detections":["motion","person","visitor"],"talk":true}]}
+PASS  the preset answers choose_channel with two cameras
+added: {"name":"Driveway","brand":"unifi","model":"UVC G4 Bullet","host":"127.0.0.1:18700","streams":[{"id":"main","codec":"h264","width":640,"height":360},{"id":"sub","codec":"h264","width":640,"height":360}],"detections":["motion","person","vehicle","pet","cry"],"talk":false,"audio":true}
+added: {"name":"Front door","brand":"unifi","model":"UVC G4 Doorbell Pro","host":"127.0.0.1:18700","streams":[{"id":"main","codec":"h264","width":640,"height":360},{"id":"sub","codec":"h264","width":640,"height":360}],"detections":["motion","person","visitor"],"talk":true,"audio":true}
+PASS  both added with the unifi driver
+RTSP streams turned on in Protect: [["66f0a1b2c3d4e5f6a7b8c901",["high","medium"]],["66f0a1b2c3d4e5f6a7b8c902",["medium"]]]
+PASS  the console turned on the RTSP streams they lacked, once
+PASS  the listing now says both are added
+PASS  the Driveway came online
+PASS  the Front door came online
+PASS  one events socket and one devices socket for both
+live_probe 01a1604f-1a8d-7108-a10e-4f665fc3779b: asked sub offering both: served sub in h264 (answer in 33.177291ms) received H264: 62 frames, 7 keyframes, 0 after a gap, 0 written from the first keyframe, 10.3 fps, 733056 bytes, first frame after 91 ms 
+PASS  live frames reached the headless WebRTC client (62)
+live_probe 01a1604f-1e89-7244-a5af-cedb930c7e48: asked sub offering both: served sub in h264 (answer in 60.060235ms) received H264: 63 frames, 7 keyframes, 1 after a gap, 0 written from the first keyframe, 15.9 fps, 740819 bytes, first frame after 2099 ms 
+PASS  live frames reached the headless WebRTC client (63)
+live (headless Chrome, WebRTC): report={"soak":"sub","camera":"01a1604f-1a8d-7108-a10e-4f665fc3779b","second":10,"sinceStartMs":10013,"frames":100,"dropped":9,"size":"640x360","state":"connected"}
+PASS  Chrome decoded live frames (100)
+PASS  a person on the events socket became a hub event
+PASS  the doorbell's ring became a visitor event
+PASS  the ring didn't reach the Driveway
+events: [{"camera":"01a1604f","kind":"visitor","startedAt":"2026-10-21T21:13:09.117Z","endedAt":null},{"camera":"01a1604f","kind":"person","startedAt":"2026-10-21T21:13:05.924Z","endedAt":"2026-10-21T21:13:08.984Z"}]
+snapshot: 200 image/jpeg 17145 (JPEG image data)
+PASS  the snapshot is the console's JPEG
+PASS  the hub opened the sockets again
+PASS  a person after the reconnect is an event too
+PASS  the hub heard the doorbell left
+PASS  back in Protect, its ring is an event again
+the console: {"refused":1,"requests":40,"tooMany":0,"eventOpens":2,"deviceOpens":2,"liveEvents":1,"liveDevices":1,"drops":1}
+PASS  still one refused key, and no 429
+PASS  no API key or RTSP alias in the hub log (0 lines)
+PASS  the database keeps no alias and no key in the cameras' details
+INFO camstead_unifi::console: turning on the camera's RTSP streams in Protect console=127.0.0.1 camera="66f0a1b2c3d4e5f6a7b8c901" qualities=["high", "medium"]
+INFO camstead_unifi::driver: UniFi camera connected console=127.0.0.1 protect=Some("7.3.70") camera=Driveway model=Some("UVC G4 Bullet") channel=0 streams=[("main", "h264", 640, 360), ("sub", "h264", 640, 360)]
+INFO camstead_unifi::console: Protect events: subscribed console=127.0.0.1 devices=true
+INFO camstead_unifi::console: turning on the camera's RTSP streams in Protect console=127.0.0.1 camera="66f0a1b2c3d4e5f6a7b8c902" qualities=["medium"]
+INFO camstead_unifi::driver: UniFi camera connected console=127.0.0.1 protect=Some("7.3.70") camera=Front door model=Some("UVC G4 Doorbell Pro") channel=1 streams=[("main", "h264", 640, 360), ("sub", "h264", 640, 360)]
+INFO camstead_unifi::console: Protect events: ended (events: the console closed it) console=127.0.0.1
+INFO camstead_unifi::console: Protect events: subscribed console=127.0.0.1 devices=true
+INFO camstead_unifi::driver: Protect: the camera left camera=66f0a1b2c3d4e5f6a7b8c902 state=Some("DISCONNECTED") removed=false
+-- 0 failed

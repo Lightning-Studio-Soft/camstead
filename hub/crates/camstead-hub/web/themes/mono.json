@@ -1,0 +1,40 @@
+{
+  "id": "mono",
+  "version": 1,
+  "name": "Mono",
+  "brightness": "light",
+  "radiusScale": 0.6,
+  "fontPair": "grotesk-inter",
+  "shadowOpacity": 0.08,
+  "heroGradient": [
+    "#E6E6E6",
+    "#F7F7F7"
+  ],
+  "colors": {
+    "bg": "#F7F7F7",
+    "surface": "#EBEBEB",
+    "surfaceRaised": "#FFFFFF",
+    "primary": "#111111",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#E0E0E0",
+    "onPrimaryContainer": "#111111",
+    "ink": "#111111",
+    "inkMuted": "#595959",
+    "line": "#DADADA",
+    "success": "#2E7D32",
+    "warning": "#8A5A00",
+    "danger": "#B3261E",
+    "onDanger": "#FFFFFF",
+    "live": "#D32F2F",
+    "motion": "#333333",
+    "person": "#111111",
+    "pet": "#555555",
+    "vehicle": "#666666",
+    "onBadge": "#FFFFFF",
+    "scrim": "#000000",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#000000",
+    "hover": "#14111111",
+    "focusRing": "#111111"
+  }
+}

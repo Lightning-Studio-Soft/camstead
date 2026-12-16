@@ -1,0 +1,101 @@
+{
+  "liveRelayWarning": "Relay data 80% used",
+  "liveRelayHd": "HD uses relay data faster",
+  "liveReconnecting": "Reconnecting…",
+  "liveRelayBack": "Relay added. Back within a minute",
+  "liveRelayResets": "Live video resumes {date}",
+  "@liveRelayResets": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "liveBadge": "LIVE",
+  "liveHd": "HD",
+  "liveSwitchHd": "Switch to HD",
+  "liveSwitchSd": "Switch to standard",
+  "liveStatusSd": "Live · Standard",
+  "liveStatusHd": "Live · HD",
+  "liveConnecting": "Connecting",
+  "liveFullscreen": "Full screen",
+  "liveExitFullscreen": "Exit full screen",
+  "livePtz": "Move camera",
+  "livePtzHelper": "Drag to look around",
+  "liveSnapshot": "Snapshot",
+  "liveSiren": "Siren",
+  "liveSirenHint": "Hold to sound",
+  "livePrivacy": "Privacy mode",
+  "livePrivacyHint": "Pauses video and alerts",
+  "livePrivacyOn": "Privacy on",
+  "livePrivacyAsleep": "Camera is asleep",
+  "livePrivacyTurnOff": "Turn off",
+  "liveLight": "Floodlight",
+  "liveLightHint": "Lights up the scene",
+  "liveLightBrightness": "Brightness {percent}%",
+  "@liveLightBrightness": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSirenOn": "Siren on for 10 s",
+  "liveSirenStop": "Stop",
+  "liveSirenOff": "Siren off",
+  "liveHdFailed": "HD isn't available now",
+  "liveRecent": "Recent",
+  "liveSeeAll": "See all",
+  "@liveSeeAll": { "description": "Action beside a camera's Recent events: opens History showing only this camera" },
+  "liveNoEvents": "No events yet",
+  "@liveNoEvents": { "description": "Under Recent on a camera's live view when it has no events" },
+  "liveMute": "Mute",
+  "liveUnmute": "Sound",
+  "liveTalk": "Talk",
+  "liveStopTalk": "Stop talking",
+  "liveAnswerNoTalk": "Talk isn't available here",
+  "liveNoSound": "No sound on this computer",
+  "liveMicSettings": "Settings",
+  "liveRecord": "Record",
+  "liveOpenRecording": "Open",
+  "liveRecordStop": "Stop recording",
+  "liveRecordCancel": "Cancel",
+  "liveRecordStarting": "Starting…",
+  "liveRecordWaiting": "Waiting for video",
+  "liveRecordingSaved": "Saved to History",
+  "liveRecordHint": "Silent video · Up to {minutes} min",
+  "@liveRecordHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "liveRecordingTime": "Recording · {time}",
+  "@liveRecordingTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveTileDetection": "Detection",
+  "liveTileSiren": "Siren",
+  "liveTileRecording": "Hub recording",
+  "liveTileRecordingPhone": "Phone recording",
+  "liveTileRecordingComputer": "Computer recording",
+  "liveTileCloud": "Cloud recording",
+  "liveTileAlerts": "Alerts",
+  "liveTileAlertsUntil": "Until {time}",
+  "@liveTileAlertsUntil": {"description": "The Alerts tile's value while this camera is snoozed", "placeholders": {"time": {"type": "String"}}},
+  "liveTileControls": "Controls",
+  "liveShare": "Share",
+  "liveShareHint": "Invite someone to this camera",
+  "liveSettings": "All settings",
+  "liveSettingsHint": "Name, groups, alerts and more",
+  "liveSheetMore": "More settings",
+  "liveAlertsFromCamera": "Alerts from this camera",
+  "liveCloudNone": "No plan for this camera",
+  "liveCloudChoose": "Choose a plan",
+  "liveCloudChange": "Change plan",
+  "liveCloudKeeps": "Clips kept {count, plural, =1{1 day} other{{count} days}}",
+  "@liveCloudKeeps": {"placeholders": {"count": {"type": "int"}}},
+  "liveIsLive": "{camera} is live",
+  "@liveIsLive": {"placeholders": {"camera": {"type": "String"}}}
+}

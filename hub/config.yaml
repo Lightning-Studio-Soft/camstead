@@ -1,0 +1,29 @@
+# Home Assistant add-on manifest: Home Assistant builds hub/Dockerfile from
+# this folder. Keep `version` equal to the hub crate's (a test checks it).
+name: Camstead hub
+version: "1.0.7"
+slug: camstead_hub
+description: Your cameras on your phone, with no cloud account. Live video, events and Home/Away from your own home.
+url: https://github.com/Lightning-Studio-Soft/camstead
+stage: experimental
+arch:
+  - aarch64
+  - amd64
+startup: services
+# WebRTC offers the host's addresses, and discovery scans the home network.
+host_network: true
+# External camera drivers live in the add-on's config folder (/config inside).
+map:
+  - type: addon_config
+    read_only: true
+schema:
+  cloud_url: url?
+  advertise: str?
+  turn_url: str?
+  turn_secret: password?
+  drivers: str?
+  # MQTT with Home Assistant discovery (ADR 0022): mqtt://user@host[:port].
+  mqtt_url: str?
+  mqtt_password: password?
+  mqtt_prefix: str?
+  mqtt_discovery_prefix: str?

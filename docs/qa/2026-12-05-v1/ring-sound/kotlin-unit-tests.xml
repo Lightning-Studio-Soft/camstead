@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mycamstead.app.ring.RingPcmTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T17:34:18.853Z" hostname="main" time="0.044">
+  <properties/>
+  <testcase name="more channels become their first two" classname="com.mycamstead.app.ring.RingPcmTest" time="0.013"/>
+  <testcase name="the header is 16-bit PCM RIFF" classname="com.mycamstead.app.ring.RingPcmTest" time="0.001"/>
+  <testcase name="a longer sound keeps its first 29 seconds and says it was trimmed" classname="com.mycamstead.app.ring.RingPcmTest" time="0.014"/>
+  <testcase name="the id is the content's and names only our files" classname="com.mycamstead.app.ring.RingPcmTest" time="0.012"/>
+  <testcase name="a sound under the limit is kept whole" classname="com.mycamstead.app.ring.RingPcmTest" time="0.001"/>
+  <testcase name="a piece across the limit is cut inside" classname="com.mycamstead.app.ring.RingPcmTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

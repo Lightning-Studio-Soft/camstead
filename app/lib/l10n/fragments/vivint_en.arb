@@ -1,0 +1,8 @@
+{
+  "vivintVideoLocal": "Video stays on your home network",
+  "@vivintVideoLocal": { "description": "ADR 0072, Add camera → Vivint → Sign in to Vivint: the one line under the title. The sign-in only fetches each camera's address and login on the home network from Vivint's cloud; the video and sound come from the camera or the panel on the LAN, never through Vivint's servers" },
+  "vivintCodeApp": "Enter the code from your authenticator app",
+  "@vivintCodeApp": { "description": "ADR 0072: the line on the code step when Vivint asks for an authenticator app's code (TOTP) and names no phone or email it sent one to" },
+  "vivintNoCameras": "No cameras in this Vivint account",
+  "@vivintNoCameras": { "description": "ADR 0072: the account signed in but has no cameras or doorbells (hub error not_in_account for a Vivint sign-in)" }
+}

@@ -1,0 +1,17 @@
+{
+  "plan": { "record": "events", "stream": "sub", "retentionDays": 7, "schedule": null, "audio": false },
+  "singleStream": false,
+  "continuous": true,
+  "streams": ["main", "sub"],
+  "audio": { "available": true, "followsCamera": false },
+  "status": {
+    "recording": false,
+    "capturing": false,
+    "stream": null,
+    "waitingSince": null,
+    "reason": null,
+    "segments": 0,
+    "bytes": 0,
+    "oldestAt": null
+  }
+}

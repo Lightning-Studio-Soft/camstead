@@ -1,0 +1,16 @@
+{
+  "perCameraTitle": "By camera",
+  "perCameraLive": "Live",
+  "perCameraHistory": "History",
+  "perCameraNewCameras": "New cameras follow the switches above",
+  "perCameraLabel": "By camera",
+  "perCameraNoHistoryHere": "No history from this camera",
+  "perCameraNoHistoryFrom": "No history from {camera}",
+  "@perCameraNoHistoryFrom": {
+    "placeholders": { "camera": { "type": "String" } }
+  },
+  "perCameraNoHistoryCount": "{count, plural, =1{No history from 1 camera} other{No history from {count} cameras}}",
+  "@perCameraNoHistoryCount": {
+    "placeholders": { "count": { "type": "int" } }
+  }
+}

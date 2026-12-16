@@ -1,0 +1,49 @@
+external drivers QA, 2026-10-12T16:54:03Z, d92ee57
+kit vs the rust sample: exit 0, -- 22 passed, 0 failed, 2 skipped, 0 warnings
+PASS  the rust sample passes the kit
+kit vs the python sample: exit 0, -- 22 passed, 0 failed, 2 skipped, 0 warnings
+PASS  the python sample passes the kit
+hub: 2 external drivers started
+camstead_extdriver: external driver started driver=sample name=Sample cameras (Rust) version=Some("0.1.0") program=target/debug/examples/sample
+camstead_extdriver: external driver started driver=sample-python name=Sample cameras (Python) version=Some("0.1.0") program=drivers/sample-python/driver.py
+PASS  paired a device
+wrong password: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong password is refused
+added sample: {"name":"Test pattern","brand":"sample","model":"Sample 1","status":"connecting","streams":["sub"],"ptz":{"pan":true,"tilt":true,"zoom":false,"presets":false},"detections":["motion"]}
+PASS  added the sample camera
+added sample-python: {"name":"Test pattern","brand":"sample-python","model":"Sample 1","status":"connecting","streams":["sub"],"ptz":{"pan":true,"tilt":true,"zoom":false,"presets":false},"detections":["motion"]}
+PASS  added the sample-python camera
+PASS  sample: online
+PASS  sample: its motion became hub events
+sample: 1 motion event(s) so far
+sample: snapshot 200 512 (JPEG image data)
+PASS  sample: snapshot is a JPEG
+PASS  sample: PTZ move answered (204)
+PASS  sample-python: online
+PASS  sample-python: its motion became hub events
+sample-python: 1 motion event(s) so far
+sample-python: snapshot 200 512 (JPEG image data)
+PASS  sample-python: snapshot is a JPEG
+PASS  sample-python: PTZ move answered (204)
+hub log: 2 'streaming' lines for the cameras' sub streams
+PASS  the hub pulled both cameras' RTSP streams
+driver logs in the hub log: 6 lines, e.g.:
+sample: connected to 127.0.0.1 as admin driver=sample
+sample-python: connected to 127.0.0.2 as admin driver=sample-python
+sample: ptz Move { direction: Left, speed: None } driver=sample
+sample-python: ptz {"action": "move", "direction": "left"} driver=sample-python
+sample: ptz Stop driver=sample
+sample-python: ptz {"action": "stop"} driver=sample-python
+PASS  no camera password in the hub log
+clips: [{"camera":"25dd04","durationMs":10800,"sizeBytes":2212694,"kinds":["motion"],"recording":false},{"camera":"20f64a","durationMs":10700,"sizeBytes":2193132,"kinds":["motion"],"recording":false}]
+PASS  an event clip was recorded from the RTSP stream
+killing the Python driver (pid 675805)
+PASS  its video keeps it online while the driver restarts
+PASS  the hub started it again
+camstead_extdriver: external driver stopped; starting it again in 1 s driver=sample-python status=Some(ExitStatus(unix_wait_status(9)))
+camstead_extdriver: external driver started again driver=sample-python cameras=1
+PASS  its camera is online again
+PASS  new events after the restart
+new pid 676713; the Rust sample's camera stayed online
+PASS  no driver left running after the hub stopped
+-- 0 failed

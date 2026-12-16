@@ -1,0 +1,40 @@
+{
+  "id": "paper",
+  "version": 1,
+  "name": "Paper",
+  "brightness": "light",
+  "radiusScale": 0.8,
+  "fontPair": "manrope",
+  "shadowOpacity": 0.08,
+  "heroGradient": [
+    "#EFE7D6",
+    "#FAF8F3"
+  ],
+  "colors": {
+    "bg": "#FAF8F3",
+    "surface": "#F0ECE3",
+    "surfaceRaised": "#FFFFFF",
+    "primary": "#2B4C7E",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#DDE6F3",
+    "onPrimaryContainer": "#12284A",
+    "ink": "#1E1B16",
+    "inkMuted": "#625B4F",
+    "line": "#E3DDD0",
+    "success": "#2F7D46",
+    "warning": "#A86400",
+    "danger": "#B3261E",
+    "onDanger": "#FFFFFF",
+    "live": "#D93A3F",
+    "motion": "#9A5800",
+    "person": "#2B4C7E",
+    "pet": "#7A3E9D",
+    "vehicle": "#4E5560",
+    "onBadge": "#FFFFFF",
+    "scrim": "#141210",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#5A4A2A",
+    "hover": "#141E1B16",
+    "focusRing": "#2B4C7E"
+  }
+}

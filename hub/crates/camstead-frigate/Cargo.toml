@@ -1,0 +1,44 @@
+[package]
+name = "camstead-frigate"
+description = "Frigate's cameras for the Camstead hub (ADR 0077): its HTTP API with a Frigate login, its cameras as channels, live video from its go2rtc restream, snapshots, objects, sounds and motion from its WebSocket"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Frigate (src/fake.rs): the login, the config, pictures, the
+# WebSocket, and mediamtx's HTTP auth for the QA.
+fake = ["dep:axum", "dep:serde", "camstead-bridge/testing"]
+
+[dependencies]
+camstead-core.workspace = true
+camstead-bridge.workspace = true
+# The frame feed (ADR 0059, 0060): the restream is read by the driver.
+camstead-cloudkeys.workspace = true
+# One DESCRIBE of each restream when a camera is added.
+camstead-rtsp.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+futures.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+rustls.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+url.workspace = true
+axum = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-frigate = { path = ".", features = ["fake"] }
+camstead-rtsps = { workspace = true, features = ["fake"] }
+
+[[example]]
+name = "fake_frigate"
+required-features = ["fake"]

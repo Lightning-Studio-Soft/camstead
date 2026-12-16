@@ -1,0 +1,426 @@
+{
+  "cameras": [
+    {
+      "expect": {
+        "costPico": 33210250000,
+        "priceCents": 129,
+        "storedBytes": 1093750000,
+        "uploadedBytes": 4687500000
+      },
+      "name": "sub events, 7 days",
+      "streams": [
+        {
+          "record": "events",
+          "retentionDays": 7,
+          "schedule": null,
+          "stream": "sub"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 227741500000,
+        "priceCents": 129,
+        "storedBytes": 14062500000,
+        "uploadedBytes": 14062500000
+      },
+      "name": "main events, 30 days",
+      "streams": [
+        {
+          "record": "events",
+          "retentionDays": 30,
+          "schedule": null,
+          "stream": "main"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 880966000000,
+        "priceCents": 208,
+        "storedBytes": 56250000000,
+        "uploadedBytes": 56250000000
+      },
+      "name": "busy street: main events, 200 a day, 30 days",
+      "streams": [
+        {
+          "record": "events",
+          "retentionDays": 30,
+          "schedule": null,
+          "stream": "main"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 5000,
+        "eventsPerDay": 200,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 1339955200000,
+        "priceCents": 316,
+        "storedBytes": 75600000000,
+        "uploadedBytes": 324000000000
+      },
+      "name": "sub 24/7, 7 days",
+      "streams": [
+        {
+          "record": "continuous",
+          "retentionDays": 7,
+          "schedule": null,
+          "stream": "sub"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 5283696700000,
+        "priceCents": 1244,
+        "storedBytes": 338062500000,
+        "uploadedBytes": 338062500000
+      },
+      "name": "sub 24/7 and main events, 30 days",
+      "streams": [
+        {
+          "record": "continuous",
+          "retentionDays": 30,
+          "schedule": null,
+          "stream": "sub"
+        },
+        {
+          "record": "events",
+          "retentionDays": 30,
+          "schedule": null,
+          "stream": "main"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 14785955200000,
+        "priceCents": 3480,
+        "storedBytes": 972000000000,
+        "uploadedBytes": 972000000000
+      },
+      "name": "main 24/7, 30 days",
+      "streams": [
+        {
+          "record": "continuous",
+          "retentionDays": 30,
+          "schedule": null,
+          "stream": "main"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 43945955200000,
+        "priceCents": 10341,
+        "storedBytes": 2916000000000,
+        "uploadedBytes": 972000000000
+      },
+      "name": "main 24/7, 90 days",
+      "streams": [
+        {
+          "record": "continuous",
+          "retentionDays": 90,
+          "schedule": null,
+          "stream": "main"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 1241977600000,
+        "priceCents": 293,
+        "storedBytes": 75600000000,
+        "uploadedBytes": 162000000000
+      },
+      "name": "sub every night 18:00-06:00, 14 days",
+      "streams": [
+        {
+          "record": "schedule",
+          "retentionDays": 14,
+          "schedule": {
+            "kind": "hours",
+            "rules": [
+              {
+                "days": [
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ],
+                "end": "06:00",
+                "start": "18:00"
+              }
+            ]
+          },
+          "stream": "sub"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 876452275000,
+        "priceCents": 207,
+        "storedBytes": 50914125000,
+        "uploadedBytes": 509141250000
+      },
+      "name": "main weekdays 09:00-17:00 and weekends all day, 3 days",
+      "streams": [
+        {
+          "record": "schedule",
+          "retentionDays": 3,
+          "schedule": {
+            "kind": "hours",
+            "rules": [
+              {
+                "days": [
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri"
+                ],
+                "end": "17:00",
+                "start": "09:00"
+              },
+              {
+                "days": [
+                  "sat",
+                  "sun"
+                ],
+                "end": "00:00",
+                "start": "00:00"
+              }
+            ]
+          },
+          "stream": "main"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 1206959680000,
+        "priceCents": 284,
+        "storedBytes": 68040000000,
+        "uploadedBytes": 291600000000
+      },
+      "name": "sub while Away (away 90 %), 7 days",
+      "streams": [
+        {
+          "record": "schedule",
+          "retentionDays": 7,
+          "schedule": {
+            "kind": "mode",
+            "mode": "away"
+          },
+          "stream": "sub"
+        }
+      ],
+      "usage": {
+        "awayPermille": 900,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 18004000000,
+        "priceCents": 129,
+        "storedBytes": 80000000,
+        "uploadedBytes": 2400000000
+      },
+      "name": "nothing measured yet: sub events, 1 day",
+      "streams": [
+        {
+          "record": "events",
+          "retentionDays": 1,
+          "schedule": null,
+          "stream": "sub"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [
+          "mainBps",
+          "subBps",
+          "eventsPerDay",
+          "eventSecondsPerDay",
+          "awayPermille"
+        ],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 3000000,
+        "subBps": 512000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 233485955200000,
+        "priceCents": 54938,
+        "storedBytes": 15552000000000,
+        "uploadedBytes": 5184000000000
+      },
+      "name": "4K main 24/7 at 16 Mbps, 90 days (above the top tier)",
+      "streams": [
+        {
+          "record": "continuous",
+          "retentionDays": 90,
+          "schedule": null,
+          "stream": "main"
+        }
+      ],
+      "usage": {
+        "awayPermille": 500,
+        "estimated": [],
+        "eventSecondsPerDay": 1250,
+        "eventsPerDay": 50,
+        "mainBps": 16000000,
+        "subBps": 1000000
+      }
+    },
+    {
+      "expect": {
+        "costPico": 1308203200000,
+        "priceCents": 308,
+        "storedBytes": 73483200000,
+        "uploadedBytes": 157464000000
+      },
+      "name": "measured camera: sub 24/7, 14 days",
+      "streams": [
+        {
+          "record": "continuous",
+          "retentionDays": 14,
+          "schedule": null,
+          "stream": "sub"
+        }
+      ],
+      "usage": {
+        "awayPermille": 412,
+        "estimated": [],
+        "eventSecondsPerDay": 702,
+        "eventsPerDay": 37,
+        "mainBps": 2850000,
+        "subBps": 486000
+      }
+    }
+  ],
+  "totals": [
+    {
+      "tierCents": 129,
+      "totalCents": 129
+    },
+    {
+      "tierCents": 149,
+      "totalCents": 130
+    },
+    {
+      "tierCents": 299,
+      "totalCents": 258
+    },
+    {
+      "tierCents": 399,
+      "totalCents": 387
+    },
+    {
+      "tierCents": 599,
+      "totalCents": 599
+    },
+    {
+      "tierCents": 699,
+      "totalCents": 600
+    },
+    {
+      "tierCents": 1199,
+      "totalCents": 1000
+    },
+    {
+      "tierCents": 3499,
+      "totalCents": 3477
+    },
+    {
+      "tierCents": 9999,
+      "totalCents": 9999
+    },
+    {
+      "tierCents": null,
+      "totalCents": 10000
+    }
+  ]
+}

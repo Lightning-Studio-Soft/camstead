@@ -1,0 +1,104 @@
+{
+  "pairingWelcomeTitle": "Your cameras, at home",
+  "pairingWelcomeHelper": "No subscription needed.",
+  "pairingFeatureLive": "Live view in one tap",
+  "pairingFeatureAlerts": "Alerts from your cameras",
+  "pairingFeaturePrivate": "Private by design",
+  "pairingPairHub": "Pair hub",
+  "pairingTryDemo": "Try demo",
+  "pairingSetUpHub": "Hub setup",
+  "@pairingSetUpHub": { "description": "Button (2 words at most) that opens Set up a hub: on Welcome, and where Phone only says live view away needs a hub (ADR 0103)" },
+  "pairingSetUpHubHelper": "Starts with a hub at home",
+  "@pairingSetUpHubHelper": { "description": "One line under Get started on Welcome where this device can't be the hub: it opens Set up a hub" },
+  "pairingGetStarted": "Get started",
+  "@pairingGetStarted": { "description": "Welcome's one main button (2 words at most): this phone or computer as the hub where it can be, else Set up a hub (owner, 2026-12-04)" },
+  "pairingHaveHub": "I have a hub",
+  "@pairingHaveHub": { "description": "Welcome's small text link that opens Pair (a hub already running at home)" },
+  "pairingNoHub": "No hub yet?",
+  "@pairingNoHub": { "description": "Pair's small text link, the mirror of pairingHaveHub: opens Set up a hub (ADR 0103), whose It's running comes back to this Pair" },
+  "pairingPhoneOnly": "Phone only",
+  "pairingPhoneOnlyHelper": "No hub? This phone runs your cameras.",
+  "pairingPhoneFailed": "Couldn't start on this phone",
+  "pairingMoveTitle": "Move your cameras?",
+  "pairingMoveHelper": "{count, plural, =1{1 camera from this phone goes to {hub}.} other{{count} cameras from this phone go to {hub}.}}",
+  "@pairingMoveHelper": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hub": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingMove": "Move",
+  "pairingMoveLater": "Not now",
+  "pairingMoved": "{count, plural, =1{1 camera moved} other{{count} cameras moved}}",
+  "@pairingMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pairingMoveStayed": "{count, plural, =1{1 camera stayed} other{{count} cameras stayed}}",
+  "@pairingMoveStayed": {
+    "description": "Headline after a move: these cameras couldn't go to the new hub.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pairingMoveStayedHelper": "{count, plural, =1{It still works on this phone.} other{They still work on this phone.}}",
+  "@pairingMoveStayedHelper": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pairingMoveRetry": "Try again",
+  "pairingTitle": "Pair your hub",
+  "pairingScanHelper": "Point at the code your hub shows",
+  "pairingPaste": "Paste link",
+  "pairingPasteTitle": "Paste the link",
+  "pairingPasteHint": "camstead://pair?…",
+  "pairingPair": "Pair",
+  "pairingConnecting": "Connecting to {hub}",
+  "@pairingConnecting": {"placeholders": {"hub": {"type": "String"}}},
+  "pairingPaired": "Paired with {hub}",
+  "@pairingPaired": {"placeholders": {"hub": {"type": "String"}}},
+  "pairingOpenCameras": "Open cameras",
+  "pairingTryAgain": "Try again",
+  "pairingScanAgain": "Scan again",
+  "pairingPinHelper": "Scan the code on your own hub",
+  "pairingCameraUnavailable": "Camera unavailable",
+  "pairingCameraHelper": "Paste the link instead",
+  "pairingWaitingTitle": "Waiting for approval",
+  "@pairingWaitingTitle": { "description": "Pair screen headline (ADR 0107): the hub has an owner, who or an admin must let this phone in" },
+  "pairingWaitingHelper": "Approve it on the hub or an owner's phone",
+  "@pairingWaitingHelper": { "description": "One line under Waiting for approval", "placeholders": {"hub": {"type": "String"}} },
+  "pairingDenied": "Request declined",
+  "@pairingDenied": { "description": "Pair screen: an owner or admin said no to this phone's request (ADR 0107)" },
+  "pairingExpired": "Request expired",
+  "@pairingExpired": { "description": "Pair screen: nobody answered this phone's request within a day (ADR 0107)" },
+  "pairingLinkTitle": "Paste your hub's link",
+  "@pairingLinkTitle": { "description": "ADR 0109: pair screen headline on a computer with no camera scanner (Windows, Linux)" },
+  "pairingLinkHelper": "From an invite or your hub's pair command",
+  "@pairingLinkHelper": { "description": "One line under pairingLinkTitle: where the camstead://pair link comes from (an invite from the owner, or `camstead-hub pair` on the hub)" },
+  "pairingPinHelperLink": "Use the link from your own hub",
+  "@pairingPinHelperLink": { "description": "pairingPinHelper on a computer with no scanner" },
+  "pairingPasteAgain": "Paste again",
+  "@pairingPasteAgain": { "description": "pairingScanAgain on a computer with no scanner" },
+  "pairingApprovalNeeded": "Ask the owner for an invite",
+  "@pairingApprovalNeeded": { "description": "The hub has an owner and this way of pairing can't wait for approval (approval_needed)" },
+  "pairingConfirmTitle": "Pair with {hub}?",
+  "@pairingConfirmTitle": { "description": "Headline of the card a camstead://pair link opened from outside the app shows on a phone before anything is sent (the owner, 2026-12-10)", "placeholders": { "hub": { "type": "String" } } },
+  "pairingConfirmHelper": "Only pair a hub you trust",
+  "@pairingConfirmHelper": { "description": "One line under pairingConfirmTitle: any web page or app can open a pairing link" },
+  "pairingPinnedElsewhere": "Hub already paired",
+  "@pairingPinnedElsewhere": { "description": "Pair screen failure: this phone already has a hub with the link's id but another certificate; a link never replaces it" },
+  "pairingPinnedElsewhereHelper": "Forget it in Settings to pair again",
+  "@pairingPinnedElsewhereHelper": { "description": "One line under pairingPinnedElsewhere: a hub whose certificate changed (a reinstall) is forgotten in Settings → Hub first" }
+}

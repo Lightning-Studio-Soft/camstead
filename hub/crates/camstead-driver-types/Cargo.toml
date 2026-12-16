@@ -1,0 +1,16 @@
+[package]
+name = "camstead-driver-types"
+description = "The camera types the Camstead driver protocol carries (capabilities, streams, PTZ, light, detections, driver errors), shared by the hub and the driver SDK"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# What a driver builds on stays permissive, whatever the workspace's licence.
+license = "Apache-2.0"
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

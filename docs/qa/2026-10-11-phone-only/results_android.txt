@@ -1,0 +1,3 @@
+hub started on the phone and paired in 3328 ms
+camera added in 1183 ms
+first frame in 1108 ms

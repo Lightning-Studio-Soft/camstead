@@ -1,0 +1,11 @@
+{
+  "networkAwayTitle": "Away from home?",
+  "@networkAwayTitle": { "description": "Cameras screen, Phone only: no camera answers, so the phone is most likely off the home Wi-Fi (ADR 0048)" },
+  "networkAwayHelper": "Live view away needs a hub",
+  "@networkAwayHelper": { "description": "Under networkAwayTitle on Cameras, and under Out of reach in live view: in Phone only, watching away from home is not available without a hub (the owner, 2026-10-18)" },
+  "networkAwayInfo": "Watch from anywhere",
+  "@networkAwayInfo": { "description": "Tooltip of the info button after the away line: it opens the needs-a-hub sheet" },
+  "networkOutOfReach": "Out of reach",
+  "@networkOutOfReach": { "description": "A camera's tile and live view in Phone only when this phone can't reach it (instead of Offline)" },
+  "networkHubOnlyAway": "Without a hub, cameras work only on your Wi-Fi."
+}

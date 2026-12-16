@@ -1,0 +1,3 @@
+1. started with a link: 1 Camstead window(s)
+2. a second launch with another link exited 0 after 0 s
+   Camstead windows now: 1

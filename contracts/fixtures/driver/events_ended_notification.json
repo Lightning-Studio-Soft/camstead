@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "method": "eventsEnded",
+  "params": {
+    "camera": "019a0b1c-2d3e-7f40-8a5b-6c7d8e9f0a1b",
+    "reason": "the camera closed its event channel"
+  }
+}

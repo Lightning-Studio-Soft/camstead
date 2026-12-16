@@ -1,0 +1,12 @@
+{
+  "CAMSTEAD_ENV": "prod",
+  "DEV_MENU": false,
+  "DEMO_LIVE_EVENTS": true,
+  "RENDEZVOUS_URL": "https://api.mycamstead.com",
+  "CLOUD_URL": "https://api.mycamstead.com",
+  "ENABLE_PUSH": true,
+  "FIREBASE_IOS_API_KEY": "",
+  "FIREBASE_IOS_APP_ID": "",
+  "FIREBASE_SENDER_ID": "",
+  "FIREBASE_PROJECT_ID": ""
+}

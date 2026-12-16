@@ -1,0 +1,42 @@
+{
+  "lightTitle": "Floodlight",
+  "lightHint": "Brightness and when it turns on",
+  "lightUnsupported": "This camera has no floodlight",
+  "lightBrightness": "Brightness",
+  "lightPercent": "{n} %",
+  "@lightPercent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lightTurnsOn": "Turns on",
+  "lightModeOff": "Only by hand",
+  "lightModeMotion": "Motion at night",
+  "lightModeNight": "With night vision",
+  "lightModeSchedule": "On a schedule",
+  "lightModeOther": "Set in another app",
+  "lightFrom": "From",
+  "lightUntil": "Until",
+  "lightTriggers": "When it sees",
+  "lightStaysOn": "Stays on",
+  "lightSeconds": "{n} s",
+  "@lightSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lightMinutes": "{n} min",
+  "@lightMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lightSaved": "Saved",
+  "lightChanged": "Changed elsewhere. Showing the latest"
+}

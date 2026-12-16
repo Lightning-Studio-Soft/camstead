@@ -1,0 +1,40 @@
+{
+  "cameras": [
+    {
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+      "state": "active",
+      "streams": [
+        {
+          "stream": "sub",
+          "record": "continuous",
+          "retentionDays": 7,
+          "schedule": null,
+          "prefix": "r7/0192a8f0-0000-7000-8000-00000000a001/0192a8f0-0000-7000-8000-00000000c001/sub/"
+        }
+      ],
+      "endedAt": null,
+      "deleteAt": null
+    },
+    {
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c003",
+      "state": "ended",
+      "streams": [],
+      "endedAt": "2026-10-01T12:00:00.000Z",
+      "deleteAt": "2026-10-31T12:00:00.000Z"
+    }
+  ],
+  "storage": { "endpoint": "https://0123456789abcdef.r2.cloudflarestorage.com", "region": "auto", "bucket": "camstead-recordings-dev" },
+  "upload": {
+    "accessKeyId": "temp-upload-key",
+    "secretAccessKey": "temp-upload-secret",
+    "sessionToken": "temp-upload-session",
+    "expiresAt": "2026-10-12T19:00:00.000Z"
+  },
+  "read": {
+    "accessKeyId": "temp-read-key",
+    "secretAccessKey": "temp-read-secret",
+    "sessionToken": "temp-read-session",
+    "expiresAt": "2026-10-12T19:00:00.000Z"
+  },
+  "checkAgainAt": "2026-10-12T18:15:00.000Z"
+}

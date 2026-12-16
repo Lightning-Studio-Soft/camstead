@@ -1,0 +1,6 @@
+{
+  "xprotectUser": "XProtect user",
+  "@xprotectUser": { "description": "Add camera → Milestone → XProtect's cameras (ADR 0098): the user field's label, a basic user of the XProtect system or a Windows user" },
+  "xprotectUserHelper": "A Windows user as DOMAIN\\name",
+  "@xprotectUserHelper": { "description": "Under the XProtect user field: a Windows (Active Directory or the server's own) user is typed with its domain and a backslash; a basic user's name is typed as it is" }
+}

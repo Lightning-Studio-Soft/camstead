@@ -1,0 +1,12 @@
+2026-10-19T05:39:42.841950Z  WARN camstead_hikvision::client: the camera refused the login; not trying it again for a while host=127.0.0.1 tries_left=4 minutes=30
+2026-10-19T05:39:43.176999Z DEBUG camstead_hikvision::driver: smart capabilities: not supported: notSupport
+2026-10-19T05:39:43.432001Z  INFO camstead_hikvision::driver: the camera now sends these events to the hub (Notify Surveillance Center) added=["fielddetection-1", "linedetection-1"]
+2026-10-19T05:39:43.477181Z  INFO camstead_hikvision::driver: alert stream up host=127.0.0.1
+2026-10-19T05:39:43.693001Z DEBUG camstead_hikvision::driver: smart capabilities: not supported: notSupport
+2026-10-19T05:40:00.239890Z  INFO camstead_hub::cameras: event started camera=QA Hikvision kind="motion"
+2026-10-19T05:40:00.243363Z  INFO camstead_hub::cameras: event started camera=QA Hikvision kind="person"
+2026-10-19T05:40:04.540088Z DEBUG camstead_hikvision::driver: alert stream dropped (error decoding response body); again in 1s host=127.0.0.1
+2026-10-19T05:40:05.677395Z  INFO camstead_hub::cameras: event started camera=QA Hikvision kind="motion"
+2026-10-19T05:40:05.677800Z  INFO camstead_hub::cameras: event started camera=QA Hikvision kind="person"
+2026-10-19T05:40:12.998828Z  INFO camstead_hikvision::driver: stream switched to H.264 host=127.0.0.1 stream="main"
+2026-10-19T05:40:18.498119Z DEBUG camstead_hikvision::driver: smart capabilities: not supported: notSupport

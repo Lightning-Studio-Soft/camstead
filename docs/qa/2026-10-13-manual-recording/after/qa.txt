@@ -1,0 +1,6 @@
+camera 01a13871-a32c-7120-a877-5c817efffc35: main 1280x720 20 fps keyframe 2 s, sub 896x512 10 fps keyframe 1 s; Stop after 10 s
+case | stream | wall ms | capturing after ms | startedAt-press ms | not capturing later ms | durationMs | sizeBytes | frames mp4-seconds
+sub | sub | 10115 | 746 | 672 | ~0 | 9400 | 593289 | 94 9.400000 
+main | main | 10136 | 584 | 477 | ~0 | 9650 | 2428867 | 193 9.650000 
+main2 | main | 10135 | 429 | 289 | ~0 | 9850 | 2471177 | 197 9.850000 
+stall | sub | 10052 | 1057 | 937 | ~2075 | 5300 | 343107 | 53 5.300000 

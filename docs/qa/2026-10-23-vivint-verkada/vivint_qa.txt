@@ -1,0 +1,60 @@
+the hub: 6e698edf (and the working tree); the fake Vivint cloud on http://127.0.0.1:19600, the panel's RTSP on 19601, the front door's own on 19602
+
+### 1. nothing without the opt-in
+without it: {"code":"maker_cloud_off","message":"Vivint: connecting needs the maker's servers, and that is off for this camera"}
+ok: maker_cloud_off, and nothing sent to Vivint
+
+### 2. the sign-in and its code
+the password: {"code":"maker_code_needed","message":"Vivint: enter the code sent to your phone or email","details":{"sentTo":"your phone or email"}}
+ok: Vivint texts its code: maker_code_needed
+ok: a wrong code: maker_code_wrong
+the code: {"code":"choose_channel","device":{"kind":"account","name":"Vivint","channels":[{"channel":0,"name":"Front Door","model":"Doorbell Camera Pro Gen 2, Home","detections":["motion","person","visitor"]},{"channel":1,"name":"Backyard","model":"Outdoor Camera Pro Gen 2, Home","detections":["motion","person"]},{"channel":2,"name":"Garage","model":"Outdoor Camera Pro, Cabin","detections":["motion","person"]}]}}
+ok: the account's cameras of both systems to choose (the panel and the lock left out)
+the fake cloud: {"signIns":1,"codesSent":1,"codesRefused":1,"exchanges":1}
+
+### 3. two cameras from the one sign-in
+the front door: {"name":"Front Door","brand":"vivint","model":"Doorbell Camera Pro Gen 2, Home","host":"vivint-c8cd3c642730","status":"connecting","cloudVideo":null,"capabilities":{"detections":["motion","person","visitor"],"snapshot":true,"cloudVideo":null}}
+ok: both added from one sign-in; no video through Vivint's cloud to ask about
+the front door's details: {"device":28,"makerCloud":true,"panid":1234,"parid":1}
+ok: kept: the opt-in and the device; as the password only the refresh token (vivint1.)
+
+### 4. online from the LAN
+the RTSP servers: panel {"audioFramesSent":9,"framesSent":2,"notFound":0,"playing":1,"plays":1,"refused":0,"teardowns":0}, camera {"audioFramesSent":12,"framesSent":3,"notFound":0,"playing":1,"plays":1,"refused":0,"teardowns":0}
+ok: the front door from its own stream, the backyard through the panel's proxy, both on the LAN
+
+### 5. live view, with sound
+the front door, sub, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":994,"samples":949920,"concealed":0}}
+ok: the front door's sub plays from the LAN, with its Opus sound as G.711
+the front door, main, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":994,"samples":952800,"concealed":0}}
+ok: the front door's main plays from the LAN, with its Opus sound as G.711
+the backyard, sub, the last second: {"second":20,"frames":199,"size":"320x180","state":"connected","audio":{"packets":994}}
+ok: the backyard plays through the panel's proxy
+64326 ms after the soaks: panel {"playing":1,"teardowns":0}, camera {"playing":1,"teardowns":1}
+ok: the HD stream stopped once nobody watched (each camera's warm sub stream stays, as any LAN camera's)
+
+### 6. events from PubNub
+the front door's events: ["motion","person"], within 56 ms
+ok: motion with a person in view, as events
+after the press: ["motion","person","visitor"], within 56 ms
+ok: the doorbell pressed: a visitor event
+ok: the privacy switch in Vivint's app: the camera in privacy
+
+### 7. the logins turned over, the token refreshed, Vivint down
+a view after the turnover: {"second":8,"frames":73,"state":"connected"}; {"refreshes":1,"panelLogins":3,"refusedByCamera":1,"refusedByPanel":2}
+ok: the RTSP logins turned over: the old ones refused, Vivint's new ones read (and the access token refreshed), the view plays
+ok: Vivint's new refresh token stored in place of the old
+a view with Vivint's cloud down: {"second":8,"frames":78,"state":"connected"}
+ok: Vivint's cloud down: live video goes on from the LAN
+
+### 8. revoked, signed in again
+ok: the sign-in revoked: auth_failed (the app says Sign in to Vivint again), after 51275 ms
+ok: signing in again: Vivint's code asked for
+with the code: {"status":"connecting"}
+ok: both cameras of the account online again
+
+ok: no password, code, token, RTSP login or event channel in the hub's log
+ok: nor in the clear in the hub's database (the refresh token only inside the kept login)
+the fake cloud at the end: {"signIns":2,"codesSent":2,"exchanges":2,"refreshes":1,"staleTokens":4,"pubnubSubscribes":18,"alarmRequests":0,"writes":0}
+ok: never a request about the alarm, never a write to Vivint
+
+failures: 0

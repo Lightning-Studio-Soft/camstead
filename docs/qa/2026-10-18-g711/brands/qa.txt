@@ -1,0 +1,20 @@
+Streaming/Channels/101 as ffprobe reads it: codec_name=h264 codec_name=pcm_mulaw|sample_rate=8000 
+Streaming/Channels/102 as ffprobe reads it: codec_name=h264 codec_name=pcm_mulaw|sample_rate=8000 
+cam/realmonitor as ffprobe reads it: codec_name=h264 codec_name=pcm_alaw|sample_rate=8000 
+disk: 228G free of 1.7T (86% used); Clip storage keeps 1 % free
+the hub: 8f098de + this change
+
+### Hik (hikvision): capabilities.audio true, talk true
+live, the last second: {"second":20,"frames":198,"size":"640x360","audio":{"codec":"CIT01_111_minptime=10;useinbandfec=1","packets":990,"samples":944640,"concealed":0,"beep":51,"bed":917,"quiet":20}}
+manual recording (sub, 20 s): video h264 0.000 21.400 214 | audio pcm_mulaw 0.004 21.380 167 | sync 11 12 32 380 | decode errors 0
+ok: Hik has sound
+ok: Hik: live sound reaches the viewer (Opus), the beeps and the bed heard
+ok: Hik: the recording keeps the camera's pcm_mulaw, its beeps with their flashes
+
+### Dahua (dahua): capabilities.audio null, talk true
+live, the last second: {"second":20,"frames":198,"size":"640x360","audio":{"codec":null,"packets":0,"samples":0,"concealed":0,"beep":0,"bed":0,"quiet":989}}
+manual recording (sub, 20 s): video h264 0.000 21.500 215 | audio none | sync 11 0 0 0 | decode errors 0
+hub: camstead_media::source: the camera's PLAY doesn't say where each track starts: video without sound source=Dahua/sub
+ok: Dahua: video goes on, without the sound mediamtx's RTP-Info can't place
+
+failures: 0

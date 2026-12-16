@@ -1,0 +1,22 @@
+{
+  "plan": {
+    "record": "schedule",
+    "stream": "main",
+    "retentionDays": 14,
+    "schedule": { "kind": "hours", "rules": [{ "days": ["mon", "tue", "wed", "thu", "fri"], "start": "22:00", "end": "06:00" }] },
+    "audio": true
+  },
+  "singleStream": false,
+  "continuous": true,
+  "streams": ["main", "sub"],
+  "status": {
+    "recording": true,
+    "capturing": false,
+    "stream": null,
+    "waitingSince": "2026-10-17T03:12:40.000Z",
+    "reason": "no_video",
+    "segments": 0,
+    "bytes": 0,
+    "oldestAt": null
+  }
+}

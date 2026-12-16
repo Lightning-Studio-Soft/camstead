@@ -1,0 +1,5 @@
+phone only set up with one camera
+paired the hub; it offers to move 1 camera
+moved in 144 ms
+the phone hub is gone
+live video through the hub

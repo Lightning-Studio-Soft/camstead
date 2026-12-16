@@ -1,0 +1,5 @@
+Hikvision camera added at 10.0.2.2:18990
+Dahua recorder: a wrong password, said once
+Dahua recorder channel 2 added
+Gate: live
+Yard: live

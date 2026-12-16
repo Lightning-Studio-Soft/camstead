@@ -1,0 +1,7 @@
+{
+  "name": "Someone is home",
+  "enabled": true,
+  "trigger": { "kind": "mode", "mode": "home" },
+  "cooldownSeconds": 60,
+  "actions": [ { "action": "privacy", "camera": "all", "on": true } ]
+}

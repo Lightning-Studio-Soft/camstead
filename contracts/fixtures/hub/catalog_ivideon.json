@@ -1,0 +1,1 @@
+{"brands":[{"name":"Ivideon","presets":[{"id":"ivideon","line":"Cameras through Ivideon's cloud","kind":"camera","models":"Ivideon cameras, cameras on Ivideon Server","driver":"ivideon","signIn":true,"setup":["Sign in with your Ivideon account"],"verified":"source"}]}]}

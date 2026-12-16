@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- @head -->
+  <title>Set up your hub - Camstead</title>
+  <meta name="description" content="Set up the Camstead hub on an old Android phone, a Mac, a Windows PC or Linux, then pair it with the Camstead app." />
+  <link rel="canonical" href="https://mycamstead.com/hub" />
+</head>
+
+<body>
+  <!-- @nav -->
+
+  <main>
+    <div class="page-head">
+      <div class="container">
+        <h1>Set up your hub</h1>
+        <p class="lede">The hub stays on at home and talks to your cameras. Your phone watches them through it, at home
+          or away.</p>
+      </div>
+    </div>
+
+    <div class="container prose">
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">Pick what you have</p>
+        <ul>
+          <li><a href="#computer">A computer with a screen</a></li>
+          <li><a href="#android">An old Android phone</a></li>
+          <li><a href="#mac">A Mac</a></li>
+          <li><a href="#windows">A Windows PC</a></li>
+          <li><a href="#linux">Linux or a Raspberry Pi</a></li>
+          <li><a href="#pair">Then pair from the app</a></li>
+        </ul>
+      </nav>
+
+      <!-- The app's Set up a hub links to #computer, #android and #linux (HubChoice in
+        app/lib/features/hub_setup/presentation/cubit/hub_choice_cubit.dart): keep those ids. -->
+
+      <h2>Before you start</h2>
+      <ul>
+        <li>Use a device that stays on at home.</li>
+        <li>Put it on the same network as your cameras.</li>
+        <li>Keep it plugged in. When it sleeps, the hub stops.</li>
+      </ul>
+
+      <h2 id="computer">A computer with a screen</h2>
+      <p>On a Mac, Windows or Linux computer, the Camstead app can be the hub itself.</p>
+      <ol>
+        <li>Get Camstead from <a href="/download">Download</a>.</li>
+        <li>Open it and choose <strong>Get started</strong>. That computer is now the hub.</li>
+        <li>Add your cameras.</li>
+        <li>To pair your phone, open <strong>Settings</strong>, then <strong>Hub</strong>, and choose
+          <strong>Pair a phone</strong>.</li>
+      </ol>
+      <p>The Mac, Windows and Linux steps below run the hub without the app.</p>
+
+      <h2 id="android">An old Android phone</h2>
+      <p>The Camstead app can be the hub itself. The app is coming soon to Android.</p>
+      <ol>
+        <li>Install Camstead on the phone that will stay at home.</li>
+        <li>On the first screen, tap <strong>Get started</strong>.</li>
+        <li>Add your cameras.</li>
+        <li>Open <strong>Settings</strong>, then <strong>This phone</strong>.</li>
+        <li>Turn on <strong>Use as hub</strong>.</li>
+        <li>Keep the phone plugged in and on your home Wi-Fi.</li>
+      </ol>
+      <ul>
+        <li>If <strong>Battery</strong> says Optimized, set it to Unrestricted, so Android keeps the hub running.</li>
+        <li>To add your other phones, open <strong>Settings</strong>, then <strong>Hub</strong>, on the hub phone and
+          tap <strong>Invite</strong>.</li>
+        <li>On the other phone, tap <strong>I have a hub</strong> and scan that code.</li>
+        <li>Use as hub is for Android phones only.</li>
+      </ul>
+
+      <h2 id="mac">A Mac</h2>
+      <p class="download"><a href="https://mycamstead.com/downloads/hub/1.0.6/camstead-hub-1.0.6-macos-arm64.tar.gz">Download for Apple silicon</a> · <a href="https://mycamstead.com/downloads/hub/1.0.6/camstead-hub-1.0.6-macos-x86_64.tar.gz">Intel</a> · <a href="https://mycamstead.com/downloads/hub/1.0.6/SHA256SUMS">Checksums</a></p>
+      <ol>
+        <li>Unpack the download.</li>
+        <li>Open Terminal in that folder.</li>
+        <li>Run <code>./camstead-hub run</code>. The first start shows a QR code.</li>
+        <li>If macOS asks about incoming connections for <code>camstead-hub</code>, click <strong>Allow</strong>.</li>
+        <li><a href="#pair">Pair from the app</a>.</li>
+      </ol>
+      <ul>
+        <li>If macOS says it can't check <code>camstead-hub</code>, open <strong>System Settings</strong>, then
+          <strong>Privacy &amp; Security</strong>, and choose <strong>Open Anyway</strong>. Then run it again.</li>
+        <li>A new QR code: <code>./camstead-hub pair</code></li>
+        <li>To stop the hub, press Control-C.</li>
+        <li>Its cameras, keys and clips live in:
+          <pre><code>~/Library/Application Support/Camstead</code></pre>
+        </li>
+        <li>Firewall on? Allow <code>camstead-hub</code> in System Settings, Network, Firewall, Options.</li>
+      </ul>
+
+      <h2 id="windows">A Windows PC</h2>
+      <p class="download"><a href="https://mycamstead.com/downloads/hub/1.0.6/camstead-hub-1.0.6-windows-x86_64.zip">Download for Windows</a> · <a href="https://mycamstead.com/downloads/hub/1.0.6/SHA256SUMS">Checksums</a></p>
+      <ol>
+        <li>Unzip the download.</li>
+        <li>Right-click in that folder and choose <strong>Open in Terminal</strong>.</li>
+        <li>Run <code>.\camstead-hub.exe run</code>. The first start shows a QR code.</li>
+        <li>When Windows asks, allow it on <strong>Private networks</strong>.</li>
+        <li>Your home network must be set to Private: Settings, Network &amp; internet, your network, Network profile type. On a Public network the hub stays closed to phones.</li>
+        <li><a href="#pair">Pair from the app</a>.</li>
+      </ol>
+      <ul>
+        <li>A new QR code: <code>.\camstead-hub.exe pair</code></li>
+        <li>The hub runs while its window is open. Ctrl+C or closing the window stops it.</li>
+        <li>Its cameras, keys and clips live in <code>%LOCALAPPDATA%\Camstead</code>.</li>
+        <li>Missed the prompt? In PowerShell as administrator, with the full path to the file:</li>
+      </ul>
+      <pre><code>New-NetFirewallRule -DisplayName "Camstead hub" -Direction Inbound -Program "C:\full\path\camstead-hub.exe" -Profile Private -Action Allow</code></pre>
+
+      <h2 id="linux">Linux (64-bit, including Raspberry Pi OS)</h2>
+      <p class="download"><a href="https://mycamstead.com/downloads/hub/1.0.6/camstead-hub-1.0.6-linux-x86_64.tar.gz">Download for x86_64</a> · <a href="https://mycamstead.com/downloads/hub/1.0.6/camstead-hub-1.0.6-linux-arm64.tar.gz">ARM64</a> · <a href="https://mycamstead.com/downloads/hub/1.0.6/SHA256SUMS">Checksums</a></p>
+
+      <p>You need a 64-bit system from about 2022 or later: Raspberry Pi OS 12 (Bookworm), Debian 12, Ubuntu 22.04, or
+        newer. Not sure? Run this:</p>
+      <pre><code>getconf LONG_BIT; getconf GNU_LIBC_VERSION</code></pre>
+      <p>It should say <code>64</code>, then <code>glibc 2.34</code> or higher. If a Raspberry Pi doesn't, put Raspberry
+        Pi OS (64-bit) on its card with the <a href="https://www.raspberrypi.com/software/">Raspberry Pi Imager</a>, and
+        turn on SSH there. That erases the card.</p>
+
+      <h3 id="docker">With Docker</h3>
+      <p>Docker builds the hub from its source the first time. On a Raspberry Pi that's slow: the steps
+        <a href="#service">without Docker</a> are quicker.</p>
+      <ol>
+        <li>Install Docker with its compose plugin, and git.</li>
+        <li>Get the hub's folder and start it:
+          <pre><code>git clone --filter=blob:none --sparse https://github.com/Lightning-Studio-Soft/camstead.git
+cd camstead
+git sparse-checkout set hub
+cd hub
+docker compose up -d</code></pre>
+        </li>
+        <li>See the QR code:
+          <pre><code>docker compose logs camstead-hub</code></pre>
+        </li>
+        <li><a href="#pair">Pair from the app</a>.</li>
+      </ol>
+      <ul>
+        <li>The hub uses the host's network, so your phone and your cameras reach it directly.</li>
+        <li>Its data stays in a Docker volume, <code>hub_camstead-data</code>, kept when you update or restart it.</li>
+        <li>A new QR code:
+          <pre><code>docker compose exec camstead-hub camstead-hub --data-dir /data pair</code></pre>
+        </li>
+      </ul>
+
+      <h3 id="service">Without Docker</h3>
+      <p>These steps keep the hub running after you log out, and start it again after a restart.</p>
+      <ol>
+        <li>Open a terminal on the computer. For a Raspberry Pi with no screen, connect from another computer, with
+          the name and user you gave it:
+          <pre><code>ssh pi@raspberrypi.local</code></pre>
+        </li>
+        <li>Download the hub and unpack it. On a Raspberry Pi:
+          <pre><code>curl -O https://mycamstead.com/downloads/hub/1.0.6/camstead-hub-1.0.6-linux-arm64.tar.gz
+tar xzf camstead-hub-1.0.6-linux-arm64.tar.gz
+cd camstead-hub-1.0.6-linux-arm64</code></pre>
+          On most PCs, use <code>x86_64</code> in place of <code>arm64</code>.
+        </li>
+        <li>Install it, with a user of its own:
+          <pre><code>sudo install -m 755 camstead-hub /usr/local/bin/camstead-hub
+sudo useradd --system --create-home --home-dir /var/lib/camstead --shell /usr/sbin/nologin camstead
+sudo chmod 700 /var/lib/camstead</code></pre>
+        </li>
+        <li>Make it a service. Copy all of this at once:
+          <pre><code>sudo tee /etc/systemd/system/camstead-hub.service &gt; /dev/null &lt;&lt;'EOF'
+[Unit]
+Description=Camstead hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=camstead
+ExecStart=/usr/local/bin/camstead-hub --data-dir /var/lib/camstead run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now camstead-hub</code></pre>
+        </li>
+        <li>Make the window tall, at least 40 lines, and show a QR code:
+          <pre><code>sudo -u camstead /usr/local/bin/camstead-hub --data-dir /var/lib/camstead pair</code></pre>
+          Run this again whenever you need a new code.
+        </li>
+        <li><a href="#pair">Pair from the app</a>.</li>
+      </ol>
+      <ul>
+        <li>Is it running? <code>systemctl status camstead-hub</code></li>
+        <li>To stop it for good: <code>sudo systemctl disable --now camstead-hub</code></li>
+        <li>To update, repeat steps 2 and 3 with the new version (&ldquo;user already exists&rdquo; is fine), then:
+          <pre><code>sudo systemctl restart camstead-hub</code></pre>
+        </li>
+        <li>Its cameras, keys and clips live in <code>/var/lib/camstead</code>.</li>
+        <li>Firewall on? Allow TCP port 8443 and UDP port 8555 from your home network.</li>
+      </ul>
+
+      <h2 id="pair">Then pair from the app</h2>
+      <ol>
+        <li>Put your phone on the same Wi-Fi as the hub.</li>
+        <li>In Camstead, tap <strong>I have a hub</strong>.</li>
+        <li>Scan the QR code the hub shows. It's valid for 10 minutes.</li>
+        <li>Add your cameras: pick one the hub found and enter its password.</li>
+      </ol>
+
+      <h2>Away from home</h2>
+      <ul>
+        <li>Your phone reaches your hub over an encrypted connection. Nothing to open on your router.</li>
+        <li>The hub needs its internet connection for that.</li>
+      </ul>
+
+      <h2>Back up, go back a version, or fix a connection</h2>
+      <p>See the <a href="https://github.com/Lightning-Studio-Soft/camstead/blob/main/hub/README.md">hub's guide</a> on
+        GitHub.</p>
+
+      <h2>Need help?</h2>
+      <p>See <a href="/support">Support</a>, or email <a href="mailto:support@mycamstead.com">support@mycamstead.com</a>.</p>
+    </div>
+  </main>
+
+  <!-- @footer -->
+</body>
+
+</html>

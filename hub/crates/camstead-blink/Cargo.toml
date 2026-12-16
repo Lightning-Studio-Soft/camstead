@@ -1,0 +1,59 @@
+[package]
+name = "camstead-blink"
+description = "Blink cameras, Minis and doorbells for the Camstead hub (ADR 0066): Blink's OAuth sign-in with its PIN, the account's networks, Sync Modules and cameras, thumbnails as snapshots, motion and doorbell clips polled, and live video through Blink's live-view protocol (immis), restreamed by the hub"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Blink cloud (src/fake): the OAuth pages and token endpoint with the
+# PIN, the tier, the homescreen, clips, thumbnails, live-view commands and
+# an immis server (TLS, the login header, framed MPEG-TS with a test pattern
+# and a tone) behind its own certificate authority. Tests, the example and
+# the QA script use it.
+fake = ["dep:axum", "camstead-cloudkeys/testing"]
+# QA builds only (camstead-hub's `qa`): Blink's endpoints from
+# CAMSTEAD_QA_BLINK_CLOUD and the fake's authority from CAMSTEAD_QA_BLINK_CA,
+# so the fake stands in for Blink's cloud. Never in a release build: the
+# account's password goes only to Blink's own sign-in.
+qa = []
+
+[dependencies]
+camstead-core.workspace = true
+# The opt-in's shared session, frames in, TLS to the live-view servers (ADR 0059, 0060).
+camstead-cloudkeys.workspace = true
+# MPEG-TS, which Blink's live view carries (its demuxer through
+# camstead-cloudkeys' `ts`; for the fake, its muxer).
+camstead-mpegts.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-blink = { path = ".", features = ["fake"] }
+# The media engine's own sources open the frame source in the tests, as in the hub.
+camstead-media.workspace = true
+
+[[example]]
+name = "fake_blink"
+required-features = ["fake"]

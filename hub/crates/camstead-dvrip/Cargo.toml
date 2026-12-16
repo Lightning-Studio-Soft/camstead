@@ -1,0 +1,27 @@
+[package]
+name = "camstead-dvrip"
+description = "Xiongmai DVRIP driver (ADR 0057): the Sofia / NETSurveillance protocol on TCP 34567 for the white-label cameras and recorders behind XMEye, iCSee and NETSurveillance."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+camstead-core.workspace = true
+camstead-rtsp.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+md-5.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+percent-encoding.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

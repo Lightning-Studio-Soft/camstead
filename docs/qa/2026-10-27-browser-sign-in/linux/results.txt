@@ -1,0 +1,12 @@
+platform linux browser sign-in true
+a computer offers Apple, Google and email (from the cloud)
+opened /v1/auth/browser?provider=google
+the cloud sent the browser to http://127.0.0.1:39915/callback
+the app sent the browser to http://127.0.0.1:8813/v1/auth/browser/done?result=done
+signed in with Google
+the port is closed after the hand-off
+account deleted
+Cancel: back to the buttons, the port closed
+closed on Apple's page: the app stopped waiting
+signed in with Apple, on Linux
+account deleted

@@ -1,0 +1,1 @@
+{"brands":[{"name":"Ring","aliases":["Ring Video Doorbell"],"presets":[{"id":"ring","line":"Cameras and doorbells","kind":"camera","driver":"ring","signIn":true,"setup":["Sign in with your Ring account"],"verified":"source"}]}]}

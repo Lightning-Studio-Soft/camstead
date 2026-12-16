@@ -1,0 +1,126 @@
+{
+  "emailTitle": "Email alerts",
+  "emailHint": "Sent by the camera",
+  "emailHubHint": "Sent by your hub",
+  "emailHubOwnerHint": "Sent by your hub, set by the owner",
+  "emailServerFirst": "Set a server first",
+  "emailHubSetupFirst": "Needs a server, sender and recipient",
+  "emailNoDetections": "This camera reports no detections",
+  "emailUnsupported": "This camera can't send email",
+  "emailOwnerOnly": "Only the owner changes these",
+  "emailOn": "Send email",
+  "emailServerSection": "Mail server",
+  "emailServer": "Server",
+  "emailPort": "Port",
+  "emailEncrypted": "Encrypted",
+  "emailEncryptedHelper": "TLS when the server offers it",
+  "emailSender": "Sender",
+  "emailSenderName": "Sender name",
+  "emailPassword": "Password",
+  "emailPasswordSet": "Set",
+  "emailPasswordNotSet": "Not set",
+  "emailNotSet": "Not set",
+  "emailMasked": "The camera hides saved logins and addresses",
+  "emailSendTo": "Send to",
+  "emailRecipient": "Recipient {n}",
+  "@emailRecipient": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "emailAdd": "Add",
+  "emailAddRecipient": "Add recipient",
+  "emailAttach": "Attach",
+  "emailAttachNone": "Nothing",
+  "emailAttachPicture": "Picture",
+  "emailAttachVideo": "Video",
+  "emailEvery": "At most every",
+  "emailSeconds": "{n} s",
+  "@emailSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "emailMinutes": "{n} min",
+  "@emailMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "emailHours": "{n} h",
+  "@emailHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "emailMailFor": "Mail for",
+  "emailAlways": "Always",
+  "emailNever": "Never",
+  "emailHoursAWeek": "{n} h a week",
+  "@emailHoursAWeek": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "emailTimer": "Around the clock",
+  "emailTest": "Send test",
+  "emailSaveToTest": "Save first to send a test",
+  "emailTestSent": "Test sent",
+  "emailTestUnreachable": "The server didn't answer",
+  "emailTestLogin": "The server refused the login",
+  "emailTestTls": "Encryption didn't work",
+  "emailTestRefused": "The server refused it",
+  "emailTestFailed": "Test not sent",
+  "emailSaved": "Saved",
+  "emailChanged": "Changed elsewhere. Showing the latest",
+  "emailUnsaved": "Discard changes?",
+  "emailDiscard": "Discard",
+  "emailKeepEditing": "Keep editing",
+  "emailWeekTitle": "{name} hours",
+  "@emailWeekTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emailWeekHelper": "Tap or drag the hours",
+  "emailWeekAll": "All",
+  "emailWeekClear": "Clear",
+  "emailHubTitle": "Email",
+  "emailHubSettingsHint": "Alert emails from your hub",
+  "emailFrom": "From",
+  "emailLogin": "Login",
+  "emailLoginNone": "None",
+  "emailSecurity": "Security",
+  "emailSecurityTls": "TLS",
+  "emailSecurityStarttls": "STARTTLS",
+  "emailSecurityNone": "None",
+  "emailSecurityNoneHelper": "Unencrypted. Only for a server at home",
+  "emailPicture": "Attach picture",
+  "emailPictureHelper": "The event's picture, if there is one",
+  "emailCameras": "Cameras",
+  "emailKindsOff": "Off",
+  "emailAwayFootnote": "Mail follows Away mode",
+  "emailOwnCamera": "Mails by itself",
+  "emailLastSent": "Last mail",
+  "emailLastFailed": "Last mail failed",
+  "emailHubServer": "Your hub's mail",
+  "emailHubServerNotSet": "Set up first",
+  "emailHubServerOff": "Off",
+  "emailForThisCamera": "Mail from your hub",
+  "emailHubOnly": "A hub mails for cameras that can't.",
+  "emailNeedsHubHint": "Only cameras that mail by themselves",
+  "emailActivitySaved": "Changed email alerts",
+  "emailInvalid": "Check the address"
+}

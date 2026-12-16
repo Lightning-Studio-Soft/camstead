@@ -1,0 +1,5 @@
+{
+  "_comment": "Bodies of the ICE exchange through the rendezvous (signaling.md); signing is as in session.json.",
+  "request": {"kind":"ice"},
+  "reply": {"kind":"ice","iceServers":[{"urls":["stun:stun.cloudflare.com:3478"]},{"urls":["turn:turn.cloudflare.com:3478?transport=udp"],"username":"g0f3e8c4","credential":"4b3a2918"}],"expiresAt":"2026-10-10T12:00:00.000Z","relay":{"state":"ok","usedBytes":120000000,"limitBytes":1000000000,"resetsAt":"2026-11-01T00:00:00.000Z"}}
+}

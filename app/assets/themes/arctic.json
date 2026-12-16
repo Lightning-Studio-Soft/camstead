@@ -1,0 +1,40 @@
+{
+  "id": "arctic",
+  "version": 1,
+  "name": "Arctic",
+  "brightness": "light",
+  "radiusScale": 1.0,
+  "fontPair": "inter",
+  "shadowOpacity": 0.08,
+  "heroGradient": [
+    "#D8EAFB",
+    "#F4F8FC"
+  ],
+  "colors": {
+    "bg": "#F4F8FC",
+    "surface": "#E5EEF7",
+    "surfaceRaised": "#FFFFFF",
+    "primary": "#1F6FB5",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#D6E7F8",
+    "onPrimaryContainer": "#0A2A52",
+    "ink": "#0F1E2E",
+    "inkMuted": "#4F6378",
+    "line": "#D4E1EE",
+    "success": "#1B7F50",
+    "warning": "#9A6400",
+    "danger": "#C62828",
+    "onDanger": "#FFFFFF",
+    "live": "#E0373D",
+    "motion": "#965A00",
+    "person": "#1F6FB5",
+    "pet": "#7B45B0",
+    "vehicle": "#4E5A68",
+    "onBadge": "#FFFFFF",
+    "scrim": "#08121C",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#1F6FB5",
+    "hover": "#140F1E2E",
+    "focusRing": "#1F6FB5"
+  }
+}

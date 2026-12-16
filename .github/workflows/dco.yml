@@ -1,0 +1,48 @@
+name: dco
+
+# Every pull-request commit must carry a Developer Certificate of Origin
+# sign-off (`git commit -s` -> `Signed-off-by: Name <email>`; CONTRIBUTING.md,
+# ADR 0105). Runs in ~2 seconds with zero external GitHub Apps required.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dco-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: dco
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check Signed-off-by trailer on PR commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          missing=0
+          while IFS= read -r sha; do
+            [ -n "$sha" ] || continue
+            body=$(git show -s --format='%B' "$sha")
+            subj=$(git show -s --format='%s' "$sha")
+            if ! printf '%s\n' "$body" | grep -Eq '^Signed-off-by: [^<]+ <[^>@]+@[^>]+>$'; then
+              echo "::error::Commit $sha ($subj) is missing a valid 'Signed-off-by: Name <email>' trailer."
+              missing=1
+            fi
+          done < <(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
+          if [ "$missing" -ne 0 ]; then
+            echo ""
+            echo "Every commit must be signed off under the Developer Certificate of Origin (CONTRIBUTING.md)."
+            echo "Fix a single commit with:  git commit --amend -s && git push --force-with-lease"
+            echo "Or rebase a branch with:   git rebase --signoff origin/main && git push --force-with-lease"
+            exit 1
+          fi
+          echo "DCO sign-off OK"

@@ -1,0 +1,19 @@
+[
+  {
+    "cmd": "GetChannelstatus",
+    "code": 0,
+    "value": {
+      "count": 8,
+      "status": [
+        { "channel": 0, "name": "Driveway", "online": 1, "typeInfo": "RLC-810A", "uid": "FAKE00000000000A" },
+        { "channel": 1, "name": "Back Garden", "online": 1, "typeInfo": "TrackMix PoE", "uid": "FAKE00000000000B" },
+        { "channel": 2, "name": "0", "online": 1, "typeInfo": "RLC-510A", "uid": "" },
+        { "channel": 3, "name": "", "online": 0 },
+        { "channel": 4, "name": "", "online": 0 },
+        { "channel": 5, "name": "", "online": 0 },
+        { "channel": 6, "name": "", "online": 0 },
+        { "channel": 7, "name": "", "online": 0 }
+      ]
+    }
+  }
+]

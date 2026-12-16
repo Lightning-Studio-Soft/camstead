@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- @head -->
+  <title>Privacy Policy - Camstead</title>
+  <meta name="description" content="How Camstead handles your data: video and recordings stay in your home, what Camstead's cloud keeps to connect you and send alerts, for how long, and your choices." />
+  <link rel="canonical" href="https://mycamstead.com/privacy" />
+</head>
+
+<body>
+  <!-- @nav -->
+
+  <main>
+    <div class="page-head">
+      <div class="container">
+        <h1>Privacy Policy</h1>
+        <p class="updated">Last updated: December 14, 2026</p>
+      </div>
+    </div>
+
+    <div class="container prose">
+      <p>Camstead is made by Lightning Studio LLC ("we", "us"). This policy explains what happens to your data when you use
+        the Camstead app, the Camstead hub and Camstead's cloud services.</p>
+
+      <h2>The short version</h2>
+      <ul>
+        <li>Your camera passwords stay on your hub, unless you turn on hub backup (Camstead Plus): then our cloud keeps
+          an encrypted copy we can't open. Your video, snapshots and recordings stay in your home too, except what you
+          choose to send: alert pictures for your phones, encrypted so we can't see them, and what cloud recording or
+          Cloud AI send if you turn them on.</li>
+        <li>Camstead's cloud helps your phone find your hub from away, delivers your hub's alerts encrypted so we can't
+          read them, and keeps your account, with anything you buy, if you make one. Without a hub, if you turn on Away
+          alerts, we see each alert as we pass it on.</li>
+        <li>Cloud recording and Cloud AI are optional and off until you choose them. With cloud recording, clips from your
+          hub are encrypted by your hub, so we can't watch them. A camera that records without a hub can't encrypt its
+          clips, so we store them as they arrive, unless you turn on Encrypt with your key.</li>
+        <li>With Cloud AI, your hub sends pictures from your alerts to Anthropic to be described. We don't keep the
+          pictures. We keep the descriptions for 30 days. Anthropic doesn't use them to train its models.</li>
+        <li>Local AI on your hub is free and doesn't use Anthropic.</li>
+        <li>Payments go through the App Store, Google Play or, outside the app stores, Link (Stripe), which sells those
+          purchases. We never see your card.</li>
+        <li>We don't sell your data, show ads, or put analytics or tracking in the app.</li>
+        <li>At home, Camstead works without an account and without the internet.</li>
+      </ul>
+
+      <h2>1. What stays in your home</h2>
+      <p>The Camstead hub runs on your own computer. It keeps your cameras and their passwords, live video, events,
+        clips, snapshots, the phones paired with it, and your Home and Away settings. This data is stored on your hub,
+        or in the NAS folder or S3 bucket you choose for clips, and is not sent to us, except what section 2 lists, such
+        as your cameras' names if you link the hub to an account, and what hub backup, cloud recording or Cloud AI send
+        if you turn them on. When your phone is away, video travels encrypted from your hub to your phone (see section
+        3).</p>
+
+      <h2>2. What Camstead's cloud keeps</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Why</th><th>How long</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Account: an account id, your email address or the Apple or Google sign-in you chose (with Apple, also
+                a token that lets us sign you out of it), an optional display name, when it was created</td>
+              <td>To sign you in and link your phones and hubs</td>
+              <td>Until you delete the account</td>
+            </tr>
+            <tr>
+              <td>Purchases: what you bought, its state and dates, and the store's ids for it (an App Store transaction, a
+                Google Play purchase token, or, for purchases outside the app stores, Stripe's customer, subscription and
+                payment ids)</td>
+              <td>To give you what you bought, and keep it with your account</td>
+              <td>Until you delete the account. Then only each purchase's store id, product, dates and any relay top-up
+                used stay, linked to no account, so an app store purchase can be restored to a new account</td>
+            </tr>
+            <tr>
+              <td>Sign-in sessions: device name, platform, when created and last used</td>
+              <td>To keep you signed in and let you sign other devices out</td>
+              <td>Deleted when you sign out or delete the account. Without use, a session stops working after 60 days
+                and is deleted a week later</td>
+            </tr>
+            <tr>
+              <td>Sign-in codes (stored hashed)</td>
+              <td>Email sign-in</td>
+              <td>They work for 10 minutes. Deleted when used, or about an hour after they stop working</td>
+            </tr>
+            <tr>
+              <td>Your hub's id and public key, and when it first and last connected</td>
+              <td>So phones can check they're talking to your hub, and so only your hub can send your alerts</td>
+              <td>Until you ask us to remove it</td>
+            </tr>
+            <tr>
+              <td>Linked hubs: each hub's name, key and certificate fingerprint, its addresses on your home network, and
+                when it was linked</td>
+              <td>So your phones can find and rejoin your hub</td>
+              <td>Until you unlink the hub or delete the account</td>
+            </tr>
+            <tr>
+              <td>The cameras of a linked hub: each one's name and a one-way code made from its brand and serial number.
+                We don't receive the serial number</td>
+              <td>So a camera belongs to one home</td>
+              <td>Until you remove the camera, unlink the hub or delete the account</td>
+            </tr>
+            <tr>
+              <td>Requests to join a camera: both accounts, the camera's names, and the asking phone's name and key. The
+                owner sees the asker's email partly hidden</td>
+              <td>To let you ask for access to a camera, or give it</td>
+              <td>About two weeks</td>
+            </tr>
+            <tr>
+              <td>Alert history of a linked hub, encrypted by your hub. We see when each alert happened, not what it
+                says</td>
+              <td>So you can see past alerts from away</td>
+              <td>1 day, or 30 days with Camstead Plus</td>
+            </tr>
+            <tr>
+              <td>Hub backup, if you turn it on (Plus): your hub's cameras with their passwords, people, settings and
+                keys, encrypted so we can't open it. We see the hub's name, the number of cameras, and the backup's size
+                and date</td>
+              <td>To restore your hub</td>
+              <td>While you have the plan, until you delete the copy or the account. After the plan ends or you unlink
+                the hub: 90 days</td>
+            </tr>
+            <tr>
+              <td>Settings sync, if you turn it on (Plus): the app's theme and appearance, not end-to-end encrypted</td>
+              <td>To match your devices</td>
+              <td>Until you turn it off or delete the account</td>
+            </tr>
+            <tr>
+              <td>Away alerts, if your phone is the hub and you turn them on: your cameras' names, your phones' push
+                tokens and keys, muted alerts and quiet hours</td>
+              <td>To send alerts while the app is closed</td>
+              <td>Until you turn them off, or 400 days without use</td>
+            </tr>
+            <tr>
+              <td>Your IP address, in counters that limit repeated requests</td>
+              <td>To prevent abuse</td>
+              <td>Up to 2 days</td>
+            </tr>
+            <tr>
+              <td>Connection records: which hub and phone are connecting</td>
+              <td>To set up connections from away. Video and app data never pass through this service.</td>
+              <td>3 hours</td>
+            </tr>
+            <tr>
+              <td>Relay usage: bytes relayed for your home each month</td>
+              <td>To apply your home's free relay allowance</td>
+              <td>400 days</td>
+            </tr>
+            <tr>
+              <td>Alert pictures, encrypted by your hub for your phones</td>
+              <td>So your phone can show the picture with an alert from away</td>
+              <td>1 hour</td>
+            </tr>
+            <tr>
+              <td>Cloud recording, if you buy it: your cameras' names, what each one records and how much it uploads
+                and, if you use them, a camera's upload login (its password hashed) and your clip encryption keys (the
+                private ones sealed with your recovery code)</td>
+              <td>To record and bill your cameras' clips</td>
+              <td>Until you delete the account</td>
+            </tr>
+            <tr>
+              <td>Cloud recording clips. Clips from your hub are encrypted by your hub, so we can't watch them. Clips a
+                camera uploads without a hub are stored as they arrive, unless you turn on Encrypt with your key</td>
+              <td>To keep the clips you asked for, in Cloudflare's storage</td>
+              <td>The retention you choose, up to 180 days. A removed camera's or an ended plan's clips: 30 days at most.
+                After you delete the account: deleted right away, within a day at most</td>
+            </tr>
+            <tr>
+              <td>Cloud AI, if you turn it on: up to 3 pictures from each alert, with the camera's name, what it
+                detected and the local time. Your hub sends them over TLS (encrypted in transit, not end-to-end)</td>
+              <td>To have Anthropic, PBC describe them</td>
+              <td>We don't keep them. We pass them to Anthropic and drop them. Anthropic may keep them for a short time
+                under its API terms, longer if its safety checks flag them</td>
+            </tr>
+            <tr>
+              <td>Cloud AI descriptions: each described event's camera, kind, time and one-line description, and the daily
+                summaries</td>
+              <td>To show them in the app, write the summaries and answer your questions in Ask</td>
+              <td>30 days</td>
+            </tr>
+            <tr>
+              <td>Cloud AI use: how many events were described and questions asked each day, and what they cost</td>
+              <td>To apply the daily limits and answer billing questions</td>
+              <td>400 days</td>
+            </tr>
+            <tr>
+              <td>A fingerprint (hash) of each alert sent</td>
+              <td>To avoid sending the same alert twice</td>
+              <td>7 days</td>
+            </tr>
+            <tr>
+              <td>Service logs: request type, result, timing and ids</td>
+              <td>To run the service and fix problems</td>
+              <td>30 days</td>
+            </tr>
+            <tr>
+              <td>Messages you send to support, with your email address</td>
+              <td>To answer you</td>
+              <td>The raw copy our mail service receives: 30 days. Our reply thread: as long as needed to help you</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Visits to this website.</strong> We count visits from this website's access logs, to learn how many people
+        visit and which pages they read, and to keep the website secure. Each log entry holds the page, the time, the site
+        you came from, your browser's name and version, your country and your IP address. A program turns these entries
+        into anonymous daily totals, such as views per page, visits per country, where visits came from and which devices
+        and browsers were used. To count each visitor once a day, it uses a scrambled, one-way version of your IP address
+        and browser (a hash with a key that changes every day), which it deletes after 2 days. The log entries themselves
+        are deleted after 3 days. We keep only the totals, which can't identify you.</p>
+      <p><strong>Cloud AI's summaries and Ask.</strong> To write a daily summary or answer a question, our cloud sends
+        Anthropic the descriptions it needs (camera, kind, time and text) and, for Ask, your question and the conversation
+        so far. We don't keep the conversation; your phone does.</p>
+      <p><strong>Update checks.</strong> On a computer, the app checks mycamstead.com once a day for a new version; the
+        request carries no account or device data.</p>
+
+      <h2>3. Alerts and video away from home</h2>
+      <ul>
+        <li><strong>Alerts</strong> from your hub are encrypted for each of your phones before they leave your home. Our
+          relay, Google Firebase Cloud Messaging and Apple's push service only carry the encrypted message and your
+          phone's push token. Firebase creates that token on your phone when you allow notifications, and your hub
+          provides it with each alert. An alert's picture is encrypted the same way and waits on our cloud for up to an
+          hour for your phone to fetch it.</li>
+        <li><strong>Away alerts without a hub:</strong> if your phone is the hub and you turn on Away alerts, your
+          cameras send their alerts to our cloud themselves. We see the camera's name, what it detected and when,
+          encrypt the alert for your phones and send it. We don't keep the alert.</li>
+        <li><strong>Video and app data</strong> go directly between your hub and your phone, encrypted, whenever the networks
+          allow it. When they don't, Cloudflare's relay servers pass the encrypted traffic along. Cloudflare can't see the
+          video. It sees network addresses and the amount of data, which we use only to count your home's relay use.</li>
+      </ul>
+
+      <h2>4. Who processes data for us</h2>
+      <ul>
+        <li><strong>Amazon Web Services</strong> (United States): hosting, storage, the emails we send you (sign-in
+          codes, the hub setup link you ask for and notices about your cameras) and receiving support email.</li>
+        <li><strong>Cloudflare</strong>: the relay for connections that can't be direct, and the storage for cloud
+          recording's clips.</li>
+        <li><strong>Google</strong> (Firebase Cloud Messaging) and <strong>Apple</strong> (Apple Push Notification
+          service): delivering alerts to your phone.</li>
+        <li><strong>Apple</strong> and <strong>Google</strong>: signing in, if you choose Sign in with Apple or Google,
+          and purchases in the App Store and Google Play. We send them your Camstead account id with a purchase, so it
+          reaches your account.</li>
+        <li><strong>Stripe</strong> (United States), through its Link service: for purchases outside the app stores, such
+          as in the Camstead desktop app, Link is the seller ("Sold through Link"). On its checkout page you give it your
+          name, email address, card details and billing address, which it uses to sell to you, take the payment,
+          calculate and pay the tax, prevent fraud and help you. We send Stripe your Camstead account id and what you're
+          buying; Stripe tells us what you bought and whether it's paid, renewing, refunded or disputed. Stripe's billing
+          portal and your Link account, where you cancel or change a plan, are Stripe's too.</li>
+        <li><strong>Cloud AI (optional)</strong>: if you turn it on, pictures from your alerts are sent to Anthropic, PBC,
+          our AI provider, to be described. Anthropic doesn't use them to train its models.</li>
+      </ul>
+      <p>They process data only to provide these services to us, except that Apple, Google and Stripe also handle
+        purchases under their own privacy policies (Stripe's: <a href="https://stripe.com/privacy">stripe.com/privacy</a>;
+        Link's: <a href="https://link.com/privacy">link.com/privacy</a>). We don't share your data with anyone else,
+        except when the law requires it.</p>
+
+      <h2>5. What we don't do</h2>
+      <ul>
+        <li>We can't read your camera passwords. They reach us only inside a hub backup, if you turn it on, encrypted
+          with a key made from your recovery code, which we never receive. Your video, snapshots and recordings reach
+          our cloud only encrypted so we can't see them, with two exceptions you choose: Cloud AI's alert pictures,
+          which we pass to Anthropic without keeping them, and clips a camera uploads without a hub, which we store
+          unencrypted unless you turn on Encrypt with your key.</li>
+        <li>We don't turn on cloud recording or Cloud AI for you. Cloud recording starts when you buy it (the Unlimited
+          and Cloud AI plans record every camera's events unless you leave a camera out); Cloud AI starts when you turn it
+          on.</li>
+        <li>We don't keep the pictures Cloud AI describes.</li>
+        <li>We don't use your pictures or video to train AI models, ours or anyone else's.</li>
+        <li>We don't watch your cloud clips. We can't open the encrypted ones, and we don't look at the ones a camera
+          uploads without a hub either, though they aren't encrypted unless you turn on Encrypt with your key.</li>
+        <li>We don't keep your card number or other payment details. The App Store, Google Play or Link (Stripe) takes the
+          payment.</li>
+        <li>We don't sell or share your personal information (as California law defines those terms), rent it, or use it
+          for advertising.</li>
+        <li>The app has no analytics, advertising or tracking SDKs. This website uses no cookies, tracking scripts or
+          third-party analytics; we only count visits from its access logs (see section 2).</li>
+        <li>We don't keep your location. Home and Away is decided by your phones and your hub.</li>
+      </ul>
+
+      <h2>6. Why we may use your data</h2>
+      <p>Where laws like the GDPR ask for a legal basis, we rely on:</p>
+      <ul>
+        <li><strong>Contract:</strong> to provide the services you ask for, such as your account, connections from away,
+          alerts and what you buy;</li>
+        <li><strong>Legitimate interests:</strong> to keep the services secure and working, prevent abuse and fix problems,
+          using service logs and limits, and to count visits to this website and keep it secure;</li>
+        <li><strong>Consent:</strong> for notifications, for signing in with Apple or Google, and for Cloud AI, which you
+          can withdraw at any time;</li>
+        <li><strong>Legal obligation:</strong> when the law requires us to keep or disclose data.</li>
+      </ul>
+
+      <h2>7. Your choices and rights</h2>
+      <ul>
+        <li>Use Camstead at home without an account, or run your own helper instead of Camstead's cloud.</li>
+        <li>Turn off alerts in your phone's settings, remove a phone from your hub, turn off Cloud AI, or stop cloud
+          recording for a camera, at any time.</li>
+        <li>When you turn off hub backup, the app asks whether to delete the copy in our cloud or keep it, and you can
+          delete a kept copy later. When you turn off settings sync, the synced copy is deleted. If your phone is
+          offline then, that happens the next time you open the app online.</li>
+        <li>Ask for a copy of your account data, or ask us to correct or delete it, by emailing us from your account's
+          address. Deleting your account removes it from Camstead's cloud right away, with its linked hubs, their camera
+          names, backups and Away alerts, your synced settings and its Cloud AI descriptions, and signs you out of Sign
+          in with Apple. Your linked hubs' alert history is deleted within a few hours. Your hub's id and key, its relay
+          use and the alert history of a hub you unlinked before aren't tied to your account, and stay for the times in
+          section 2. Cloud recording stops, and clips already stored are deleted right away, within a day at most.
+          Copies in backups expire within 35 days, and logs within 30.</li>
+        <li>Deleting your account doesn't cancel a subscription. Cancel it in your store's settings or, for a purchase
+          outside the app stores, at <a href="https://link.com">link.com</a>. Stripe keeps its own records of your
+          purchases, as the seller and as the law requires; ask Link about them (<a
+            href="https://link.com/privacy">link.com/privacy</a>).</li>
+        <li>Depending on where you live (for example the EU, the UK or California), you have rights to access, correct,
+          delete or port your data and to object to its use. We honor these requests wherever you live.</li>
+      </ul>
+
+      <h2>8. Security</h2>
+      <p>Your phone pins your hub's certificate when you pair, device keys are random and stored hashed, camera
+        passwords stay on your hub or in a backup only your recovery code opens, alerts from your hub are end-to-end
+        encrypted, and all traffic to our services uses TLS. No system is perfectly secure, and we'll tell you without
+        undue delay if a breach affects your data.</p>
+
+      <h2>9. Children</h2>
+      <p>Camstead isn't directed at children under 13, and we don't knowingly collect their data. If you believe a child gave
+        us personal data, contact us and we'll delete it.</p>
+
+      <h2>10. International transfers</h2>
+      <p>Camstead's cloud runs in the United States. If you use it from elsewhere, your data is transferred there, with the
+        safeguards required by law.</p>
+
+      <h2>11. Changes</h2>
+      <p>We'll update this page when our practices change and change the date at the top. For important changes, we'll
+        also tell you in the app.</p>
+
+      <h2>12. Contact</h2>
+      <p>Lightning Studio LLC (Florida, USA), <a href="mailto:support@mycamstead.com">support@mycamstead.com</a>.</p>
+    </div>
+  </main>
+
+  <!-- @footer -->
+</body>
+
+</html>

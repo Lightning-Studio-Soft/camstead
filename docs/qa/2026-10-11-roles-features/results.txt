@@ -1,0 +1,17 @@
+# integration_test/roles_test.dart
+owner: grid 4 cameras, add, Home/Away switched; live: joystick, siren, talk, record, privacy; yard light + siren; clip: share, keep, rename, trim, delete; settings: Home & Away, Clip storage, Hub, Cameras; Home & Away rules editable; camera settings open; people: 4 phones, 3 removable, invite; invite roles: admin/member/viewer/guest; hub refuses: nothing
+admin: grid 4 cameras, add, Home/Away switched; live: joystick, siren, talk, record, privacy; yard light + siren; clip: share, keep, rename, trim, delete; settings: Home & Away, Clip storage, Hub, Cameras; Home & Away rules editable; camera settings open; people: 4 phones, 3 removable, invite; invite roles: member/viewer/guest; hub refuses: renameHub, awayAccess
+member: grid 2 cameras, Home/Away switched; live: joystick, siren, talk, record, privacy; yard light + siren; clip: share, keep, rename, trim; settings: Home & Away, Hub, Cameras; Home & Away read only; camera settings locked; people: only this phone, no invite; hub refuses: cameraSettings, storage, invite, renameHub, awayAccess
+viewer: grid 3 cameras, no Home/Away; live: watch, sound, snapshot and SD card only; yard: no light, no siren; clip: share; settings: Hub, Cameras; camera settings locked; people: only this phone, no invite; hub refuses: ptz, setMode, cameraSettings, storage, invite, renameHub, awayAccess
+guest: grid 1 cameras, no Home/Away; live: watch, sound, snapshot and SD card only; clip: share; settings: Hub, Cameras; camera settings locked; people: only this phone, no invite; hub refuses: ptz, setMode, cameraSettings, storage, invite, renameHub, awayAccess
+guest outside hours: paused, no cameras; back at a time; history outside hours; hub: this phone outside hours; hours start: camera back after Retry
+
+# integration_test/features_test.dart
+siren: a tap does nothing; a hold sounds it, Stop turns it off (demo hub)
+talk: on, off, and off after leaving (demo: no microphone)
+snapshot: shared camstead-living-room-2026-10-11T201535.jpg; yard light on and off
+clip: renamed (trimmed), shared camstead-0192a8f0-0000-7000-8000-c000000e0002.mp4, title cleared
+invite: guest for the Backyard, blocked with no camera, QR shown, link shared
+Home & Away: a rule needs a day; weekend Home rule added, then deleted
+clip storage: "backup" refused, /mnt/backup/camstead saved
+camera rename: blank ignored, "Lounge" on settings and the grid

@@ -1,0 +1,55 @@
+[package]
+name = "camstead-tapo"
+description = "TP-Link Tapo driver (ADR 0059): the local API on 443 with the owner's TP-Link password, the encrypted stream on 8800, cameras behind the H200 and H500 hubs, and the Camera Account's RTSP and ONVIF where they're set."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core.workspace = true
+camstead-onvif.workspace = true
+camstead-rtsp.workspace = true
+# MPEG-TS inside the 8800 stream (shared: camstead-mpegts).
+camstead-mpegts.workspace = true
+aes.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+cbc.workspace = true
+ccm.workspace = true
+futures.workspace = true
+hex.workspace = true
+hmac.workspace = true
+md-5.workspace = true
+p256 = { workspace = true, features = ["arithmetic"] }
+pbkdf2.workspace = true
+percent-encoding.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+socket2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+# The fake camera and hub (tests/fake): the local API over HTTPS with a
+# throwaway certificate, and the Camera Account's ONVIF (camstead-onvif's
+# own fake, its events Tapo's).
+axum.workspace = true
+rcgen.workspace = true
+tokio-rustls.workspace = true
+chrono.workspace = true
+clap.workspace = true

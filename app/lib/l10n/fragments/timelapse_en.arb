@@ -1,0 +1,96 @@
+{
+  "timelapseTitle": "Time lapse",
+  "timelapseSettingsHint": "Hours in a few seconds",
+  "timelapseUnavailable": "Not on battery cameras",
+  "timelapseClip": "Time lapse",
+  "timelapseRunning": "Taking a time lapse",
+  "timelapseIdle": "Not running",
+  "timelapseWaiting": "Waiting for video",
+  "timelapseFrames": "{count, plural, =1{1 frame} other{{count} frames}}",
+  "@timelapseFrames": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "timelapseEnds": "Ends {time}",
+  "@timelapseEnds": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelapseNext": "Next at {time}",
+  "@timelapseNext": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelapseSummary": "{frames} · plays {length}",
+  "@timelapseSummary": {
+    "placeholders": {
+      "frames": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "timelapseStart": "Start",
+  "timelapseStop": "Stop",
+  "timelapseEvery": "One frame every",
+  "timelapseFor": "For",
+  "timelapsePlayback": "Plays at",
+  "timelapseVideo": "Video",
+  "timelapseDaily": "Every day",
+  "timelapseDailyHint": "Starts on its own",
+  "timelapseStartsAt": "Starts at",
+  "timelapseSingleStream": "Pauses while someone watches HD",
+  "timelapsePhoneNote": "Runs only while Camstead is open",
+  "timelapseSeconds": "{count} s",
+  "@timelapseSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelapseMinutes": "{count} min",
+  "@timelapseMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelapseHours": "{count} h",
+  "@timelapseHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelapseDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@timelapseDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelapseFps": "{count} fps",
+  "@timelapseFps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

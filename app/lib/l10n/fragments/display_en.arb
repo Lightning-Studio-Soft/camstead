@@ -1,0 +1,40 @@
+{
+  "displayTitle": "Picture and video",
+  "displayHint": "Resolution, image and overlay",
+  "displayGroupHd": "HD stream",
+  "displayGroupSd": "Standard stream",
+  "displayGroupPicture": "Picture",
+  "displayGroupImage": "Image",
+  "displayGroupOverlay": "Overlay",
+  "displayHdResolution": "HD resolution",
+  "displaySdResolution": "Standard resolution",
+  "displayHdKeyframe": "HD keyframes",
+  "displaySdKeyframe": "Standard keyframes",
+  "displayBrightness": "Brightness",
+  "displayContrast": "Contrast",
+  "displaySaturation": "Saturation",
+  "displaySharpness": "Sharpness",
+  "displayHue": "Hue",
+  "displayBacklightLevel": "Backlight level",
+  "displayDynamicRangeLevel": "Dynamic range level",
+  "displayGainMin": "Lowest gain",
+  "displayGainMax": "Highest gain",
+  "displayShutterMin": "Lowest shutter",
+  "displayShutterMax": "Highest shutter",
+  "displayConstantFrameRate": "Steady frame rate",
+  "displayResolution": "{width} × {height}",
+  "@displayResolution": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "displayResolutionConfirm": "Change resolution?",
+  "displayResolutionConfirmHelper": "Live video and recordings restart.",
+  "displayResolutionChange": "Change",
+  "displayRecordingStopped": "The picture changed · Saved"
+}

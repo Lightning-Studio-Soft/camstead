@@ -1,0 +1,49 @@
+disk: 82G free of 1.7T (95% used); Clip storage keeps 1 % free
+camera 01a14c17-e3ca-7538-b8ae-8a4ad2b7c3d8: main 1280x720 20 fps keyframe 2 s, sub 896x512 10 fps keyframe 1 s, AAC-LC 16 kHz mono
+capabilities.audio true; local-recording audio {"available":true,"followsCamera":false}
+the hub: 0b87f71 + this change
+24/7 on sub from 2026-10-17T22:59:58.969Z for 300 s: {"record":"continuous","stream":"sub","retentionDays":1,"schedule":null,"audio":true}
+  15s: a manual recording of 20 s on sub (01a14c18-28b3-71de-bf17-f5b30c0609bc)
+  40s: a person (simulated, 5 s)
+  50s: a manual recording on main that nobody stops (01a14c18-b24a-71ae-9b8d-6da308857905; limits {"limitSeconds":1800,"limitBytes":2147483648})
+  200s: the camera paused for 6 s from 2026-10-17T23:03:19.401Z
+  240s: the camera gone for 15 s from 2026-10-17T23:03:59.646Z (ffmpeg killed, started again)
+back to events at 2026-10-17T23:04:59.968Z
+
+### segments (24/7 on sub): # | start (UTC) | durationMs | hole before ms | then per file: video codec first-pts end packets | audio … | sync flashes beeps mean-ms max-ms | dropouts n s | decode errors
+1 | 2026-10-17T22:59:59.494Z | 60000 | -
+  minute 1 | video h264 0.000 60.000 600 | audio aac 0.017 59.985 937 | sync 30 30 193 193 | dropouts 0 0.000 | decode errors 0
+2 | 2026-10-17T23:00:59.494Z | 60000 | 0
+  minute 2 | video h264 0.000 60.000 600 | audio aac 0.049 60.017 937 | sync 30 30 193 193 | dropouts 0 0.000 | decode errors 0
+3 | 2026-10-17T23:01:59.494Z | 60000 | 0
+  minute 3 | video h264 0.000 60.000 600 | audio aac 0.017 59.985 937 | sync 30 30 193 193 | dropouts 0 0.000 | decode errors 0
+4 | 2026-10-17T23:02:59.494Z | 20000 | 0
+  minute 4 | video h264 0.000 20.000 200 | audio aac 0.049 20.017 312 | sync 10 10 193 193 | dropouts 0 0.000 | decode errors 0
+5 | 2026-10-17T23:03:19.494Z | 36400 | 0
+  minute 5 | video h264 0.000 36.400 364 | audio aac 0.081 36.369 567 | sync 19 20 202 369 | dropouts 0 0.000 | decode errors 0
+6 | 2026-10-17T23:04:28.269Z | 31800 | 32375
+  minute 6 | video h264 0.000 31.800 318 | audio aac 0.016 31.760 496 | sync 16 16 192 192 | dropouts 0 0.000 | decode errors 0
+minutes: 6; sum of durations 268200 ms; holes between them 32375 ms
+joins where a minute starts with the frame the last one ended with: 0
+reference: ffmpeg's own RTSP client, 60 s of the same sub stream | video h264 0.440 60.040 596 | audio aac 0.000 60.032 938 | sync 30 30 192 192 | dropouts 0 0.000 | decode errors 0
+
+### clips
+manual recording (sub, 20 s): {"durationMs":19700,"sizeBytes":1328545,"manual":true,"kept":true}
+  manual | video h264 0.000 19.700 197 | audio aac 0.057 19.641 306 | sync 10 10 193 193 | dropouts 0 0.000 | decode errors 0
+event clip (person): {"durationMs":8800,"sizeBytes":590255,"kinds":["person"]}
+  event | video h264 0.000 8.800 88 | audio aac 0.049 8.817 137 | sync 5 5 193 193 | dropouts 0 0.000 | decode errors 0
+
+### exports
+export of minutes 1-3: prepared in 55 ms: {"state":"ready","startedAt":"2026-10-17T22:59:59.494Z","durationMs":180000,"sizeBytes":12025067,"segments":3,"skippedMs":0,"audio":true}
+  two Range parts = the whole file (12025067 bytes)
+  export of minutes 1-3 | video h264 0.000 180.000 1800 | audio aac 0.017 179.985 2811 | sync 90 90 193 193 | dropouts 0 0.000 | decode errors 0
+  the three minutes' durations add up to 180000 ms; the export's durationMs is 180000
+export of the whole 24/7 span: prepared in 55 ms: {"state":"ready","startedAt":"2026-10-17T22:59:59.494Z","durationMs":268200,"sizeBytes":17925743,"segments":6,"skippedMs":32375,"audio":true}
+  two Range parts = the whole file (17925743 bytes)
+  export of the whole 24/7 span | video h264 0.000 268.200 2682 | audio aac 0.017 268.160 4186 | sync 135 135 193 193 | dropouts 0 0.000 | decode errors 0
+
+### the long recording (main, nobody stops it)
+stopped 1804 s after the press (polled every 10 s): {"startedAt":"2026-10-17T23:00:49.498Z","durationMs":1799850,"sizeBytes":458011148,"recording":false,"manual":true,"kept":true}
+WebSocket: 
+hub log: camstead_hub::recorder: manual recording stopped by itself clip=01a14c18-b24a-71ae-9b8d-6da308857905 reason=TimeLimit
+  long | video h264 0.000 1799.850 35997 | audio aac 0.050 1799.858 28122 | sync 900 900 242 242 | dropouts 0 0.000 | decode errors 0

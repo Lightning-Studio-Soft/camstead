@@ -1,0 +1,15 @@
+# Build context for selfhost/Dockerfile (BuildKit reads <Dockerfile>.dockerignore):
+# the repository root, cut down to the two workspaces the helper needs and the licence files.
+*
+!hub/
+!cloud/
+!LICENSE
+!NOTICE
+!LICENSES/
+**/target/
+**/.data/
+**/data/
+**/*.mp4
+**/.env
+**/*.env
+**/private/

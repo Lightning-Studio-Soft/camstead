@@ -1,0 +1,113 @@
+disk: 86G free of 1.7T (95% used); Clip storage keeps 1 % free
+camera 01a14c75-2603-744b-b1c9-dbefaad95b6a: sub 896x512 10 fps, a keyframe every second
+the hub: df29e66 Merge: the camera's sound in clips, longer recordings, exports, Download (and the working tree)
+24/7 on sub: {"record":"continuous","stream":"sub","retentionDays":1,"schedule":null,"audio":true}
+a time lapse on sub, a frame a second: clip 01a14c75-2b29-7157-a5b5-f9c54b13f2c7
+a manual recording on sub: clip 01a14c75-2b5f-71d3-8824-509f8dc9c1cb
+a viewer: headless Chrome on the console, ?soak=sub&seconds=80
+  20s: a person (simulated, 20 s: it spans the change)
+  30s: the sub stream stopped at 2026-10-18T00:42:19.726Z and came back at 640x360 2 s later
+  57s: a second person (5 s)
+  the manual recording now: {"clip":null}
+
+### 24/7 segments (start, ms, size, frames decoded)
+2026-10-18T00:41:49.933Z | 30100 | 896x512 | 301 | before
+2026-10-18T00:42:23.248Z | 53700 | 640x360 | 537 | after
+24/7: 1 segment(s) before the change, 1 after; wrong sizes: 0
+gap 2026-10-18T00:42:20.033Z → 2026-10-18T00:42:23.248Z no_video
+
+### clips (kind, start, ms, size, frames decoded)
+person | 2026-10-18T00:42:43.342Z | 8500 | 640x360 | 85
+timelapse | 2026-10-18T00:42:23.248Z | 4400 | 640x360 | 44
+person | 2026-10-18T00:42:06.019Z | 8900 | 896x512 | 89
+manual | 2026-10-18T00:41:49.934Z | 30100 | 896x512 | 301
+timelapse | 2026-10-18T00:41:49.609Z | 3100 | 896x512 | 31
+clips: 2 event clip(s), 2 time-lapse clip(s); wrong sizes: 0
+manual recording: 2026-10-18T00:42:23.248164Z  INFO camstead_hub::recorder: manual recording stopped by itself clip=01a14c75-2b5f-71d3-8824-509f8dc9c1cb reason=StreamChanged
+2026-10-18T00:42:23.248133Z  INFO camstead_hub::recorder: the camera's picture changed; the clip ends here clip=01a14c75-2b5f-71d3-8824-509f8dc9c1cb
+2026-10-18T00:42:23.248472Z  INFO camstead_hub::timelapse: time lapse: the picture changed; going on in a new clip camera=01a14c75-2603-744b-b1c9-dbefaad95b6a from=01a14c75-2b29-7157-a5b5-f9c54b13f2c7 clip=01a14c75-ae90-77aa-b633-b2f85d0ca597
+
+### the viewer (second, frames decoded, size, connection)
+1 11 896x512 connected
+2 21 896x512 connected
+3 31 896x512 connected
+4 41 896x512 connected
+5 51 896x512 connected
+6 61 896x512 connected
+7 71 896x512 connected
+8 81 896x512 connected
+9 91 896x512 connected
+10 101 896x512 connected
+11 111 896x512 connected
+12 121 896x512 connected
+13 131 896x512 connected
+14 141 896x512 connected
+15 151 896x512 connected
+16 161 896x512 connected
+17 171 896x512 connected
+18 181 896x512 connected
+19 191 896x512 connected
+20 201 896x512 connected
+21 211 896x512 connected
+22 221 896x512 connected
+23 231 896x512 connected
+24 241 896x512 connected
+25 251 896x512 connected
+26 261 896x512 connected
+27 271 896x512 connected
+28 281 896x512 connected
+29 291 896x512 connected
+30 301 896x512 connected
+31 301 896x512 connected
+32 301 896x512 connected
+33 301 896x512 connected
+34 309 640x360 connected
+35 319 640x360 connected
+36 329 640x360 connected
+37 339 640x360 connected
+38 349 640x360 connected
+39 359 640x360 connected
+40 369 640x360 connected
+41 379 640x360 connected
+42 389 640x360 connected
+43 399 640x360 connected
+44 409 640x360 connected
+45 419 640x360 connected
+46 429 640x360 connected
+47 439 640x360 connected
+48 449 640x360 connected
+49 459 640x360 connected
+50 469 640x360 connected
+51 479 640x360 connected
+52 489 640x360 connected
+53 499 640x360 connected
+54 509 640x360 connected
+55 519 640x360 connected
+56 529 640x360 connected
+57 539 640x360 connected
+58 549 640x360 connected
+59 559 640x360 connected
+60 569 640x360 connected
+61 579 640x360 connected
+62 589 640x360 connected
+63 599 640x360 connected
+64 609 640x360 connected
+65 619 640x360 connected
+66 630 640x360 connected
+67 640 640x360 connected
+68 650 640x360 connected
+69 660 640x360 connected
+70 670 640x360 connected
+71 680 640x360 connected
+72 690 640x360 connected
+73 700 640x360 connected
+74 710 640x360 connected
+75 720 640x360 connected
+76 730 640x360 connected
+77 740 640x360 connected
+78 750 640x360 connected
+79 760 640x360 connected
+80 770 640x360 connected
+viewer: 640x360 from second 34; longest stretch without a new frame 3 s; 770 frames in all
+
+PASSED

@@ -1,0 +1,37 @@
+{
+  "kind": "nvr",
+  "name": "NVR",
+  "model": "RLN8-410",
+  "channels": [
+    {
+      "channel": 0,
+      "name": "Driveway",
+      "online": true,
+      "model": "RLC-810A",
+      "added": false,
+      "capabilities": {
+        "ptz": null,
+        "siren": true,
+        "light": false,
+        "talk": false,
+        "snapshot": true,
+        "detections": ["motion", "person", "vehicle"]
+      }
+    },
+    {
+      "channel": 1,
+      "name": "Back Garden",
+      "online": true,
+      "model": "TrackMix PoE",
+      "added": true,
+      "capabilities": {
+        "ptz": { "pan": true, "tilt": true, "zoom": true, "presets": true },
+        "siren": true,
+        "light": true,
+        "talk": false,
+        "snapshot": true,
+        "detections": ["motion", "person", "vehicle", "pet"]
+      }
+    }
+  ]
+}

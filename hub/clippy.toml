@@ -1,0 +1,9 @@
+# Every UDP socket goes through camstead-udp, which turns Windows' ICMP
+# resets off (its lib.rs; hub/agent-notes/platforms.md "Traps: macOS and
+# Windows"). A socket2 UDP socket can't be refused here: call
+# camstead_udp::ignore_resets on it, or hand it to camstead_udp::from_std.
+disallowed-methods = [
+    { path = "std::net::UdpSocket::bind", reason = "use camstead_udp::bind_std: on Windows an ICMP reset ends the reads otherwise" },
+    { path = "tokio::net::UdpSocket::bind", reason = "use camstead_udp::bind: on Windows an ICMP reset ends the reads otherwise" },
+    { path = "tokio::net::UdpSocket::from_std", reason = "use camstead_udp::from_std: on Windows an ICMP reset ends the reads otherwise" },
+]

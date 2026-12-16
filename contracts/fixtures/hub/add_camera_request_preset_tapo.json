@@ -1,0 +1,7 @@
+{
+  "host": "192.168.1.30",
+  "username": "camstead",
+  "password": "camera-account-pw",
+  "preset": "tapo",
+  "cloudPassword": "tp-link-account-pw"
+}

@@ -1,0 +1,13 @@
+# Windows x86_64 without NASM: aws-lc-sys (rustls' crypto) assembles with
+# the prebuilt objects it ships instead of failing ("NASM command not
+# found"). NASM, when installed, is still used. No effect on other targets.
+[env]
+AWS_LC_SYS_PREBUILT_NASM = "1"
+# The hub inside the Android app links OpenH264's C++ runtime statically
+# (camstead-picture, ADR 0106): the cc crate's default, libc++_shared.so,
+# isn't in the app, so the library wouldn't load. camstead-picture's
+# build.rs adds the NDK's libc++abi beside it. No effect on other targets.
+CXXSTDLIB_aarch64_linux_android = "c++_static"
+CXXSTDLIB_armv7_linux_androideabi = "c++_static"
+CXXSTDLIB_x86_64_linux_android = "c++_static"
+CXXSTDLIB_i686_linux_android = "c++_static"

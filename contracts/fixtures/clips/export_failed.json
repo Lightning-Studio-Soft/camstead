@@ -1,0 +1,16 @@
+{
+  "id": "0192a8f0-0000-7000-8000-0000000000e2",
+  "cameraId": "0192a8f0-0000-7000-8000-0000000000c1",
+  "state": "failed",
+  "error": "disk_full",
+  "from": "2026-10-17T18:37:00.000Z",
+  "to": "2026-10-17T19:37:00.000Z",
+  "stream": "main",
+  "startedAt": null,
+  "durationMs": 0,
+  "sizeBytes": 0,
+  "segments": 60,
+  "skippedMs": 0,
+  "audio": false,
+  "expiresAt": null
+}

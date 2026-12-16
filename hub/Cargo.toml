@@ -1,0 +1,302 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/camstead-core",
+    "crates/camstead-udp",
+    "crates/camstead-reolink",
+    "crates/camstead-reolink-ble",
+    "crates/camstead-rtsp",
+    "crates/camstead-onvif",
+    "crates/camstead-hikvision",
+    "crates/camstead-dahua",
+    "crates/camstead-dvrip",
+    "crates/camstead-unifi",
+    "crates/camstead-ring",
+    "crates/camstead-arlo",
+    "crates/camstead-blink",
+    "crates/camstead-media",
+    "crates/camstead-picture",
+    "crates/camstead-ai",
+    "crates/camstead-sound",
+    "crates/camstead-store",
+    "crates/camstead-hub",
+    "crates/camstead-embed",
+    "crates/camstead-alerts",
+    "crates/camstead-driver-types",
+    "crates/camstead-driver-sdk",
+    "crates/camstead-extdriver",
+    "crates/camstead-driver-kit",
+    "crates/camstead-mqtt",
+    "crates/camstead-ftps",
+    "crates/camstead-clipseal",
+    "crates/camstead-presets",
+    "crates/camstead-rtsps",
+    "crates/camstead-tapo",
+    "crates/camstead-cloudkeys",
+    "crates/camstead-xiaomi",
+    "crates/camstead-eufy",
+    "crates/camstead-homekit",
+    "crates/camstead-matter",
+    "crates/camstead-nest",
+    "crates/camstead-tuya",
+    "crates/camstead-simplisafe",
+    "crates/camstead-wyze",
+    "crates/camstead-mpegts",
+    "crates/camstead-vivint",
+    "crates/camstead-verkada",
+    "crates/camstead-bridge",
+    "crates/camstead-homeassistant",
+    "crates/camstead-synology",
+    "crates/camstead-frigate",
+    "crates/camstead-blueiris",
+    "crates/camstead-kasa",
+    "crates/camstead-doorbird",
+    "crates/camstead-bubble",
+    "crates/camstead-tutk",
+    "crates/camstead-gopro",
+    "crates/camstead-flussonic",
+    "crates/camstead-creality",
+    "crates/camstead-roborock",
+    "crates/camstead-xprotect",
+    "crates/camstead-ivideon",
+]
+# Patched copies of dependencies ([patch.crates-io] below): not members,
+# so make check doesn't format, lint or test them.
+exclude = ["vendor"]
+
+[workspace.package]
+authors = ["Lightning Studio LLC"]
+version = "1.0.7"
+edition = "2024"
+rust-version = "1.98"
+license = "MPL-2.0"
+publish = false
+
+[workspace.dependencies]
+camstead-core = { path = "crates/camstead-core" }
+camstead-udp = { path = "crates/camstead-udp" }
+camstead-reolink = { path = "crates/camstead-reolink" }
+camstead-reolink-ble = { path = "crates/camstead-reolink-ble" }
+camstead-rtsp = { path = "crates/camstead-rtsp" }
+camstead-onvif = { path = "crates/camstead-onvif" }
+camstead-hikvision = { path = "crates/camstead-hikvision" }
+camstead-dahua = { path = "crates/camstead-dahua" }
+camstead-dvrip = { path = "crates/camstead-dvrip" }
+camstead-unifi = { path = "crates/camstead-unifi" }
+camstead-ring = { path = "crates/camstead-ring" }
+camstead-arlo = { path = "crates/camstead-arlo" }
+camstead-blink = { path = "crates/camstead-blink" }
+camstead-media = { path = "crates/camstead-media" }
+camstead-picture = { path = "crates/camstead-picture" }
+camstead-ai = { path = "crates/camstead-ai" }
+camstead-sound = { path = "crates/camstead-sound", default-features = false }
+camstead-store = { path = "crates/camstead-store" }
+camstead-alerts = { path = "crates/camstead-alerts" }
+camstead-clipseal = { path = "crates/camstead-clipseal" }
+camstead-driver-types = { path = "crates/camstead-driver-types" }
+camstead-driver-sdk = { path = "crates/camstead-driver-sdk" }
+camstead-extdriver = { path = "crates/camstead-extdriver" }
+camstead-mqtt = { path = "crates/camstead-mqtt" }
+camstead-presets = { path = "crates/camstead-presets" }
+camstead-rtsps = { path = "crates/camstead-rtsps" }
+camstead-tapo = { path = "crates/camstead-tapo" }
+camstead-cloudkeys = { path = "crates/camstead-cloudkeys" }
+camstead-xiaomi = { path = "crates/camstead-xiaomi" }
+camstead-eufy = { path = "crates/camstead-eufy" }
+camstead-homekit = { path = "crates/camstead-homekit" }
+camstead-matter = { path = "crates/camstead-matter" }
+camstead-nest = { path = "crates/camstead-nest" }
+camstead-tuya = { path = "crates/camstead-tuya" }
+camstead-simplisafe = { path = "crates/camstead-simplisafe" }
+camstead-wyze = { path = "crates/camstead-wyze" }
+camstead-mpegts = { path = "crates/camstead-mpegts" }
+camstead-vivint = { path = "crates/camstead-vivint" }
+camstead-verkada = { path = "crates/camstead-verkada" }
+camstead-bridge = { path = "crates/camstead-bridge" }
+camstead-homeassistant = { path = "crates/camstead-homeassistant" }
+camstead-synology = { path = "crates/camstead-synology" }
+camstead-frigate = { path = "crates/camstead-frigate" }
+camstead-blueiris = { path = "crates/camstead-blueiris" }
+camstead-kasa = { path = "crates/camstead-kasa" }
+camstead-doorbird = { path = "crates/camstead-doorbird" }
+camstead-bubble = { path = "crates/camstead-bubble" }
+camstead-tutk = { path = "crates/camstead-tutk" }
+camstead-gopro = { path = "crates/camstead-gopro" }
+camstead-flussonic = { path = "crates/camstead-flussonic" }
+camstead-creality = { path = "crates/camstead-creality" }
+camstead-roborock = { path = "crates/camstead-roborock" }
+camstead-xprotect = { path = "crates/camstead-xprotect" }
+camstead-ivideon = { path = "crates/camstead-ivideon" }
+
+# async + plumbing
+tokio = { version = "1.53.2", features = ["full"] }
+futures = "0.3.34"
+bytes = "1.12.1"
+async-trait = "0.1.92"
+
+# serialization
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+quick-xml = { version = "0.42.0", features = ["serialize"] }
+
+# errors + logging
+thiserror = "2.0.21"
+anyhow = "1.0.104"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+
+# http
+axum = { version = "0.8.9", features = ["ws"] }
+tower = "0.5.3"
+tower-http = { version = "0.7.1", features = ["cors", "trace"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "query", "stream"] }
+http = "1.5.0"
+# WebSocket clients: the rendezvous (camstead-hub), a UniFi console's event
+# and device subscriptions (camstead-unifi)
+tokio-tungstenite = { version = "0.30.0", features = ["rustls-tls-webpki-roots"] }
+url = "2.5.7"
+percent-encoding = "2.3.2"
+# UDP discovery probes that share a port (camstead-presets: SADP on 37020)
+socket2 = "0.6.5"
+
+# tls + crypto
+rustls = { version = "0.23.45", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs", "tls12"] }
+rcgen = "0.14.10"
+aes = "0.9.3"
+cfb-mode = "0.9.1"
+md-5 = "0.11.0"
+sha2 = "0.11.0"
+base64 = "0.23.1"
+hex = "0.4.3"
+rand = "0.10.3"
+subtle = "2.6.1"
+# Reolink BLE provisioning handshake (camstead-reolink-ble, ADR 0031)
+p256 = { version = "0.14.0", default-features = false, features = ["ecdh", "std"] }
+pbkdf2 = { version = "0.13.0", default-features = false, features = ["hmac"] }
+hmac = "0.13.0"
+# NTLM's NT hash (camstead-xprotect's Windows users, MS-NLMP), pure Rust.
+md4 = "0.11.0"
+# Tapo (camstead-tapo, ADR 0059): the local API's and the stream's
+# AES-128-CBC, TPAP's AES-128-CCM, SHA-1 for one of its password forms
+cbc = { version = "0.2.1", features = ["alloc"] }
+ccm = { version = "0.6.1", default-features = false, features = ["alloc"] }
+sha1 = "0.11.0"
+
+# Matter cameras (camstead-matter, ADR 0063): the controller (PASE and CASE
+# initiators, the commissioner, the interaction model's client, the camera
+# clusters' types) from rs-matter, run on a thread of its own; large buffers
+# for SDP over TCP. Its runtime: async-io sockets, embassy's timers with a
+# generic timer queue.
+rs-matter = { version = "0.4.1", features = ["large-buffers"] }
+async-io = "2.6.0"
+async-channel = "2.5.0"
+async-executor = "1.14.0"
+heapless = "0.9.3"
+futures-lite = "2.6.1"
+embassy-futures = "0.1.2"
+embassy-time = { version = "0.5.1", features = ["std"] }
+embassy-time-queue-utils = { version = "0.3.2", features = ["generic-queue-128"] }
+
+# media
+retina = "0.4.21"
+str0m = "0.24.1"
+# AAC-LC decoding. Its IMDCT is an FFT: oxideav-aac 0.1.7's cosine sum took
+# a Raspberry Pi 4 two seconds for a second of sound.
+symphonia-codec-aac = "0.6.1"
+symphonia-core = { version = "0.6.1", default-features = false }
+opus = "0.4.0"
+# A picture from one H.264 keyframe for cameras with none of their own
+# (camstead-picture, ADR 0106): Cisco's OpenH264 built from source (BSD-2-Clause;
+# never `libloading`, which fetches Cisco's binary), and a pure-Rust JPEG
+# encoder ((MIT OR Apache-2.0) AND IJG). zune-jpeg reads JPEGs (privacy zones, ADR 0112; tests).
+openh264 = { version = "0.9.9", default-features = false, features = ["source"] }
+jpeg-encoder = { version = "0.7.1", default-features = false, features = ["std"] }
+zune-jpeg = "0.5.15"
+# tract runs ONNX models in pure Rust (MIT OR Apache-2.0), CPU only, no C++
+# runtime, the same on every platform the hub builds for: crying detection
+# (camstead-sound, ADR 0117) and the local AI (camstead-ai, ADR 0113). One
+# version, pinned exactly: its optimiser decides how the models run.
+tract-onnx = { version = "=0.23.11", default-features = false }
+
+# storage + ids + time
+rusqlite = { version = "0.40.2", features = ["bundled"] }
+uuid = { version = "1.27.0", features = ["v4", "v7", "serde"] }
+chrono = { version = "0.4.45", features = ["serde"] }
+# Time zones for Home/Away schedules; the tz database is compiled in (distroless has none).
+jiff = { version = "0.2.38", default-features = false, features = ["std", "tzdb-bundle-always"] }
+object_store = { version = "0.14.2", features = ["aws"] }
+
+if-addrs = "0.15.0"
+
+# Windows: owner-only files (store), free disk space (hub)
+windows-sys = "0.61.2"
+
+# MQTT and Home Assistant (ADR 0022): the client; TLS roots for mqtts://
+rumqttc = { version = "0.25.1", default-features = false, features = ["use-rustls-no-provider"] }
+rustls-native-certs = "0.8.4"
+webpki-roots = "1.0.9"
+# The same roots as certificates (DER), for what takes certificates rather
+# than a rustls store: reqwest, lettre, object_store (camstead-core tls.rs).
+# Keep it at webpki-roots' version, so both carry the same roots.
+webpki-root-certs = "1.0.9"
+
+# The hub's own alert mail (SMTP; rustls on aws-lc like everything else,
+# Mozilla's roots so the hub inside the Android app works too).
+lettre = { version = "0.11.23", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
+
+# cli + misc
+clap = { version = "4.6.7", features = ["derive", "env"] }
+qrcode = { version = "0.14.1", default-features = false }
+
+# tests
+tokio-test = "0.4.4"
+# An MQTT broker inside the test process (the bridge's tests)
+rumqttd = { version = "0.20.0", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# camstead-embed inside the app: like release, but a panic unwinds so the
+# C interface turns it into an error instead of killing the app.
+[profile.embed]
+inherits = "release"
+panic = "unwind"
+
+# Audio DSP must remain real-time in local hardware/debug journeys too.
+[profile.dev.package.symphonia-codec-aac]
+opt-level = 3
+[profile.dev.package.symphonia-core]
+opt-level = 3
+
+# tract unoptimised takes seconds a sound window or a picture and minutes a
+# caption, in debug hubs and their tests too (ADR 0113, ADR 0117).
+[profile.dev.package.tract-core]
+opt-level = 3
+[profile.dev.package.tract-linalg]
+opt-level = 3
+[profile.dev.package.tract-data]
+opt-level = 3
+[profile.dev.package.tract-hir]
+opt-level = 3
+[profile.dev.package.tract-onnx]
+opt-level = 3
+[profile.dev.package.tract-onnx-opl]
+opt-level = 3
+[profile.dev.package.tract-nnef]
+opt-level = 3
+[profile.dev.package.camstead-sound]
+opt-level = 3
+[profile.dev.package.camstead-ai]
+opt-level = 3
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+
+# nix 0.31.3 with two macOS-only socket items limited to macOS, so rs-matter
+# (which turns on nix's `net`) builds for iOS (hub/vendor/README.md).
+[patch.crates-io]
+nix = { path = "vendor/nix" }

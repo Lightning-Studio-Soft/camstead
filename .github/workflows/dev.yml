@@ -1,0 +1,158 @@
+name: dev
+
+# Every merge to main:
+#   1. deploys camstead-cloud-dev when anything the cloud is built from
+#      changed (deploy-cloud.yml: the e2e suite runs against it);
+#   2. builds the hub's downloads and the apps that changed, pointed at the
+#      dev cloud (build.yml, dev channel);
+#   3. puts them on the rolling `dev` pre-release
+#      (https://github.com/<repo>/releases/tag/dev) under names without a
+#      version, so its links stay the same: each file has a .json beside it
+#      naming the commit and the run it came from.
+# macOS and Windows builds run when the repository is public (Actions minutes
+# are free there) or when this workflow is started by hand.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      cloud:
+        description: Deploy the dev cloud
+        type: boolean
+        default: true
+      builds:
+        description: Build the hub and the apps
+        type: boolean
+        default: true
+      apple_windows:
+        description: Include macOS and Windows builds
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  # One dev pipeline at a time; a newer merge waits rather than cancelling a deploy.
+  group: dev
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    name: what changed
+    runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    outputs:
+      cloud: ${{ steps.f.outputs.cloud }}
+      hub: ${{ steps.f.outputs.hub }}
+      app: ${{ steps.f.outputs.app }}
+      apple_windows: ${{ steps.f.outputs.apple_windows }}
+      build: ${{ steps.f.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: f
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PRIVATE: ${{ github.event.repository.private }}
+          IN_CLOUD: ${{ inputs.cloud }}
+          IN_BUILDS: ${{ inputs.builds }}
+          IN_AW: ${{ inputs.apple_windows }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          cloud=false; hub=false; app=false
+          if [ "$EVENT" = workflow_dispatch ]; then
+            cloud=$IN_CLOUD; hub=$IN_BUILDS; app=$IN_BUILDS; aw=$IN_AW
+          else
+            aw=$([ "$PRIVATE" = true ] && echo false || echo true)
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              cloud=true; hub=true; app=true
+            else
+              while IFS= read -r f; do
+                case "$f" in
+                  flake.nix|flake.lock|contracts/*|.github/workflows/dev.yml) cloud=true; hub=true; app=true ;;
+                  .github/workflows/deploy-cloud.yml|cloud/*) cloud=true ;;
+                  .github/workflows/build.yml|.github/actions/*) hub=true; app=true ;;
+                  hub/*) cloud=true; hub=true; app=true ;;   # the cloud and the app build hub crates
+                  app/*) app=true ;;
+                esac
+              done < <(git diff --name-only "$BEFORE" HEAD)
+            fi
+          fi
+          # Above any store build's, so each dev APK installs over the last one.
+          build=$((100000 + RUN_NUMBER))
+          {
+            echo "cloud=$cloud"; echo "hub=$hub"; echo "app=$app"; echo "apple_windows=$aw"; echo "build=$build"
+          } >> "$GITHUB_OUTPUT"
+          echo "cloud=$cloud hub=$hub app=$app apple_windows=$aw build=$build"
+
+  cloud:
+    needs: changes
+    if: needs.changes.outputs.cloud == 'true'
+    uses: ./.github/workflows/deploy-cloud.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      env: dev
+      ref: ${{ github.sha }}
+    secrets: inherit
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.hub == 'true' || needs.changes.outputs.app == 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ github.sha }}
+      channel: dev
+      build: ${{ needs.changes.outputs.build }}
+      hub: ${{ needs.changes.outputs.hub == 'true' }}
+      app: ${{ needs.changes.outputs.app == 'true' }}
+      apple_windows: ${{ needs.changes.outputs.apple_windows == 'true' }}
+      stores: false
+    secrets: inherit
+
+  publish:
+    name: update the dev pre-release
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Dev shell (the self-hosted NixOS runner)
+        if: runner.environment == 'self-hosted' && runner.os == 'Linux'
+        run: tools/ci/devshell.sh --export rust
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundle
+          path: bundle
+      - name: Upload under stable names, with each file's commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' hub/Cargo.toml)
+          mkdir -p out
+          for f in bundle/*; do
+            name=$(basename "$f")
+            case "$name" in SHA256SUMS|release.json|camstead-hub-release.json) continue ;; esac
+            stable=$(printf '%s' "$name" | sed -e "s/-$version-/-dev-/" -e "s/-$version\./-dev./")
+            cp "$f" "out/$stable"
+            jq -n --arg file "$stable" --arg commit "$sha" --arg run "$RUN_URL" \
+              --arg sha256 "$(sha256sum "$f" | cut -d' ' -f1)" --arg built "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              '{file: $file, commit: $commit, builtAt: $built, run: $run, sha256: $sha256}' > "out/$stable.json"
+          done
+          ls -l out
+          git tag -f dev "$sha"
+          git push -f origin refs/tags/dev
+          if ! gh release view dev > /dev/null 2>&1; then
+            gh release create dev --prerelease --verify-tag --title "Dev builds (main)" --notes \
+              "The latest builds of main, pointed at the dev cloud (api-dev.mycamstead.com). Not for everyday use. Each file's .json names the commit and the run it came from; the APK carries the team's debug key."
+          fi
+          gh release upload dev out/* --clobber

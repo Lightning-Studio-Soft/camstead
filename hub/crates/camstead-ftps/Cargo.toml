@@ -1,0 +1,31 @@
+[package]
+name = "camstead-ftps"
+description = "FTPS ingest for cameras without a hub (ADR 0016, ADR 0029): an explicit-TLS FTP server that takes the clips and pictures cameras upload by themselves, recognises them (Reolink names), and hands them to a sink (Camstead cloud's recording bucket). Camera code lives in the hub crates (ADR 0017); the cloud's ingest service runs it. Not linked into the hub binary."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tracing-subscriber.workspace = true
+camstead-core = { workspace = true, features = ["http"] }
+tokio.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+object_store.workspace = true
+reqwest.workspace = true
+camstead-clipseal.workspace = true
+rustls.workspace = true
+libunftp = { version = "0.23.1", default-features = false, features = ["aws_lc_rs"] }
+unftp-core = "0.1.0"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+rcgen.workspace = true
+futures.workspace = true

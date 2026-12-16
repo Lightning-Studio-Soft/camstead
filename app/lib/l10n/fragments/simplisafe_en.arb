@@ -1,0 +1,19 @@
+{
+  "simplisafePasswordOnPage": "Your password goes only to {maker}",
+  "@simplisafePasswordOnPage": {
+    "description": "ADR 0068, Add camera → SimpliSafe: the helper under the email field; the owner types the password on SimpliSafe's own sign-in page, never in the app. One line",
+    "placeholders": { "maker": { "type": "String", "example": "SimpliSafe" } }
+  },
+  "simplisafeConsentTitle": "Sign in on a computer",
+  "@simplisafeConsentTitle": { "description": "The step after the email: SimpliSafe's sign-in page works only in a computer's browser (a phone hands its last address to SimpliSafe's app). Headline, at most 5 words" },
+  "simplisafeConsentLine": "Open the link there, then paste where it ends",
+  "@simplisafeConsentLine": { "description": "Under simplisafeConsentTitle: open the link in a computer's browser, sign in, then copy the address it ends on (com.simplisafe.mobile://…, shown in the browser's console) and paste it here. One line" },
+  "simplisafeShare": "Share link",
+  "@simplisafeShare": { "description": "Button: sends SimpliSafe's sign-in link to a computer through the phone's share sheet. At most 2 words" },
+  "simplisafeCopy": "Copy link",
+  "@simplisafeCopy": { "description": "Button: copies SimpliSafe's sign-in link. At most 2 words" },
+  "simplisafeCopied": "Link copied",
+  "@simplisafeCopied": { "description": "Toast after simplisafeCopy" },
+  "simplisafePlanNote": "No SimpliSafe plan needed for live view",
+  "@simplisafePlanNote": { "description": "ADR 0068: one more line in the first live view's question (Video through SimpliSafe): SimpliSafe's plans page lists live view even without a plan. One line" }
+}

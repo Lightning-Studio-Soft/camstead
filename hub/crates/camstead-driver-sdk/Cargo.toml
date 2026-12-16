@@ -1,0 +1,25 @@
+[package]
+name = "camstead-driver-sdk"
+description = "Write a Camstead camera driver in Rust: the external driver protocol (contracts/driver-protocol.md), served over stdio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "Apache-2.0"
+publish.workspace = true
+
+[features]
+# The hub's side of the protocol: start a driver and call it (`client`).
+# The hub (camstead-extdriver) and the test kit use it; drivers don't.
+client = ["dep:url", "tokio/process"]
+
+[dependencies]
+camstead-driver-types.workspace = true
+tokio = { workspace = true, features = ["io-std", "io-util", "macros", "rt-multi-thread", "sync", "time"] }
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+async-trait.workspace = true
+url = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

@@ -1,0 +1,23 @@
+2026-10-18T00:40:28.160875Z  INFO camstead_hub::automations: automation created automation=Someone walks up steps=1 by=Owner (QA script)
+2026-10-18T00:40:28.213271Z  INFO camstead_hub::automations: automation: one of its triggers was met; it waits for the rest automation=Someone walks up
+2026-10-18T00:40:36.285709Z  INFO camstead_hub::automations: automation runs automation=Someone walks up
+2026-10-18T00:40:36.288034Z  INFO camstead_hub::automations: automation webhook sent host="127.0.0.1" status=200
+2026-10-18T00:40:36.288310Z  INFO camstead_hub::automations: automation ran automation=Someone walks up ok=true steps=Webhook:Ok
+2026-10-18T00:40:48.360084Z  INFO camstead_hub::automations: automation: one of its triggers was met; it waits for the rest automation=Someone walks up
+2026-10-18T00:41:23.373967Z  INFO camstead_hub::automations: automation: one of its triggers was met; it waits for the rest automation=Someone walks up
+2026-10-18T00:41:29.443171Z  INFO camstead_hub::automations: automation: one of its triggers was met; it waits for the rest automation=Someone walks up
+2026-10-18T00:41:35.452684Z  INFO camstead_hub::automations: automation: one of its triggers was met; it waits for the rest automation=Someone walks up
+2026-10-18T00:41:39.580730Z  INFO camstead_hub::automations: automation created automation=Porch, if Driveway saw someone steps=1 by=Owner (QA script)
+2026-10-18T00:42:13.710350Z  INFO camstead_hub::automations: automation runs automation=Porch, if Driveway saw someone
+2026-10-18T00:42:13.711745Z  INFO camstead_hub::automations: automation webhook sent host="127.0.0.1" status=200
+2026-10-18T00:42:13.711940Z  INFO camstead_hub::automations: automation ran automation=Porch, if Driveway saw someone ok=true steps=Webhook:Ok
+2026-10-18T00:42:13.837531Z  INFO camstead_hub::automations: automation created automation=Either camera steps=1 by=Owner (QA script)
+2026-10-18T00:42:17.891089Z  INFO camstead_hub::automations: automation runs automation=Either camera
+2026-10-18T00:42:17.892951Z  INFO camstead_hub::automations: automation webhook sent host="127.0.0.1" status=200
+2026-10-18T00:42:17.893339Z  INFO camstead_hub::automations: automation ran automation=Either camera ok=true steps=Webhook:Ok
+2026-10-18T00:42:17.954708Z  INFO camstead_hub::automations: automation held back: its cooldown automation=Either camera
+2026-10-18T00:42:29.971915Z  INFO camstead_hub::automations: automation runs automation=Either camera
+2026-10-18T00:42:29.973166Z  INFO camstead_hub::automations: automation webhook sent host="127.0.0.1" status=200
+2026-10-18T00:42:29.973380Z  INFO camstead_hub::automations: automation ran automation=Either camera ok=true steps=Webhook:Ok
+2026-10-18T00:42:34.615538Z  INFO camstead_hub::people: access changed device=Visitor (QA) role="guest" all=false by=Owner (QA script)
+2026-10-18T00:42:34.872103Z  INFO camstead_hub::access: device removed device="01a14c75-d8ef-76cb-901b-20734262e038"

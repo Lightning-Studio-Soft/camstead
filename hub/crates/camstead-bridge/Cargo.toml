@@ -1,0 +1,45 @@
+[package]
+name = "camstead-bridge"
+description = "What the hub's bridges share (ADR 0074): servers that hold other cameras (Home Assistant, Synology Surveillance Station, Frigate, Blue Iris): their addresses, TLS (web PKI or a certificate pinned on first use), a refused login sent once, servers shared by their cameras, events as detections"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# For the bridges' fakes (src/testing.rs): a DESCRIBE-only RTSP server,
+# HTTPS with a self-signed certificate.
+testing = ["dep:md-5", "dep:base64", "dep:axum", "dep:rcgen", "dep:tokio-rustls"]
+
+[dependencies]
+camstead-core.workspace = true
+hex.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+# The web's roots, for servers with a real certificate (Nabu Casa, a
+# Let's Encrypt certificate): the hub inside the Android app has no
+# platform verifier (camstead-hub's src/http.rs).
+webpki-roots.workspace = true
+# Links good for a while, read by the driver itself (src/rtsp.rs) as the
+# camera's frame source.
+camstead-cloudkeys.workspace = true
+retina.workspace = true
+url.workspace = true
+bytes.workspace = true
+futures.workspace = true
+async-trait.workspace = true
+md-5 = { workspace = true, optional = true }
+base64 = { workspace = true, optional = true }
+axum = { workspace = true, optional = true }
+rcgen = { workspace = true, optional = true }
+tokio-rustls = { workspace = true, optional = true }
+
+[dev-dependencies]
+camstead-rtsps = { workspace = true, features = ["fake"] }
+camstead-bridge = { path = ".", features = ["testing"] }
+tokio = { workspace = true, features = ["test-util"] }

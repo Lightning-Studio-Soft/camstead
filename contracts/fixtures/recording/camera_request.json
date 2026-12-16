@@ -1,0 +1,15 @@
+{
+  "name": "Porch",
+  "streams": [
+    { "stream": "sub", "record": "continuous", "retentionDays": 7, "schedule": null },
+    { "stream": "main", "record": "events", "retentionDays": 30, "schedule": null }
+  ],
+  "usage": {
+    "mainBps": 2850000,
+    "subBps": 486000,
+    "eventsPerDay": 37,
+    "eventSecondsPerDay": 702,
+    "awayPermille": 500,
+    "estimated": ["awayPermille"]
+  }
+}

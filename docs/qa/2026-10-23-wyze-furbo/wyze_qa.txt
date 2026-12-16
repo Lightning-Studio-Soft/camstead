@@ -1,0 +1,56 @@
+the hub: f319f763; the fake Wyze cloud on http://127.0.0.1:19500 (Wyze's code by text)
+
+### 1. sign in with the developer key and Wyze's code
+ok: no developer key: refused by the hub (invalid_request), nothing sent to Wyze
+the account and the key: {"code":"maker_code_needed","sentTo":"***89"}
+ok: Wyze texted its code (maker_code_needed, ***89)
+ok: another code: maker_code_wrong
+with the code: {"code":"choose_channel","device":{"kind":"account","channels":[{"channel":0,"name":"Back Yard","model":"Battery Cam Pro"},{"channel":1,"name":"Front Door","model":"Video Doorbell v2"},{"channel":2,"name":"Front Porch","model":"Cam v3"},{"channel":3,"name":"Nursery","model":"Cam Pan v4"}]}}
+ok: the account's cameras and doorbells to choose: four, the plug left out
+
+### 2. three cameras added, the Pan v4 refused
+  {"name":"Front Porch","model":"Cam v3","host":"wyze-c8cd3c642730","cloudVideo":"ask","capabilities":{"cloudVideo":"wyze","detections":["motion","person","vehicle","pet"],"battery":null}}
+  {"name":"Front Door","model":"Video Doorbell v2","host":"wyze-c8cd3c642730","cloudVideo":"ask","capabilities":{"cloudVideo":"wyze","detections":["motion","person","vehicle","pet","visitor"],"battery":null}}
+  {"name":"Back Yard","model":"Battery Cam Pro","host":"wyze-c8cd3c642730","cloudVideo":"ask","capabilities":{"cloudVideo":"wyze","detections":["motion","person","vehicle","pet"],"battery":true}}
+the Pan v4: {"code":"unsupported","message":"Wyze gives the Cam Pan v4 no live view the hub can play"}
+ok: the Cam Pan v4 (Agora only) refused
+ok: video through Wyze: not asked yet; one sign-in for the whole add
+ok: each camera keeps Wyze's refresh token (wyze1.…), not the password or the key
+ok: the porch camera's picture: Wyze's thumbnail (HTTP 200), no live view asked for
+
+### 3. no video before the owner says
+ok: live view: 409 cloud_video_off
+a soak on the console meanwhile, the last second: {"second":8,"frames":0,"state":"closed"}
+ok: the console's viewer got no frame
+ok: nothing asked of Wyze's stream service
+
+### 4. Not now, then on: a soak on each
+ok: Not now: off
+Cam v3, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":987,"samples":947040,"concealed":436}}
+ok: live view over Kinesis plays, with sound: Cam v3
+Video Doorbell v2 (its address encoded twice), the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":988,"samples":948000,"concealed":0}}
+ok: live view over Kinesis plays, with sound: Video Doorbell v2 (its address encoded twice)
+the fake: {"streams":{"FAKE0000DB02":1,"FAKE0000CAM1":1},"badSignatures":0,"kvsViewers":2,"kvsRefused":0}
+ok: every get-streams signed right, no address refused, the battery camera never asked for
+
+### 5. the views end when nobody watches
+the fake, 48640 ms after the last soak: {"kvsViewers":2,"kvsNow":0,"kvsEnded":2}
+ok: no view left once the soaks ended
+
+### 6. motion with a person, and a doorbell press
+the porch camera's events: ["motion","person"], within 617 ms
+ok: motion with a person (event 1, tag 101) as motion and person events
+the doorbell's events: ["visitor"], within 10060 ms
+ok: the doorbell's press (event 10) as a visitor event
+
+### 7. the token: refreshed, revoked, signed in again
+ok: Wyze refused the access token (2001): refreshed, the newest refresh token stored
+ok: revoked: auth_failed (the app says Sign in to Wyze again)
+ok: signing in again: the password and the key, then Wyze's text
+ok: signed in again with the code: online
+ok: the owner's answer stays
+
+ok: no password, API key, code, session, token, Kinesis signature or presigned link in the hub's log
+ok: nor in the clear in the hub's database (only inside the cameras' kept login)
+
+failures: 0

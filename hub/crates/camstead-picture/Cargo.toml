@@ -1,0 +1,21 @@
+[package]
+name = "camstead-picture"
+description = "A JPEG from one H.264 keyframe (OpenH264, built from source), for cameras with no picture of their own (ADR 0106)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+camstead-core.workspace = true
+# Reads JPEGs to paint privacy zones on them (ADR 0112), and back in tests.
+zune-jpeg.workspace = true
+camstead-media.workspace = true
+openh264.workspace = true
+jpeg-encoder.workspace = true
+tokio.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

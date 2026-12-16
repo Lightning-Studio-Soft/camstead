@@ -1,0 +1,145 @@
+#!/bin/sh
+# The FTPS ingest's host on Lightsail (cloud/infra/ftps-lightsail, ADR 0034).
+# Lightsail runs this launch script once, at the first boot, after its own
+# lines (log: /var/log/cloud-init-output.log). It may run it with /bin/sh,
+# so this part is plain sh: it writes the setup below and runs it with bash.
+# Terraform fills in the values; a change here replaces the instance.
+#
+# The token and the binary aren't here: deploy.sh brings both over SSH once
+# this has finished (it writes /etc/camstead-ftps/setup-done).
+cat > /usr/local/sbin/camstead-ftps-setup <<'SETUP'
+#!/bin/bash
+set -euo pipefail
+
+HOST='${hostname}'
+EIP='${public_ip}'
+echo "camstead-ftps setup: $HOST at $EIP"
+
+# The static IP is attached right after the instance starts: wait for it
+# before downloading anything (the address changes under open connections)
+# and before certbot (Let's Encrypt reaches $HOST, which is the static IP).
+for _ in $(seq 1 120); do
+  [ "$(curl -sf --max-time 5 https://checkip.amazonaws.com || true)" = "$EIP" ] && break
+  sleep 5
+done
+echo "public IPv4: $(curl -sf --max-time 5 https://checkip.amazonaws.com || true)"
+
+# Swap: each upload is held in memory until it's stored (up to 200 MB).
+if [ ! -f /swapfile ]; then
+  fallocate -l ${swap_mb}M /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+swapon /swapfile 2>/dev/null || true
+echo 'vm.swappiness=10' > /etc/sysctl.d/90-camstead-ftps.conf
+sysctl -q -p /etc/sysctl.d/90-camstead-ftps.conf
+
+# The journal (the service's log) stays small.
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nSystemMaxUse=200M\n' > /etc/systemd/journald.conf.d/camstead.conf
+systemctl restart systemd-journald
+
+# SSH: keys only (the image's default too; said again here).
+printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n' \
+  > /etc/ssh/sshd_config.d/60-camstead.conf
+systemctl reload ssh || true
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get -o DPkg::Lock::Timeout=900 update -q
+apt-get -o DPkg::Lock::Timeout=900 install -y -q --no-install-recommends certbot
+
+# libunftp at info prints its whole session (Debug) on every command, ~15 KB
+# an upload: RUST_LOG=info here shows it when debugging (then restart).
+install -d -m 0755 /etc/camstead-ftps
+cat > /etc/camstead-ftps/env <<'CONF'
+FTPS_BIND=0.0.0.0:21
+FTPS_PASSIVE_IP=${public_ip}
+FTPS_PASSIVE_PORTS=${passive_from}-${passive_to}
+CLOUD_URL=${cloud_url}
+RUST_LOG=info,libunftp=warn
+NO_COLOR=1
+CONF
+cat > /usr/local/sbin/camstead-ftps-install <<'INSTALL'
+${install_sh}
+INSTALL
+chmod 0755 /usr/local/sbin/camstead-ftps-install
+
+# The same unit as infra/ftps (dev): systemd hands the token and the
+# certificate to the service alone (%d is its credentials folder); the files
+# stay root's, 0600.
+cat > /etc/systemd/system/camstead-ftps.service <<'UNIT'
+[Unit]
+Description=Camstead FTPS ingest (ADR 0034)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/usr/local/bin/camstead-ftps
+ConditionPathExists=/etc/camstead-ftps/token
+
+[Service]
+EnvironmentFile=/etc/camstead-ftps/env
+LoadCredential=token:/etc/camstead-ftps/token
+LoadCredential=cert:/etc/letsencrypt/live/${hostname}/fullchain.pem
+LoadCredential=key:/etc/letsencrypt/live/${hostname}/privkey.pem
+Environment=FTPS_SERVER_TOKEN_FILE=%d/token FTPS_CERT=%d/cert FTPS_KEY=%d/key
+ExecStart=/usr/local/bin/camstead-ftps
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+DynamicUser=yes
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+# A renewed certificate is read when the service starts.
+install -d /etc/letsencrypt/renewal-hooks/deploy
+cat > /etc/letsencrypt/renewal-hooks/deploy/camstead-ftps <<'HOOK'
+#!/bin/sh
+if systemctl is-enabled --quiet camstead-ftps.service; then
+  systemctl restart camstead-ftps.service
+fi
+HOOK
+chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/camstead-ftps
+systemctl daemon-reload
+systemctl enable camstead-ftps.service
+
+# RSA, not certbot's default ECDSA: the cameras' TLS 1.2 offers ECDHE-RSA.
+# Let's Encrypt allows 5 failed validations per name an hour.
+for attempt in 1 2 3; do
+  if certbot certonly --standalone --non-interactive --agree-tos --register-unsafely-without-email \
+      --key-type rsa --rsa-key-size 2048 --cert-name "$HOST" -d "$HOST"; then
+    break
+  fi
+  if [ "$attempt" = 3 ]; then
+    echo "no certificate for $HOST: see /var/log/letsencrypt/letsencrypt.log"
+    exit 1
+  fi
+  sleep 300
+done
+
+# deploy.sh (make ftps-deploy) brings the token and the binary, then starts it.
+touch /etc/camstead-ftps/setup-done
+echo "camstead-ftps setup done: waiting for make ftps-deploy"
+SETUP
+chmod 0755 /usr/local/sbin/camstead-ftps-setup
+/usr/local/sbin/camstead-ftps-setup

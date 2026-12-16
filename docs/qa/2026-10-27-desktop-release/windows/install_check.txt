@@ -1,0 +1,38 @@
+== camstead-0.1.0-windows-x86_64-setup.exe (36 MB), signature NotSigned
+  ok   setup's manifest asks for no administrator: requestedExecutionLevel=asInvoker
+== install (/VERYSILENT, this user)
+  ok   setup exit code: 0
+  ok   per-user install mode: Administrative install mode: No
+  ok   file camstead.exe
+  ok   file flutter_windows.dll
+  ok   file camstead_embed.dll
+  ok   file data\icudtl.dat
+  ok   file data\app.so
+  ok   file LICENSE.txt
+  ok   file NOTICE.txt
+  ok   file unins000.exe
+  ok   camstead.exe version info: Camstead 0.1.0+23, Lightning Studio LLC
+  ok   Start menu shortcut: C:\Users\<user>\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Camstead.lnk
+  ok   shortcut target: C:\Users\<user>\AppData\Local\Programs\Camstead\camstead.exe
+  ok   shortcut AppUserModelID: LightningStudio.Camstead
+  ok   shortcut toast activator: {D9F30B07-5A72-4C4C-9904-8B7774912D41}
+  ok   camstead:// URL Protocol: URL:Camstead
+  ok   camstead:// open command: "C:\Users\<user>\AppData\Local\Programs\Camstead\camstead.exe" "%1"
+  ok   toast activator's COM server: "C:\Users\<user>\AppData\Local\Programs\Camstead\camstead.exe"
+  ok   uninstall entry: Camstead 0.1.0, Lightning Studio LLC, C:\Users\<user>\AppData\Local\Programs\Camstead\
+  ok   no Run entry from the installer
+== what the app writes while it's the hub (played here)
+  ok   two firewall rules for the installed app
+  ok   one for another program
+== uninstall (/VERYSILENT)
+  ok   install folder gone
+  ok   shortcut gone
+  ok   camstead:// keys gone
+  ok   toast activator gone
+  ok   uninstall entry gone
+  ok   Run entry gone
+  ok   Startup apps entry gone
+  ok   notification keys gone
+  ok   the app's firewall rules gone
+  ok   another program's rule of that name kept
+== result: pass

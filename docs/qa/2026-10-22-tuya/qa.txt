@@ -1,0 +1,60 @@
+the hub: 327f5fb6 (and the working tree); the fake Tuya cloud on http://127.0.0.1:19310, its media server on 19311
+
+### 1. the project and the account link
+a wrong secret: {"code":"camera_auth_failed","message":"camera rejected the password"}
+ok: a wrong Access Secret: Tuya refuses the signature (camera_auth_failed)
+no app account linked yet: {"code":"not_in_account","message":"Tuya: this account has no camera at that address"}
+ok: no Smart Life account linked to the project: not_in_account (the app says to link it)
+linked: {"code":"choose_channel","device":{"kind":"account","name":"Tuya","channels":[{"channel":0,"name":"Garage","model":"Smart Camera","online":true,"battery":null,"detections":["motion","person"]},{"channel":1,"name":"Front Door","model":"Video Doorbell","online":true,"battery":true,"detections":["motion","person","visitor"]}]}}
+ok: the linked account's cameras to choose: the camera and the doorbell (the plug left out)
+the fake cloud: {"grants":2,"devicePages":3,"deviceLists":2,"badSignatures":1}
+
+### 2. both cameras added
+added in 52 ms: {"name":"Garage","brand":"tuya","model":"Smart Camera","host":"tuya-1047dc7f22c2","status":"connecting","cloudVideo":"ask","capabilities":{"cloudVideo":"tuya","detections":["motion","person"],"battery":null,"audio":true,"snapshot":false}}
+ok: video through Tuya: not asked yet (ask)
+the doorbell: {"name":"Front Door","model":"Video Doorbell","capabilities":{"detections":["motion","person","visitor"],"battery":true}}
+ok: the battery doorbell added from the same sign-in
+Tuya tokens granted while adding both: 0
+ok: the secret is kept only inside the cameras' login (tuya1., sealed in Phone only); the listing's sign-in served both
+
+### 3. no video before the owner says
+ok: live view: 409 cloud_video_off
+a soak on the console meanwhile, the last second: {"second":8,"frames":0,"state":"closed"}
+ok: the console's viewer got no frame
+the fake cloud: {"allocations":{},"plays":0}
+ok: no view allocated by Tuya
+
+### 4. Not now, then on
+ok: Not now: off
+ok: turned on
+sub, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":993,"samples":950400,"concealed":0}}
+ok: live view on sub plays through Tuya's view (RTSPS: the fake's authority and domain checked, the link's Digest login), with sound
+main, the last second: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":994,"samples":951840,"concealed":0}}
+ok: live view on main plays through Tuya's view (RTSPS: the fake's authority and domain checked, the link's Digest login), with sound
+the fake's media server: {"allocations":{"fakevdevo0000000cam1":1},"plays":1,"framesSent":596,"audioFramesSent":2979,"mediaRefused":0,"digestRefused":0,"linksLapsed":0}
+
+### 5. Tuya's view closes when nobody watches
+the fake cloud, 49082 ms after the last soak: {"plays":1,"playing":0,"teardowns":1}
+ok: no Tuya view left once the soaks ended
+
+### 6. motion, a person, a doorbell press
+the message service: {"mqNow":1,"mqConnections":1,"mqRefused":0}
+ok: one consumer of Tuya's message service for the project
+the camera's events: ["motion","person"], within 60 ms
+ok: the motion and Tuya's person (alarm_message ipc_human) as events
+the doorbell's events: ["visitor"], within 64 ms; acknowledged 2 of 2
+ok: the doorbell pressed: a visitor event (and it was never woken for a view)
+
+### 7. the token renewed, the secret reset, given again
+a view after Tuya's token lapsed: {"second":8,"frames":78,"state":"connected"}; {"grants":2,"refreshes":1,"staleTokens":1}
+ok: Tuya's token lapsed: renewed with its refresh token, the view plays
+auth_failed 1163 ms after the secret was reset: auth_failed and auth_failed
+ok: the secret reset on Tuya's platform: auth_failed (the app says Sign in to Tuya again)
+ok: the old secret again: refused, nothing kept
+the new secret: {"status":"connecting","cloudVideo":"on"}
+ok: the new secret: both cameras online again, the same new login stored for both
+
+ok: no secret, token, stream link or link login in the hub's log
+ok: nor in the clear in the hub's database (only inside the cameras' kept login)
+
+failures: 0

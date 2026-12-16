@@ -1,0 +1,19 @@
+{
+  "clip": {
+    "id": "0192a8f0-0000-7000-8000-0000000000f3",
+    "cameraId": "0192a8f0-0000-7000-8000-0000000000c1",
+    "startedAt": "2026-10-04T21:51:47.120Z",
+    "durationMs": 0,
+    "sizeBytes": 0,
+    "kinds": [],
+    "kept": true,
+    "title": null,
+    "recording": true,
+    "capturing": false,
+    "manual": true,
+    "hasThumbnail": false,
+    "expiresAt": null
+  },
+  "canStop": true,
+  "limitSeconds": 120
+}

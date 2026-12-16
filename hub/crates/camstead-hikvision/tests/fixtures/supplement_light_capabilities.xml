@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SupplementLight version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">
+<supplementLightMode opt="eventIntelligence,irLight,colorVuWhiteLight,close">eventIntelligence</supplementLightMode>
+<mixedLightBrightnessRegulatMode opt="auto,manual">auto</mixedLightBrightnessRegulatMode>
+<whiteLightBrightness min="0" max="100">50</whiteLightBrightness>
+<irLightBrightness min="0" max="100">50</irLightBrightness>
+</SupplementLight>

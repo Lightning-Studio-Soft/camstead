@@ -1,0 +1,55 @@
+the hub: 6bcb18a; the fake Blink cloud on http://127.0.0.1:19220, live view on 19221 (views of 15 s)
+
+### 1. sign in
+email and password: {"code":"maker_code_needed","message":"Blink: enter the code sent to your phone","details":{"sentTo":"your phone"}}
+ok: Blink asked for its PIN (sent to your phone)
+ok: a wrong PIN: maker_code_wrong
+with the PIN: {"code":"choose_channel","device":{"kind":"account","name":"Blink","channels":[{"channel":0,"name":"Back Yard","model":"Outdoor 4, Home","online":true},{"channel":1,"name":"Driveway","model":"XT2, Home","online":true},{"channel":2,"name":"Hallway","model":"Mini","online":true},{"channel":3,"name":"Front Door","model":"Video Doorbell","online":true}]}}
+ok: the account's cameras to choose: the Sync Module's two, a Mini, a doorbell
+
+### 2. the Sync Module's camera
+added in 52 ms: {"brand":"blink","model":"Outdoor 4","host":"blink-c8cd3c642730","status":"connecting","cloudVideo":"ask","capabilities":{"cloudVideo":"blink","detections":["motion"],"battery":true,"audio":true}}
+ok: video through Blink: not asked yet (ask)
+ok: the password isn't kept (Blink's refresh token is), one PIN for the whole add, a UUID hardware id
+ok: a snapshot: Blink's last thumbnail (HTTP 200), no camera woken for a new one
+
+### 3. no video before the owner says
+ok: live view: 409 cloud_video_off
+a soak on the console meanwhile, the last second: {"second":8,"frames":0,"state":"closed"}
+ok: the console's viewer got no frame
+the fake cloud: {"liveViews":0,"immisLogins":0}
+ok: no live view asked of Blink
+
+### 4. Not now, then on
+ok: Not now: off
+ok: turned on
+sub, the last second: {"second":20,"frames":187,"size":"320x180","state":"connected","audio":{"packets":933,"samples":948480,"concealed":53088}}
+  the fake's live view: {"liveViews":2,"immisLogins":2,"immisEndedByServer":1,"keepalives":4,"latencyReports":29,"pongs":10,"commandReads":1,"framesSent":286,"audioFramesSent":447}
+ok: live view on sub plays through Blink's immis (TLS checked against the fake's authority and domain), with sound
+ok: Blink ended a view during the soak and the hub started the next
+main, the last second: {"second":20,"frames":166,"size":"320x180","state":"connected","audio":{"packets":830,"samples":950400,"concealed":126673}}
+  the fake's live view: {"liveViews":4,"immisLogins":4,"immisEndedByServer":3,"keepalives":8,"latencyReports":58,"pongs":19,"commandReads":3,"framesSent":556,"audioFramesSent":870}
+ok: live view on main plays through Blink's immis (TLS checked against the fake's authority and domain), with sound
+ok: Blink ended a view during the soak and the hub started the next
+ok: the hub kept the views alive: keepalives, latency reports, pongs, the command read
+
+### 5. the view ends when nobody watches
+the fake cloud, 6607 ms after the last soak: {"liveViews":4,"immisNow":0,"immisEndedByClient":0,"immisEndedByServer":4,"commandsDone":4}
+ok: no view left once the soaks ended, and its command marked done
+
+### 6. motion and a doorbell press
+events: ["motion"], within 5072 ms (Blink's clips are polled every 30 s)
+ok: the clip as a motion event
+the doorbell's events: ["visitor"], within 27949 ms
+ok: the doorbell's press as a visitor event
+
+### 7. the token: turned over, revoked, signed in again
+ok: Blink turned the token over; the hub stored the newest
+ok: revoked: auth_failed (the app says Sign in to Blink again)
+ok: signing in again: Blink's PIN asked for
+ok: signed in again: online
+
+ok: no password, PIN, token, code, cookie or live-view link in the hub's log
+ok: nor in the clear in the hub's database (only inside the camera's kept login)
+
+failures: 0

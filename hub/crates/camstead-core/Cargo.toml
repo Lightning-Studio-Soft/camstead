@@ -1,0 +1,33 @@
+[package]
+name = "camstead-core"
+description = "Camstead hub domain types: the hub API wire format, capabilities, events, clock"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+camstead-driver-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+jiff.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+bytes.workspace = true
+# TLS roots for every client (src/tls.rs): the system's, else Mozilla's.
+rustls.workspace = true
+rustls-native-certs.workspace = true
+webpki-roots.workspace = true
+webpki-root-certs.workspace = true
+tracing.workspace = true
+reqwest = { workspace = true, optional = true }
+
+[features]
+# http_client_builder() and http_client() (src/tls.rs).
+http = ["dep:reqwest"]
+
+[dev-dependencies]

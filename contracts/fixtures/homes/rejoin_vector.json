@@ -1,0 +1,30 @@
+{
+  "_comment": "A rejoin token signed by a synthetic key (its private half was thrown away), test use only (contracts/homes.md §2).",
+  "issuer": "https://api.camstead.example",
+  "keys": {
+    "keys": [
+      {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "alg": "EdDSA",
+        "use": "sig",
+        "kid": "vector-key-1",
+        "x": "WShLbHHve2Ea4M2G1pxf8YJ-gRgrygNXvWLgzgLNPS8"
+      }
+    ]
+  },
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "accountId": "01k7a8m2x4q9r5t6v7w8y9z0cd",
+  "devicePublicKey": "h66IO2N95bOqByTKKE64S9yh7j3B06kQ4dmuSyUz5vQ",
+  "now": 1791820810,
+  "claims": {
+    "iss": "https://api.camstead.example",
+    "aud": "camstead-hub:0192a8f0-0000-7000-8000-000000000001",
+    "sub": "01k7a8m2x4q9r5t6v7w8y9z0cd",
+    "iat": 1791820800,
+    "exp": 1791821100,
+    "jti": "_hVPOOO6Ky9NRkHuqHLEOw",
+    "dpk": "h66IO2N95bOqByTKKE64S9yh7j3B06kQ4dmuSyUz5vQ"
+  },
+  "token": "eyJ0eXAiOiJyZWpvaW4rand0IiwiYWxnIjoiRWREU0EiLCJraWQiOiJ2ZWN0b3Ita2V5LTEifQ.eyJpc3MiOiJodHRwczovL2FwaS5jYW1zdGVhZC5leGFtcGxlIiwiYXVkIjoiY2Ftc3RlYWQtaHViOjAxOTJhOGYwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDAwMSIsInN1YiI6IjAxazdhOG0yeDRxOXI1dDZ2N3c4eTl6MGNkIiwiaWF0IjoxNzkxODIwODAwLCJleHAiOjE3OTE4MjExMDAsImp0aSI6Il9oVlBPT082S3k5TlJrSHVxSExFT3ciLCJkcGsiOiJoNjZJTzJOOTViT3FCeVRLS0U2NFM5eWg3ajNCMDZrUTRkbXVTeVV6NXZRIn0.jAQAzaU_jJaoatDslFA2YzYXiuasUJqjSyJAyRIh-rKRwGCQ_TLH4FynaSIDMaistP9-rMeW3wx5v6IRqlkGDw"
+}

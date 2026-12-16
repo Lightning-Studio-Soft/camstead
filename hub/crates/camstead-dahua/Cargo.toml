@@ -1,0 +1,29 @@
+[package]
+name = "camstead-dahua"
+description = "Dahua driver (ADR 0054): Dahua's HTTP API (CGI) for Dahua, Amcrest, Dahua-made Lorex, EmpireTech, IC Realtime and Imou cameras, recorders and doorbells."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+camstead-core.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+md-5.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true

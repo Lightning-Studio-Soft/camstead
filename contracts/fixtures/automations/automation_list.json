@@ -1,0 +1,32 @@
+{
+  "automations": [
+    {
+      "id": "0192a8f0-0000-7000-8000-0000000000a2",
+      "name": "Everyone left",
+      "enabled": true,
+      "trigger": { "kind": "mode", "mode": "away" },
+      "cooldownSeconds": 60,
+      "actions": [ { "action": "privacy", "camera": "all", "on": false } ],
+      "lastRun": {
+        "at": "2026-10-17T08:30:11.020Z",
+        "cause": { "kind": "mode", "mode": "away", "changedBy": "Everyone left" },
+        "ok": true,
+        "results": [ { "action": "privacy", "outcome": "ok" } ]
+      },
+      "createdAt": "2026-10-16T20:05:00.000Z"
+    },
+    {
+      "id": "0192a8f0-0000-7000-8000-0000000000a3",
+      "name": "Doorbell at home",
+      "enabled": true,
+      "trigger": { "kind": "detection", "detections": ["visitor"], "cameras": [] },
+      "conditions": { "mode": "home" },
+      "cooldownSeconds": 30,
+      "actions": [ { "action": "siren", "camera": "trigger", "seconds": 5 }, { "action": "mode", "mode": "away" } ],
+      "lastRun": null,
+      "createdAt": "2026-10-16T20:10:00.000Z"
+    }
+  ],
+  "mqtt": true,
+  "email": false
+}

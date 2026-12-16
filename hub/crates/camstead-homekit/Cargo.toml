@@ -1,0 +1,58 @@
+[package]
+name = "camstead-homekit"
+description = "HomeKit cameras (ADR 0062): Apple's HomeKit Accessory Protocol on the home network, paired by the hub itself (SRP with the setup code, Ed25519, X25519, ChaCha20-Poly1305), video and sound over SRTP from the camera into the media engine's frame source, motion and doorbell events."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake HAP camera (src/fake): pair-setup and pair-verify as an accessory,
+# the accessory database, events, snapshots, SRTP video and Opus sound from
+# a test pattern, an mDNS responder. The tests, `examples/fake_hap.rs` and
+# the QA script use it.
+fake = ["dep:axum", "camstead-cloudkeys/testing"]
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core.workspace = true
+# RFC 6184 depacketizing and the SPS readers.
+camstead-media.workspace = true
+# ADR 0060's frame feed as the camera's frame source (ADR 0059), and Opus
+# to G.711, which the media engine takes.
+camstead-cloudkeys.workspace = true
+async-trait.workspace = true
+# Ed25519, X25519, ChaCha20-Poly1305, HKDF-SHA512, AES-CTR and HMAC-SHA1
+# (SRTP): the aws-lc-rs every hub build already has.
+aws-lc-rs = "1.18.1"
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+if-addrs.workspace = true
+# SRP-6a's 3072-bit arithmetic (MIT or Apache-2.0).
+num-bigint = "0.5.1"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+socket2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+axum = { workspace = true, optional = true }
+# Talk: the hub's PCM as Opus into a stream session (src/talk.rs).
+opus.workspace = true
+
+[dev-dependencies]
+camstead-homekit = { path = ".", features = ["fake"] }
+camstead-media.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+clap.workspace = true
+
+[[example]]
+name = "fake_hap"
+required-features = ["fake"]

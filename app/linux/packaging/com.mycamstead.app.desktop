@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Camstead
+Comment=Your own cameras, from your home hub
+Exec=camstead %u
+Icon=com.mycamstead.app
+Terminal=false
+Categories=AudioVideo;Video;
+StartupWMClass=com.mycamstead.app
+MimeType=x-scheme-handler/camstead;

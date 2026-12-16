@@ -1,0 +1,21 @@
+# App icons for iOS, Android, macOS and Windows, from assets/icon/ (sources: the glyph,
+# the full icon, Android's adaptive layers). Regenerate with
+# `fvm dart run flutter_launcher_icons` after changing them.
+flutter_launcher_icons:
+  image_path: "assets/icon/icon.png"
+  android: "ic_launcher"
+  ios: true
+  remove_alpha_ios: true
+  min_sdk_android: 21
+  adaptive_icon_background: "assets/icon/background.png"
+  adaptive_icon_foreground: "assets/icon/foreground.png"
+  adaptive_icon_monochrome: "assets/icon/monochrome.png"
+  # Computers (ADR 0109): the rounded square from tool/desktop_icon.sh
+  # (Linux installs that file itself, linux/CMakeLists.txt).
+  macos:
+    generate: true
+    image_path: "assets/icon/desktop.png"
+  windows:
+    generate: true
+    image_path: "assets/icon/desktop.png"
+    icon_size: 256

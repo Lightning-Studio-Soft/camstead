@@ -1,0 +1,37 @@
+[package]
+name = "camstead-bubble"
+description = "ESeeCloud and dvr163 recorders and cameras for the Camstead hub (ADR 0081): their \"bubble\" stream over HTTP (go2rtc's bubble source ported), the recorder's inputs as channels"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake bubble recorder (src/fake.rs): the XML, the login, the streams.
+fake = ["camstead-cloudkeys/testing"]
+
+[dependencies]
+camstead-core.workspace = true
+camstead-bridge.workspace = true
+# The frame feed (ADR 0059): the stream is read by the driver.
+camstead-cloudkeys.workspace = true
+async-trait.workspace = true
+# The newer stream's Basic login and its picture's `auth` (ADR 0090).
+base64.workspace = true
+percent-encoding.workspace = true
+bytes.workspace = true
+futures.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-bubble = { path = ".", features = ["fake"] }
+
+[[example]]
+name = "fake_bubble"
+required-features = ["fake"]

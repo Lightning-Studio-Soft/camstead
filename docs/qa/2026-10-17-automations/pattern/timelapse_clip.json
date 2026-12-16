@@ -1,0 +1,16 @@
+{
+  "id": "01a14bc9-68e9-716b-982d-b330b46980d2",
+  "cameraId": "01a14bc9-18f6-750f-9e7d-a7d1c9c0d546",
+  "startedAt": "2026-10-17T21:34:13.225Z",
+  "durationMs": 3000,
+  "sizeBytes": 1692511,
+  "kinds": [],
+  "kept": true,
+  "title": null,
+  "recording": false,
+  "capturing": false,
+  "manual": false,
+  "hasThumbnail": false,
+  "expiresAt": null,
+  "timelapse": true
+}

@@ -1,0 +1,24 @@
+{
+  "clips": [
+    {
+      "id": "r7~sub~2026-10-12~1791828000000_60000_c_0192a8f0-0000-7000-8000-00000000d101.mp4.sealed",
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+      "stream": "sub",
+      "kind": "continuous",
+      "startedAt": "2026-10-12T18:00:00.000Z",
+      "durationMs": 60000,
+      "sizeBytes": 3645210,
+      "sealed": true
+    },
+    {
+      "id": "r30~main~2026-10-12~1791827950500_14700_e_0192a8f0-0000-7000-8000-00000000d102.mp4.sealed",
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+      "stream": "main",
+      "kind": "event",
+      "startedAt": "2026-10-12T17:59:10.500Z",
+      "durationMs": 14700,
+      "sizeBytes": 5237400,
+      "sealed": true
+    }
+  ]
+}

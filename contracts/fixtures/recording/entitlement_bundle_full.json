@@ -1,0 +1,33 @@
+{
+  "cameras": [],
+  "storage": {
+    "usedBytes": 251000000000,
+    "capBytes": 250000000000,
+    "level": "full",
+    "measuredAt": "2026-10-12T03:00:00.000Z"
+  },
+  "covered": [
+    {
+      "hubId": "0192a8f0-0000-7000-8000-00000000a001",
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+      "name": "Front door",
+      "state": "active",
+      "streams": [ { "stream": "sub", "record": "events", "retentionDays": 30, "schedule": null } ]
+    },
+    {
+      "hubId": "0192a8f0-0000-7000-8000-00000000a001",
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c002",
+      "name": "Garage",
+      "state": "own_plan",
+      "streams": []
+    },
+    {
+      "hubId": "0192a8f0-0000-7000-8000-00000000a002",
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c003",
+      "name": "Porch",
+      "state": "ended",
+      "streams": [],
+      "deleteAt": "2026-11-11T12:00:00.000Z"
+    }
+  ]
+}

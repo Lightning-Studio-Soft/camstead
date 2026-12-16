@@ -1,0 +1,7 @@
+{
+  "host": "192.0.2.157",
+  "username": "admin",
+  "password": "",
+  "name": "Front Door",
+  "takeOver": true
+}

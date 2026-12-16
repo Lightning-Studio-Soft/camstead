@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DeviceInfo version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">
+<deviceName>Front Door</deviceName>
+<deviceID>00000000-0000-4000-8000-000000000001</deviceID>
+<deviceDescription>IPCamera</deviceDescription>
+<deviceLocation>hangzhou</deviceLocation>
+<systemContact>Hikvision.China</systemContact>
+<model>DS-2CD2387G2-LU</model>
+<serialNumber>DS-2CD2387G2-LU20260101AAWRQA0000001</serialNumber>
+<macAddress>00:00:5e:00:53:01</macAddress>
+<firmwareVersion>V5.7.15</firmwareVersion>
+<firmwareReleasedDate>build 230512</firmwareReleasedDate>
+<encoderVersion>V7.3</encoderVersion>
+<encoderReleasedDate>build 230411</encoderReleasedDate>
+<bootVersion>V1.3.4</bootVersion>
+<bootReleasedDate>100316</bootReleasedDate>
+<hardwareVersion>0x0</hardwareVersion>
+<deviceType>IPCamera</deviceType>
+<telecontrolID>88</telecontrolID>
+<supportBeep>false</supportBeep>
+<supportVideoLoss>false</supportVideoLoss>
+</DeviceInfo>

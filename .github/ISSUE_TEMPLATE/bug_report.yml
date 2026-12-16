@@ -1,0 +1,63 @@
+name: Bug Report
+description: Something isn't working in the hub, app, Home Assistant add-on, or self-hosted helper
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! **Privacy reminder:** never paste camera passwords, tokens, serial numbers, MAC addresses, public IPs, or screenshots of real homes.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Hub (Docker / standalone binary)
+        - Desktop App (macOS / Windows / Linux)
+        - Mobile App (iOS / Android)
+        - Phone-Only / Spare Android Hub ("Use as hub")
+        - Home Assistant Add-on / MQTT
+        - Self-Hosted Helper (camstead-helper / coturn)
+        - Camstead Cloud
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or Commit
+      description: The app's is in Settings → About. The hub's is in `camstead-hub --version`, or the top of its log.
+      placeholder: "e.g. app 1.2.3, hub 1.2.3"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: OS & Device
+      description: Host OS for the hub and/or phone/computer OS running the app
+      placeholder: "e.g. Hub on Debian 12 Docker (arm64), App on an iPhone 16, iOS 26"
+    validations:
+      required: true
+
+  - type: input
+    id: camera
+    attributes:
+      label: Camera Brand, Model & Firmware (if relevant)
+      placeholder: "e.g. Reolink RLC-810A fw v3.1.0.956, added via Reolink driver"
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: What Happened & Steps to Reproduce
+      description: Clear steps to trigger the issue, what you expected, and what happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted Logs
+      description: The hub's log around the problem (how to read it is in hub/README.md, "It doesn't connect"). Take out public IPs, serial numbers, MAC addresses, names and `camstead://` links first.
+      render: text

@@ -1,0 +1,41 @@
+[package]
+name = "camstead-gopro"
+description = "GoPro cameras for the Camstead hub (ADR 0091): over USB or the camera's own Wi-Fi, its webcam (or preview) stream as MPEG-TS over UDP (go2rtc's gopro source ported), the Open GoPro HTTP API"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake GoPro (src/fake.rs): the HTTP API, the stream over UDP.
+fake = ["dep:axum", "camstead-cloudkeys/testing"]
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core.workspace = true
+camstead-bridge.workspace = true
+# The frame feed (ADR 0059) and MPEG-TS into units (camstead_cloudkeys::ts).
+camstead-cloudkeys.workspace = true
+camstead-mpegts.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+futures.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+# A server that isn't a GoPro (tests/driver.rs).
+axum.workspace = true
+tracing-subscriber.workspace = true
+camstead-gopro = { path = ".", features = ["fake"] }
+
+[[example]]
+name = "fake_gopro"
+required-features = ["fake"]

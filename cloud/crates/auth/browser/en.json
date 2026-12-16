@@ -1,0 +1,22 @@
+{
+  "@about": "The browser pages of a computer's Google and Apple sign-in (ADR 0111, crates/auth/src/browser.rs): a headline and one line each, as in the app (root AGENTS.md rule 4)",
+  "googleTitle": "Sign in to Camstead",
+  "googleLine": "Continue with Google to finish in the app.",
+  "googleNoScript": "Turn on JavaScript to sign in with Google.",
+  "googleFailed": "Google didn't load. Reload this page to try again.",
+  "returning": "Back to Camstead…",
+  "doneTitle": "Signed in",
+  "doneLine": "You can close this tab and go back to Camstead.",
+  "failedTitle": "Not signed in",
+  "failedLine": "Go back to Camstead to try again.",
+  "cancelledTitle": "Sign-in cancelled",
+  "cancelledLine": "You can close this tab.",
+  "expiredTitle": "This sign-in has ended",
+  "expiredLine": "Start again in Camstead.",
+  "invalidTitle": "Open this from Camstead",
+  "invalidLine": "Sign in from the app on your computer.",
+  "unavailableTitle": "Not available yet",
+  "unavailableLine": "Sign in with email in Camstead for now.",
+  "tooManyTitle": "Too many tries",
+  "tooManyLine": "Wait a few minutes, then try again."
+}

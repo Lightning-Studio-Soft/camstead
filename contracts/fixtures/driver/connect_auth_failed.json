@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "error": {
+    "code": -32000,
+    "message": "the camera refused the password",
+    "data": {
+      "kind": "auth_failed"
+    }
+  }
+}

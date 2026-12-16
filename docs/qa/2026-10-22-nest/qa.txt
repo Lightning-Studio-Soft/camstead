@@ -1,0 +1,61 @@
+the hub: 70bbb909; the fake Google on http://127.0.0.1:19190, RTSPS on 19191
+
+### 1. sign in
+the form: {"code":"maker_consent_needed","url":"http://127.0.0.1:19190/partnerconnections/0f1e2d3c-fake-4000-8000-00000000c0de/auth?redirect_uri=https%3A%2F%2Fwww.google.com&access_type=offline&prompt=consent&client_id=…&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsdm.service+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fpubsub&state=c6a125089328066fe0c2f56369faee36"}
+ok: Google's consent page asked for (maker_consent_needed), for the owner's project
+the browser ends on: https://www.google.com/?state=c6a125089328066fe0c2f56369faee36&code=…&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsdm.service+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fpubsub
+ok: the consent sends the browser to https://www.google.com with a state and a code
+ok: another consent's address: maker_code_wrong, and the code wasn't spent
+with the code: {"code":"choose_channel","device":{"kind":"account","name":"Google Nest","channels":[{"channel":0,"name":"Garage Cam","model":"Nest Cam"},{"channel":1,"name":"Front Door","model":"Nest Doorbell"}]}}
+ok: the shared camera and doorbell, to choose
+
+### 2. the doorbell and the camera
+the doorbell in 53 ms: {"name":"Front Door","brand":"nest","model":"Nest Doorbell","host":"nest-06a4edbee0fb","status":"connecting","cloudVideo":"ask","capabilities":{"cloudVideo":"nest","detections":["motion","person","visitor"],"talk":false,"audio":true}}
+the camera: {"name":"Garage Cam","model":"Nest Cam","cloudVideo":"ask","capabilities":{"detections":["motion","person"]}}
+ok: video through Google: not asked yet (ask) for either
+ok: no talk: Google's API has no talk-back
+ok: kept: the refresh token with the client (nest1.), never the secret as typed; one consent for both
+ok: both online (the Pub/Sub pull answered)
+
+### 3. no video before the owner says
+ok: live view: 409 cloud_video_off
+a soak on the console meanwhile, the last second: {"second":8,"frames":0,"state":"closed"}
+ok: the console's viewer got no frame
+the fake Google: {"streams":0,"commands":{}}
+ok: no stream asked of Google
+
+### 4. Not now, then on
+ok: Not now: off
+ok: turned on for both
+WebRTC sub, the last second: {"second":20,"frames":299,"size":"480x270","state":"connected","audio":{"packets":988,"samples":942240,"concealed":0}}
+ok: live view on sub plays through Google's WebRTC, with sound
+WebRTC main, the last second: {"second":20,"frames":297,"size":"480x270","state":"connected","audio":{"packets":819,"samples":952320,"concealed":167586}}
+ok: live view on main plays through Google's WebRTC, with sound
+RTSPS sub, the last second: {"second":20,"frames":301,"size":"480x270","state":"connected","audio":{"packets":992,"samples":949440,"concealed":655}}
+ok: live view on sub plays through Google's RTSPS, with sound
+the fake Google: {"streams":2,"extended":0,"expired":0,"rtspsPlays":1,"rtspsRefused":0,"refusedOffers":0,"framesSent":1785}
+ok: Google's RTSPS server played (its certificate checked through the fake's authority), and its WebRTC took the offers
+
+### 5. Google's streams stop when nobody watches
+the fake Google, 49612 ms after the last soak: {"streams":2,"streamsNow":0,"stopped":2,"expired":0}
+ok: no stream left once the soaks ended: the hub stopped them (StopWebRtcStream, StopRtspStream)
+
+### 6. a motion, a person and a chime
+events: the camera ["motion"], the doorbell ["motion","person","visitor"], within 1123 ms
+ok: motion on the camera, a person and a chime (visitor) on the doorbell
+the camera's events with a picture: 1; the fake: {"images":1,"imagesRefused":0,"acks":3,"queued":0}
+ok: the camera's motion has Google's event picture, and every Pub/Sub message was acknowledged
+
+### 7. the token: refreshed, revoked, allowed again
+ok: the access token refreshed; the refresh token stays (Google's don't turn over)
+ok: revoked: auth_failed (the app says Sign in to Google again)
+ok: signing in again: Google's consent page asked for
+ok: allowed again: online
+ok: the new refresh token kept; the owner's answer (on) stays
+
+### 8. nothing secret in the log or the database
+ok: no client secret, code, token, stream link or session in the hub's log
+the kept login (nest1.) appears in 2 lines of the dump, 2 of them the cameras' passwords
+ok: no secret in the clear in the database; the kept login only as each camera's password (sealed with the phone's key in Phone only)
+
+failures: 0

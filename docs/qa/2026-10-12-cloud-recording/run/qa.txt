@@ -1,0 +1,15 @@
+hub 01a1322d-378b-747d-bda8-fd86159f9fac with Porch (01a1322d-3a44-742b-8cb9-aa9265d8891d): test pattern, main 1280x720 2 Mbps, sub 640x360 500 kbps
+account 01a1322d-3a83-73ee-b265-a18f2d0049f0 owns the hub
+hub: available true, Porch off, measured {"mainBps":3000000,"subBps":500702,"eventsPerDay":50,"eventSecondsPerDay":1250,"awayPermille":500,"estimated":["mainBps","eventsPerDay","eventSecondsPerDay","awayPermille"]}
+plan 1 (sub 24/7, kept 1 day): 129¢, waiting for payment → buying recording.tier.129: recording.tier.129
+after 150s: 2 segment(s), 7533258 bytes under r1/01a1322d-378b-747d-bda8-fd86159f9fac/01a1322d-3a44-742b-8cb9-aa9265d8891d/sub/: 3766629 bytes per recorded minute
+objects outside this camera's prefixes: 0
+the bucket holds sealed clips (CSR1), no plain MP4
+played back: h264,640,360 60.000000 
+plan 2 (sub + main 24/7, kept 1 day): 229¢ (an upgrade, waiting for payment) → buying recording.tier.249: recording.tier.249
+after 150s more: main 2 segment(s) 30043920 bytes, sub 7531629 more bytes
+uploaded a recorded minute: plan 1 3766221 bytes → plan 2 18788181 bytes
+lapsed: state ended, deleteAt 2026-11-11T22:20:18.017Z
+75 s after the lapse: 6 objects (was 6); the hub's own clips 0 → 1
+the first cloud clip still downloads (200, same bytes)
+sweep: {"accounts":1,"prefixesDeleted":2,"objectsDeleted":6,"failures":0}; left in the bucket: 0

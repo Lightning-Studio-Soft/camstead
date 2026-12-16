@@ -1,0 +1,4 @@
+[
+  { "kind": "person", "x": 1200, "y": 2500, "width": 900, "height": 4300, "score": 87 },
+  { "kind": "vehicle", "x": 6000, "y": 5000, "width": 3000, "height": 2000 }
+]

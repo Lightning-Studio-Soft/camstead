@@ -1,0 +1,43 @@
+[package]
+name = "camstead-flussonic"
+description = "Flussonic Media Server's streams for the Camstead hub (ADR 0092): its HTTP API with an admin or viewer login, its streams as channels, live video and sound over MSE-LD (fMP4 over a WebSocket, go2rtc's flussonic source ported), previews, motion from its episodes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Flussonic (src/fake.rs): the API, MSE-LD with a test pattern and
+# an AAC tone, previews, episodes.
+fake = ["dep:axum", "dep:camstead-media", "camstead-bridge/testing", "camstead-cloudkeys/testing"]
+
+[dependencies]
+camstead-core.workspace = true
+camstead-bridge.workspace = true
+# The frame feed (ADR 0059) and fMP4 into units (camstead_cloudkeys::fmp4).
+camstead-cloudkeys.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+percent-encoding.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+axum = { workspace = true, optional = true }
+# The fake's init segments (Fmp4Writer).
+camstead-media = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-flussonic = { path = ".", features = ["fake"] }
+
+[[example]]
+name = "fake_flussonic"
+required-features = ["fake"]

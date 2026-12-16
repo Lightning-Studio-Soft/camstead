@@ -1,0 +1,11 @@
+{
+  "mutedKinds": ["motion", "pet"],
+  "mutedCameras": ["0192a8f0-0000-7000-8000-0000000000c2"],
+  "quietHours": {
+    "days": ["mon", "tue", "wed", "thu", "fri"],
+    "start": "22:00",
+    "end": "07:00",
+    "timeZone": "Europe/Paris"
+  },
+  "pictures": false
+}

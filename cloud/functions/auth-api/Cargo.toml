@@ -1,0 +1,19 @@
+[package]
+name = "auth-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "auth-api"
+path = "src/main.rs"
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-aws.workspace = true
+camstead-wiring.workspace = true
+camstead-auth.workspace = true
+tokio.workspace = true
+lambda_http.workspace = true

@@ -1,0 +1,15 @@
+acting as a phone without H.265 (H264_ONLY)
+this phone decodes h264
+camera streams main h265 1280x720, sub h264 640x360
+Standard first frame in 824 ms
+Standard sub: {"codec":"h264","decoder":"c2.goldfish.h264.decoder","framesDecoded":53,"framesReceived":57,"framesDropped":4,"freezes":0,"freezeSeconds":0.0,"packetsReceived":451,"packetsLost":-1,"nacks":0,"plis":1,"bytesReceived":297537,"jitterBufferSeconds":0.224372,"jitterBufferEmitted":57,"fps":10.0,"width":640,"height":360,"rttMs":0.0}
+no HD chip: HD is not offered on this phone
+open 1: first frame 574 ms, Standard, h264 640x360, 33 frames decoded, fps 10.0
+open 2: first frame 590 ms, Standard, h264 640x360, 33 frames decoded, fps 10.0
+open 3: first frame 607 ms, Standard, h264 640x360, 33 frames decoded, fps 10.0
+open 4: first frame 433 ms, Standard, h264 640x360, 32 frames decoded, fps 10.0
+open 5: first frame 590 ms, Standard, h264 640x360, 33 frames decoded, fps 10.0
+opens 5: 5 played, missed none; decoders h264 c2.goldfish.h264.decoder
+recording (Standard): 11700 ms, 593589 bytes
+clip player: initialized true, error null, size 640x360, duration 11610 ms
+clip player position after 3 s: 3472 ms

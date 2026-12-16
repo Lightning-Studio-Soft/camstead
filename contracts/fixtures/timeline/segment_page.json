@@ -1,0 +1,6 @@
+{
+  "segments": [
+    {"id":"0192a8f0-0000-7000-8000-0000000005a1","cameraId":"0192a8f0-0000-7000-8000-0000000000c1","startedAt":"2026-10-17T14:12:00.120Z","durationMs":60000,"sizeBytes":4051200,"kinds":[],"kept":false,"title":null,"recording":false,"capturing":false,"manual":false,"hasThumbnail":false,"expiresAt":"2026-10-24T14:12:00.120Z","continuous":true},
+    {"id":"0192a8f0-0000-7000-8000-0000000005a2","cameraId":"0192a8f0-0000-7000-8000-0000000000c1","startedAt":"2026-10-17T14:13:00.120Z","durationMs":31000,"sizeBytes":2093300,"kinds":[],"kept":false,"title":null,"recording":true,"capturing":true,"manual":false,"hasThumbnail":false,"expiresAt":"2026-10-24T14:13:00.120Z","continuous":true}
+  ]
+}

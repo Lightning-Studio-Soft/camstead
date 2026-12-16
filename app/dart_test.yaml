@@ -1,0 +1,5 @@
+# Test tags. `make test` runs everything except `demo-assets` (re-renders the
+# bundled demo camera pictures; `make demo-assets`).
+tags:
+  golden: {}
+  demo-assets: {}

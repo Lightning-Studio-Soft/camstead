@@ -1,0 +1,14 @@
+{
+  "automation.json": "Automation",
+  "automation_mode.json": "Automation",
+  "automation_list.json": "AutomationList",
+  "automation_request.json": "AutomationRequest",
+  "automation_request_mode.json": "AutomationRequest",
+  "automation_patch.json": "AutomationPatch",
+  "automation_run_test.json": "AutomationRun",
+  "automation_combined.json": "Automation",
+  "automation_request_combined.json": "AutomationRequest",
+  "automation_request_any.json": "AutomationRequest",
+  "payload.json": "Payload",
+  "payload_mode.json": "Payload"
+}

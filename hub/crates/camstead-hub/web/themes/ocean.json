@@ -1,0 +1,40 @@
+{
+  "id": "ocean",
+  "version": 1,
+  "name": "Ocean",
+  "brightness": "dark",
+  "radiusScale": 1.0,
+  "fontPair": "inter",
+  "shadowOpacity": 0.35,
+  "heroGradient": [
+    "#0F3354",
+    "#07131F"
+  ],
+  "colors": {
+    "bg": "#07131F",
+    "surface": "#0D1E2E",
+    "surfaceRaised": "#122638",
+    "primary": "#4EA8FF",
+    "onPrimary": "#03182C",
+    "primaryContainer": "#113A5F",
+    "onPrimaryContainer": "#CFE6FF",
+    "ink": "#E3EEF8",
+    "inkMuted": "#8FA7BD",
+    "line": "#1D3448",
+    "success": "#4ADE80",
+    "warning": "#FACC15",
+    "danger": "#FF7B7B",
+    "onDanger": "#1F0000",
+    "live": "#FF5A5F",
+    "motion": "#FACC15",
+    "person": "#7DD3FC",
+    "pet": "#D8B4FE",
+    "vehicle": "#B6C2CE",
+    "onBadge": "#07131F",
+    "scrim": "#000000",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#000000",
+    "hover": "#14E3EEF8",
+    "focusRing": "#4EA8FF"
+  }
+}

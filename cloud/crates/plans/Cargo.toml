@@ -1,0 +1,18 @@
+[package]
+name = "camstead-plans"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "What every phase 4 piece shares (contracts/plans.md): an account's entitlements and a hub's owner account, with in-memory versions for tests and the self-hosted helper."
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-domain.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+chrono.workspace = true

@@ -1,0 +1,72 @@
+DVRIP QA, 2026-10-21T21:46:51Z, 60cfbaf Merge main (RTSPS, ADR 0055) into the DVRIP branch (and the working tree)
+PASS  the owner paired
+test pattern xm_main: h264,1280,720 
+test pattern xm_main265: hevc,1280,720 
+test pattern xm_sub: h264,640,360 
+wrong password, try 1: {"code":"camera_auth_failed","message":"camera rejected the login"}
+wrong password, try 2: {"code":"camera_auth_failed","message":"camera rejected the login"}
+PASS  a wrong password reached the device once, not twice (failed logins: 1)
+added: {"brand":"xiongmai","model":"XM530_50H20L_FAKE","firmware":"V5.00.R02.000529B2.10010.040600.0000000","streams":[{"id":"main","codec":"h265","width":1920,"height":1080},{"id":"sub","codec":"h264","width":704,"height":576}],"ptz":{"pan":true,"tilt":true,"zoom":false,"presets":true},"snapshot":true,"codecSwitch":true,"detections":["motion","person"]}
+PASS  the preset added it with the DVRIP driver (brand xiongmai)
+PASS  it came online
+PASS  the device was asked for its alarms once
+PASS  nothing reached the device before a login (beforeLogin 0)
+PASS  keepalives every 2 s hold one session
+PASS  the stored camera holds no password
+live sub (headless Chrome, WebRTC): report={"soak":"sub","camera":"01a1606f-2297-7608-8313-8784e76b8eb5","second":12,"sinceStartMs":12007,"frames":128,"dropped":4,"size":"640x360","state":"connected"}
+PASS  live frames reached the WebRTC viewer (128)
+main before the switch (live_probe, H.264 and H.265 offered): asked main offering both: served main in h265 (answer in 12.133134ms) received H265: 72 frames, 5 keyframes, 0 after a gap, 0 written from the first keyframe, 16.1 fps, 1706547 bytes, first frame after 554 ms 
+PASS  main played (H.265)
+PASS  the device's RTSP server saw the login in the path, right, for main and sub (["1/1","1/0"])
+PASS  a VideoMotion alarm became a motion event
+PASS  a HumanDetect alarm became a person event
+events: [{"kind":"person","startedAt":"2026-10-21T21:48:06.143Z","endedAt":"2026-10-21T21:48:09.158Z"},{"kind":"motion","startedAt":"2026-10-21T21:48:04.063Z","endedAt":"2026-10-21T21:48:06.074Z"}]
+preset saved: {"id":1,"name":"Gate"}
+renamed: {"id":1,"name":"Front gate"}
+PASS  the preset reads back renamed
+PASS  the device keeps the name
+PASS  going to it answers 204
+PASS  the device was sent GotoPreset 1
+PASS  a move and its stop answer 204
+PASS  deleting it answers 204
+PASS  the device has no preset left
+PTZ sent: ["SetPreset 0 1 4","GotoPreset 0 1 4","DirectionLeft 0 65535 4","DirectionLeft 0 -1 4","ClearPreset 0 1 4"]
+PASS  capabilities say it can switch
+codec: {"encoders":[{"codec":"h265","width":1920,"height":1080,"fps":15,"codecs":["h264","h265"],"stream":"main"},{"codec":"h264","width":704,"height":576,"fps":10,"codecs":[],"stream":"sub"}],"canSwitch":true}
+switched: {"encoders":[{"codec":"h264","width":1920,"height":1080,"fps":15,"codecs":[],"stream":"main"},{"codec":"h264","width":704,"height":576,"fps":10,"codecs":[],"stream":"sub"}],"canSwitch":false}
+PASS  the encoders read back H.264
+PASS  the device's main is H.264 now
+PASS  the hub read the camera again: nothing left to switch
+PASS  the hub says main is H.264 (the stream came back on the new encoder)
+main after the switch (live_probe, H.264 only): asked main offering h264: served main in h264 (answer in 21.865316ms) received H264: 71 frames, 5 keyframes, 0 after a gap, 0 written from the first keyframe, 15.2 fps, 2725763 bytes, first frame after 414 ms 
+PASS  main plays H.264 to a viewer that takes only H.264
+snapshot: 200 image/jpeg 25219 (JPEG image data)
+PASS  the snapshot is a JPEG
+PASS  it is the camera's picture byte for byte (OPSNAP in three packets, joined)
+PASS  the hub logged in again and asked for alarms again
+PASS  a person after the reconnect is an event too
+the kit without a channel: {"code":"choose_channel","channels":[{"channel":0,"name":"CAM01","online":true},{"channel":1,"name":"CAM02","online":true},{"channel":2,"name":"CAM03","online":true},{"channel":3,"name":"CAM04","online":true}]}
+PASS  the kit answered choose_channel with 4 channels
+the kit's channel 2: {"name":"CAM02","brand":"xiongmai","model":"XM530_50H20L_FAKE","streams":[{"id":"main","codec":"unknown"},{"id":"sub","codec":"unknown"}]}
+PASS  its channel 2 was added
+PASS  it came online
+the kit's channel 2, sub (live_probe): received H264: 34 frames, 4 keyframes, 0 after a gap, 0 written from the first keyframe, 10.0 fps, 422605 bytes, first frame after 729 ms
+PASS  the kit's channel 2 plays
+PASS  the kit's RTSP server saw channel=2
+PASS  removing the camera answers 204
+PASS  and logs out of the device
+the device: {"connections":6,"goodLogins":2,"failedLogins":1,"beforeLogin":0,"logouts":1,"keepalives":23,"guards":2,"snaps":6,"mainCodec":"H.264","subCodec":"H.264","rtspGood":["1/1","1/0","1/0","1/1","1/1","1/0"],"rtspRefused":0}
+PASS  still one failed login in all
+PASS  no password in the hub log
+PASS  the hub logged the tampering alarm
+WARN camstead_dvrip::session: the camera refused the login; not trying it again for 30 min (these boards lock logins out after a few wrong ones) camera=127.0.0.1 code=203
+INFO camstead_dvrip::driver: Xiongmai camera connected camera=127.0.0.1 model=Some("XM530_50H20L_FAKE") kind=Some("IPC") channel=None streams=[("main", "h265", 1920, 1080), ("sub", "h264", 704, 576)]
+INFO camstead_dvrip::session: DVRIP alarms: on camera=127.0.0.1
+INFO camstead_dvrip::driver: Xiongmai encoders to H.264 camera=127.0.0.1 encoders=[Main]
+INFO camstead_dvrip::session: DVRIP session ended (the camera closed it) camera=127.0.0.1
+INFO camstead_dvrip::session: DVRIP alarms: on camera=127.0.0.1
+INFO camstead_dvrip::session: DVRIP session ended (the camera closed it) camera=127.0.0.1
+INFO camstead_dvrip::driver: Xiongmai camera connected camera=127.0.0.1 model=Some("XM530_50H20L_FAKE") kind=Some("NVR") channel=Some(1) streams=[("main", "unknown", 0, 0), ("sub", "unknown", 0, 0)]
+INFO camstead_dvrip::session: DVRIP alarms: on camera=127.0.0.1
+INFO camstead_dvrip::session: DVRIP session ended (the camera closed it) camera=127.0.0.1
+-- 0 failed

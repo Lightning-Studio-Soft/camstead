@@ -1,0 +1,1 @@
+{"target":{"kind":"s3","endpoint":"https://s3.eu-west-1.amazonaws.com","region":"eu-west-1","bucket":"family-clips","prefix":"home","accessKeyId":"AKIAEXAMPLEEXAMPLE","hasSecret":true},"retentionDays":30,"hubDays":2,"whenFull":"delete_oldest","keepFreePercent":10,"status":{"pending":3,"copied":120,"lastCopyAt":"2026-10-09T08:15:00.000Z","lastError":null}}

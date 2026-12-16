@@ -1,0 +1,53 @@
+[package]
+name = "camstead-verkada"
+description = "Verkada cameras for the Camstead hub (ADR 0073): Verkada's official API with the organization's API key (kept, sealed), its cameras as channels, motion and people from its events, thumbnails, and live video through Verkada's Streaming API (HLS, fMP4) only once the owner says, restreamed by the hub"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Verkada API (src/fake): the API key and its token, the cameras a
+# page at a time, the streaming token, a live HLS playlist of fMP4 segments
+# (a test pattern and a tone, AES-128 if asked), thumbnails and events.
+# Tests, the example and the QA script use it.
+fake = ["dep:axum", "dep:camstead-media", "dep:aes", "dep:cbc", "dep:rand", "camstead-cloudkeys/testing"]
+# QA builds only (camstead-hub's `qa`): Verkada's address from
+# CAMSTEAD_QA_VERKADA_CLOUD, so the fake stands in for Verkada. Never in a
+# release build: the API key goes only to Verkada's own addresses.
+qa = []
+
+[dependencies]
+camstead-core.workspace = true
+# The opt-in's shared session, HLS and fMP4 in, frames out (ADR 0059, 0061).
+camstead-cloudkeys.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+axum = { workspace = true, optional = true }
+# The fake's segments (the media engine's fMP4 writer) and AES-128.
+camstead-media = { workspace = true, optional = true }
+aes = { workspace = true, optional = true }
+cbc = { workspace = true, optional = true }
+rand = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-verkada = { path = ".", features = ["fake"] }
+camstead-media.workspace = true
+
+[[example]]
+name = "fake_verkada"
+required-features = ["fake"]

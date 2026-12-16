@@ -1,0 +1,19 @@
+camera E1 Pro v3.1.0.4417_2412122130
+ok    capabilities.detectionSettings
+ok    capabilities.privacyMasks
+GET detection: 514 ms, kinds ["motion","person","pet"]
+GET privacy-masks: {"enabled":false,"maxAreas":4,"areas":0}
+ok    a stale revision is refused (409)
+ok    sensitivity 101 is refused (400)
+ok    nothing changed meanwhile
+PUT person sensitivity 60 -> 61, zone without its top row: 461 ms
+ok    read back: sensitivity 61
+ok    read back: the top row is out of the zone
+ok    read back: motion and pets untouched
+ok    detection put back: GET equals before (revisions too)
+ok    five areas are refused (400)
+PUT privacy-masks with a 20 % area at the top left: {"enabled":true,"areas":[{"x":0.05,"y":0.05,"width":0.2,"height":0.2}]}
+ok    read back: the area is on
+ok    masks put back: GET equals before
+hub log lines with an error: 0
+0 failure(s)

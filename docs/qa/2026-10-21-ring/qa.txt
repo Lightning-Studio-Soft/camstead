@@ -1,0 +1,63 @@
+the hub: 6e61943; the fake Ring cloud on http://127.0.0.1:19700
+
+### 1. sign in
+email and password: {"code":"maker_code_needed","message":"Ring: enter the code sent to ***00","details":{"sentTo":"***00"}}
+ok: Ring asked for its code (sent to ***00)
+ok: a wrong code: maker_code_wrong
+with the code: {"code":"choose_channel","device":{"kind":"account","name":"Ring","channels":[{"channel":0,"name":"Driveway","model":"Spotlight Cam","online":true},{"channel":1,"name":"Front Door","model":"Battery Doorbell Plus","online":true}]}}
+ok: the account's cameras and doorbells, to choose
+
+### 2. the doorbell
+added in 65 ms: {"brand":"ring","model":"Battery Doorbell Plus","host":"ring-c8cd3c642730","status":"connecting","cloudVideo":"ask","capabilities":{"cloudVideo":"ring","detections":["motion","person","visitor"],"battery":true,"talk":true}}
+ok: video through Ring: not asked yet (ask)
+ok: talk: the doorbell's speaker, through Ring's session
+ok: the account's password isn't kept (Ring's refresh token is), and one code for the whole add
+ok: a snapshot from Ring's cloud (HTTP 200)
+
+### 3. no video before the owner says
+ok: live view: 409 cloud_video_off
+a soak on the console meanwhile, the last second: {"second":8,"frames":0,"state":"closed"}
+ok: the console's viewer got no frame
+the fake cloud: {"tickets":0,"liveViews":0}
+ok: no live-view ticket asked of Ring
+
+### 4. Not now, then on
+ok: Not now: off
+ok: turned on
+sub, the last second: {"second":20,"frames":283,"size":"480x270","state":"connected","audio":{"packets":988,"samples":948000,"concealed":652}}
+ok: live view on sub plays through Ring's session, with sound
+main, the last second: {"second":20,"frames":301,"size":"480x270","state":"connected","audio":{"packets":865,"samples":953760,"concealed":125314}}
+ok: live view on main plays through Ring's session, with sound
+
+### 5. Ring's session ends when nobody watches
+the fake cloud, 48937 ms after the last soak: {"liveViews":1,"liveNow":0,"liveEnded":1,"activated":1,"framesSent":1635}
+ok: no Ring session left once the soaks ended
+
+### 6. two-way talk
+  probe: asked sub offering h264: served sub in h264 (answer in 23.74252ms)
+  probe: received H264: 181 frames, 13 keyframes, 0 after a gap, 0 written from the first keyframe, 15.1 fps, 427635 bytes, first frame after 188 ms; sound: 599 Opus frames, 47983 bytes
+  probe: talk: POST 204 in 140 ms, DELETE 204; 400 Opus frames of a 600 Hz tone (8.0 s) from 330 ms; 15 renewals, 0 refused
+ok: the hub gave the viewer the speaker (204), took its renewals and let go (204); 400 Opus frames sent
+the fake's media server: {"liveViews":2,"liveNow":1,"speakerChanges":[true,false],"speakerOn":false,"talkCodec":"opus","talkPackets":400,"talkPacketsMuted":0,"talkSamples":64000,"cameraOptionsRefused":0}
+ok: Ring's speaker: camera_options turned it on, then off, in the viewer's session
+ok: the talk went into Ring's one session as Opus (400 packets)
+what the speaker played: codec_name=pcm_s16le|sample_rate=8000|channels=1 duration=8.000000 
+the tone out: 600 Hz, 1.0 of the sound (RMS 8469)
+ok: a 600 Hz tone in, the same tone out of Ring's speaker
+ok: nothing sent after the stop
+the hub's log: Ring's speaker device=30 on=true;talking into Ring's session device=30 codec="opus";talk closed samples_sent=64000;Ring's speaker device=30 on=false;
+ok: Ring's session ended after the talk, as without it
+
+### 7. a ding and a person
+events: ["motion","person","visitor"], the first within 5102 ms
+ok: the ding as a visitor event, the motion as a person
+
+### 8. the token: turned over, revoked, signed in again
+ok: Ring turned the token over; the hub stored the newest
+ok: revoked: auth_failed (the app says Sign in to Ring again)
+ok: signing in again: Ring's code asked for
+ok: signed in again: online
+
+ok: no password, code, token or ticket in the hub's log
+
+failures: 0

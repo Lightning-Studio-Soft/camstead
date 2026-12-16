@@ -1,0 +1,25 @@
+as the driver reads them:
+  email: on · smtp.gmail.com:465 tls true · login none · password not set · sender name "" · recipients 0 of 3 · attach Some(Picture) of [None, Picture] · every 300 s of [30, 60, 300, 600, 1800]
+    schedule: motion 168/168 h, person 168/168 h, pet 168/168 h
+  ftp: on · :21 Ftps of [Ftp, Ftps] · Auto · login none · password not set · folder "" · Main VideoAndPictures (of [Main, Sub] / [VideoAndPictures, Video, Pictures]) · a picture every 60 s
+    schedule: motion 168/168 h, person 0/168 h, pet 0/168 h, timer 0/168 h
+email:
+  email set to the sink (plain, a test login), read back:
+  email: on · 192.0.2.20:18925 tls false · login set (masked) · password set · sender name "QA camera" · recipients 1 of 3 · attach Some(Picture) of [None, Picture] · every 30 s of [30, 60, 300, 600, 1800]
+    schedule: motion 168/168 h, person 168/168 h, pet 168/168 h
+  email read back as written: ok
+  test mail, plain: TestOutcome { ok: true, reason: None }
+  test mail, encrypted (tls true): TestOutcome { ok: true, reason: None }
+  email: attachment now Some(Picture), pets Some(0)/168 h, motion Some(168)/168 h
+  email with a stale revision: Err(SettingChanged)
+ftp:
+  ftp set to the sink (FTPS, passive, qa/probe, the sub stream's video), read back:
+  ftp: on · 192.0.2.20:18921 Ftps of [Ftp, Ftps] · Passive · login set (masked) · password set · folder "qa/probe" · Sub Video (of [Main, Sub] / [VideoAndPictures, Video, Pictures]) · a picture every 60 s
+    schedule: motion 168/168 h, person 0/168 h, pet 0/168 h, timer 0/168 h
+  ftp read back as written: ok
+  test upload, FTPS: TestOutcome { ok: true, reason: None }
+  ftp content Pictures Sub: read back Pictures Main
+  ftp content VideoAndPictures Main: read back VideoAndPictures Main
+restore:
+  email: identical to before (value and range)
+  ftp: identical to before (value and range)

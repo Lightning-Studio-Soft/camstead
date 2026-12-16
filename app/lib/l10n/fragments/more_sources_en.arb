@@ -1,0 +1,8 @@
+{
+  "moreSourcesNoLogin": "No login needed",
+  "@moreSourcesNoLogin": { "description": "Add camera, a camera that takes no login (a GoPro on the hub's USB or its own Wi-Fi, ADR 0091; a Creality K2 printer's camera, ADR 0093): the one line under its address, in place of the user and password fields" },
+  "moreSourcesPattern": "Camera pattern",
+  "@moreSourcesPattern": { "description": "Add camera → Roborock → Sign in (ADR 0094): the optional field for the vacuum camera's pattern password, typed as the digits 1 to 9 its line passes through on the Roborock app's grid; it replaces the account password field (Roborock signs in with an emailed code)" },
+  "moreSourcesPatternHelper": "Its digits, if you drew one",
+  "@moreSourcesPatternHelper": { "description": "Under the camera pattern field: leave it empty when the owner set no pattern in the Roborock app" }
+}

@@ -1,0 +1,10 @@
+{
+  "_comment": "Synthetic recovery code, test use only. Backup key derivation and sealing (contracts/homes.md §4), checked by Rust and Dart.",
+  "recoveryCode": "F0TD-0Y7V-3KCC-VR9T-7KYP-AH64-EJR7-KGWY",
+  "secret": "eDTQePsc2M3hOjz9ZUTEdLB5w54",
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "key": "ZZo5GIEWEvKJChQX219WkeqzGVDHSORH_V9Qhetf6ck",
+  "keyId": "IDwHxneE3DPWEXdc",
+  "plaintext": "{\"v\":1,\"hubId\":\"0192a8f0-0000-7000-8000-000000000001\",\"createdAt\":\"2026-10-12T16:00:00.000Z\",\"note\":\"synthetic: a real HubBackup carries the identity, cameras, people and settings\"}",
+  "sealed": "E2Wblbr2fTCHFJOo9KnVRIMlGnUG5-jogaaU8Y_LiUc5fQnWQEGBLi_U3fyQp7hHwAGiA5qtxMwztyfsWVaZaQuESJaSN5WrDcRNDe7QsQLmul5Efs61jEb2PYx3eE0O9bVygJivoV0QSVZzyG3x6djynuHKOgOlF2M83D1xvd4IXBfOaLtBfnhxrVDy4C0OhuK_Z-LGHllSTJfu3Lsxp-mthdkjpKZiu42V6XN4avJ7vm6-jYWj4AKuMgZpHOBxKqPMEIIK6GoKvzjkB-X0q6g"
+}

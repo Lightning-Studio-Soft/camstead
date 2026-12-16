@@ -1,0 +1,40 @@
+{
+  "id": "01a14c73-ed00-77c5-84f2-788b89e5d099",
+  "name": "Someone walks up",
+  "enabled": true,
+  "trigger": {
+    "kind": "combined",
+    "match": "all",
+    "withinSeconds": 30,
+    "inOrder": true,
+    "triggers": [
+      {
+        "kind": "detection",
+        "detections": [
+          "person"
+        ],
+        "cameras": [
+          "01a14c73-ea01-7358-9bc0-09979e352cd5"
+        ]
+      },
+      {
+        "kind": "detection",
+        "detections": [
+          "person"
+        ],
+        "cameras": [
+          "01a14c73-ea33-7444-ab43-b5ca3045d930"
+        ]
+      }
+    ]
+  },
+  "cooldownSeconds": 10,
+  "actions": [
+    {
+      "action": "webhook",
+      "url": "http://127.0.0.1:18966/walk"
+    }
+  ],
+  "lastRun": null,
+  "createdAt": "2026-10-18T00:40:28.160Z"
+}

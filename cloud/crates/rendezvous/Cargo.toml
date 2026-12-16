@@ -1,0 +1,43 @@
+[package]
+name = "camstead-rendezvous"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# Built into the self-hosted helper (ADR 0026). Camstead cloud's DynamoDB
+# registry and API Gateway WebSocket adapter live in camstead-aws.
+[features]
+# axum WebSocket adapter (local server / self-host).
+local = ["dep:axum", "dep:futures"]
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-domain.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+axum = { workspace = true, optional = true }
+futures = { workspace = true, optional = true }
+
+[dev-dependencies]
+camstead-domain.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "net"] }
+tokio-tungstenite.workspace = true
+futures.workspace = true
+axum.workspace = true
+
+[[test]]
+name = "local_ws"
+required-features = ["local"]
+
+[[example]]
+name = "memory_rendezvous"
+required-features = ["local"]

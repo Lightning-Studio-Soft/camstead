@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<body>
+<AlarmEventList version="1.1">
+<AlarmEvent version="1.1">
+<channelId>0</channelId>
+<status>MD</status>
+<recording>0</recording>
+<timeStamp>0</timeStamp>
+<AItype>none</AItype>
+</AlarmEvent>
+<AlarmEvent version="1.1">
+<channelId>1</channelId>
+<status>none</status>
+<recording>0</recording>
+<timeStamp>0</timeStamp>
+<AItype>people,vehicle</AItype>
+</AlarmEvent>
+</AlarmEventList>
+</body>

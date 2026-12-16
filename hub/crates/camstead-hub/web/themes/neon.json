@@ -1,0 +1,40 @@
+{
+  "id": "neon",
+  "version": 1,
+  "name": "Neon",
+  "brightness": "dark",
+  "radiusScale": 0.35,
+  "fontPair": "grotesk",
+  "shadowOpacity": 0.18,
+  "heroGradient": [
+    "#0E2E2A",
+    "#07070F"
+  ],
+  "colors": {
+    "bg": "#07070F",
+    "surface": "#10101F",
+    "surfaceRaised": "#16162A",
+    "primary": "#2CF6B3",
+    "onPrimary": "#00261A",
+    "primaryContainer": "#0F3D33",
+    "onPrimaryContainer": "#B8FFE9",
+    "ink": "#EDEBFF",
+    "inkMuted": "#A6A2D4",
+    "line": "#2A2A55",
+    "success": "#39FF9E",
+    "warning": "#FFE45C",
+    "danger": "#FF5C8A",
+    "onDanger": "#1F0008",
+    "live": "#FF2E63",
+    "motion": "#FFE45C",
+    "person": "#00E5FF",
+    "pet": "#FF8AF0",
+    "vehicle": "#C9C6F5",
+    "onBadge": "#07070F",
+    "scrim": "#000000",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#2CF6B3",
+    "hover": "#14EDEBFF",
+    "focusRing": "#2CF6B3"
+  }
+}

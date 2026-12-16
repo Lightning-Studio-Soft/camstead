@@ -1,0 +1,25 @@
+2026-10-19T06:15:47.658397Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=hikvision host=127.0.0.1
+2026-10-19T06:15:47.659168Z  INFO camstead_hub::cameras: camera added camera=Hikvision host=127.0.0.1
+2026-10-19T06:15:52.554606Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=hikvision-nvr host=127.0.0.1
+2026-10-19T06:15:52.555270Z  INFO camstead_hub::cameras: camera added camera=Hikvision 2 host=127.0.0.1
+2026-10-19T06:15:57.366064Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=dahua host=127.0.0.1
+2026-10-19T06:15:57.366678Z  INFO camstead_hub::cameras: camera added camera=Dahua host=127.0.0.1
+2026-10-19T06:16:03.355525Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=dahua-nvr host=127.0.0.1
+2026-10-19T06:16:03.356406Z  INFO camstead_hub::cameras: camera added camera=Dahua 2 host=127.0.0.1
+2026-10-19T06:16:09.281914Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=tapo host=127.0.0.1
+2026-10-19T06:16:09.282697Z  INFO camstead_hub::cameras: camera added camera=TP-Link Tapo host=127.0.0.1
+2026-10-19T06:16:14.141373Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=foscam host=127.0.0.1
+2026-10-19T06:16:14.142111Z  INFO camstead_hub::cameras: camera added camera=Foscam host=127.0.0.1
+2026-10-19T06:16:19.509110Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=axis host=127.0.0.1
+2026-10-19T06:16:19.510098Z  INFO camstead_hub::cameras: camera added camera=Axis host=127.0.0.1
+2026-10-19T06:16:25.589989Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=uniview host=127.0.0.1
+2026-10-19T06:16:25.590437Z  INFO camstead_hub::cameras: camera added camera=Uniview host=127.0.0.1
+2026-10-19T06:16:30.380831Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=swann host=127.0.0.1
+2026-10-19T06:16:30.381544Z  INFO camstead_hub::cameras: camera added camera=Swann 1 host=127.0.0.1
+2026-10-19T06:16:35.239264Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=wansview host=127.0.0.1
+2026-10-19T06:16:35.239796Z  INFO camstead_hub::cameras: camera added camera=Wansview host=127.0.0.1
+2026-10-19T06:16:40.099560Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=i-pro host=127.0.0.1
+2026-10-19T06:16:40.100301Z  INFO camstead_hub::cameras: camera added camera=i-PRO host=127.0.0.1
+2026-10-19T06:16:45.503348Z  INFO camstead_hub::presets: camera answered at the preset's addresses preset=yi-hack host=127.0.0.1
+2026-10-19T06:16:45.503957Z  INFO camstead_hub::cameras: camera added camera=Yi host=127.0.0.1
+2026-10-19T06:16:53.737834Z  INFO camstead_hub::cameras: camera added camera=eufy host=127.0.0.1

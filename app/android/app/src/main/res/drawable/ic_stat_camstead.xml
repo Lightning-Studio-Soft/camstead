@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android notification small icons are monochrome; the OS supplies the tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M4,5L16,5Q18,5 18,7L18,9L22,7L22,17L18,15L18,17Q18,19 16,19L4,19Q2,19 2,17L2,7Q2,5 4,5ZM4,7L4,17L16,17L16,7Z" />
+</vector>

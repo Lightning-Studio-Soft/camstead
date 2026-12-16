@@ -1,0 +1,5 @@
+Device: emulator-5664 (AVD camstead_ivideon_api36, API 36 google_apis x86_64, Pixel 8), debug build, demo mode, default theme (Lagoon).
+Command: app/tool/lock.sh emulator tool/capture_shots.sh emulator-5664 <out> integration_test/ivideon_test.dart
+Ivideon's sign-in: the account's cameras, no code
+the camera list has both Ivideon cameras
+00:41 +1: All tests passed!

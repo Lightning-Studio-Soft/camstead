@@ -1,0 +1,1 @@
+{ "record": "continuous", "stream": "sub", "retentionDays": 7, "schedule": null, "audio": true }

@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "claimed",
+    "message": "this camera belongs to another home",
+    "claim": {
+      "ask": "eyJ0eXAiOiJhc2srand0IiwiYWxnIjoiRWREU0EiLCJraWQiOiJkZXYifQ.eyJzdWIiOiJ0ZXN0In0.c2lnbmF0dXJl"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+name: deploy-cloud
+
+# Deploys camstead-cloud-<env> (cloud/template.yaml) from one commit, the way
+# `make deploy ENV=<env>` does on a computer, then checks it: dev
+# runs the e2e suite against itself, prod answers its public GET routes. Called by dev.yml
+# (every merge to main) and release.yml (prod).
+#
+# AWS access: the GitHub environment's AWS_DEPLOY_ROLE_ARN, a role made by
+# cloud/infra/github that trusts only this repository's <env> environment
+# (main only) and reaches only that stack's resources. No AWS keys are stored.
+# Parameters keep the stack's current values: only Environment is passed, as
+# `make deploy` does without overrides (cloud/agent-notes/build-and-deploy.md).
+on:
+  workflow_call:
+    inputs:
+      env:
+        description: "dev or prod"
+        type: string
+        required: true
+      ref:
+        description: Commit to deploy
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: deploy camstead-cloud-${{ inputs.env }}
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    environment:
+      name: ${{ inputs.env }}
+      url: ${{ inputs.env == 'prod' && 'https://api.mycamstead.com/.well-known/jwks.json' || 'https://api-dev.mycamstead.com/.well-known/jwks.json' }}
+    concurrency:
+      # Never two deploys of one stack, and never cancel one halfway.
+      group: deploy-cloud-${{ inputs.env }}
+      cancel-in-progress: false
+    timeout-minutes: 60
+    env:
+      ENV: ${{ inputs.env }}
+    steps:
+      - name: Only dev or prod
+        run: case "$ENV" in dev|prod) ;; *) echo "::error::env must be dev or prod"; exit 1 ;; esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      # A self-hosted runner has Nix already.
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        if: runner.environment == 'github-hosted'
+      # Cargo's registry and cloud/target between runs (the Lambdas and the e2e crate).
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
+        with:
+          workspaces: cloud
+          shared-key: deploy-cloud
+          cache-on-failure: true
+      - name: Build the Lambdas (static arm64 musl; make build)
+        run: nix develop .#deploy -c make -C cloud build
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: github-${{ inputs.env }}-${{ github.run_id }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+      - name: Deploy (make deploy)
+        run: |
+          set -euo pipefail
+          nix develop .#deploy -c make -C cloud deploy ENV="$ENV" CONFIRM_PROD="$([ "$ENV" = prod ] && echo yes || echo no)" OUTPUTS=no
+          aws cloudformation describe-stacks --stack-name "camstead-cloud-$ENV" --query 'Stacks[0].StackStatus' --output text
+      - name: "Check (dev: the e2e suite; prod: its public routes)"
+        run: |
+          set -euo pipefail
+          if [ "$ENV" = dev ]; then
+            nix develop .#deploy -c make -C cloud e2e ENV=dev
+          else
+            for url in https://api.mycamstead.com/.well-known/jwks.json https://api.mycamstead.com/v1/auth/browser/providers; do
+              for i in $(seq 1 10); do
+                code=$(curl -s -o /dev/null -w '%{http_code}' "$url") && [ "$code" = 200 ] && break
+                sleep 6
+              done
+              echo "$url: $code"
+              [ "$code" = 200 ]
+            done
+          fi

@@ -1,0 +1,27 @@
+{
+  "id": "0192a8f0-0000-7000-8000-00000000de02",
+  "name": "Front Porch",
+  "brand": "wyze",
+  "model": "Cam v3",
+  "firmware": "4.36.99.9999",
+  "host": "wyze-c8cd3c642730",
+  "status": "online",
+  "capabilities": {
+    "ptz": null,
+    "siren": false,
+    "light": false,
+    "talk": true,
+    "audio": true,
+    "snapshot": true,
+    "detections": ["motion", "person", "vehicle", "pet"],
+    "cloudVideo": "wyze",
+    "localVideo": true
+  },
+  "streams": [
+    { "id": "main", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 },
+    { "id": "sub", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 }
+  ],
+  "activity": { "motion": false, "person": false, "vehicle": false, "pet": false },
+  "lastEventAt": null,
+  "cloudVideo": "ask"
+}

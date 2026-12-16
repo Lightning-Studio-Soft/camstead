@@ -1,0 +1,26 @@
+# Hub checks on the Mac, ./mac_cargo.sh, macOS 26.6, rust rustc 1.98.1 (48a229cea 2026-09-01)
+== fmt
+
+real	0m1.378s
+user	0m1.144s
+sys	0m0.076s
+fmt exit 0
+== clippy
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 00s
+
+real	1m0.599s
+user	3m41.479s
+sys	0m23.997s
+clippy exit 0
+== test
+
+real	20m23.577s
+user	28m41.904s
+sys	1m56.957s
+test exit 0
+== python
+Ran 4 tests in 0.341s
+
+OK
+== summary
+227 result lines, 1902 passed, 0 failed, 3 ignored

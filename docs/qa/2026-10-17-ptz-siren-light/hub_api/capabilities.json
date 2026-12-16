@@ -1,0 +1,27 @@
+{
+  "alertWebhook": true,
+  "audio": true,
+  "detectionSettings": true,
+  "detections": [
+    "motion",
+    "person",
+    "pet"
+  ],
+  "light": false,
+  "privacyMasks": true,
+  "ptz": {
+    "calibrate": true,
+    "guard": true,
+    "pan": true,
+    "presets": true,
+    "tilt": true,
+    "tracking": true,
+    "zoom": false
+  },
+  "sdCard": true,
+  "selfUpload": true,
+  "siren": true,
+  "sirenSettings": true,
+  "snapshot": true,
+  "talk": false
+}

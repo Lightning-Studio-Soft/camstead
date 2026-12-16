@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PTZChanelCap version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">
+<AbsolutePanTiltPositionSpace>
+<XRange><Min>0</Min><Max>3600</Max></XRange>
+<YRange><Min>-50</Min><Max>900</Max></YRange>
+</AbsolutePanTiltPositionSpace>
+<AbsoluteZoomPositionSpace><ZRange><Min>10</Min><Max>320</Max></ZRange></AbsoluteZoomPositionSpace>
+<ContinuousPanTiltSpace>
+<XRange><Min>-100</Min><Max>100</Max></XRange>
+<YRange><Min>-100</Min><Max>100</Max></YRange>
+</ContinuousPanTiltSpace>
+<ContinuousZoomSpace><ZRange><Min>-100</Min><Max>100</Max></ZRange></ContinuousZoomSpace>
+<maxPresetNum>300</maxPresetNum>
+<maxPatrolNum>8</maxPatrolNum>
+<maxPatternNum>4</maxPatternNum>
+<maxLimitesNum>2</maxLimitesNum>
+<maxTimeTaskNum>10</maxTimeTaskNum>
+<controlProtocol opt="pelco-d,hikvision">hikvision</controlProtocol>
+<PresetNameCap>
+<presetNameSupport>true</presetNameSupport>
+<maxPresetNameLength>32</maxPresetNameLength>
+</PresetNameCap>
+<isSupportPosition3D>true</isSupportPosition3D>
+<isSupportAbsoluteEx>true</isSupportAbsoluteEx>
+</PTZChanelCap>

@@ -1,0 +1,4 @@
+# Home Assistant add-on repository: the add-on is in hub/ (hub/config.yaml).
+name: Camstead
+url: https://github.com/Lightning-Studio-Soft/camstead
+maintainer: Lightning Studio LLC

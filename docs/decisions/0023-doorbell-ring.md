@@ -1,0 +1,78 @@
+# Doorbell ring and answer
+
+Date: 2026-10-12. Status: built.
+
+## Context
+
+Doorbell cameras report a `visitor` when their button is pressed, and live
+view can already talk through the camera's speaker. But a press arrived as
+an ordinary "Visitor" alert, only in Away mode, once per press. People
+expect a doorbell to ring the phone and to answer it in one tap.
+
+## Decision
+
+1. **A `visitor` is a ring.** The hub pushes it in any mode (a doorbell is
+   answered at home too); other alerts stay Away-only. Each push carries
+   `"ring": {"quiet": …}` inside the encryption (`push.md` → Doorbell rings);
+   apps that predate it show a plain "Visitor" alert.
+2. **Rate limit in the hub, before sealing:** a camera rings at most once
+   every 30 s, counted from the last ring, not the last press, so someone who
+   keeps pressing rings again every 30 s. Every press is still an event. A
+   clock that went back rings rather than staying silent
+   (`camstead_core::ring`, tested with the injected clock).
+3. **Notification controls apply, with one difference:** muting `visitor` or
+   the camera drops rings; **quiet hours deliver them quietly** (listed, no
+   sound). A dropped ring can't be answered, and someone at the door at night
+   is worth knowing about in the morning; muting stays the way to never hear
+   it.
+4. **Android:** its own "Doorbell" channel with the phone's ringtone (no sound
+   of ours to license), maximum importance, category `call`, Answer (opens the
+   app) and Dismiss. **No full-screen intent:** it needs
+   `USE_FULL_SCREEN_INTENT`, which Android 14 grants by default only to
+   calling and alarm apps, with a Play declaration we'd have to justify; a
+   heads-up ring with the ringtone does the job.
+5. **iOS:** the notification extension marks a ring with the category
+   `camstead.ring` (Answer, Dismiss; the app registers it) and `timeSensitive`
+   (passive and silent when quiet), and waits about 2 s for the picture
+   instead of 10. The **Time Sensitive Notifications** capability isn't in the
+   entitlements yet: it needs no Apple approval, but the App ID and the
+   "Camstead App Store" profile must have it first. Until then iOS shows rings
+   as ordinary alerts, with their actions. No Critical Alerts (Apple
+   approval).
+6. **Answer opens live view talking:** a tap on the ring or Answer opens
+   `/camera/<id>?answer=1`; talk starts with the first frame, after App lock
+   is unlocked (never a microphone behind the lock). Viewers, guests and
+   cameras without a speaker get the video and one line saying talk isn't
+   available; a refused microphone says so with a Settings button.
+7. **In the app:** the hub also sends a `ring` WebSocket message, filtered per
+   device like the push. The app shows a ring sheet over every screen (theme
+   springs, a swinging bell, a buzz unless quiet) with Answer and Dismiss; it
+   clears the system alert too, and leaves after 30 s. It rises from the
+   bottom: within the thumb's reach, and clear of Android's heads-up alert at
+   the top, which still comes (it carries the ringtone).
+
+## Consequences
+
+- At home, doorbell presses now ring phones that didn't hear about them
+  before. Muting "Visitor" in Settings → Notifications turns that off.
+- "Answered by …" on the other phones isn't built: the hub doesn't know
+  which phone answered a ring. It could follow when a talk session starts
+  within the ring's minute; left for later.
+- "Phone only" homes' Away alerts (the camera's webhook through the cloud,
+  `alerts.md`) still arrive as ordinary alerts: the cloud has no ring path
+  yet.
+
+## Amendment 2026-12-04: new homes start in Away
+
+Decided after a v1 review found that a new user's first camera saw someone and
+no alert came: a new hub started in Home, and Home pushes only rings.
+
+- **A new hub starts in Away**, so alerts are on from the first camera.
+  At start the hub stores its mode once (`state::seed_mode`): Away when it
+  has no hub id yet (new), Home for a hub that ran before without ever
+  storing a mode (it behaved as Home and keeps doing so). A stored mode is
+  never changed. A restored hub keeps the backup's mode.
+- **Home keeps its meaning:** "I'm home, keep quiet". Rings still come in
+  both modes (decision 1).
+- **The app says what each mode does:** the switch's helper is "Alerts
+  off" in Home and "Alerts on" in Away.

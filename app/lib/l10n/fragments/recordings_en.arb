@@ -1,0 +1,15 @@
+{
+  "recordingsTitle": "Recordings",
+  "recordingsSdCard": "SD card recordings",
+  "recordingsSdCardHint": "What the camera saved itself",
+  "recordingsNone": "No recordings on the card",
+  "recordingsEmptyDay": "Nothing recorded this day",
+  "recordingsCount": "{count, plural, =1{1 recording} other{{count} recordings}}",
+  "@recordingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+[package]
+name = "camstead-commerce"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Camstead cloud's purchases (contracts/purchases.md, ADR 0027): App Store, Google Play and Stripe purchases and notifications checked on the server, entitlements per account, the Lifetime Founder counter, and the paid relay allowance. Hosted only: the self-hosted helper never links it."
+
+[features]
+# A test certificate chain and an Apple-style signer for signed data
+# (testing.rs), for this crate's integration tests and the wiring's.
+test-util = ["dep:rcgen"]
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-domain.workspace = true
+camstead-plans.workspace = true
+camstead-metering.workspace = true
+camstead-aws.workspace = true
+camstead-auth.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+http.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+reqwest.workspace = true
+jsonwebtoken.workspace = true
+base64.workspace = true
+uuid.workspace = true
+aws-sdk-dynamodb.workspace = true
+app-store-server-library.workspace = true
+# Stripe webhook signatures (HMAC-SHA256, constant-time verify; ADR 0110).
+aws-lc-rs.workspace = true
+hex.workspace = true
+rcgen = { workspace = true, optional = true }
+
+[dev-dependencies]
+camstead-commerce = { path = ".", features = ["test-util"] }
+camstead-aws = { workspace = true, features = ["test-util"] }
+camstead-rendezvous.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+wiremock.workspace = true
+bytes.workspace = true

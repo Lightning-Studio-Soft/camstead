@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PTZPresetList version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">
+<PTZPreset><enabled>true</enabled><id>1</id><presetName>Gate</presetName></PTZPreset>
+<PTZPreset><enabled>false</enabled><id>2</id><presetName>Preset 2</presetName></PTZPreset>
+<PTZPreset><enabled>true</enabled><id>3</id><presetName>Garden &amp; Shed</presetName></PTZPreset>
+<PTZPreset><enabled>true</enabled><id>33</id><presetName>Auto Flip</presetName></PTZPreset>
+<PTZPreset><enabled>true</enabled><id>94</id><presetName>Remote Reboot</presetName></PTZPreset>
+</PTZPresetList>

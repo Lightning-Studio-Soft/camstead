@@ -1,0 +1,6 @@
+Wyze's lines: Cameras through Wyze's cloud, then RTSP firmware
+the sign-in: the RTSP note, the key ID and API key fields
+Wyze asked for its code: the code step
+Wyze's account listed a Battery Cam Pro, a doorbell, a Cam v3
+the first live view asked: Video through Wyze, with its line
+Turn on: the video plays

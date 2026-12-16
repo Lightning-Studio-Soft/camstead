@@ -1,0 +1,7 @@
+{
+  "settings": { "intervalSeconds": 60, "spanMinutes": 720, "fps": 24, "stream": "main", "daily": { "start": "06:00", "timeZone": "America/New_York" } },
+  "running": null,
+  "singleStream": false,
+  "streams": ["main", "sub"],
+  "available": true
+}

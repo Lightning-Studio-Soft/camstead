@@ -1,0 +1,31 @@
+{
+  "prefix": "camstead",
+  "discoveryPrefix": "homeassistant",
+  "hub": { "id": "0192a8f0-0000-7000-8000-000000000001", "name": "Home", "version": "0.1.0" },
+  "mode": "away",
+  "camera": {
+    "id": "0192a8f0-0000-7000-8000-0000000000c2",
+    "name": "Backyard",
+    "brand": "reolink",
+    "model": "RLC-811A",
+    "firmware": "v3.1.0.2368",
+    "host": "192.168.1.159",
+    "status": "online",
+    "capabilities": {
+      "ptz": null,
+      "siren": true,
+      "light": true,
+      "talk": false,
+      "snapshot": true,
+      "detections": ["motion", "person", "visitor"],
+      "privacy": true
+    },
+    "streams": [],
+    "activity": { "motion": false, "person": true, "visitor": false },
+    "lastEventAt": "2026-10-12T08:15:12.000Z"
+  },
+  "light": { "on": true, "brightness": 80 },
+  "siren": false,
+  "snapshotBase64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==",
+  "automations": [ { "id": "0192a8f0-0000-7000-8000-0000000000a4", "name": "Someone walks up" } ]
+}

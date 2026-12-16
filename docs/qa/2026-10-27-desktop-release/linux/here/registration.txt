@@ -1,0 +1,21 @@
+== launcher written on first run (~/.local/share/applications/com.mycamstead.app.desktop):
+[Desktop Entry]
+Type=Application
+Name=Camstead
+Comment=Your own cameras, from your home hub
+Exec="<worktree>/app/release/out/0.1.0/camstead-0.1.0-linux-x86_64.AppImage" %u
+Icon=com.mycamstead.app
+Terminal=false
+Categories=AudioVideo;Video;
+StartupWMClass=com.mycamstead.app
+MimeType=x-scheme-handler/camstead;
+X-Camstead-AppImage=<worktree>/app/release/out/0.1.0/camstead-0.1.0-linux-x86_64.AppImage
+== ~/.local/share/applications/mimeinfo.cache (update-desktop-database):
+[MIME Cache]
+x-scheme-handler/camstead=com.mycamstead.app.desktop;
+== ~/.config/mimeapps.list (xdg-mime default):
+
+[Default Applications]
+x-scheme-handler/camstead=com.mycamstead.app.desktop
+== icon: com.mycamstead.app.png
+== the update check's last read: "flutter.update.checkedAt":"2026-10-27T11:51:47.086685Z"

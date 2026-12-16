@@ -1,0 +1,36 @@
+# cargo-deny: the licence gate for the hub workspace (`make deny`, and the
+# hub job in .github/workflows/ci.yml). The hub is MPL-2.0 (the driver crates
+# Apache-2.0), ADR 0105, so every dependency must be permissive or MPL-2.0
+# (file-level copyleft: Symphonia, brownstone). No GPL, LGPL or AGPL: the
+# AGPL-3.0 cloud's code never goes into the hub (agent-notes/git-and-privacy.md
+# "Licences by folder"). A crate with a choice (r-efi: MIT OR Apache-2.0 OR
+# LGPL-2.1-or-later) passes by the licence we accept. A new licence is added
+# here only after reading its terms, and gets a line in NOTICE when it asks
+# for attribution.
+[licenses]
+confidence-threshold = 0.93
+unused-allowed-license = "allow"
+allow = [
+    # Camstead's own crates.
+    "MPL-2.0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    # Permissive, the bulk of the tree.
+    "MIT",
+    "MIT-0",
+    "0BSD",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unlicense",
+    "CC0-1.0",
+    "BSL-1.0",
+    "BlueOak-1.0.0",
+    # Unicode data tables (icu, unicode-ident).
+    "Unicode-3.0",
+    # The Mozilla CA bundle's data (webpki-roots).
+    "CDLA-Permissive-2.0",
+    # The Independent JPEG Group's licence (jpeg-encoder), attribution in NOTICE.
+    "IJG",
+]

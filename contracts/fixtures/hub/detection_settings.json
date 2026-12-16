@@ -1,0 +1,46 @@
+{
+  "types": [
+    {
+      "kind": "motion",
+      "revision": "5f0c1e2d3a4b6978",
+      "sensitivity": { "value": 41, "min": 1, "max": 50 },
+      "zone": {
+        "cols": 12,
+        "rows": 6,
+        "cells": "000000000000111111111111111111111111111111111111111111111111111111111111"
+      },
+      "periods": [
+        { "enabled": false, "start": "00:00", "end": "06:00", "sensitivity": 41 },
+        { "enabled": true, "start": "06:00", "end": "12:00", "sensitivity": 30 },
+        { "enabled": false, "start": "12:00", "end": "18:00", "sensitivity": 41 },
+        { "enabled": false, "start": "18:00", "end": "23:59", "sensitivity": 41 }
+      ]
+    },
+    {
+      "kind": "person",
+      "revision": "a1b2c3d4e5f60718",
+      "enabled": true,
+      "sensitivity": { "value": 60, "min": 0, "max": 100 },
+      "delay": { "value": 0, "min": 0, "max": 8 },
+      "zone": {
+        "cols": 12,
+        "rows": 6,
+        "cells": "000000000000000000111111000000111111000000111111000000111111000000111111"
+      },
+      "targetSize": { "minWidth": 0, "minHeight": 0, "maxWidth": 100, "maxHeight": 100 }
+    },
+    {
+      "kind": "pet",
+      "revision": "0f1e2d3c4b5a6978",
+      "enabled": false,
+      "sensitivity": { "value": 60, "min": 0, "max": 100 },
+      "delay": { "value": 2, "min": 0, "max": 8 },
+      "zone": {
+        "cols": 12,
+        "rows": 6,
+        "cells": "111111111111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "targetSize": { "minWidth": 10, "minHeight": 5, "maxWidth": 60, "maxHeight": 90 }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "cameras": [
+    {
+      "hubId": "0192a8f0-0000-7000-8000-00000000a001",
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c001",
+      "name": "Porch",
+      "state": "active",
+      "streams": [{ "stream": "sub", "record": "continuous", "retentionDays": 7, "schedule": null }],
+      "usage": { "mainBps": 3000000, "subBps": 1000000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 500, "estimated": [] },
+      "priceCents": 316,
+      "pending": {
+        "streams": [
+          { "stream": "sub", "record": "continuous", "retentionDays": 30, "schedule": null },
+          { "stream": "main", "record": "events", "retentionDays": 30, "schedule": null }
+        ],
+        "usage": { "mainBps": 3000000, "subBps": 1000000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 500, "estimated": [] },
+        "priceCents": 1244
+      },
+      "endedAt": null,
+      "deleteAt": null
+    },
+    {
+      "hubId": "0192a8f0-0000-7000-8000-00000000a001",
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c002",
+      "name": "Garage",
+      "state": "pending",
+      "streams": [],
+      "usage": { "mainBps": 3000000, "subBps": 1000000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 500, "estimated": [] },
+      "priceCents": 0,
+      "pending": {
+        "streams": [{ "stream": "sub", "record": "events", "retentionDays": 7, "schedule": null }],
+        "usage": { "mainBps": 3000000, "subBps": 1000000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 500, "estimated": [] },
+        "priceCents": 129
+      },
+      "endedAt": null,
+      "deleteAt": null
+    },
+    {
+      "hubId": "0192a8f0-0000-7000-8000-00000000a001",
+      "cameraId": "0192a8f0-0000-7000-8000-00000000c003",
+      "name": "Back yard",
+      "state": "ended",
+      "streams": [{ "stream": "main", "record": "events", "retentionDays": 30, "schedule": null }],
+      "usage": { "mainBps": 3000000, "subBps": 1000000, "eventsPerDay": 50, "eventSecondsPerDay": 1250, "awayPermille": 500, "estimated": [] },
+      "priceCents": 129,
+      "pending": null,
+      "endedAt": "2026-10-01T12:00:00.000Z",
+      "deleteAt": "2026-10-31T12:00:00.000Z"
+    }
+  ],
+  "totalCents": 1373,
+  "product": "recording.tier.1499",
+  "subscription": {
+    "product": "recording.tier.399",
+    "state": "active",
+    "store": "google",
+    "renews": true,
+    "expiresAt": "2026-11-05T09:30:00.000Z"
+  }
+}

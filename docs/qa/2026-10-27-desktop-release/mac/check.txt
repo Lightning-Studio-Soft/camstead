@@ -1,0 +1,28 @@
+== camstead-0.1.0-macos-universal.dmg:  87M, sha256 062b570d62e23eacf6b250425e2655437a65910b1d3e1b75cd74b1183d7bb01a
+== the DMG: UDZO, signature: 
+   spctl dmg: /Users/<user>/dev/camstead-desktop-release/out/camstead-0.1.0-macos-universal.dmg: rejected
+   spctl dmg: source=no usable signature
+== on the DMG: Applications Camstead.app (Applications -> /Applications)
+== copied out; quarantine: 0083;Safari
+== Gatekeeper on the quarantined app:
+   <tmp>/Applications/Camstead.app: rejected
+== signature:
+   codesign --verify --deep --strict: ok
+   Identifier=com.mycamstead.app
+   Format=app bundle with Mach-O universal (x86_64 arm64)
+   Signature=adhoc
+   TeamIdentifier=not set
+== architectures: app x86_64 arm64, hub x86_64 arm64
+== the hub library: install name @rpath/camstead_embed.framework/camstead_embed, minos 11.0
+== the app's rpaths: /usr/lib/swift @executable_path/../Frameworks @loader_path/Frameworks /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx /usr/lib/swift @executable_path/../Frameworks @loader_path/Frameworks /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx 
+== running (pid 17349) after 12 s; frameworks it loaded from the app:
+   Contents/Frameworks/App.framework/Versions/A/App
+   Contents/Frameworks/App.framework/Versions/A/Resources/flutter_assets/assets/themes/index.json
+   Contents/Frameworks/FlutterMacOS.framework/Versions/A/FlutterMacOS
+   Contents/Frameworks/FlutterMacOS.framework/Versions/A/Resources/icudtl.dat
+   Contents/Frameworks/WebRTC.framework/Versions/A/WebRTC
+   Contents/Frameworks/camstead_embed.framework/Versions/A/camstead_embed
+   Contents/Frameworks/media_kit_video.framework/Versions/A/media_kit_video
+   Contents/Frameworks/objective_c.framework/Versions/A/objective_c
+   Contents/Frameworks/sqlite3.framework/Versions/A/sqlite3
+   Contents/Frameworks/webcrypto.framework/Versions/A/webcrypto

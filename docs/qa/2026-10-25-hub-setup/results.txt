@@ -1,0 +1,3 @@
+signed in: cloud asked 1x, no draft
+mail draft opened: true
+signed out: cloud asked 1x in all

@@ -1,0 +1,8 @@
+{
+  "cardPageRecording": "Recording",
+  "@cardPageRecording": { "description": "SD card page: header over the camera's own recording settings (on/off, around the clock, before and after events)" },
+  "cardPageWeek": "Schedule",
+  "@cardPageWeek": { "description": "SD card page: header over the card's week, hour by hour, per trigger" },
+  "cardPageStorage": "Storage",
+  "@cardPageStorage": { "description": "SD card page: header over what the card does when full and what it records" }
+}

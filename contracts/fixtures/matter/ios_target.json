@@ -1,0 +1,10 @@
+{
+  "_comment": "ADR 0102: the hub the iOS Matter extension hands a camera to, written by the app (app/lib/features/cameras/data/apple_matter.dart) into the shared keychain group before MatterAddDeviceRequest.perform() and read by app/ios/Matter/MatterHandoff.swift. urls: each address to try, in order (Phone only: https://127.0.0.1:47443 alone). pin: the hub's certificate fingerprint from pairing; here base64url(SHA-256(\"camstead test certificate\")). token: this phone's device token; a test value. Test use only.",
+  "v": 1,
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "home": "Home",
+  "urls": ["https://192.168.1.76:8443", "https://100.64.0.7:8443"],
+  "pin": "wbPGo4E8MLDE-r_UD47qiKPKm9pyg-zLR1nY_HmbhAs",
+  "token": "dGVzdCB0b2tlbiwgbm90IGEgcmVhbCBvbmU",
+  "phoneOnly": false
+}

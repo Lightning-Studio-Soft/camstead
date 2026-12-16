@@ -1,0 +1,44 @@
+[package]
+name = "camstead-synology"
+description = "A Synology NAS's Surveillance Station cameras for the Camstead hub (ADR 0076): its official Web API with a DSM account, the cameras as channels, live video from its RTSP at a fresh live view path, snapshots, events from its motion recordings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Surveillance Station (src/fake.rs): its Web API, live view paths
+# with stream keys, recordings, and mediamtx's HTTP auth for the QA.
+fake = ["dep:axum", "camstead-bridge/testing"]
+
+[dependencies]
+camstead-core.workspace = true
+camstead-bridge.workspace = true
+# The frame feed (ADR 0059, 0060): the stream is read by the driver itself.
+camstead-cloudkeys.workspace = true
+# One DESCRIBE when a camera is added.
+camstead-rtsp.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+futures.workspace = true
+percent-encoding.workspace = true
+reqwest = { workspace = true, features = ["json", "form"] }
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-synology = { path = ".", features = ["fake"] }
+camstead-rtsps = { workspace = true, features = ["fake"] }
+
+[[example]]
+name = "fake_synology"
+required-features = ["fake"]

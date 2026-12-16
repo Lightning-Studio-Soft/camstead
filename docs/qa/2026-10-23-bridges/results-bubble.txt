@@ -1,0 +1,27 @@
+Bubble QA, 2026-10-23T06:09:37Z, 52a6b869 docs: DoorBird door stations, their QA (ADR 0080) (and the working tree)
+a wrong password, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong password, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+PASS  a wrong password reached the recorder once, not twice (1)
+the recorder's inputs: {"kind":"nvr","name":"Recorder","channels":[{"channel":0,"name":"Channel 1"},{"channel":1,"name":"Channel 2"},{"channel":2,"name":"Channel 3"},{"channel":3,"name":"Channel 4"}]}
+PASS  the preset answers choose_channel with its four inputs
+added: {"name":"Channel 2","brand":"bubble","host":"127.0.0.1:19830","streams":[{"id":"main","codec":"h264","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":true}
+added: {"name":"Channel 4","brand":"bubble","host":"127.0.0.1:19830","streams":[{"id":"main","codec":"h264","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":true}
+added: {"name":"Camera","brand":"bubble","host":"127.0.0.1:19831","streams":[{"id":"main","codec":"h265","width":320,"height":180},{"id":"sub","codec":"h264","width":320,"height":180}],"audio":true}
+PASS  two inputs added as channels 2 and 4
+PASS  the camera added without a channel, H.265 main and H.264 sub
+PASS  channel 2 came online
+PASS  channel 4 came online
+PASS  the camera came online
+the recorder's channel 2 (H.264, A-law), the last second of a 20 s soak: {"second":20,"frames":199,"size":"320x180","state":"connected","audio":{"packets":994,"samples":949920,"concealed":0}}
+PASS  the recorder's channel 2 (H.264, A-law): live frames in headless Chrome for 20 s
+PASS  the recorder's channel 2 (H.264, A-law): sound in headless Chrome
+the camera's sub (H.264, A-law), the last second of a 20 s soak: {"second":20,"frames":198,"size":"320x180","state":"connected","audio":{"packets":996,"samples":952800,"concealed":0}}
+PASS  the camera's sub (H.264, A-law): live frames in headless Chrome for 20 s
+PASS  the camera's sub (H.264, A-law): sound in headless Chrome
+the camera's main, live_probe for 10 s: asked main offering h265: served main in h265 (answer in 8.465278ms) received H265: 112 frames, 11 keyframes, 0 after a gap, 112 written from the first keyframe, 11.1 fps, 194827 bytes, first frame after 53 ms; sound: 500 Opus frames, 23256 bytes 
+ffprobe of what came: hevc,320,180
+PASS  the camera's H.265 main at the hub's headless viewer (112 frames, hevc,320,180)
+PASS  Bubble: nothing secret in the hub's log
+PASS  Bubble: nothing secret in the cameras' stored details
+
+Bubble QA: 0 failed

@@ -1,0 +1,14 @@
+{
+  "id": "0192a8f0-0000-7000-8000-0000000000a2",
+  "name": "Everyone left",
+  "enabled": false,
+  "trigger": { "kind": "mode", "mode": "away" },
+  "cooldownSeconds": 60,
+  "actions": [
+    { "action": "privacy", "camera": "all", "on": false },
+    { "action": "mqtt" },
+    { "action": "email" }
+  ],
+  "lastRun": null,
+  "createdAt": "2026-10-16T20:05:00.000Z"
+}

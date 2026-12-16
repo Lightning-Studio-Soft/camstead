@@ -1,0 +1,28 @@
+a test-pattern camera as an ONVIF device (daniela-hase/onvif-server) at 192.0.2.10:8081
+== the driver alone (onvif_probe)
+probe: true (2.338576ms)
+connected in 34.968773ms
+name: Cardinal, model: Some("Onvif Cardinal"), firmware: Some("1.0.0"), serial: (read)
+capabilities: {"ptz":null,"siren":false,"light":false,"talk":false,"snapshot":true,"detections":[]}
+stream Main: h264 1280x720 @10 fps, 1024 kbps → rtsp://192.0.2.10:8556/main
+stream Sub: h264 640x360 @10 fps, 256 kbps → rtsp://192.0.2.10:8556/sub
+snapshot: 17145 bytes, JPEG=true
+restored: rtsp://192.0.2.10:8556/main
+== through a fresh hub (onvif_qa.sh)
+1. a fresh hub (no cloud), paired as its owner
+2. discovery (2.1 s):
+   {"host":"192.0.2.157","brand":"reolink","name":null,"model":null,"added":false}
+   {"host":"192.0.2.10","brand":"onvif","name":…,"model":…,"added":false}
+3. added as onvif in 0.1 s: brand onvif, model Onvif Cardinal, firmware 1.0.0
+   capabilities "capabilities":{"ptz":null,"siren":false,"light":false,"talk":false,"snapshot":true,"detections":[]},"streams":[{"id":"main","codec":"h264","width":1280,"height":720,"fps":10,"bitrateKbps":1024}
+   streams "id":"main","codec":"h264","width":1280,"height":720,"fps":10,"bitrateKbps":1024 "id":"sub","codec":"h264","width":640,"height":360,"fps":10,"bitrateKbps":256 
+4. the hub streams from the driver's address: streaming source=QA onvif/sub 
+5. snapshot, try 1: HTTP 200 in 0.1 s, 17145 bytes, starts ffd8 (kept in private/)
+6. PTZ: the camera has none; asked anyway: 409 (409 expected)
+7. a simulated person recorded: clip done frames=84 duration_ms=8400
+8. the camera's own events while panning: none in this run, pans do not always trip it
+9. after a restart, from what was saved: status online
+   streaming again
+10. removed: HTTP 204
+   ONVIF calls logged: 8 before the restart, 0 after
+PASS

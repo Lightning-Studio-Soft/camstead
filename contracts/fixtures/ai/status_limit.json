@@ -1,0 +1,16 @@
+{
+  "entitled": true,
+  "available": true,
+  "homes": [ { "hubId": "0192f3a4-5b6c-7d8e-9f00-112233445566", "enabled": true, "utcOffsetMinutes": 60 } ],
+  "usage": {
+    "day": "2026-12-04",
+    "described": 500,
+    "describedCap": 500,
+    "busyDescribed": 300,
+    "busyCap": 300,
+    "questions": 2,
+    "questionCap": 50,
+    "resetsAt": "2026-12-05T00:00:00.000Z",
+    "limitReached": true
+  }
+}

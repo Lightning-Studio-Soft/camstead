@@ -1,0 +1,26 @@
+2026-10-19T05:03:48.815707Z  INFO camstead_media::source: streaming source=Porch/sub
+2026-10-19T05:03:48.815707Z  INFO camstead_media::source: streaming source=Yard/sub
+2026-10-19T05:03:49.690825Z  INFO camstead_hub::local_recording: continuous recording: writing camera=01a1528b-616a-7761-9218-9fd26951039d stream="sub" record=Continuous
+2026-10-19T05:03:49.745782Z  INFO camstead_hub::local_recording: continuous recording: writing camera=01a1528b-619c-77ef-b7f3-8103aeb0174d stream="sub" record=Continuous
+2026-10-19T05:03:50.200307Z  INFO camstead_media::webrtc: viewer streaming session=01a1528b-6796-75b0-bd21-c46757c0dd3b cached=4
+2026-10-19T05:03:50.246015Z  INFO camstead_media::webrtc: viewer streaming session=01a1528b-67ba-76d9-aae0-30289a10ae15 cached=0
+2026-10-19T05:03:50.824125Z  INFO camstead_media::source: streaming source=Yard/main
+2026-10-19T05:04:30.070423Z  INFO camstead_hub::recorder: recording clip camera=01a1528b-616a-7761-9218-9fd26951039d clip=01a1528c-0376-737a-9d8f-5269f4c20c88 preroll_frames=0 manual=true sound=true
+2026-10-19T05:04:30.121673Z  INFO camstead_hub::recorder: recording clip camera=01a1528b-619c-77ef-b7f3-8103aeb0174d clip=01a1528c-03a9-7788-923c-e881da419271 preroll_frames=0 manual=true sound=true
+2026-10-19T05:04:30.820139Z  INFO camstead_media::source: streaming source=Porch/main
+2026-10-19T05:04:30.820968Z  INFO camstead_hub::recorder: capturing clip=01a1528c-0376-737a-9d8f-5269f4c20c88
+2026-10-19T05:04:30.821406Z  INFO camstead_hub::recorder: capturing clip=01a1528c-03a9-7788-923c-e881da419271
+2026-10-19T05:04:49.996902Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a1528b-616a-7761-9218-9fd26951039d ms=60000 bytes=3503555 lag_ms=0
+2026-10-19T05:04:50.097023Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a1528b-619c-77ef-b7f3-8103aeb0174d ms=60000 bytes=3503477 lag_ms=-1
+2026-10-19T05:04:50.176043Z  INFO camstead_hub::recorder: clip done clip=01a1528c-0376-737a-9d8f-5269f4c20c88 frames=388 duration_ms=19400
+2026-10-19T05:04:50.227550Z  INFO camstead_hub::recorder: clip done clip=01a1528c-03a9-7788-923c-e881da419271 frames=389 duration_ms=19450
+2026-10-19T05:05:00.360526Z  INFO camstead_hub::recorder: recording clip camera=01a1528b-616a-7761-9218-9fd26951039d clip=01a1528c-79c8-7550-a397-c427802d4f83 preroll_frames=36 manual=false sound=true
+2026-10-19T05:05:00.368920Z  INFO camstead_hub::recorder: recording clip camera=01a1528b-619c-77ef-b7f3-8103aeb0174d clip=01a1528c-79d0-762f-9c3c-5d761379b24e preroll_frames=36 manual=false sound=true
+2026-10-19T05:05:05.370659Z  INFO camstead_hub::recorder: clip done clip=01a1528c-79c8-7550-a397-c427802d4f83 frames=86 duration_ms=8600
+2026-10-19T05:05:05.370702Z  INFO camstead_hub::recorder: clip done clip=01a1528c-79d0-762f-9c3c-5d761379b24e frames=86 duration_ms=8600
+2026-10-19T05:05:49.996796Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a1528b-616a-7761-9218-9fd26951039d ms=60000 bytes=3504451 lag_ms=0
+2026-10-19T05:05:49.996846Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a1528b-619c-77ef-b7f3-8103aeb0174d ms=60000 bytes=3503282 lag_ms=-1
+2026-10-19T05:06:19.905446Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a1528b-616a-7761-9218-9fd26951039d ms=30100 bytes=1774106 lag_ms=0
+2026-10-19T05:06:19.905531Z  INFO camstead_hub::local_recording: continuous recording: writer stopped camera=01a1528b-616a-7761-9218-9fd26951039d
+2026-10-19T05:06:19.957641Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a1528b-619c-77ef-b7f3-8103aeb0174d ms=30200 bytes=1779451 lag_ms=-1
+2026-10-19T05:06:19.957715Z  INFO camstead_hub::local_recording: continuous recording: writer stopped camera=01a1528b-619c-77ef-b7f3-8103aeb0174d

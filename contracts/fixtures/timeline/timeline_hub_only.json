@@ -1,0 +1,16 @@
+{
+  "cameraId": "0192a8f0-0000-7000-8000-0000000000c1",
+  "date": "2026-11-01",
+  "timeZone": "America/New_York",
+  "from": "2026-11-01T04:00:00.000Z",
+  "to": "2026-11-02T05:00:00.000Z",
+  "items": [
+    { "source": "continuous", "start": "2026-11-01T04:00:00.000Z", "end": "2026-11-01T05:30:00.000Z",
+      "stream": "main", "segments": 90, "recording": false },
+    { "source": "gap", "start": "2026-11-01T05:30:00.000Z", "end": "2026-11-01T05:45:10.000Z",
+      "reason": "hub_paused", "ongoing": false },
+    { "source": "gap", "start": "2026-11-01T06:00:00.000Z", "end": "2026-11-01T06:20:00.000Z",
+      "reason": "disk_full", "ongoing": false }
+  ],
+  "sources": { "hub": "ok", "sd": "skipped", "cloud": "off" }
+}

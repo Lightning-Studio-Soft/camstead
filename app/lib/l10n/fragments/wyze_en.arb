@@ -1,0 +1,18 @@
+{
+  "wyzeKeyId": "Key ID",
+  "@wyzeKeyId": { "description": "ADR 0070, Add camera → Wyze: the field for the developer API key's id, made on Wyze's developer console. A label" },
+  "wyzeKeyIdHelper": "From developer-api-console.wyze.com",
+  "@wyzeKeyIdHelper": { "description": "Under wyzeKeyId: where the owner makes the key (Wyze's own developer console). One line" },
+  "wyzeApiKey": "API key",
+  "@wyzeApiKey": { "description": "ADR 0070: the field for the developer API key itself. A label" },
+  "wyzeApiKeyHelper": "Sent only to Wyze, never kept",
+  "@wyzeApiKeyHelper": { "description": "Under wyzeApiKey: the hub sends the key to Wyze's sign-in and keeps only Wyze's refresh token. One line" },
+  "wyzeKeyMissing": "Add the key ID and API key",
+  "@wyzeKeyMissing": { "description": "Error under the key fields when one is empty. One line" },
+  "wyzeRtspNote": "Works on your Wi-Fi without the app's cloud",
+  "@wyzeRtspNote": { "description": "The note under Wyze's sign-in title: a Cam v3 or Pan v3 with Wyze's RTSP firmware can use the line Cameras with RTSP firmware instead, with no cloud. One line" },
+  "wyzeCodeFromApp": "Use the code in your authenticator app",
+  "@wyzeCodeFromApp": { "description": "The code step for Wyze when the account uses an authenticator app (nothing is sent). One line" },
+  "wyzePlanNote": "Wyze's plans may limit this",
+  "@wyzePlanNote": { "description": "ADR 0070: one more line in the first live view's question (Video through Wyze): Wyze limits live view outside its app by plan (Cam Plus); unverified for the hub. One line" }
+}

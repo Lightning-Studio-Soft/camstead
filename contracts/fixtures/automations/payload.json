@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "hubName": "Home",
+  "automation": { "id": "0192a8f0-0000-7000-8000-0000000000a1", "name": "Person at night" },
+  "at": "2026-10-16T23:12:04.512Z",
+  "cause": { "kind": "detection", "cameraId": "0192a8f0-0000-7000-8000-0000000000c1", "cameraName": "Porch", "detection": "person", "eventId": "0192a8f0-0000-7000-8000-0000000000e1" }
+}

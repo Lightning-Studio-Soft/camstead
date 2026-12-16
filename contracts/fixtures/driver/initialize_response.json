@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocol": 1,
+    "brand": "acme",
+    "name": "Acme cameras",
+    "discoveryPort": 7000,
+    "version": "1.2.0"
+  }
+}

@@ -1,0 +1,32 @@
+disk: 390G free of 1.7T (76% used); Clip storage keeps 1 % free
+the hub: 1055566 + this change; camera: mediamtx :18575 (h265_qa.sh camera start)
+Garden (H.265 main, H.264 sub): [{"id":"main","codec":"h265","width":1280,"height":720},{"id":"sub","codec":"h264","width":640,"height":360}]
+Drive (H.265 on both): [{"id":"main","codec":"h265","width":1280,"height":720},{"id":"sub","codec":"h265","width":640,"height":360}]
+
+### Live view through a headless viewer (str0m, the phone's part)
+hd_with_h265: asked main offering both: served main in h265 (answer in 11.740601ms) received H265: 195 frames, 5 keyframes, 0 after a gap, 195 written from the first keyframe, 20.5 fps, 1463212 bytes, first frame after 525 ms 
+  ffprobe of what arrived: hevc 1280 720 190 ; decode errors 0
+hd_without_h265: asked main offering h264: served sub in h264 (answer in 10.381495ms) received H264: 108 frames, 10 keyframes, 0 after a gap, 100 written from the first keyframe, 10.8 fps, 533204 bytes, first frame after 42 ms 
+  ffprobe of what arrived: h264 640 360 100 ; decode errors 0
+sd_with_h265: asked sub offering both: served sub in h264 (answer in 11.745101ms) received H264: 59 frames, 6 keyframes, 0 after a gap, 51 written from the first keyframe, 10.0 fps, 295555 bytes, first frame after 116 ms 
+  ffprobe of what arrived: h264 640 360 51 ; decode errors 0
+h265_only_without_h265: asked sub offering h264: HTTP 409 Conflict {"code":"codec_unsupported","message":"this phone can't play the camera's H.265 video; set the camera to H.264"} 
+h265_only_with_h265: asked sub offering both: served sub in h265 (answer in 12.872108ms) received H265: 66 frames, 6 keyframes, 1 after a gap, 60 written from the first keyframe, 16.7 fps, 263164 bytes, first frame after 2083 ms 
+  ffprobe of what arrived: hevc 640 360 54 ; decode errors 0
+Garden after HD connected: [{"id":"main","codec":"h265","width":1280,"height":720},{"id":"sub","codec":"h264","width":640,"height":360}]
+
+### Recordings
+event_clip_drive_sub: {"durationMs":8700,"sizeBytes":387334,"stream":null,"manual":false}
+  event_clip_drive_sub | video (codec tag profile w h frames, seconds): hevc Main hvc1 640 360 87 8.700000  | sound: none | decode errors: 0
+manual_garden_hd: {"durationMs":12600,"sizeBytes":1949797,"stream":null,"manual":true}
+  manual_garden_hd | video (codec tag profile w h frames, seconds): hevc Main hvc1 1280 720 252 12.630626  | sound: aac 16000  | decode errors: 0
+24/7 on Garden's HD from 2026-10-19T04:39:36.201Z
+  minute 1 (60000 ms) | video (codec tag profile w h frames, seconds): hevc Main hvc1 1280 720 1200 60.000000  | sound: aac 16000  | decode errors: 0
+  minute 2 (60000 ms) | video (codec tag profile w h frames, seconds): hevc Main hvc1 1280 720 1200 60.054626  | sound: aac 16000  | decode errors: 0
+  minute 3 (14500 ms) | video (codec tag profile w h frames, seconds): hevc Main hvc1 1280 720 290 14.500000  | sound: aac 16000  | decode errors: 0
+export: {"state":"ready","durationMs":134500,"sizeBytes":21051694,"segments":3,"audio":true}
+  export | video (codec tag profile w h frames, seconds): hevc Main hvc1 1280 720 2690 134.500000  | sound: aac 16000  | decode errors: 0
+time lapse: {"durationMs":2000,"sizeBytes":744114,"timelapse":true}
+  time lapse | video (codec tag profile w h frames, seconds): hevc Main hvc1 640 360 60 2.000000  | sound: none | decode errors: 0
+
+hub log lines with errors: 0

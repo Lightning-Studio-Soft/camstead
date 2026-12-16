@@ -1,0 +1,40 @@
+{
+  "id": "lagoon_night",
+  "version": 1,
+  "name": "Lagoon Night",
+  "brightness": "dark",
+  "radiusScale": 1.0,
+  "fontPair": "jakarta-inter",
+  "shadowOpacity": 0.35,
+  "heroGradient": [
+    "#0F3934",
+    "#0A1413"
+  ],
+  "colors": {
+    "bg": "#0A1413",
+    "surface": "#12201E",
+    "surfaceRaised": "#172826",
+    "primary": "#3CC9B9",
+    "onPrimary": "#03201C",
+    "primaryContainer": "#0E3B36",
+    "onPrimaryContainer": "#BDF2EB",
+    "ink": "#E4F1EF",
+    "inkMuted": "#93ADA9",
+    "line": "#233936",
+    "success": "#45D483",
+    "warning": "#F2B441",
+    "danger": "#FF6B6B",
+    "onDanger": "#2A0505",
+    "live": "#FF5A5F",
+    "motion": "#F2B441",
+    "person": "#7AB8FF",
+    "pet": "#D3A6FF",
+    "vehicle": "#B8C2CC",
+    "onBadge": "#0A1413",
+    "scrim": "#000000",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#000000",
+    "hover": "#14E4F1EF",
+    "focusRing": "#3CC9B9"
+  }
+}

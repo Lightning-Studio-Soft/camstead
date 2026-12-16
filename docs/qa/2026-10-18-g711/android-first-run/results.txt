@@ -1,0 +1,11 @@
+capabilities.audio true
+the Sound button shows; muted true
+span live_standard 1792385954009 1792385962087 stream sub muted false
+span live_hd 1792385969391 1792385977438 stream main muted false
+recording: 11000 ms, 2936721 bytes
+span clip_player_hd 1792385994092 1792386002175 initialized true error null size 1280x720 duration 10960 position 8155 volume 1.0
+span file_porch_minute.mp4 1792386009324 1792386017385 bytes 3502209 initialized true error null duration 1 position 1
+span file_porch_event.mp4 1792386018600 1792386026702 bytes 501578 initialized true error null duration 8510 position 8040
+span file_porch_export.mp4 1792386030092 1792386038202 bytes 5251496 initialized true error null duration 1 position 1
+span file_yard_manual_main.mp4 1792386039512 1792386047519 bytes 5185776 initialized true error null duration 19360 position 7939
+span file_yard_export.mp4 1792386050824 1792386058885 bytes 5271740 initialized true error null duration 1 position 1

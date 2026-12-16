@@ -1,0 +1,26 @@
+{
+  "id": "0192a8f0-0000-7000-8000-00000000dd01",
+  "name": "Lobby",
+  "brand": "verkada",
+  "model": "Verkada CD52",
+  "firmware": null,
+  "host": "verkada-3802b6555f74",
+  "status": "online",
+  "capabilities": {
+    "ptz": null,
+    "siren": false,
+    "light": false,
+    "talk": false,
+    "audio": true,
+    "snapshot": true,
+    "detections": ["motion", "person", "vehicle"],
+    "cloudVideo": "verkada"
+  },
+  "streams": [
+    { "id": "main", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 },
+    { "id": "sub", "codec": "h264", "width": 0, "height": 0, "fps": 0, "bitrateKbps": 0 }
+  ],
+  "activity": { "motion": false, "person": false, "vehicle": false },
+  "lastEventAt": null,
+  "cloudVideo": "ask"
+}

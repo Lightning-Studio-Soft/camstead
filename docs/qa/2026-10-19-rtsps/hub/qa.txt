@@ -1,0 +1,62 @@
+disk: 138G free of 1.7T (92% used); Clip storage keeps 1 % free
+the hub: 971d4f4 + this change; camera: mediamtx RTSPS :18931 (rtsps_qa.sh camera start)
+the camera's certificate (openssl): 5189518b71cccebf728923fbd3ab3857ce4c77fae61907cebcba5141a2ce2ac2
+
+### The Wyze preset, RTSPS first (host:port: 322 is a privileged port here)
+POST /v1/cameras {preset: wyze}: HTTP 201 in 53 ms: {"name":"Wyze","brand":"rtsp","model":"Wyze","streams":["main h264 1280x720","sub h264 640x360"]}
+  stored main link: rtsps://127.0.0.1:18931/stream0
+  pinned: 5189518b71cccebf728923fbd3ab3857ce4c77fae61907cebcba5141a2ce2ac2
+  ok: the pin is the camera's certificate
+  viewer sub (5 s): received H264: 53 frames, 5 keyframes, 1 after a gap, 0 written from the first keyframe, 17.6 fps, 264485 bytes, first frame after 2049 ms
+  viewer main (5 s): received H264: 54 frames, 2 keyframes, 0 after a gap, 0 written from the first keyframe, 15.4 fps, 693237 bytes, first frame after 1573 ms
+
+### A pasted rtsps:// link: H.265 main, H.264 sub
+POST /v1/cameras {brand: rtsp, mainUrl: rtsps://…/h265}: HTTP 201: {"name":"Pasted","streams":["main h265 1280x720","sub h264 640x360"]}
+  viewer main offering both (5 s): received H265: 53 frames, 2 keyframes, 0 after a gap, 0 written from the first keyframe, 15.6 fps, 429537 bytes, first frame after 1654 ms
+  viewer main offering h264 (5 s): received H264: 52 frames, 5 keyframes, 1 after a gap, 0 written from the first keyframe, 17.6 fps, 254468 bytes, first frame after 2044 ms
+  viewer sub offering both (5 s): received H264: 55 frames, 5 keyframes, 1 after a gap, 0 written from the first keyframe, 18.4 fps, 285880 bytes, first frame after 2063 ms
+
+### Manual recordings over TLS: the H.265 main, and the Wyze main with its AAC sound
+POST …/recording {stream: main} (pasted): clip 01a16062-7901-7087-81db-7e9533816ecf
+  clip: {"durationMs":7733,"sizeBytes":951825,"recording":false,"manual":true}
+  ffprobe: codec_name=hevc|codec_type=video|width=1280|height=720|nb_read_frames=116 duration=7.733333 
+  ok: the pasted clip is hevc and decodes
+POST …/recording {stream: main} (wyze): clip 01a16062-a1ae-702d-b86b-c732b2b4cbd6
+  clip: {"durationMs":6200,"sizeBytes":1184627,"recording":false,"manual":true}
+  ffprobe: codec_name=h264|codec_type=video|width=1280|height=720|nb_read_frames=93 codec_name=aac|codec_type=audio|sample_rate=16000|nb_read_frames=97 duration=6.224500 
+  ok: the wyze clip is h264 and decodes
+  ok: the camera's AAC came through TLS into the clip
+
+### A UniFi Protect link (token path, no login), pasted with ?enableSrtp
+POST /v1/cameras {preset: unifi-protect-link}: HTTP 201: {"name":"Ubiquiti UniFi","brand":"rtsp"}
+  stored: rtsps://127.0.0.1:18931/AbCdEf123
+  viewer sub (4 s): received H264: 42 frames, 4 keyframes, 1 after a gap, 0 written from the first keyframe, 21.5 fps, 209052 bytes, first frame after 2043 ms
+
+### A new certificate (a reset camera): refused until the owner accepts it
+mediamtx started again with a new certificate: f97a1c76954ffa80bbd05c6beef8e9225d1241f12e4921105ce7e9cb39e5abf3
+  GET /v1/cameras/{wyze}: status connecting, certificateChanged {"pinned":"5189518b71cccebf728923fbd3ab3857ce4c77fae61907cebcba5141a2ce2ac2","offered":"f97a1c76954ffa80bbd05c6beef8e9225d1241f12e4921105ce7e9cb39e5abf3"}
+  ok: the camera says which certificate it offers
+  readers mediamtx saw since the change: 0 (no login goes to an unpinned certificate)
+  mediamtx: 2026/10/21 17:34:17 INF [RTSPS] [conn 127.0.0.1:51436] closed: remote error: tls: handshake failure
+  POST …/live: HTTP 409 {"error":{"code":"certificate_changed","message":"the camera's certificate changed; the owner can accept the new one"}}
+  POST …/certificate with another fingerprint: HTTP 409
+  POST …/certificate with the offered one: HTTP 200, certificateChanged "gone"
+  Wyze: online 740 ms after the accept, pinned f97a1c76954ffa80bbd05c6beef8e9225d1241f12e4921105ce7e9cb39e5abf3
+  Pasted: online 975 ms after the accept, pinned f97a1c76954ffa80bbd05c6beef8e9225d1241f12e4921105ce7e9cb39e5abf3
+  Ubiquiti UniFi: online 1197 ms after the accept, pinned f97a1c76954ffa80bbd05c6beef8e9225d1241f12e4921105ce7e9cb39e5abf3
+  (one accept covers every camera behind the same TLS server: here all three)
+  viewer sub (4 s): received H264: 41 frames, 4 keyframes, 0 after a gap, 0 written from the first keyframe, 10.3 fps, 193510 bytes, first frame after 59 ms
+  ok: the new certificate is kept
+
+### A refused login over TLS: one try, then 30 minutes
+the camera's password changed (mediamtx reloads its file)
+  refused logins mediamtx logged in 60 s: 2 (one per stream that connects: the two logged-in cameras' warm sub streams; the token path has no login)
+  the Wyze camera: {"status":"offline"}
+  hub: 2026-10-21T21:34:32.329402Z  WARN camstead_media::source: rtsp: login refused; next try in 30 min source=Wyze/sub
+  hub: 2026-10-21T21:34:33.365621Z  WARN camstead_media::source: rtsp: login refused; next try in 30 min source=Pasted/sub
+the password put back on the camera; the hub still waits out its 30 minutes, unless told:
+  PUT …/password (a fresh login over TLS with its pin): HTTP 200 
+  the Wyze camera online again 658 ms later
+
+the hub's log lines with the password: 0
+streams that didn't play and checks that failed: 0; hub log errors: 0

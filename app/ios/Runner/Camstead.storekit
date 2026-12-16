@@ -1,0 +1,459 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : "https://mycamstead.com/privacy"
+      }
+    ]
+  },
+  "identifier" : "6C1F0D2A-4B7E-4E8C-9A31-CA57E4D00001",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "79.99",
+      "familyShareable" : false,
+      "internalID" : "64000001",
+      "localizations" : [
+        {
+          "description" : "Pay once for Plus. 5 GB of relay a month.",
+          "displayName" : "Lifetime Plus",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "plus.lifetime",
+      "referenceName" : "Lifetime Plus",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "59.99",
+      "familyShareable" : false,
+      "internalID" : "64000002",
+      "localizations" : [
+        {
+          "description" : "Lifetime Plus at the Founder price.",
+          "displayName" : "Lifetime Plus (Founder)",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "plus.lifetime.founder",
+      "referenceName" : "Lifetime Plus Founder",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "64000003",
+      "localizations" : [
+        {
+          "description" : "10 GB of relay that never expires.",
+          "displayName" : "Relay top-up 10 GB",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "relay.topup.10",
+      "referenceName" : "Relay top-up 10 GB",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "",
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : true,
+    "_billingIssuesEnabled" : false,
+    "_developerTeamID" : "365XF65394",
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "64100001",
+      "localizations" : [
+
+      ],
+      "name" : "Plus",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "2.49",
+          "familyShareable" : false,
+          "groupNumber" : 5,
+          "internalID" : "64100011",
+          "introductoryOffer" : {
+            "internalID" : "64100012",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1M"
+          },
+          "localizations" : [
+            {
+              "description" : "20 GB of relay a month, hub backup, settings sync, alert history.",
+              "displayName" : "Plus (monthly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "plus.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Plus monthly",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "19.99",
+          "familyShareable" : false,
+          "groupNumber" : 5,
+          "internalID" : "64100021",
+          "localizations" : [
+            {
+              "description" : "20 GB of relay a month, hub backup, settings sync, alert history.",
+              "displayName" : "Plus (yearly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "plus.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Plus yearly",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupNumber" : 4,
+          "internalID" : "64100031",
+          "localizations" : [
+            {
+              "description" : "Every camera's events kept 30 days, with Plus.",
+              "displayName" : "Cloud Unlimited 30 (monthly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "cloud.unlimited.30.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Cloud Unlimited 30 (monthly)",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "49.99",
+          "familyShareable" : false,
+          "groupNumber" : 4,
+          "internalID" : "64100032",
+          "localizations" : [
+            {
+              "description" : "Every camera's events kept 30 days, with Plus.",
+              "displayName" : "Cloud Unlimited 30 (yearly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "cloud.unlimited.30.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Cloud Unlimited 30 (yearly)",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "64100041",
+          "localizations" : [
+            {
+              "description" : "Every camera's events kept 180 days, with Plus.",
+              "displayName" : "Cloud Unlimited 180 (monthly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "cloud.unlimited.180.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Cloud Unlimited 180 (monthly)",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "99.99",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "64100042",
+          "localizations" : [
+            {
+              "description" : "Every camera's events kept 180 days, with Plus.",
+              "displayName" : "Cloud Unlimited 180 (yearly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "cloud.unlimited.180.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Cloud Unlimited 180 (yearly)",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "14.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "64100051",
+          "localizations" : [
+            {
+              "description" : "Unlimited 180 and the cloud AI features, with Plus.",
+              "displayName" : "Cloud AI (monthly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "cloud.ai.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Cloud AI (monthly)",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "149.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "64100052",
+          "localizations" : [
+            {
+              "description" : "Unlimited 180 and the cloud AI features, with Plus.",
+              "displayName" : "Cloud AI (yearly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "cloud.ai.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Cloud AI (yearly)",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "24.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "64100061",
+          "localizations" : [
+            {
+              "description" : "Cloud AI with higher daily limits, with Plus.",
+              "displayName" : "Cloud AI Max (monthly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "cloud.ai.max.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Cloud AI Max (monthly)",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "249.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "64100062",
+          "localizations" : [
+            {
+              "description" : "Cloud AI with higher daily limits, with Plus.",
+              "displayName" : "Cloud AI Max (yearly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "cloud.ai.max.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Cloud AI Max (yearly)",
+          "subscriptionGroupID" : "64100001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    },
+    {
+      "id" : "64200001",
+      "localizations" : [
+
+      ],
+      "name" : "Extra relay",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "64200011",
+          "localizations" : [
+            {
+              "description" : "100 GB more relay every month.",
+              "displayName" : "Extra relay 100 GB",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "relay.extra.100",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Extra relay 100 GB",
+          "subscriptionGroupID" : "64200001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "64200021",
+          "localizations" : [
+            {
+              "description" : "50 GB more relay every month.",
+              "displayName" : "Extra relay 50 GB",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "relay.extra.50",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Extra relay 50 GB",
+          "subscriptionGroupID" : "64200001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "2.49",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "64200031",
+          "localizations" : [
+            {
+              "description" : "25 GB more relay every month.",
+              "displayName" : "Extra relay 25 GB",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "relay.extra.25",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Extra relay 25 GB",
+          "subscriptionGroupID" : "64200001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

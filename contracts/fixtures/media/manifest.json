@@ -1,0 +1,14 @@
+{
+  "camera_media.json": "Camera",
+  "camera_card.json": "CameraCard",
+  "camera_card_unformatted.json": "CameraCard",
+  "camera_card_none.json": "CameraCard",
+  "card_patch.json": "CardPatch",
+  "format_request.json": "FormatRequest",
+  "camera_sounds.json": "CameraSounds",
+  "camera_sounds_speaker.json": "CameraSounds",
+  "sounds_patch.json": "SoundsPatch",
+  "ws_recording_stream_changed.json": "WsMessage",
+  "camera_settings_display.json": "CameraSettings",
+  "setting_patch_resolution.json": "SettingPatch"
+}

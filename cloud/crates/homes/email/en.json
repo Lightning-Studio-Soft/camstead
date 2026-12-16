@@ -1,0 +1,23 @@
+{
+  "@takenOver.subject": "Email subject when someone reset a camera the reader's account held and added it to their own home",
+  "takenOver.subject": "Your camera moved to another home",
+  "takenOver.heading": "{camera} was reset",
+  "takenOver.body": "Someone reset {camera} and added it to their home. It's no longer in yours.",
+  "takenOver.check": "Not you or someone you know? Check the camera and your Wi-Fi password.",
+  "@join.subject": "Email subject when someone asks to see a camera the reader's account holds",
+  "join.subject": "Someone asked to join",
+  "join.heading": "A request for {camera}",
+  "join.body": "Someone asked to see {camera}. Open Camstead to approve or deny.",
+  "join.expires": "The request lasts 7 days.",
+  "@hubSetup.subject": "Email subject: the reader asked the app to email them how to set up the Camstead hub on a computer at home",
+  "hubSetup.subject": "Set up your Camstead hub",
+  "hubSetup.heading": "Your hub, on a computer at home",
+  "@hubSetup.step1": "{link} is the setup page's address (https://mycamstead.com/hub); keep it as it is",
+  "hubSetup.step1": "On a computer that stays on at home, open {link}",
+  "hubSetup.step2": "Follow the steps for your Mac, Windows PC or Linux.",
+  "hubSetup.step3": "Start the hub. It shows a QR code.",
+  "@hubSetup.step4": "Pair hub is the app's button, word for word",
+  "hubSetup.step4": "In the Camstead app, tap Pair hub and scan the code.",
+  "hubSetup.android": "An old Android phone can be the hub too. The page shows how.",
+  "hubSetup.asked": "You asked for this email in the Camstead app."
+}

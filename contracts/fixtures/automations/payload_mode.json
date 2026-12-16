@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "hubId": "0192a8f0-0000-7000-8000-000000000001",
+  "hubName": "Home",
+  "automation": { "id": "0192a8f0-0000-7000-8000-0000000000a2", "name": "Everyone left" },
+  "at": "2026-10-17T08:30:11.020Z",
+  "cause": { "kind": "mode", "mode": "away", "changedBy": "Everyone left" }
+}

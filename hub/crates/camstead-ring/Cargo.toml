@@ -1,0 +1,59 @@
+[package]
+name = "camstead-ring"
+description = "Ring cameras and doorbells for the Camstead hub (ADR 0061): Ring's cloud sign-in with its two-step code, the account's devices, snapshots, dings and motion, and live video through Ring's cloud WebRTC, restreamed by the hub"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Ring cloud (src/fake): OAuth with the two-step code, the device
+# list, snapshots, an event history, the signalling WebSocket and a
+# test-pattern WebRTC sender that also hears talk and the speaker's
+# `camera_options`. Tests, the example and the QA script use it.
+fake = ["dep:axum"]
+# QA builds only (camstead-hub's `qa`): Ring's endpoints from
+# CAMSTEAD_QA_RING_CLOUD, so the fake stands in for Ring's cloud. Never in a
+# release build: the account's password goes only to Ring's own address.
+qa = []
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core = { workspace = true, features = ["http"] }
+# ADR 0060's frame feed, the media engine's frame source (ADR 0059).
+camstead-cloudkeys.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+# Two-way talk: the phone's voice into Ring's session as Opus (src/talk.rs).
+opus.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+str0m.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+axum = { workspace = true, optional = true }
+
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-ring = { path = ".", features = ["fake"] }
+# The media engine's own sources open the frame source in the tests, as in the hub.
+camstead-media.workspace = true
+
+[[example]]
+name = "fake_ring"
+required-features = ["fake"]

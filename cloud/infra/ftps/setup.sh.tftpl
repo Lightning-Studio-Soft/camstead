@@ -1,0 +1,135 @@
+#!/bin/bash
+# The FTPS ingest's host (cloud/infra/ftps, ADR 0034). cloud-init runs this
+# once, at the first boot (log: /var/log/cloud-init-output.log). Terraform
+# fills in the values; a change here applies to new hosts only (main.tf).
+set -euo pipefail
+
+HOST='${hostname}'
+echo "camstead-ftps setup: $HOST"
+
+# Swap: each upload is held in memory until it's stored (up to 200 MB).
+if [ ! -f /swapfile ]; then
+  fallocate -l ${swap_mb}M /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+swapon /swapfile 2>/dev/null || true
+echo 'vm.swappiness=10' > /etc/sysctl.d/90-camstead-ftps.conf
+sysctl -q -p /etc/sysctl.d/90-camstead-ftps.conf
+
+# The journal (the service's log) stays small on the 8 GB disk.
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nSystemMaxUse=200M\n' > /etc/systemd/journald.conf.d/camstead.conf
+systemctl restart systemd-journald
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get -o DPkg::Lock::Timeout=900 update -q
+apt-get -o DPkg::Lock::Timeout=900 install -y -q --no-install-recommends certbot python3-boto3
+
+# libunftp at info prints its whole session (Debug) on every command, ~15 KB
+# an upload: RUST_LOG=info here shows it when debugging (then restart).
+# FTPS_PASSIVE_IP is this boot's address, written at every boot
+# (camstead-ftps-ondemand up).
+install -d -m 0755 /etc/camstead-ftps
+cat > /etc/camstead-ftps/env <<'CONF'
+FTPS_BIND=0.0.0.0:21
+FTPS_PASSIVE_IP=
+FTPS_PASSIVE_PORTS=${passive_from}-${passive_to}
+CLOUD_URL=${cloud_url}
+RUST_LOG=info,libunftp=warn
+NO_COLOR=1
+CONF
+cat > /etc/camstead-ftps/fetch.conf <<'CONF'
+REGION=${region}
+PARAM=${ssm_parameter}
+BUCKET=${artifact_bucket}
+KEY=${binary_key}
+CONF
+cat > /usr/local/sbin/camstead-ftps-fetch <<'PY'
+${fetch_py}
+PY
+chmod 0755 /usr/local/sbin/camstead-ftps-fetch
+
+# systemd hands the token and the certificate to the service alone (%d is
+# its credentials folder); the files stay root's, 0600.
+cat > /etc/systemd/system/camstead-ftps.service <<'UNIT'
+[Unit]
+Description=Camstead FTPS ingest (ADR 0034)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/usr/local/bin/camstead-ftps
+
+[Service]
+EnvironmentFile=/etc/camstead-ftps/env
+LoadCredential=token:/etc/camstead-ftps/token
+LoadCredential=cert:/etc/letsencrypt/live/${hostname}/fullchain.pem
+LoadCredential=key:/etc/letsencrypt/live/${hostname}/privkey.pem
+Environment=FTPS_SERVER_TOKEN_FILE=%d/token FTPS_CERT=%d/cert FTPS_KEY=%d/key
+ExecStart=/usr/local/bin/camstead-ftps
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+DynamicUser=yes
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+# A renewed certificate is read when the service starts.
+install -d /etc/letsencrypt/renewal-hooks/deploy
+cat > /etc/letsencrypt/renewal-hooks/deploy/camstead-ftps <<'HOOK'
+#!/bin/sh
+if systemctl is-enabled --quiet camstead-ftps.service; then
+  systemctl restart camstead-ftps.service
+fi
+HOOK
+chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/camstead-ftps
+systemctl daemon-reload
+systemctl enable camstead-ftps.service
+
+# On demand (ondemand.py): its units, then this boot's address in the env
+# and the A record (it waits until Route 53 has it), before certbot asks.
+cat > /usr/local/sbin/camstead-ftps-ondemand <<'PY'
+${ondemand_py}
+PY
+chmod 0755 /usr/local/sbin/camstead-ftps-ondemand
+/usr/local/sbin/camstead-ftps-ondemand install --zone-id '${zone_id}' --name "$HOST" --idle-minutes '${idle_minutes}'
+
+# The certificate.
+# RSA, not certbot's default ECDSA: the cameras' TLS 1.2 offers ECDHE-RSA.
+# Let's Encrypt allows 5 failed validations per name an hour.
+for attempt in 1 2 3; do
+  if certbot certonly --standalone --non-interactive --agree-tos --register-unsafely-without-email \
+      --key-type rsa --rsa-key-size 2048 --cert-name "$HOST" -d "$HOST"; then
+    break
+  fi
+  if [ "$attempt" = 3 ]; then
+    echo "no certificate for $HOST: see /var/log/letsencrypt/letsencrypt.log"
+    exit 1
+  fi
+  sleep 300
+done
+
+# The token (SSM) and the binary (make ftps-deploy), then the service.
+/usr/local/sbin/camstead-ftps-fetch --restart
+echo "camstead-ftps setup done"

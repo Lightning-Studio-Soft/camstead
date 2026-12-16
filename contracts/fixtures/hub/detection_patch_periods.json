@@ -1,0 +1,11 @@
+{
+  "kind": "motion",
+  "revision": "5f0c1e2d3a4b6978",
+  "sensitivity": 45,
+  "periods": [
+    { "enabled": true, "start": "00:00", "end": "06:30", "sensitivity": 50 },
+    { "enabled": true, "start": "06:30", "end": "12:00", "sensitivity": 30 },
+    { "enabled": false, "start": "12:00", "end": "18:00", "sensitivity": 41 },
+    { "enabled": false, "start": "18:00", "end": "23:59", "sensitivity": 41 }
+  ]
+}

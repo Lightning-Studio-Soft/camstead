@@ -1,0 +1,70 @@
+{
+  "timeP2pHubTitle": "Camera time",
+  "@timeP2pHubTitle": { "description": "Settings → Hub row and page: the hub keeps cameras' time zone and clock (ADR 0043)" },
+  "timeP2pSync": "Cameras follow the hub",
+  "timeP2pSyncPhone": "Cameras follow this phone",
+  "@timeP2pSyncPhone": { "description": "Phone only: cameras take this phone's time zone and clock" },
+  "timeP2pSyncHint": "Time zone, summer time and clock",
+  "timeP2pZone": "Hub time zone",
+  "timeP2pZoneUnset": "Not set",
+  "timeP2pZoneUnsetHint": "Needed for cameras' zones",
+  "timeP2pCameras": "Cameras",
+  "timeP2pFootnote": "Checked when a camera comes online and daily",
+  "timeP2pOffFootnote": "Cameras keep the time they have",
+  "timeP2pSaved": "Camera time saved",
+
+  "timeP2pInStep": "On time",
+  "timeP2pNearest": "Nearest offset",
+  "timeP2pPending": "Not checked yet",
+  "timeP2pNoZone": "Clock only",
+  "timeP2pFailed": "Not checked",
+  "timeP2pUnsupported": "Can't set here",
+  "timeP2pReasonNoDst": "No summer time setting",
+  "timeP2pReasonDstStep": "Odd summer time step",
+  "timeP2pReasonOffsetRange": "Zone out of its range",
+  "timeP2pReasonIrregular": "Irregular this year",
+  "timeP2pErrorOffline": "No answer, retrying",
+  "timeP2pErrorBusy": "Busy, retrying",
+  "timeP2pErrorOther": "Refused, retrying",
+
+  "timeP2pFollows": "Follows your hub's time zone",
+  "timeP2pFollowsPhone": "Follows this phone's time zone",
+  "@timeP2pFollowsPhone": { "description": "Camera time page, Phone only" },
+  "timeP2pFollowsNearest": "Nearest offset, no summer time",
+  "timeP2pFollowsHub": "It follows the hub. Change it in Camera time",
+  "timeP2pFollowsHubPhone": "It follows this phone's time zone",
+  "@timeP2pFollowsHubPhone": { "description": "Error, Phone only: the camera's zone is set from this phone" },
+
+  "timeP2pCloud": "Reolink cloud connection",
+  "@timeP2pCloud": { "description": "Network page switch: Reolink's own UID/P2P cloud connection (ADR 0043)" },
+  "timeP2pCloudHint": "Off: Reolink's app at home only",
+  "timeP2pCloudFootnote": "Off is safer",
+  "timeP2pCloudOnTitle": "Turn on Reolink cloud?",
+  "timeP2pCloudOnHelper": "Reolink's servers can then reach this camera",
+  "timeP2pCloudOnAction": "Turn on",
+  "timeP2pSecureCloud": "Turn off Reolink cloud",
+  "timeP2pSecureCloudHint": "Reolink's app then works only at home",
+  "timeP2pSecureCloudDone": "Reolink cloud off",
+
+  "timeP2pActivityOn": "Cameras follow the hub's time",
+  "timeP2pActivityOnPhone": "Cameras follow this phone's time",
+  "@timeP2pActivityOnPhone": { "description": "Activity, Phone only" },
+  "timeP2pActivityOff": "Cameras keep their own time",
+  "timeP2pActivityZone": "Hub time zone: {zone}",
+  "@timeP2pActivityZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "timeP2pActivityZonePhone": "Time zone: {zone}",
+  "@timeP2pActivityZonePhone": {
+    "description": "Activity, Phone only: the zone cameras follow",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  }
+}

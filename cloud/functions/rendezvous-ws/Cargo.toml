@@ -1,0 +1,17 @@
+[package]
+name = "rendezvous-ws"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "rendezvous-ws"
+path = "src/main.rs"
+
+[dependencies]
+camstead-platform.workspace = true
+camstead-aws.workspace = true
+tokio.workspace = true
+lambda_runtime.workspace = true

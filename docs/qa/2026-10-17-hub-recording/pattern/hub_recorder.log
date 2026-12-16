@@ -1,0 +1,25 @@
+2026-10-17T18:37:01.933027Z  INFO camstead_media::source: streaming source=Porch/sub
+2026-10-17T18:37:02.518812Z  INFO camstead_hub::local_recording: continuous recording: writing camera=01a14b27-2df5-747c-ac6e-61a618362a08 stream="sub" record=Continuous
+2026-10-17T18:37:42.779172Z  INFO camstead_hub::recorder: recording clip camera=01a14b27-2df5-747c-ac6e-61a618362a08 clip=01a14b27-cffa-7067-9772-950bdf8f254a preroll_frames=39 manual=false
+2026-10-17T18:37:47.781404Z  INFO camstead_hub::recorder: clip done clip=01a14b27-cffa-7067-9772-950bdf8f254a frames=89 duration_ms=8900
+2026-10-17T18:38:02.933356Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14b27-2df5-747c-ac6e-61a618362a08 ms=60000 bytes=3771569 lag_ms=0
+2026-10-17T18:38:12.963443Z  INFO camstead_hub::recorder: recording clip camera=01a14b27-2df5-747c-ac6e-61a618362a08 clip=01a14b28-45e2-733e-9018-8b20d088d519 preroll_frames=0 manual=true
+2026-10-17T18:38:13.935909Z  INFO camstead_hub::recorder: capturing clip=01a14b28-45e2-733e-9018-8b20d088d519
+2026-10-17T18:38:23.017813Z  INFO camstead_hub::recorder: clip done clip=01a14b28-45e2-733e-9018-8b20d088d519 frames=91 duration_ms=9100
+2026-10-17T18:38:56.520686Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14b27-2df5-747c-ac6e-61a618362a08 ms=50400 bytes=3165480 lag_ms=0
+2026-10-17T18:38:56.520814Z  INFO camstead_hub::local_recording: continuous recording: no video; waiting camera=01a14b27-2df5-747c-ac6e-61a618362a08 reason="no_video"
+2026-10-17T18:38:59.739653Z  INFO camstead_hub::local_recording: continuous recording: capturing again camera=01a14b27-2df5-747c-ac6e-61a618362a08
+2026-10-17T18:39:42.786831Z  WARN camstead_media::source: rtsp: stream ended; retrying source=Porch/sub attempt=1
+2026-10-17T18:39:43.789090Z  WARN camstead_media::source: rtsp: describe: 404 response to DESCRIBE CSeq=1: Unexpected RTSP response status
+2026-10-17T18:39:45.791519Z  WARN camstead_media::source: rtsp: describe: 404 response to DESCRIBE CSeq=1: Unexpected RTSP response status
+2026-10-17T18:39:46.019961Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14b27-2df5-747c-ac6e-61a618362a08 ms=45200 bytes=2848646 lag_ms=3660
+2026-10-17T18:39:46.020036Z  INFO camstead_hub::local_recording: continuous recording: no video; waiting camera=01a14b27-2df5-747c-ac6e-61a618362a08 reason="no_video"
+2026-10-17T18:39:50.793438Z  WARN camstead_media::source: rtsp: describe: 404 response to DESCRIBE CSeq=1: Unexpected RTSP response status
+2026-10-17T18:40:01.053896Z  INFO camstead_media::source: streaming source=Porch/sub
+2026-10-17T18:40:01.054273Z  INFO camstead_hub::local_recording: continuous recording: gap camera=01a14b27-2df5-747c-ac6e-61a618362a08 seconds=21 reason="no_video"
+2026-10-17T18:40:01.054576Z  INFO camstead_hub::local_recording: continuous recording: capturing again camera=01a14b27-2df5-747c-ac6e-61a618362a08
+2026-10-17T18:41:01.054721Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14b27-2df5-747c-ac6e-61a618362a08 ms=60000 bytes=3772801 lag_ms=-2
+2026-10-17T18:41:03.049420Z  INFO camstead_hub::local_recording: continuous recording: writing camera=01a14b27-2df5-747c-ac6e-61a618362a08 stream="sub" record=Schedule
+2026-10-17T18:41:03.049594Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14b27-2df5-747c-ac6e-61a618362a08 ms=2000 bytes=121182 lag_ms=-2
+2026-10-17T18:41:03.049677Z  INFO camstead_hub::local_recording: continuous recording: writer stopped camera=01a14b27-2df5-747c-ac6e-61a618362a08
+2026-10-17T18:44:00.051899Z DEBUG camstead_hub::local_recording: continuous segment done camera=01a14b27-2df5-747c-ac6e-61a618362a08 ms=60000 bytes=3767740 lag_ms=0

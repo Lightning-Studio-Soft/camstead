@@ -1,0 +1,53 @@
+network namespace: qa0 UNKNOWN 10.77.0.1/24 10.77.0.2/24 10.77.0.3/24 fe80::a:36ff:fe79:b767/64 
+routes: 10.77.0.0/24 dev qa0 proto kernel scope link src 10.77.0.1 ;224.0.0.0/4 dev qa0 scope link ;
+the hub: 9034bc8 with this branch's changes; HAP-python 5.0.0, ffmpeg version 9.0.1
+
+### A. HAP-python's camera
+discovered: {"host":"10.77.0.2","brand":"homekit","name":"HAP-python Cam C355F2","model":"HAP-python Cam","added":false,"deviceId":"0E:12:A7:C3:55:F2","paired":false}
+ok: A: found by mDNS with its id, unpaired
+a wrong code, try 1: {"code":"camera_auth_failed","message":"camera rejected the password"}
+a wrong code, try 2: {"code":"camera_auth_failed","message":"camera rejected the password"}
+ok: A: a wrong code refused, and sent to the camera once (1 SRP proofs it checked)
+added with the label's QR payload in 2772 ms: {"brand":"homekit","model":"HAP-python Cam","streams":[{"id":"main","width":1920,"height":1080,"fps":30},{"id":"sub","width":640,"height":360,"fps":30}],"capabilities":{"snapshot":true,"audio":true,"detections":["motion"]}}
+ok: A: the pairing is kept as the password (120 characters), not the code
+ok: A: online
+snapshot: HTTP 200, 17145 bytes, JPEG image data, JFIF standard 1.02, asp
+ok: A: a snapshot from /resource
+A sub, the last second: {"second":20,"frames":590,"size":"640x360","state":"connected","audio":{"packets":995,"samples":942720,"concealed":0}}
+ok: A: live view on sub plays in Chrome, with sound
+A main, the last second: {"second":20,"frames":610,"size":"1920x1080","state":"connected","audio":{"packets":989,"samples":949440,"concealed":7200}}
+ok: A: live view on main plays in Chrome, with sound
+HAP-python saw: {"streams_started": 2, "streams_stopped": 0, "last": {"size": "1920x1080", "fps": 30, "kbps": 2000, "audio": "opus 16000 Hz"}, "snapshots": 2, "paired": true, "clients": 1}
+      1 stream: 1920x1080 at 30 fps, 2000 kb/s, sound opus 16000 Hz
+      1 stream: 640x360 at 30 fps, 500 kb/s, sound opus 16000 Hz
+ok: A: motion from its Motion Sensor events is a hub event
+after removal, HAP-python: {"paired":false,"clients":0}; discovery: {"paired":false}
+ok: A: removing the camera removed the hub's pairing from it
+
+### B. the hub's own fake, a doorbell
+discovered: {"host":"10.77.0.3","brand":"homekit","name":"Fake Doorbell","model":"Camstead Fake HAP","added":false,"deviceId":"0E:12:A7:C3:55:F3","paired":false}
+ok: B: found by mDNS with its id, unpaired
+two tries with a wrong code: {"code":"camera_auth_failed","message":"camera rejected the password"}; the fake saw {"pairSetups":1,"wrongCodes":1}
+ok: B: the wrong code was sent once, then held
+added: {"model":"Camstead Fake HAP","detections":["motion","visitor"],"audio":true}
+ok: B: online
+ok: B: a doorbell press is a visitor event
+B sub, the last second: {"second":10,"frames":99,"size":"320x180","state":"connected","audio":{"packets":492}}
+ok: B: live view plays in Chrome, with sound
+the fake saw: {"streamsStarted":1,"streamsNow":1,"framesSent":202,"audioSent":1008,"receiverReports":46,"keyframeRequests":1,"snapshots":2,"subscriptions":2,"eventsSent":1}
+ok: B: the hub sends the camera receiver reports
+  probe: asked sub offering h264: served sub in h264 (answer in 17.13062ms)
+  probe: received H264: 119 frames, 12 keyframes, 0 after a gap, 0 written from the first keyframe, 10.0 fps, 245636 bytes, first frame after 146 ms; sound: 598 Opus frames, 47441 bytes
+  probe: talk: POST 204 in 6 ms, DELETE 204; 400 Opus frames of a 600 Hz tone (8.0 s) from 159 ms; 15 renewals, 0 refused
+the fake's speaker: 400 packets, {"talkRate":16000}, a 599 Hz tone
+ok: B: talk from the viewer played at the camera's speaker (400 packets, 599 Hz)
+ok: B: nothing reaches the speaker after the talk ends
+after removal: {"controllers":0,"removals":1}
+ok: B: removing the camera removed the hub's pairing from it
+
+ok: no setup code or kept pairing in the hub's log
+sound:  1 1920×1080 at 30 fps, sound Opus 16000 Hz camera="0E:12:A7:C3:55:F2/main"
+ 1 640×360 at 30 fps, sound Opus 16000 Hz camera="0E:12:A7:C3:55:F2/sub"
+ 1 640×360 at 30 fps, sound Opus 16000 Hz camera="0E:12:A7:C3:55:F3/sub"
+
+failures: 0

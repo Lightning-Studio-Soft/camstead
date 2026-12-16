@@ -1,0 +1,40 @@
+[package]
+name = "camstead-creality"
+description = "Creality 3D printers' cameras for the Camstead hub (ADR 0093): the K2 series' WebRTC on port 8000 (go2rtc's creality source ported), video on the home network, no login"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake K2 (src/fake.rs): its page and its offer and answer in base64,
+# with the cloudkeys test sender behind it.
+fake = ["dep:axum", "camstead-cloudkeys/testing"]
+
+[dependencies]
+camstead-core.workspace = true
+camstead-bridge.workspace = true
+# The frame feed (ADR 0059), the WebRTC client and one session per camera.
+camstead-cloudkeys = { workspace = true, features = ["webrtc"] }
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+axum.workspace = true
+rustls.workspace = true
+tracing-subscriber.workspace = true
+camstead-creality = { path = ".", features = ["fake"] }
+
+[[example]]
+name = "fake_creality"
+required-features = ["fake"]

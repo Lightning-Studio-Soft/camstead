@@ -1,0 +1,24 @@
+{
+  "id": "01a15152-10b6-719a-93e5-27333054c686",
+  "name": "Mum (QA)",
+  "platform": "android",
+  "role": "viewer",
+  "pairedAt": "2026-10-18T23:21:35.158Z",
+  "lastSeenAt": "2026-10-18T23:21:35.158Z",
+  "current": true,
+  "scope": {
+    "all": false,
+    "groups": [],
+    "cameras": [
+      "01a15151-e99b-7127-af7f-58322151a4d8",
+      "01a15151-e9e1-711e-9e5b-36665375a322"
+    ]
+  },
+  "access": "active",
+  "cameraPermissions": {
+    "01a15151-e9e1-711e-9e5b-36665375a322": {
+      "live": false,
+      "history": true
+    }
+  }
+}

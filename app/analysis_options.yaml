@@ -1,0 +1,30 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "lib/l10n/app_localizations*.dart"
+    - build/**
+    - android/**
+    - ios/**
+    - windows/**
+    - macos/**
+    - linux/**
+    # The desktop downloads' sources, pub cache and output (release/README.md).
+    - release/work/**
+    - release/out/**
+  errors:
+    invalid_annotation_target: ignore
+
+linter:
+  rules:
+    public_member_api_docs: false
+    lines_longer_than_80_chars: false
+    avoid_redundant_argument_values: false
+    sort_constructors_first: false
+    # Dart 3.13's new-style constructor syntax is not used in this codebase.
+    unnecessary_type_name_in_constructor: false
+    prefer_constructors_over_static_methods: false
+    sort_pub_dependencies: false
+    avoid_setters_without_getters: false
+    prefer_initializing_formals: false

@@ -1,0 +1,65 @@
+[package]
+name = "camstead-nest"
+description = "Google Nest cameras and doorbells for the Camstead hub (ADR 0064): Google's SDM API with the owner's own Device Access project and OAuth client, events from their Pub/Sub subscription, and live video through Google's WebRTC or RTSPS, restreamed by the hub"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A fake Google (src/fake): the OAuth token endpoint, the consent page, the
+# SDM API, a Pub/Sub subscription, a WebRTC test-pattern sender and an
+# RTSPS one behind its own authority. Tests, the example and the QA script
+# use it.
+fake = ["dep:axum", "dep:rcgen", "dep:opus", "dep:tokio-rustls"]
+# QA builds only (camstead-hub's `qa`): Google's endpoints from
+# CAMSTEAD_QA_NEST_CLOUD and one more RTSPS authority from
+# CAMSTEAD_QA_NEST_CA, so the fake stands in for Google. Never in a release
+# build: the client's secret goes only to Google's own address.
+qa = []
+
+[dependencies]
+# Every UDP socket (Windows' ICMP resets off: hub/clippy.toml).
+camstead-udp.workspace = true
+camstead-core = { workspace = true, features = ["http"] }
+# ADR 0060's frame feed, the media engine's frame source (ADR 0059).
+camstead-cloudkeys.workspace = true
+# ADR 0055's TLS bridge for retina, here in its web PKI mode.
+camstead-rtsps.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json", "form"] }
+retina.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+str0m.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+# Mozilla's roots: Google's RTSPS servers are checked against them.
+webpki-roots.workspace = true
+axum = { workspace = true, optional = true }
+rcgen = { workspace = true, optional = true }
+# The fake's Opus tone and its RTSPS server.
+opus = { workspace = true, optional = true }
+tokio-rustls = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+camstead-nest = { path = ".", features = ["fake"] }
+# The media engine's own sources open the frame source in the tests, as in the hub.
+camstead-media.workspace = true
+
+[[example]]
+name = "fake_nest"
+required-features = ["fake"]

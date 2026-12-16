@@ -1,0 +1,13 @@
+
+(com.mycamstead.app:3115): Atk-CRITICAL **: 11:48:00.599: atk_socket_embed: assertion 'plug_id != NULL' failed
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(126)] Using the Impeller rendering backend (OpenGLESSDF).
+package:media_kit_libs_linux registered.
+[updates] no release.json (HandshakeException: Handshake error in client (OS Error: 
+	CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate(handshake.cc:320)))
+media_kit: VideoOutput: EGL display or context is invalid.
+media_kit: VideoOutput: S/W rendering.
+VideoOutput.Resize
+{handle: 96645442290976, id: 96645467612688, rect: {left: 0, top: 0, width: 1, height: 1}}
+NativeVideoController: Texture ID: 96645467612688
+VideoOutput.Resize
+{handle: 96645442290976, id: 96645467612688, rect: {left: 0, top: 0, width: 640, height: 360}}

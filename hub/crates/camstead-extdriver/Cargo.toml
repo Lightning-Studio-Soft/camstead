@@ -1,0 +1,23 @@
+[package]
+name = "camstead-extdriver"
+description = "External camera drivers for the Camstead hub: child processes that speak the driver protocol (contracts/driver-protocol.md)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+camstead-core.workspace = true
+camstead-driver-sdk = { workspace = true, features = ["client"] }
+tokio.workspace = true
+futures.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

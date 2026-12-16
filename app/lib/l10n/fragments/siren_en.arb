@@ -1,0 +1,45 @@
+{
+  "sirenTitle": "Siren",
+  "sirenHint": "Alarms, volume and schedule",
+  "sirenUnsupported": "This camera has no siren",
+  "sirenAlarm": "Sound on alarms",
+  "sirenAlarmHint": "When a detection below happens",
+  "sirenVolume": "Volume",
+  "sirenVolumeHint": "Also the speaker's volume",
+  "sirenPlays": "Plays",
+  "sirenPlaysValue": "{n, plural, =1{Once} other{{n} times}}",
+  "@sirenPlaysValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sirenPlaysHint": "When sounded from this app",
+  "sirenWhen": "When it sounds",
+  "sirenAlways": "Always",
+  "sirenNever": "Never",
+  "sirenHours": "{n} h a week",
+  "@sirenHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sirenNoAlarms": "No alarm settings on this camera",
+  "sirenScheduleTitle": "{kind} alarm hours",
+  "@sirenScheduleTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "sirenScheduleHelper": "Tap or drag the hours",
+  "sirenScheduleAll": "All",
+  "sirenScheduleNone": "None",
+  "sirenSaved": "Saved",
+  "sirenChanged": "Changed elsewhere. Showing the latest",
+  "sirenSilent": "Nothing plays while you change these"
+}

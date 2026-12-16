@@ -1,0 +1,24 @@
+{
+  "settings": {
+    "intervalSeconds": 2,
+    "spanMinutes": 3,
+    "fps": 30,
+    "stream": "sub",
+    "daily": null
+  },
+  "running": {
+    "clipId": "01a14bc9-68e9-716b-982d-b330b46980d2",
+    "startedAt": "2026-10-17T21:34:13.225Z",
+    "endsAt": "2026-10-17T21:37:13.225Z",
+    "frames": 0,
+    "stream": "sub",
+    "scheduled": false,
+    "capturing": false
+  },
+  "singleStream": false,
+  "streams": [
+    "main",
+    "sub"
+  ],
+  "available": true
+}

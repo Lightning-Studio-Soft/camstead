@@ -1,0 +1,40 @@
+{
+  "id": "ember",
+  "version": 1,
+  "name": "Ember",
+  "brightness": "dark",
+  "radiusScale": 1.0,
+  "fontPair": "grotesk-inter",
+  "shadowOpacity": 0.35,
+  "heroGradient": [
+    "#3D2213",
+    "#140E0A"
+  ],
+  "colors": {
+    "bg": "#140E0A",
+    "surface": "#1F1611",
+    "surfaceRaised": "#271C15",
+    "primary": "#FF8A3D",
+    "onPrimary": "#260D00",
+    "primaryContainer": "#5A2A0A",
+    "onPrimaryContainer": "#FFDCC2",
+    "ink": "#F6E9DF",
+    "inkMuted": "#BFA191",
+    "line": "#3A2A20",
+    "success": "#7CCB6B",
+    "warning": "#FFC247",
+    "danger": "#FF7B7B",
+    "onDanger": "#2A0000",
+    "live": "#FF5A5F",
+    "motion": "#FFC247",
+    "person": "#8EC5FF",
+    "pet": "#E3B5FF",
+    "vehicle": "#CBBFB6",
+    "onBadge": "#140E0A",
+    "scrim": "#000000",
+    "onScrim": "#FFFFFF",
+    "shadowTint": "#000000",
+    "hover": "#14F6E9DF",
+    "focusRing": "#FF8A3D"
+  }
+}
