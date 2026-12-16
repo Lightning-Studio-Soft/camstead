@@ -112,12 +112,35 @@ but the app doesn't use them.
 
 | Route | Answer |
 |---|---|
-| `GET /v1/me` | `User` (`fixtures/auth/user.json`): `id`, `kind` (`member`), `email`, `providers` (`apple` \| `google` \| `email`), `displayName`, `createdAt`. |
+| `GET /v1/me` | `User` (`fixtures/auth/user.json`): `id`, `kind` (`member`), `email`, `providers` (`apple` \| `google` \| `email`), `displayName`, `createdAt`, `terms` ("Accepting the terms"). |
 | `GET /v1/auth/sessions` | `{"sessions":[SessionInfo]}` (`sessions.json`), most recently used first; `current` marks this phone. |
 | `DELETE /v1/auth/sessions/{id}` | `204`: signs that phone out; its session is deleted. |
 | `POST /v1/auth/logout` | `204`: signs this phone out; its session is deleted (device name, dates), not marked. Its refresh token then answers `session_revoked`, like any unknown one. The app clears its tokens even when offline. |
 | `DELETE /v1/me` | `202`: deletes the account (App Review 5.1.1(v)). Sign-in stops at once, every session is deleted, an Apple sign-in is revoked with Apple, and the data is purged: the profile, purchases, synced settings, the linked hubs with their claims, backups, join requests, alert history and camera alert channels (`homes.md`, `alerts.md`), cloud recording and Cloud AI. Alert history and clips go in the next hourly purge. The app must be online and then signs out. |
 | `GET /v1/me/export` | The account, its sessions and every service's data (not used by the app yet). |
+
+## Accepting the terms
+
+The terms' version is their effective date, `2026-12-16` now: one constant
+in `camstead-domain` (`TERMS_VERSION`) and one in the app, each asserted
+equal to `fixtures/auth/terms.json`'s `current`, and moved in the same
+commit as the date on `site/terms.html`. Nothing is recorded for the
+privacy policy.
+
+| Route | Answer |
+|---|---|
+| `GET /v1/me` | `User` gains `terms` (`fixtures/auth/user.json`): `current`, the version in force; `accepted`, the version this account last accepted, or `null`; `acceptedAt`, when (UTC), or `null`. Older apps ignore it. |
+| `POST /v1/me/terms` | `{"version":"2026-12-16"}` (`terms_accept_request.json`) → `200` `Terms` (`terms.json`). Only `current` is accepted; any other version answers `400` `terms_version`. Accepting the version already accepted keeps the first `acceptedAt`. |
+
+- **Kept on the account** and deleted with it (`DELETE /v1/me`); listed in
+  `GET /v1/me/export`.
+- **Never a gate in the cloud.** No route refuses an account that hasn't
+  accepted the current version: relay, push, recording, purchases and
+  sync all keep working. The app asks; the cloud only records.
+- **The app** records acceptance when the user taps the button the terms
+  line sits above (signing in, the first-run step, the "We've updated our
+  terms" sheet). With no account it keeps the version and time on the
+  device, and posts them at the next sign-in.
 
 ## Fixtures
 
