@@ -151,7 +151,7 @@ at 648c275 (#9 and #10), then the away runs again with #11
   `ios/tunnels.sh` forwards ports over SSH to the Mac's `127.0.0.1`: the
   doorbell's event port always, the hub's API only "at home". The app was
   paired with the invite's address changed to `127.0.0.1:18751`.
-- **Phone:** a Simulator of its own on the MacBook (iPhone 17 Pro, iOS 27.0,
+- **Phone:** a Simulator of its own on a Mac (iPhone 17 Pro, iOS 27.0,
   Xcode 27.1), this tree's app as a **debug** build (`flutter build ios
   --simulator --debug --dart-define-from-file=env/dev-ci.json`; Flutter
   builds nothing else for the Simulator). SpringBoard restarted after boot
