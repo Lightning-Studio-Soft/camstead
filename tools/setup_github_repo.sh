@@ -39,8 +39,10 @@ ROOT=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
 # its version commit to main and its v* tag past the rulesets below, but
 # GitHub refuses it on this organization's repositories (2026-12-16: "Actor
 # GitHub Actions integration must be part of the ruleset source or owner
-# organization"). Only admins bypass; until that's solved (a deploy key or
-# an app of our own), a release by hand pushes the version commit and tag.
+# organization"). Only admins bypass: on main only through a pull request
+# (every change lands as a squashed pull request, nobody pushes to main), on
+# v* tags always. Until that's solved (a deploy key or an app of our own), a
+# release's version change goes through a pull request and its tag by hand.
 
 for tool in gh jq; do command -v "$tool" > /dev/null || { echo "error: $tool not found (nix develop)" >&2; exit 1; }; done
 gh auth status > /dev/null 2>&1 || { echo "error: run 'gh auth login' first" >&2; exit 1; }
@@ -122,7 +124,11 @@ if [ "$MODE" != secrets ]; then
 
   run api -X PUT "repos/$REPO/actions/permissions/workflow" -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
   fork_pr_approval
-  run api -X PATCH "repos/$REPO" -F delete_branch_on_merge=true -F allow_auto_merge=true
+  # Squash only: a pull request lands as one commit whose title and message
+  # are the pull request's.
+  run api -X PATCH "repos/$REPO" -F delete_branch_on_merge=true -F allow_auto_merge=true \
+    -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
+    -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY -F allow_update_branch=true
   environment dev false
   environment release false
   environment prod "$public"
@@ -130,14 +136,15 @@ if [ "$MODE" != secrets ]; then
   ruleset main-protection "$(jq -n '{
     name: "main-protection", target: "branch", enforcement: "active",
     bypass_actors: [
-      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"}
+      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "pull_request"}
     ],
     conditions: {ref_name: {include: ["refs/heads/main"], exclude: []}},
     rules: [
       {type: "deletion"},
       {type: "non_fast_forward"},
       {type: "pull_request", parameters: {required_approving_review_count: 1, dismiss_stale_reviews_on_push: true,
-        require_code_owner_review: false, require_last_push_approval: false, required_review_thread_resolution: true}},
+        require_code_owner_review: false, require_last_push_approval: false, required_review_thread_resolution: true,
+        allowed_merge_methods: ["squash"]}},
       {type: "required_status_checks", parameters: {strict_required_status_checks_policy: false, do_not_enforce_on_create: true,
         required_status_checks: [{context: "privacy"}, {context: "dco"}, {context: "ci"}]}}
     ]}')"

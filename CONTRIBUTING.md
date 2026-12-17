@@ -200,8 +200,23 @@ with `--no-verify`. More: [`agent-notes/git-and-privacy.md`](agent-notes/git-and
 
 ## Pull requests
 
-Fill in the [template](.github/PULL_REQUEST_TEMPLATE.md). CI checks every
-pull request:
+Every change reaches `main` through a pull request, the maintainers' too:
+
+- Branch from `main` on your fork, and keep one change per pull request.
+- The pull request is squashed into one commit that takes its title and
+  description, so title it like a commit: `feat(app): …`, `fix(hub): …`,
+  `docs: …`.
+- Fill in the [template](.github/PULL_REQUEST_TEMPLATE.md): what changed,
+  why, and how you tested it.
+- **A change anyone can see shows it:** before and after screenshots in the
+  description, from demo mode or the goldens that changed, never a picture
+  of a real home. Drag them into the description on GitHub, or run
+  `tools/pr_screenshots.sh <number> --goldens`: it keeps them on a
+  `pr-assets` branch of your fork and adds them for you.
+- Code written with an AI agent is welcome. You answer for it, so read it
+  and run it first. Agents find their guide in [`AGENTS.md`](AGENTS.md).
+
+CI checks every pull request:
 
 - **ci:** `make check` for each folder you changed (hub on Linux, macOS and
   Windows; cloud with its local integration tests; app with goldens; the

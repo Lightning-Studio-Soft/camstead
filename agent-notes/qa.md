@@ -263,12 +263,19 @@ The desktop app as the hub (ADR 0109, the desktop hub):
 
 ## Screenshots for visible changes (definition of done)
 
-For visible changes: **screenshots in `docs/qa/YYYY-MM-DD-<feature>/`**:
+A visible change shows itself in its pull request: **before and after
+pictures in the description's "Screenshots" section**, from demo mode or
+the goldens, never a real home (rule 11). `tools/pr_screenshots.sh <n>
+--goldens` adds every golden the branch changed (`app/test/goldens/`,
+committed), before and after side by side; demo-mode captures (the
+`docs/media/` scripts below, the desktop shots) go as extra arguments.
+GitHub's CLI can't attach pictures: the script keeps them on the
+`pr-assets` branch of `origin`.
+
+A full QA round also keeps its frames in `docs/qa/YYYY-MM-DD-<feature>/`:
 numbered files (`01_welcome.png` …) plus a `README.md` with a table
 (`# | Screen | File`) that says the device, build, theme and how the
-frames were captured. Golden images live
-in `app/test/goldens/` and are committed, so a reviewer can see them
-locally.
+frames were captured.
 
 ## The README's pictures and video
 

@@ -14,6 +14,14 @@ The hub and self-hosted helper never depend on the AWS side (`make check` in `cl
 built: `docs/STATUS.md`. `hub/`, `app/`, `cloud/`, `site/` each have an AGENTS.md: read it before working
 there. Notes are read by section: `grep -n '^## ' agent-notes/<note>.md`, then Read those line ranges.
 
+## If you aren't a maintainer
+
+This guide is for every agent, the maintainers' and anyone else's. Without a maintainer's machines and
+accounts these don't apply to you: the test camera ("Owner's camera"), AWS, deploys, store uploads and
+signing (rule 9), and the keys in `private/` (rule 10). Everything else does: the dev shell and `make
+check` run on any Linux or macOS with Nix, and you work on a fork, sign commits off as the person you work
+for and send a pull request (rule 12, `CONTRIBUTING.md`).
+
 ## Non-negotiable rules
 
 Code and docs cite these by number.
@@ -70,10 +78,19 @@ Code and docs cite these by number.
     tools/hooks`; CI). Before any push run `tools/privacy_check.sh --all` alone and push only if it
     passes (`… && git push`, never `;` or a pipe). Never bypass it with `--no-verify`. What it refuses:
     `agent-notes/git-and-privacy.md`.
+12. **Every change reaches `main` through a pull request**, squashed into one commit that takes the pull
+    request's title (a Conventional Commit) and description. Branch from the latest `main`, push the branch
+    (to your fork unless you're a maintainer) and open the pull request with the template; never push to
+    `main` (the ruleset refuses it), never `[skip ci]` in a pull request, and merge only with the go-ahead
+    of the person you work for. **A change anyone can see carries before and after screenshots** in the
+    description, from demo mode or the goldens (`tools/pr_screenshots.sh <n> --goldens`; rule 11).
+    Commits are authored and signed off by the person you work for, and no commit or pull request links
+    a chat or agent session. How: `agent-notes/git-and-privacy.md` "Pull requests".
 
 ## Owner's camera
 
-A Reolink E1 Pro test camera on the local test LAN (`$CAM_HOST`). **Never sound
+Only on a maintainer's network (anyone else tests against the fakes and says so in the pull request, DoD 5):
+a Reolink E1 Pro test camera on the local test LAN (`$CAM_HOST`). **Never sound
 the siren without asking first**, and never over the camera's HTTP API (it wedges the camera). **Never
 log in as `admin`.** Agents use the `test` login in `~/.config/camstead/cam.env`, sourced inside the
 locked command (`app/tool/lock.sh camera …`), never printed or written into the repo. The camera
@@ -82,7 +99,7 @@ locks logins for 5 minutes after 10 failed tries. How to pass the login, its tra
 
 ## Dev environment and core commands
 
-The dev machine is NixOS. **Work inside the flake's dev shell**:
+Any Linux or macOS with Nix (flakes on) works; the maintainers' machine is NixOS. **Work inside the flake's dev shell**:
 `nix develop` (everything) or `nix develop .#rust` (hub and cloud, no
 Android SDK); one command with `-c` (`nix develop .#rust -c make check`).
 Flutter is FVM's (`app/.fvmrc`): `make` targets or `fvm flutter …`, never
@@ -129,7 +146,7 @@ maker clouds (rules 2, 3), ONVIF, bridges,
   already in use", a mediamtx 404: `agent-notes/qa.md`.
 - Deploys, `cloud/infra/`, store builds, uploads, listings, "No space left"
   in a release bundle: `agent-notes/cloud-and-release.md`.
-- Commits, pushes, the privacy check, worktrees, the public history,
+- Commits, pull requests, screenshots in them, pushes, the privacy check, worktrees, the public history,
   licences by folder, a worktree lacking files: `agent-notes/git-and-privacy.md`.
 - The dev shell, tool versions, emulator, sandbox, `GLIBC_2.43 not found`,
   no `/bin/bash`: `agent-notes/toolchain.md`.
