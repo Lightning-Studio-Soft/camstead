@@ -354,12 +354,13 @@ question on a device (unit tests only).
   also in the browser for computers
   ([ADR 0111](decisions/0111-browser-sign-in.md)).
 - **Plans:** Free, Plus, per-camera cloud recording, extra relay, and the bundles
-  Unlimited 30, Unlimited 180 and Cloud AI
+  Unlimited 30, Unlimited 180, Cloud AI and Cloud AI Max
   ([ADR 0016](decisions/0016-plans-and-pricing.md),
-  [ADR 0118](decisions/0118-cloud-bundles.md)). Sold through the App Store and
-  Google Play. Stripe Checkout for computers is built
-  ([ADR 0110](decisions/0110-stripe-checkout.md)); its products are set
-  up outside the repository.
+  [ADR 0118](decisions/0118-cloud-bundles.md),
+  [ADR 0123](decisions/0123-ai-where-it-counts.md)). Sold through the App Store and
+  Google Play, and on computers through Stripe Checkout, live since
+  2026-12-16 ([ADR 0110](decisions/0110-stripe-checkout.md); the 1.0.6
+  desktop apps don't offer Cloud AI Max).
 - **Cloud recording** with or without a hub, clips encrypted with your own key as
   a choice ([ADR 0029](decisions/0029-cloud-recording.md),
   [0034](decisions/0034-cloud-recording-without-a-hub.md),

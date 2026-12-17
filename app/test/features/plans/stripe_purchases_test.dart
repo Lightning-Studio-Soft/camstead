@@ -47,8 +47,7 @@ void main() {
         ...PlanProducts.all,
         'recording.tier.129',
       });
-      // Without the cloud's prices Cloud AI Max isn't offered (ADR 0123).
-      expect(p.keys.toSet(), PlanProducts.all.difference(aiMax));
+      expect(p.keys.toSet(), PlanProducts.all);
       expect(p[PlanProducts.plusMonthly]?.price, r'$2.49');
       expect(p[PlanProducts.lifetimeFounder]?.price, r'$59.99');
       expect(p[PlanProducts.topup10]?.currencyCode, 'USD');
@@ -214,7 +213,7 @@ void main() {
             .map((m) => int.parse(m[1]!) * 100 + int.parse(m[2]!))
             .toList();
         expect(cents, hasLength(all.length), reason: row);
-        // Approved, and not sold until Stripe has it (ADR 0123).
+        // A product approved but not in Stripe yet isn't sold.
         if (cells[1].contains('not in Stripe yet')) {
           notYet.addAll(all);
           continue;
@@ -224,20 +223,32 @@ void main() {
         }
       }
       expect(prices, StripeCatalogue.usCents);
-      expect(notYet, aiMax);
+      expect(notYet, isEmpty);
     });
 
-    test('Cloud AI Max is sold once the cloud has its price', () async {
-      Future<Set<String>> sold(String fixture) async =>
-          (await StripePlanPurchases(
-            links: () => const Stream.empty(),
-            focus: () => const Stream.empty(),
-            open: (_) async => true,
-            fetchPrices: () async =>
-                Ok(StripePrices.fromJson(plansFixture(fixture))),
-          ).products(aiMax)).keys.toSet();
-      expect(await sold('stripe_prices.json'), isEmpty);
-      expect(await sold('stripe_prices_max.json'), aiMax);
+    // ADR 0123: Stripe has had it since 2026-12-16.
+    test('Cloud AI Max is sold, from the cloud or offline', () async {
+      Future<Set<String>> sold(
+        Future<Result<StripePrices>> Function() f,
+      ) async => (await StripePlanPurchases(
+        links: () => const Stream.empty(),
+        focus: () => const Stream.empty(),
+        open: (_) async => true,
+        fetchPrices: f,
+      ).products(aiMax)).keys.toSet();
+      expect(
+        await sold(
+          () async =>
+              Ok(StripePrices.fromJson(plansFixture('stripe_prices.json'))),
+        ),
+        aiMax,
+      );
+      expect(
+        await sold(
+          () async => const Err(AppFailure(FailureKind.offline, status: 502)),
+        ),
+        aiMax,
+      );
     });
 
     test('the requests and answers read as the fixtures', () {

@@ -197,10 +197,14 @@ allow") and fills in ADR 0016 §5. Extends ADR 0027: Stripe is one more store.
 ## Consequences
 
 - **Dev runs on a Stripe sandbox** (2026-10-27): the catalogue, the dev
-  webhook and SSM `/camstead/dev/stripe/*`, Managed Payments on. Selling for
-  real waits on: Managed Payments for live (Stripe's review), a restricted
-  key, the live catalogue and webhook, the Portal and Checkout settings, the
-  legal pages and the prod deploy.
+  webhook and SSM `/camstead/dev/stripe/*`, Managed Payments on.
+- **Live since 2026-12-16:** Managed Payments ready, a restricted key and the
+  webhook secret in SSM `/camstead/prod/stripe/*`, the live catalogue (all
+  sixteen prices) and webhook, and the default Customer Portal letting
+  buyers switch among Plus and the four bundles (upgrades prorated and
+  invoiced at once; downgrades, shorter periods and cancellations at the
+  period's end). The portal and its legal links are the Stripe account's,
+  which other products of the company share.
 - **Small prices cost more on Stripe than in the stores**, more so with
   Managed Payments.
 - **Stripe (Link) holds the buyer's name, email, address and card**, as the

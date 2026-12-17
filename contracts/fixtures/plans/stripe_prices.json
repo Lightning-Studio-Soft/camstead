@@ -1,6 +1,8 @@
 {
   "currency": "USD",
   "prices": {
+    "cloud.ai.max.monthly": 2499,
+    "cloud.ai.max.yearly": 24999,
     "cloud.ai.monthly": 1499,
     "cloud.ai.yearly": 14999,
     "cloud.unlimited.180.monthly": 999,
