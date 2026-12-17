@@ -24,6 +24,7 @@ List<RouteBase> liveRoutes() => [
           camera: args?.camera,
           placeholder: args?.snapshot,
           answer: state.uri.queryParameters['answer'] == '1',
+          ring: state.uri.queryParameters['ring'] == '1',
         ),
       );
     },

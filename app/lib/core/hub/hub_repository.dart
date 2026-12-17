@@ -325,6 +325,12 @@ abstract interface class HubRepository {
   /// The app came back to the foreground: reconnect now if waiting.
   void nudge();
 
+  /// Opened from a doorbell ring: reach the hub through the home network
+  /// and the helper at the same time and take the first that answers,
+  /// rather than the home network's timeouts first (a phone that just left
+  /// home). Requests wait for the race (ADR 0023, 2026-12-17).
+  void hurry();
+
   /// The phone's network changed (ADR 0048). At home: the hub's address
   /// is checked, and the link reconnects at once if it doesn't answer (a
   /// phone that left the Wi-Fi would keep a dead link until two pings are

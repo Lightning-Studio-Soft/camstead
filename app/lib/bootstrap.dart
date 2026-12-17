@@ -28,6 +28,7 @@ import 'package:camstead/core/push/alert_permission.dart';
 import 'package:camstead/core/push/alert_routes.dart';
 import 'package:camstead/core/push/push_cipher.dart';
 import 'package:camstead/core/push/push_delivery.dart';
+import 'package:camstead/core/push/push_picture.dart';
 import 'package:camstead/core/push/push_service.dart';
 import 'package:camstead/core/push/push_share.dart';
 import 'package:camstead/core/push/ring_sound.dart';
@@ -44,6 +45,7 @@ import 'package:camstead/core/updates/app_updates.dart';
 import 'package:camstead/features/admin/data/hub_zone_seeder.dart';
 import 'package:camstead/features/alerts/alerts_paths.dart';
 import 'package:camstead/features/cloud_recording/data/phone_hub_keys.dart';
+import 'package:camstead/features/doorbell/data/ring_pictures.dart';
 import 'package:camstead/features/doorbell/presentation/cubit/ring_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/settings_sync_cubit.dart';
 import 'package:camstead/features/lock/presentation/cubit/app_lock_cubit.dart';
@@ -363,7 +365,19 @@ Future<bool> openAlert(PushOpen open) async {
   final sessions = getIt<HubSessions>();
   // A forgotten hub's alert opens nothing.
   if (!sessions.hubs.any((h) => h.id == open.hubId)) return false;
+  // A ring: its picture from the helper at once, while the hub is reached.
+  if (open case AnswerRing(:final event, :final picture?)
+      when getIt.isRegistered<RingPictures>()) {
+    getIt<RingPictures>().put(event.cameraId, () async {
+      final helper = await helperOf(getIt<HubStore>(), open.hubId);
+      return helper == null
+          ? null
+          : await PictureFetcher().fetch(helper, picture);
+    }());
+  }
   await sessions.switchTo(open.hubId);
+  // A ring away from home: the home network and the helper at once.
+  if (open is AnswerRing) sessions.active?.hurry();
   // Answered from the alert: the in-app ring sheet goes too.
   if (open case AnswerRing(:final event) when getIt.isRegistered<RingCubit>()) {
     getIt<RingCubit>().handled(event.id);
@@ -374,9 +388,12 @@ Future<bool> openAlert(PushOpen open) async {
   }
   // Alert after alert replaces the screen the last one opened.
   switch (open) {
-    // A doorbell ring: its camera, talking (ADR 0023).
-    case AnswerRing(:final event):
-      alertRoutes.open(AppRoutes.camera(event.cameraId, answer: true));
+    // A doorbell ring (ADR 0023): Answer talks at once; the alert itself
+    // shows the door first, Talk and Dismiss over it (2026-12-17).
+    case AnswerRing(:final event, :final talk):
+      alertRoutes.open(
+        AppRoutes.camera(event.cameraId, answer: talk, ring: !talk),
+      );
     case OpenEvent(:final event):
       alertRoutes.open(
         AppRoutes.event(event.id),
