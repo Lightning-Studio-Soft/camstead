@@ -1,5 +1,5 @@
 //! The device service (`ver10/device`): who the camera is, and where its
-//! other services are.
+//! other services live.
 
 use crate::soap::{self, Client, DEVICE, SoapError};
 
