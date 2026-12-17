@@ -8461,6 +8461,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLicenses => 'Licenses';
 
   @override
+  String get settingsSourceCode => 'Source code';
+
+  @override
   String get settingsControlSounds => 'Sounds';
 
   @override

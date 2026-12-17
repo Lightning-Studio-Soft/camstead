@@ -14956,6 +14956,12 @@ abstract class AppLocalizations {
   /// **'Licenses'**
   String get settingsLicenses;
 
+  /// No description provided for @settingsSourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get settingsSourceCode;
+
   /// No description provided for @settingsControlSounds.
   ///
   /// In en, this message translates to:

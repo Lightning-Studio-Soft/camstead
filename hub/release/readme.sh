@@ -90,6 +90,7 @@ $extra
 Licensed under MPL-2.0, the Mozilla Public License, version 2.0
 (LICENSE); NOTICE lists the parts under other licences, and LICENSES/ has
 the MIT and Apache-2.0 texts.
+Source code: https://github.com/Lightning-Studio-Soft/camstead
 Copyright 2026 Lightning Studio LLC (Florida, USA).
 Help: support@mycamstead.com
 EOF

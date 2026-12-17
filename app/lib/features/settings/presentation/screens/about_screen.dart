@@ -107,6 +107,12 @@ class AboutScreen extends StatelessWidget {
                 onTap: () => unawaited(Links.open(SiteLinks.support)),
               ),
               CsRow(
+                key: const Key('about.source'),
+                icon: CsIconsFill.code,
+                title: l.settingsSourceCode,
+                onTap: () => unawaited(Links.open(SiteLinks.source)),
+              ),
+              CsRow(
                 key: const Key('about.licenses'),
                 icon: CsIconsFill.scroll,
                 title: l.settingsLicenses,
