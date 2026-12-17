@@ -2413,7 +2413,7 @@
   "galleryToastSuccess": "Camera added",
   "errorMicrophonePermission": "Allow microphone access",
   "errorMicrophoneUnavailable": "Microphone unavailable",
-  "errorTalkBusy": "Camera speaker in use",
+  "errorTalkBusy": "Someone else is talking",
   "errorTalkEnded": "Talk session ended",
   "errorPrivacy": "Privacy mode is on",
   "errorPrivacyUnchanged": "Camera didn't switch",
@@ -3891,6 +3891,10 @@
   "liveStatusSd": "Live · Standard",
   "liveStatusHd": "Live · HD",
   "liveConnecting": "Connecting",
+  "liveConnectingAway": "Connecting away from home",
+  "@liveConnectingAway": {
+    "description": "Live view status while the hub is reached through the helper (away from home)."
+  },
   "liveFullscreen": "Full screen",
   "liveExitFullscreen": "Exit full screen",
   "livePtz": "Move camera",

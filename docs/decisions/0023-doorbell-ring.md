@@ -34,12 +34,12 @@ expect a doorbell to ring the phone and to answer it in one tap.
 5. **iOS:** the notification extension marks a ring with the category
    `camstead.ring` (Answer, Dismiss; the app registers it) and `timeSensitive`
    (passive and silent when quiet), and waits about 2 s for the picture
-   instead of 10. The **Time Sensitive Notifications** capability isn't in the
-   entitlements yet: it needs no Apple approval, but the App ID and the
-   "Camstead App Store" profile must have it first. Until then iOS shows rings
-   as ordinary alerts, with their actions. No Critical Alerts (Apple
-   approval).
-6. **Answer opens live view talking:** a tap on the ring or Answer opens
+   instead of 10. The app has the **Time Sensitive Notifications**
+   entitlement (since 2026-12-17; the App ID and the "Camstead App Store"
+   profile have it), so a ring breaks through a Focus. No Critical Alerts
+   (Apple approval).
+6. **Answer opens live view talking** (a tap on the ring itself looks first
+   since 2026-12-17: see the amendment below): Answer opens
    `/camera/<id>?answer=1`; talk starts with the first frame, after App lock
    is unlocked (never a microphone behind the lock). Viewers, guests and
    cameras without a speaker get the video and one line saying talk isn't
@@ -76,3 +76,25 @@ no alert came: a new hub started in Home, and Home pushes only rings.
   both modes (decision 1).
 - **The app says what each mode does:** the switch's helper is "Alerts
   off" in Home and "Alerts on" in Away.
+
+## Amendment 2026-12-17: look first
+
+The owner chose to see who is at the door before the microphone opens.
+
+- **A tap on the ring itself previews** (`/camera/<id>?ring=1`): the live
+  view with the microphone off, the ring's picture at once while the video
+  connects (fetched from the helper with the alert's own key, before the hub
+  answers), and big Talk and Dismiss at the bottom. Talk answers as in
+  decision 6 (after App lock); Dismiss leaves the camera.
+- **Answer still talks at once**, from the system alert's Answer and the
+  in-app ring sheet's Answer (decision 6 unchanged for them).
+- **Opened from a ring, the hub is tried through the home network and the
+  helper at the same time**, whatever route worked last; the first to
+  answer is used and the helper session closes when home won. Requests wait
+  for that race rather than the home network's timeouts.
+- **The page says "Connecting away from home"** while the helper is the way,
+  and a speaker another phone holds (`talk_busy`) reads "Someone else is
+  talking".
+- **iOS rings are Time Sensitive** (decision 5).
+- Times from a ring's alert to the first frame:
+  [QA](../qa/2026-12-17-doorbell/README.md).

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:camstead/core/api/dto/hub_dto.dart';
@@ -497,6 +498,44 @@ void main() {
       expect(c.state.talking, isTrue);
       expect(engine.opened.single.talking, isTrue);
       await c.close();
+    });
+
+    test('a tapped ring: the video, the microphone off, until Talk', () async {
+      final c = cubit(DemoHub.doorId)..ring();
+      await c.start();
+      engine.opened.single.play();
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.phase, LivePhase.playing);
+      expect(c.state.ringing, isTrue);
+      expect(c.state.talking, isFalse);
+      expect(engine.opened.single.talking, isFalse);
+      c.answer();
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.talking, isTrue);
+      expect(c.state.ringing, isFalse);
+      await c.close();
+    });
+
+    test('Dismiss on a ring with no page to leave: the plain view', () async {
+      final c = cubit(DemoHub.doorId)..ring();
+      await c.start();
+      engine.opened.single.play();
+      c.dismissRing();
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.ringing, isFalse);
+      expect(c.state.talking, isFalse);
+      expect(engine.opened.single.talking, isFalse);
+      await c.close();
+    });
+
+    test("the ring's picture shows at once, never over a newer one", () {
+      final c = cubit(DemoHub.doorId);
+      final ring = Uint8List.fromList([1, 2, 3]);
+      c.ringPicture(ring);
+      expect(c.state.placeholder, ring);
+      c.ringPicture(Uint8List.fromList([4]));
+      expect(c.state.placeholder, ring);
+      return c.close();
     });
 
     test('answered while already playing: talk at once', () async {

@@ -3582,7 +3582,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorMicrophoneUnavailable => 'Microphone unavailable';
 
   @override
-  String get errorTalkBusy => 'Camera speaker in use';
+  String get errorTalkBusy => 'Someone else is talking';
 
   @override
   String get errorTalkEnded => 'Talk session ended';
@@ -5814,6 +5814,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveConnecting => 'Connecting';
+
+  @override
+  String get liveConnectingAway => 'Connecting away from home';
 
   @override
   String get liveFullscreen => 'Full screen';

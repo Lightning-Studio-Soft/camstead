@@ -132,8 +132,8 @@ sealed class PushOpen {
   final String hubId;
 
   /// From an alert's payload ([PushDelivery.payloadOf]) and the action
-  /// tapped (null: the alert itself). A ring opens its camera to answer,
-  /// whether Answer or the alert was tapped; Dismiss and "Snooze 1 hour"
+  /// tapped (null: the alert itself). A ring opens its camera: talking from
+  /// Answer, the microphone off from the alert; Dismiss and "Snooze 1 hour"
   /// open nothing.
   static PushOpen? parse(String payload, {String? action}) {
     if (action == RingAlerts.dismiss || action == EventAlerts.snooze) {
@@ -155,7 +155,12 @@ sealed class PushOpen {
         );
       }
       return json['ring'] == true
-          ? AnswerRing(hubId, event)
+          ? AnswerRing(
+              hubId,
+              event,
+              talk: action == RingAlerts.answer,
+              picture: PushPicture.fromJson(json['picture']),
+            )
           : OpenEvent(hubId, event);
     } on Object {
       return null;
@@ -169,10 +174,18 @@ final class OpenEvent extends PushOpen {
   final HubEvent event;
 }
 
-/// A doorbell ring: its camera's live view, talking (ADR 0023).
+/// A doorbell ring: its camera's live view (ADR 0023). Answer talks at
+/// once; a tap on the alert itself looks first, the microphone off
+/// (2026-12-17).
 final class AnswerRing extends PushOpen {
-  const AnswerRing(super.hubId, this.event);
+  const AnswerRing(super.hubId, this.event, {this.talk = true, this.picture});
   final HubEvent event;
+
+  /// Answer was tapped: talk at once.
+  final bool talk;
+
+  /// The ring's picture at the helper, shown until the video comes.
+  final PushPicture? picture;
 }
 
 /// Someone asks to join the hub (ADR 0107): its requests.
@@ -512,6 +525,10 @@ class PushDelivery {
     'event': event.event.toJson(),
     'cameraName': event.cameraName,
     if (event.ring != null) 'ring': true,
+    // A ring's picture, shown while its video connects; the alert that
+    // holds this already shows the picture.
+    if (event.ring != null && event.picture != null)
+      'picture': {'id': event.picture!.id, 'key': event.picture!.key},
   });
 }
 

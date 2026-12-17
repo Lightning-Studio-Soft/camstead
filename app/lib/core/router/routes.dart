@@ -43,9 +43,11 @@ abstract final class AppRoutes {
   static const liveGrid = '/live-grid';
 
   /// A camera's live view; [answer]: answering a doorbell ring, talk starts
-  /// with the video (ADR 0023).
-  static String camera(String id, {bool answer = false}) =>
-      '/camera/${Uri.encodeComponent(id)}${answer ? '?answer=1' : ''}';
+  /// with the video (ADR 0023); [ring]: a ring's alert was tapped, the video
+  /// with Talk and Dismiss, the microphone off.
+  static String camera(String id, {bool answer = false, bool ring = false}) =>
+      '/camera/${Uri.encodeComponent(id)}'
+      '${answer ? '?answer=1' : (ring ? '?ring=1' : '')}';
 
   /// A camera's settings: name, groups, its own settings, cloud recording.
   static String cameraSettings(String id) =>

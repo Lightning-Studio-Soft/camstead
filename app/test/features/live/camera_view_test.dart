@@ -164,6 +164,94 @@ void main() {
     await frames(tester);
   });
 
+  /// The demo's Front Door as a tap on its ring opens it (2026-12-17).
+  Widget ringing() => BlocProvider(
+    create: (_) => startedLive(
+      LiveCubit(
+        hub: hub,
+        engine: engine,
+        sharer: RecordingSharer(),
+        clock: testClock,
+        cameraId: DemoHub.doorId,
+        camera: DemoHub.cameras(testNow)
+            .firstWhere((c) => c.id == DemoHub.doorId),
+      )..ring(),
+    ),
+    child: CameraView(hub: hub),
+  );
+
+  testWidgets('a tapped ring: the door first, the microphone off; Talk talks', (
+    tester,
+  ) async {
+    await tester.pumpWidget(themedApp(ringing()));
+    await frames(tester);
+    expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+    engine.opened.single.play();
+    await frames(tester);
+    expect(engine.opened.single.talking, isFalse);
+    expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('live.ringTalk')));
+    await frames(tester);
+    expect(engine.opened.single.talking, isTrue);
+    expect(find.byKey(const Key('live.ringBar')), findsNothing);
+    expect(find.bySemanticsLabel('Stop talking'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await frames(tester);
+  });
+
+  testWidgets('Dismiss on a tapped ring leaves the door, never talking', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      themedApp(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => ringing())),
+            child: const Text('Cameras'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Cameras'));
+    await frames(tester);
+    engine.opened.single.play();
+    await frames(tester);
+    await tester.tap(find.byKey(const Key('live.ringDismiss')));
+    await frames(tester);
+    expect(find.byKey(const Key('live.ringBar')), findsNothing);
+    expect(find.text('Cameras'), findsOneWidget);
+    expect(engine.opened.single.talking, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    await frames(tester);
+  });
+
+  testWidgets('through the helper it says Connecting away from home', (
+    tester,
+  ) async {
+    hub = _AwayHub();
+    await tester.pumpWidget(themedApp(ringing()));
+    await frames(tester);
+    expect(find.text('Connecting away from home'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await frames(tester);
+  });
+
+  testWidgets('a speaker in use says Someone else is talking', (tester) async {
+    await tester.pumpWidget(screen(DemoHub.doorId));
+    await frames(tester);
+    engine.opened.single.onStartTalk = () async =>
+        const Err(AppFailure(FailureKind.server, code: 'talk_busy'));
+    engine.opened.single.play();
+    await frames(tester);
+    await tester.tap(find.byKey(const Key('live.talk')));
+    await frames(tester, 5);
+    expect(find.text('Someone else is talking'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await frames(tester, 80);
+  });
+
   testWidgets('a refused microphone: one line, and the way to allow it', (
     tester,
   ) async {
@@ -327,4 +415,11 @@ void main() {
 LiveCubit startedLive(LiveCubit c) {
   unawaited(c.start());
   return c;
+}
+
+/// Reaching the hub through the helper (away from home).
+class _AwayHub extends FakeHubRepository {
+  _AwayHub() : super(clock: testClock);
+  @override
+  HubRoute get route => HubRoute.relay;
 }

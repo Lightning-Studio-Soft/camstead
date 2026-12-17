@@ -63,6 +63,7 @@ class LiveState extends Equatable {
     this.muted = true,
     this.talking = false,
     this.talkBusy = false,
+    this.ringing = false,
     this.recording = const ManualRecording(),
     this.recordBusy = false,
     this.recordElapsed = 0,
@@ -107,6 +108,10 @@ class LiveState extends Equatable {
   final bool muted;
   final bool talking;
   final bool talkBusy;
+
+  /// Opened from a tap on a doorbell ring: the microphone stays off until
+  /// Talk (ADR 0023, 2026-12-17).
+  final bool ringing;
   final ManualRecording recording;
   final bool recordBusy;
   final int recordElapsed;
@@ -185,6 +190,7 @@ class LiveState extends Equatable {
     bool? muted,
     bool? talking,
     bool? talkBusy,
+    bool? ringing,
     ManualRecording? recording,
     bool? recordBusy,
     int? recordElapsed,
@@ -219,6 +225,7 @@ class LiveState extends Equatable {
     muted: muted ?? this.muted,
     talking: talking ?? this.talking,
     talkBusy: talkBusy ?? this.talkBusy,
+    ringing: ringing ?? this.ringing,
     recording: recording ?? this.recording,
     recordBusy: recordBusy ?? this.recordBusy,
     recordElapsed: recordElapsed ?? this.recordElapsed,
@@ -258,6 +265,7 @@ class LiveState extends Equatable {
     muted,
     talking,
     talkBusy,
+    ringing,
     recording,
     recordBusy,
     recordElapsed,
@@ -326,6 +334,9 @@ class LiveCubit extends Cubit<LiveState> {
   final Sharer _sharer;
   final GallerySaver _gallery;
   final Clock _clock;
+
+  /// When the page started, until its first frame.
+  DateTime? _startedAt;
 
   /// The hub stops a move 2 s after the last command; re-send while held.
   final Duration ptzRepeat;
@@ -459,6 +470,7 @@ class LiveCubit extends Cubit<LiveState> {
   }
 
   Future<void> start() async {
+    _startedAt = _clock.now();
     _sub = _hub.updates.listen(_onUpdate);
     // What this phone decodes: HD follows it (ADR 0049).
     unawaited(
@@ -1018,6 +1030,15 @@ class LiveCubit extends Cubit<LiveState> {
     if (!identical(conn, _current) || p == LivePhase.closed) return;
     if (p == LivePhase.playing) {
       _wokeAt = null;
+      if (_startedAt case final t?) {
+        // How long the page waited for its video (QA times rings by it).
+        _startedAt = null;
+        final ms = _clock.now().difference(t).inMilliseconds;
+        Log.i(
+          'live',
+          'first frame in $ms ms${away ? ' through the helper' : ''}',
+        );
+      }
       _watchStall();
       unawaited(_checkRelay(conn));
       if (conn.stream == 'main') unawaited(_noteRelayHd(conn));
@@ -1184,7 +1205,32 @@ class LiveCubit extends Cubit<LiveState> {
   void answer() {
     if (isClosed) return;
     _answering = true;
+    if (state.ringing) emit(state.copyWith(ringing: false));
     _answerWhenReady();
+  }
+
+  /// Opened from a tap on a ring: the video, the microphone off, Talk and
+  /// Dismiss on top until one is chosen (2026-12-17).
+  void ring() {
+    if (isClosed || state.talking) return;
+    emit(state.copyWith(ringing: true));
+  }
+
+  /// Dismiss on a ring that has no page to leave: the plain live view.
+  void dismissRing() {
+    if (isClosed || !state.ringing) return;
+    emit(state.copyWith(ringing: false));
+  }
+
+  /// Reaching the hub through the helper (away from home), for "Connecting
+  /// away from home".
+  bool get away => _hub.route == HubRoute.relay;
+
+  /// The ring's own picture (from its alert): shown at once while the
+  /// video connects, unless the camera's picture came first.
+  void ringPicture(Uint8List jpeg) {
+    if (isClosed || state.placeholder != null) return;
+    emit(state.copyWith(placeholder: jpeg));
   }
 
   var _answering = false;

@@ -189,7 +189,7 @@
   "galleryToastSuccess": "Camera added",
   "errorMicrophonePermission": "Allow microphone access",
   "errorMicrophoneUnavailable": "Microphone unavailable",
-  "errorTalkBusy": "Camera speaker in use",
+  "errorTalkBusy": "Someone else is talking",
   "errorTalkEnded": "Talk session ended",
   "errorPrivacy": "Privacy mode is on",
   "errorPrivacyUnchanged": "Camera didn't switch",

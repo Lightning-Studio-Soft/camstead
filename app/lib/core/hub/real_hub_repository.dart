@@ -101,6 +101,7 @@ class RealHubRepository implements HubRepository {
       uri: () => _address.socketUri,
       connector: (uri) async {
         await _applyLastRoute();
+        if (_hurrying case final race?) await race;
         // Through the helper first when that is how the hub was last
         // reached (ADR 0120); home is checked in the background.
         var triedRemote = false;
@@ -527,6 +528,67 @@ class RealHubRepository implements HubRepository {
   @override
   void connect() => _socket.start();
 
+  Future<void>? _hurrying;
+
+  @override
+  void hurry() {
+    if (_disposed || onDevice || _usingRemote || !_canRemote) return;
+    if (_hurrying != null || _link == HubLink.online) return;
+    _hurrying = _race().whenComplete(() => _hurrying = null);
+  }
+
+  /// The home network's addresses and the helper at once; done when either
+  /// answers, or both failed.
+  Future<void> _race() async {
+    final done = Completer<void>();
+    var lanWon = false;
+    var left = 2;
+    void failed() {
+      if (--left == 0 && !done.isCompleted) done.complete();
+    }
+
+    unawaited(() async {
+      final home = _hub.orderedAddresses.where((a) => !_hub.isVpn(a));
+      final r = home.isEmpty
+          ? null
+          : await probeHub(
+              home.toList(),
+              (a, {token}) => _clientFor(a),
+              timeout: lanCheckTimeout,
+            );
+      final found = r?.valueOrNull;
+      if (found == null || _disposed || done.isCompleted) return failed();
+      lanWon = true;
+      _learn(found.$2);
+      if (found.$1 != _address) {
+        _address = found.$1;
+        _client.close();
+        _client = _newClient(_address);
+        onAddressChanged?.call(_address);
+      }
+      done.complete();
+    }());
+    unawaited(() async {
+      try {
+        final session = await _remoteConnection();
+        if (lanWon || _disposed) {
+          // Home answered first: this session isn't needed.
+          if (identical(_remote, session)) _remote = null;
+          _usingRemote = false;
+          await session.close();
+          return;
+        }
+        Log.i('hub', 'opened from a ring: the helper answered first');
+        _socket.nudge();
+        if (!done.isCompleted) done.complete();
+      } on Object catch (e) {
+        Log.i('hub', 'opened from a ring: no helper ($e)');
+        failed();
+      }
+    }());
+    await done.future;
+  }
+
   @override
   void nudge() {
     if (route == HubRoute.lan) {
@@ -642,6 +704,7 @@ class RealHubRepository implements HubRepository {
     bool retry = false,
   }) async {
     await _applyLastRoute();
+    if (_hurrying case final race?) await race;
     final remoteFirst = _usingRemote;
     var r = await request(_usingRemote ? _remoteApi : _client);
     // The hub on this phone stopped answering: restarted, the request

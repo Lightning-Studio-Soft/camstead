@@ -232,7 +232,7 @@ void main() {
       hubs: [_other, home],
       active: _other.id,
     );
-    expect(top, '/camera/$_camera?answer=1');
+    expect(top, '/camera/$_camera?ring=1');
     expect(GetIt.I<HubSessions>().activeHub?.id, home.id);
     await settle(tester);
     await backToHome(tester);
@@ -311,7 +311,9 @@ void main() {
     )!;
     service.onTap(open);
     await settle(tester);
-    expect(_top(), '/camera/$_camera?answer=1');
+    expect(_top(), '/camera/$_camera?ring=1');
+    // A tap on the ring itself: the door first, Talk and Dismiss over it.
+    expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
     await backToHome(tester);
     await close(tester);
   });

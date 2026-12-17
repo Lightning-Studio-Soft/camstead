@@ -22,6 +22,7 @@ import 'package:camstead/features/alerts/presentation/cubit/alerts_cubit.dart';
 import 'package:camstead/features/cameras/presentation/cubit/camera_summary_cubit.dart';
 import 'package:camstead/features/cloud_recording/cloud_recording_offer.dart';
 import 'package:camstead/features/cloud_recording/presentation/cubit/camera_cloud_cubit.dart';
+import 'package:camstead/features/doorbell/data/ring_pictures.dart';
 import 'package:camstead/features/hub_setup/hub_setup_paths.dart';
 import 'package:camstead/features/live/domain/live_engine.dart';
 import 'package:camstead/features/live/presentation/cubit/live_cubit.dart';
@@ -63,6 +64,7 @@ class CameraViewScreen extends StatelessWidget {
     this.camera,
     this.placeholder,
     this.answer = false,
+    this.ring = false,
     super.key,
   });
 
@@ -72,6 +74,10 @@ class CameraViewScreen extends StatelessWidget {
 
   /// Answering a doorbell ring: talk starts with the video (ADR 0023).
   final bool answer;
+
+  /// A tap on a ring's alert: the video first, Talk and Dismiss over it
+  /// (ADR 0023, 2026-12-17).
+  final bool ring;
 
   @override
   Widget build(BuildContext context) => ActiveHubBuilder(
@@ -86,7 +92,22 @@ class CameraViewScreen extends StatelessWidget {
           ),
         );
         unawaited(cubit.start());
-        if (answer) unawaited(_answerWhenUnlocked(cubit));
+        if (answer) {
+          unawaited(_answerWhenUnlocked(cubit));
+        } else if (ring) {
+          cubit.ring();
+        }
+        // The ring's picture from its alert, at once (no hub needed).
+        if (answer || ring) {
+          final picture = GetIt.I.isRegistered<RingPictures>()
+              ? GetIt.I<RingPictures>().take(cameraId)
+              : null;
+          unawaited(
+            picture?.then((jpeg) {
+              if (jpeg != null) cubit.ringPicture(jpeg);
+            }),
+          );
+        }
         return cubit;
       },
       child: CameraView(hub: hub),
@@ -94,6 +115,9 @@ class CameraViewScreen extends StatelessWidget {
   );
 
   /// Never a microphone behind App lock: talk waits for the unlock.
+  static Future<void> answerWhenUnlocked(LiveCubit cubit) =>
+      _answerWhenUnlocked(cubit);
+
   static Future<void> _answerWhenUnlocked(LiveCubit cubit) async {
     if (GetIt.I.isRegistered<AppUnlocked>()) {
       await GetIt.I<AppUnlocked>().wait();
@@ -457,7 +481,19 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
         }
         return LiveKeys(
           onFullscreen: () => unawaited(_toggleFullscreen()),
-          child: _page(context, s, stage),
+          child: s.ringing
+              ? Stack(
+                  children: [
+                    _page(context, s, stage),
+                    const Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: _RingBar(),
+                    ),
+                  ],
+                )
+              : _page(context, s, stage),
         );
       },
     );
@@ -735,6 +771,7 @@ class _TopBar extends StatelessWidget {
       LivePhase.playing when state.stalled => l.liveReconnecting,
       LivePhase.playing => state.hd ? l.liveStatusHd : l.liveStatusSd,
       LivePhase.failed => _videoFailure(l, state),
+      _ when context.read<LiveCubit>().away => l.liveConnectingAway,
       _ => l.liveConnecting,
     };
     return Padding(
@@ -1891,6 +1928,63 @@ class _Actions extends StatelessWidget {
         const SizedBox(width: CsSpace.s12),
         Expanded(child: s),
       ],
+    );
+  }
+}
+
+/// A tap on a ring opened the door's video with the microphone off: Talk
+/// answers, Dismiss leaves (ADR 0023, 2026-12-17). Within the thumb's
+/// reach, over the controls until one is chosen.
+class _RingBar extends StatelessWidget {
+  const _RingBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cs.colors;
+    final l = context.l10n;
+    final cubit = context.read<LiveCubit>();
+    final dismiss = CsButton.secondary(
+      key: const Key('live.ringDismiss'),
+      label: l.doorbellDismiss,
+      icon: CsIconsBold.x,
+      onPressed: () async {
+        if (!await Navigator.of(context).maybePop()) cubit.dismissRing();
+      },
+    );
+    final talk = CsButton(
+      key: const Key('live.ringTalk'),
+      label: l.liveTalk,
+      icon: CsIconsFill.microphone,
+      onPressed: () => unawaited(CameraViewScreen.answerWhenUnlocked(cubit)),
+    );
+    // Large text: one above the other, Talk on top, so neither is cut.
+    final large = MediaQuery.textScalerOf(context).scale(16) / 16 > 1.5;
+    return Material(
+      key: const Key('live.ringBar'),
+      color: c.surface,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(CsSpace.screen),
+          child: large
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    talk,
+                    const SizedBox(height: CsSpace.s12),
+                    dismiss,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: dismiss),
+                    const SizedBox(width: CsSpace.s12),
+                    Expanded(child: talk),
+                  ],
+                ),
+        ),
+      ),
     );
   }
 }

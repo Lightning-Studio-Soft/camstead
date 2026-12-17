@@ -6379,7 +6379,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorTalkBusy.
   ///
   /// In en, this message translates to:
-  /// **'Camera speaker in use'**
+  /// **'Someone else is talking'**
   String get errorTalkBusy;
 
   /// No description provided for @errorTalkEnded.
@@ -10311,6 +10311,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connecting'**
   String get liveConnecting;
+
+  /// Live view status while the hub is reached through the helper (away from home).
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting away from home'**
+  String get liveConnectingAway;
 
   /// No description provided for @liveFullscreen.
   ///

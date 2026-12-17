@@ -2329,6 +2329,9 @@ class FakeHubRepository implements HubRepository {
   @override
   void nudge() {}
 
+  @override
+  void hurry() {}
+
   /// Counted, for tests (the demo hub has no link to check).
   int networkChanges = 0;
 
