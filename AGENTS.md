@@ -146,7 +146,7 @@ maker clouds (rules 2, 3), ONVIF, bridges,
   presets, external drivers, MQTT: `agent-notes/brands.md`.
 - QA of hub features and app journeys, the iPhone and Simulator, "Address
   already in use", a mediamtx 404: `agent-notes/qa.md`.
-- Deploys, `cloud/infra/`, store builds, uploads, listings, "No space left"
+- CI (`ci.yml`, what a pull request runs, the merge queue), deploys, `cloud/infra/`, store builds, uploads, listings, "No space left"
   in a release bundle: `agent-notes/cloud-and-release.md`.
 - Commits, pull requests, screenshots in them, pushes, the privacy check, worktrees, the public history,
   licences by folder, a worktree lacking files: `agent-notes/git-and-privacy.md`.
