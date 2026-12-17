@@ -4,6 +4,7 @@
 # dev helper. Nothing here is a real camera or a real home.
 #   rig.sh start [fresh] | stop | ring      (RUN=<folder>, default ./private/run)
 # The owner's token and the app's invite stay in $RUN/*.secret, never printed.
+# HUB_LOG=<RUST_LOG> for the hub (default: info, media errors only).
 set -u
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../../.." && pwd)
 R=${RUN:-$here/private/run}; H=$root/hub/target/debug; mkdir -p "$R"
@@ -26,7 +27,7 @@ start)
     -tune zerolatency -g 10 -keyint_min 10 -sc_threshold 0 -pix_fmt yuv420p -f rtsp "rtsp://127.0.0.1:$RTSP/cam/realmonitor" \
     > "$R/ffmpeg.log" 2>&1 < /dev/null & echo $! > "$R/ffmpeg.pid"
   "$H/examples/fake_dahua" --port $FAKE --rtsp-port $RTSP --class VTO > "$R/vto.log" 2>&1 < /dev/null & echo $! > "$R/vto.pid"
-  RUST_LOG=info,str0m=warn,camstead_media=error "$H/camstead-hub" --data-dir "$R/hub" --port $HUB --udp-port $UDP \
+  RUST_LOG=${HUB_LOG:-info,str0m=warn,camstead_media=error} "$H/camstead-hub" --data-dir "$R/hub" --port $HUB --udp-port $UDP \
     --cloud-url "$HELPER" run > "$R/hub.log" 2>&1 < /dev/null & echo $! > "$R/hub.pid"
   for _ in $(seq 60); do curl -sk -o /dev/null https://127.0.0.1:$HUB/v1/hub && break; sleep 0.5; done
   if [ ! -f "$R/owner.secret" ]; then

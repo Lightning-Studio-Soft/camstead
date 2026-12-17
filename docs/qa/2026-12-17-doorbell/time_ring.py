@@ -1,6 +1,6 @@
 """One timed ring on an Android emulator (README.md): ring the fake doorbell,
 wait for the alert, tap the alert itself, wait for the live page's first frame.
-  DEV=emulator-5670 python3 -I time_ring.py warm|cold [away]
+  [HOLD=<s>] DEV=emulator-5670 python3 -I time_ring.py warm|cold [away]
 Prints: ring→alert, tap→ring opened (the app has the tap), tap→first frame.
 Needs adb on PATH and rig.sh's hub running. Never sounds anything."""
 import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
@@ -8,6 +8,10 @@ import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 DEV = os.environ.get("DEV", "emulator-5670")
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = "com.mycamstead.app"
+# HOLD=<s>: the helper's rendezvous (AWS API Gateway) is unreachable from the ring
+# until <s> after the tap, so the tap lands before the helper's session is up.
+HOLD = float(os.environ.get("HOLD", "0"))
+HOLD_RULE = "-p tcp --dport 443 -m string --string execute-api --algo bm -j DROP"
 
 def adb(*a, **k):
     return subprocess.run(["adb", "-s", DEV, *a], capture_output=True, text=True, **k).stdout
@@ -48,6 +52,7 @@ def main():
         assert not sh(f"pidof {PKG}").strip(), "process still there"
     sh("cmd notification cancel_all 2>/dev/null; service call notification 1 >/dev/null")
     adb("logcat", "-c")
+    if HOLD: sh(f"iptables -I OUTPUT {HOLD_RULE}")
     t_ring = time.time()
     subprocess.run([os.path.join(HERE, "rig.sh"), "ring"], capture_output=True)
     t_alert = None
@@ -56,14 +61,18 @@ def main():
             t_alert = time.time(); break
         time.sleep(0.1)
     if t_alert is None:
+        if HOLD: sh(f"iptables -D OUTPUT {HOLD_RULE}")
         print("no alert in 60 s"); return 1
     sh("cmd statusbar expand-notifications"); time.sleep(1.5)
     xy = notification_xy()
     if xy is None:
+        if HOLD: sh(f"iptables -D OUTPUT {HOLD_RULE}")
         print("alert not found in the shade"); return 1
     t_tap = time.time()
     sh(f"input tap {xy[0]} {xy[1]}")
-    opened = frame = None; ms = None; helper = False
+    if HOLD:
+        time.sleep(HOLD); sh(f"iptables -D OUTPUT {HOLD_RULE}")
+    opened = frame = None; ms = None; helper = reopened = False
     while time.time() - t_tap < 60 and frame is None:
         time.sleep(0.3)
         for line in adb("logcat", "-d", "-v", "epoch", "-s", "flutter:I").splitlines():
@@ -72,12 +81,13 @@ def main():
             t = float(m.group(1)) + off
             if "[push] ring opened" in line and opened is None: opened = t
             if "helper answered first" in line: helper = True
+            if "the hub is back" in line: reopened = True
             fm = re.search(r"\[live\] first frame in (\d+) ms(.*)", line)
             if fm and frame is None: frame = t; ms = int(fm.group(1)); via = fm.group(2).strip()
     print(f"{mode}{' away' if away else ''}: ring->alert {t_alert - t_ring:.2f} s"
           f" | tap->opened {(opened - t_tap) if opened else float('nan'):.2f} s"
           f" | tap->first frame {(frame - t_tap) if frame else float('nan'):.2f} s"
-          f" (page {ms} ms{' ' + via if frame and via else ''}{', helper won the race' if helper else ''})")
+          f" (page {ms} ms{' ' + via if frame and via else ''}{', helper won the race' if helper else ''}{', reopened when the link came back' if reopened else ''})")
     sh("input keyevent BACK"); time.sleep(1); sh("input keyevent HOME")
     return 0
 
