@@ -35,9 +35,12 @@ case "${1:-}" in
 esac
 
 ROOT=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
-# GitHub Actions' app: lets the release workflow push its version commit to
-# main and its v* tag past the rulesets below.
-ACTIONS_APP_ID=15368
+# GitHub Actions' app as a bypass actor would let the release workflow push
+# its version commit to main and its v* tag past the rulesets below, but
+# GitHub refuses it on this organization's repositories (2026-12-16: "Actor
+# GitHub Actions integration must be part of the ruleset source or owner
+# organization"). Only admins bypass; until that's solved (a deploy key or
+# an app of our own), a release by hand pushes the version commit and tag.
 
 for tool in gh jq; do command -v "$tool" > /dev/null || { echo "error: $tool not found (nix develop)" >&2; exit 1; }; done
 gh auth status > /dev/null 2>&1 || { echo "error: run 'gh auth login' first" >&2; exit 1; }
@@ -124,11 +127,10 @@ if [ "$MODE" != secrets ]; then
   environment release false
   environment prod "$public"
 
-  ruleset main-protection "$(jq -n --argjson app "$ACTIONS_APP_ID" '{
+  ruleset main-protection "$(jq -n '{
     name: "main-protection", target: "branch", enforcement: "active",
     bypass_actors: [
-      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"},
-      {actor_id: $app, actor_type: "Integration", bypass_mode: "always"}
+      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"}
     ],
     conditions: {ref_name: {include: ["refs/heads/main"], exclude: []}},
     rules: [
@@ -139,11 +141,10 @@ if [ "$MODE" != secrets ]; then
       {type: "required_status_checks", parameters: {strict_required_status_checks_policy: false, do_not_enforce_on_create: true,
         required_status_checks: [{context: "privacy"}, {context: "dco"}, {context: "ci"}]}}
     ]}')"
-  ruleset release-tags "$(jq -n --argjson app "$ACTIONS_APP_ID" '{
+  ruleset release-tags "$(jq -n '{
     name: "release-tags", target: "tag", enforcement: "active",
     bypass_actors: [
-      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"},
-      {actor_id: $app, actor_type: "Integration", bypass_mode: "always"}
+      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"}
     ],
     conditions: {ref_name: {include: ["refs/tags/v*"], exclude: []}},
     rules: [{type: "creation"}, {type: "update"}, {type: "deletion"}]}')"
