@@ -1,0 +1,1 @@
+Pictures for pull requests (tools/pr_screenshots.sh). Demo mode only.
