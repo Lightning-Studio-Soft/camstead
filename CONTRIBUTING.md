@@ -218,13 +218,21 @@ Every change reaches `main` through a pull request, the maintainers' too:
 
 CI checks every pull request:
 
-- **ci:** `make check` for each folder you changed (hub on Linux, macOS and
-  Windows; cloud with its local integration tests; app with goldens; the
-  website);
+- **ci:** `make check` for each folder your change can affect, on Linux
+  (the hub; the cloud with its local integration tests; the app with
+  goldens; the website). The hub on macOS and Windows runs too when you
+  change its toolchain, dependencies, build scripts or platform-specific
+  code, and the container images when you change what they're built from.
+  A change to docs only runs nothing here. `tools/ci/changes.sh` decides;
 - **privacy:** `tools/privacy_check.sh --all`;
 - **dco:** every commit is signed off.
 
-A maintainer reviews once these pass. Hardware changes say which camera
+A maintainer reviews once these pass, then adds the pull request to the
+merge queue. The queue checks your change on top of the latest `main`
+once more, with the hub on Linux, macOS and Windows (everything, for a
+change to the workflows, toolchains or lock files), and merges it only
+if that passes. If the queue finds a failure, the pull request comes back
+to you with the failing run linked. Hardware changes say which camera
 (brand, model, firmware) they were tested on, or that they were tested
 against fakes only.
 

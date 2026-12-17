@@ -12,7 +12,7 @@ through GitHub's OIDC provider.
 | Dev cloud (`camstead-cloud-dev`, api-dev.mycamstead.com), then its e2e suite | Every merge to main that touches `cloud/`, `hub/`, `contracts/` or the flake | `dev.yml` → `deploy-cloud.yml` |
 | Dev builds: hub downloads, Android APK, desktop apps, pointed at the dev cloud | Every merge to main that touches `hub/` or `app/` | `dev.yml` → `build.yml`, published on the rolling [`dev` pre-release](https://github.com/Lightning-Studio-Soft/camstead/releases/tag/dev) |
 | A release: version bump, tag, prod cloud, GitHub Release, GHCR images, mycamstead.com downloads, Play internal track, TestFlight | By hand: Actions → **release** → Run workflow (from main) | `release.yml` → `build.yml`, `deploy-cloud.yml` |
-| Checks: fmt, clippy, tests, goldens, the site, images | Every pull request and push | `ci.yml`, `privacy.yml`, `dco.yml` |
+| Checks: fmt, clippy, tests, goldens, the site, images | A pull request: what its change can affect, on Linux; the merge queue: the same folders, with the hub on Linux, macOS and Windows (`agent-notes/cloud-and-release.md` "CI and the merge queue") | `ci.yml`, `privacy.yml`, `dco.yml` |
 
 macOS and Windows dev builds run on every merge only while the repository is
 public; in a private copy, start `dev.yml` by hand for them.
@@ -123,7 +123,9 @@ simulator.
 `tools/setup_github_repo.sh --apply` sets the Actions permissions, the
 three environments and, on a public repository, the rulesets:
 
-- **main** needs a pull request with `privacy`, `dco` and `ci` green.
+- **main** needs a pull request with `privacy`, `dco` and `ci` green, and
+  lands through the merge queue (squash), which checks it once more; no
+  approving review is required (only people with write access can queue).
   Admins, and GitHub Actions (for the release's version commit), may
   bypass it.
 - **`v*` tags** can be made only by admins and the release workflow.

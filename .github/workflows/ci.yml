@@ -1,17 +1,36 @@
 name: ci
 
 # Path-filtered monorepo CI across hub, cloud, app, site and container images.
-# Heavy jobs skip automatically while the repository is private (to preserve
-# Actions minutes) unless triggered manually via workflow_dispatch, and turn on
-# automatically for every push/PR once the repository is public.
+#
+# - A pull request runs only the jobs its change can affect
+#   (tools/ci/changes.sh, tested by tools/ci/changes_test.sh): Linux jobs for
+#   the folders it touches; the hub on macOS and Windows only for the hub's
+#   toolchain, dependencies, build scripts or platform-specific code; the
+#   container images only for what they're built from beyond the code. A
+#   docs-only change runs nothing but `changes` and this gate.
+# - The merge queue (merge_group) runs the same jobs for what the queued
+#   change touches (from the group's base), with the hub on Linux, macOS and
+#   Windows, on the exact commit that then lands on main; every job for what
+#   all jobs share (workflows, tools/ci/, the flake, toolchains, the Rust
+#   workspaces' manifests and lock files). A docs-only change runs no job.
+# - A push to main runs only the jobs whose build caches it changed (lock
+#   files, manifests, toolchains), to save them for pull requests and the
+#   queue to restore, when the queue already checked that very commit. A
+#   push the queue didn't check (a merge that bypassed it) runs what the
+#   queue would have.
+# - A run by hand (workflow_dispatch) runs the scope it's given, in full.
+# Heavy jobs skip while the repository is private (to preserve Actions
+# minutes) unless run by hand.
 #
 # The trailing `ci` job always runs and succeeds iff every triggered job passed,
 # giving Repository Rulesets a single stable required status check (`ci`) that
-# never hangs when unrelated workspace jobs are skipped.
+# never hangs when unrelated workspace jobs are skipped, on pull requests and
+# in the merge queue alike.
 on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   workflow_dispatch:
     inputs:
       scope:
@@ -37,109 +56,103 @@ env:
   CARGO_PROFILE_TEST_DEBUG: "0"
   CARGO_INCREMENTAL: "0"
 
+# A new push to a pull request cancels the run of its old one. Every other run
+# has a group of its own, so none is cancelled or left pending behind another.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
     name: changes
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+      checks: read # a push to main: did the merge queue already check this commit?
+    timeout-minutes: 10
     outputs:
       hub: ${{ steps.filter.outputs.hub }}
+      hub_os: ${{ steps.filter.outputs.hub_os }}
       cloud: ${{ steps.filter.outputs.cloud }}
       app: ${{ steps.filter.outputs.app }}
       site: ${{ steps.filter.outputs.site }}
       images: ${{ steps.filter.outputs.images }}
     steps:
+      # A pull request's merge commit and its base (the first parent), for the
+      # diff; a push fetches its `before` below.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-      - name: Detect modified workspaces
+          fetch-depth: 2
+      - name: Test the table (tools/ci/changes_test.sh)
+        run: bash tools/ci/changes_test.sh
+      - name: Pick the jobs (tools/ci/changes.sh)
         id: filter
         env:
           IS_PRIVATE: ${{ github.event.repository.private }}
           EVENT_NAME: ${{ github.event_name }}
           SCOPE: ${{ inputs.scope || 'all' }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          emit() {
-            echo "hub=$1" >> "$GITHUB_OUTPUT"
-            echo "cloud=$2" >> "$GITHUB_OUTPUT"
-            echo "app=$3" >> "$GITHUB_OUTPUT"
-            echo "site=$4" >> "$GITHUB_OUTPUT"
-            echo "images=$5" >> "$GITHUB_OUTPUT"
-            echo "detected: hub=$1 cloud=$2 app=$3 site=$4 images=$5"
-          }
-
           if [ "$IS_PRIVATE" = "true" ] && [ "$EVENT_NAME" != "workflow_dispatch" ]; then
             echo "Repository is private; skipping heavy CI jobs (use workflow_dispatch to run manually)."
-            emit false false false false false
+            : | bash tools/ci/changes.sh | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
-
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            case "$SCOPE" in
-              all)    emit true  true  true  true  true  ;;
-              hub)    emit true  false false false false ;;
-              cloud)  emit false true  false false false ;;
-              app)    emit false false true  false false ;;
-              site)   emit false false false true  false ;;
-              images) emit false false false false true  ;;
-            esac
-            exit 0
-          fi
-
-          base=""
-          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE" ]; then
-            base="$PR_BASE"
-          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            base="$PUSH_BEFORE"
-          fi
-
-          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            echo "No diff base available (initial commit or forced update); enabling all workspaces."
-            emit true true true true true
-            exit 0
-          fi
-
-          hub=false; cloud=false; app=false; site=false; images=false
-          while IFS= read -r file; do
-            case "$file" in
-              .github/workflows/ci.yml|flake.nix|flake.lock)
-                hub=true; cloud=true; app=true; site=true; images=true ;;
-              contracts/*)
-                hub=true; cloud=true; app=true ;;
-              tools/check_aws_free.sh|tools/aws-free-paths)
-                hub=true; cloud=true ;;
-              hub/crates/camstead-core/*|hub/crates/camstead-alerts/*)
-                hub=true; cloud=true; images=true ;;
-              hub/*)
-                hub=true; images=true ;;
-              cloud/infra/site/*)
-                cloud=true; site=true ;;
-              cloud/selfhost/*|cloud/crates/*|cloud/Cargo.*)
-                cloud=true; images=true ;;
-              cloud/*)
-                cloud=true ;;
-              app/assets/icon/*|app/assets/fonts/*)
-                app=true; site=true ;;
-              app/*)
-                app=true ;;
-              site/*)
-                site=true ;;
-            esac
-          done < <(git diff --name-only "$base" HEAD)
-
-          emit "$hub" "$cloud" "$app" "$site" "$images"
+          case "$EVENT_NAME" in
+            merge_group)
+              # What the queued change (and any ahead of it in the group)
+              # touches, from the group's base: the same folders as on the pull
+              # request, the hub on every system, everything for what all
+              # jobs share.
+              if git cat-file -e "$QUEUE_BASE^{commit}" 2>/dev/null \
+                || git fetch --no-tags --depth=1 origin "$QUEUE_BASE" 2>/dev/null; then
+                git diff --no-renames --name-only "$QUEUE_BASE" HEAD | bash tools/ci/changes.sh --queue | tee -a "$GITHUB_OUTPUT"
+              else
+                echo "The queue's base $QUEUE_BASE can't be fetched: every job."
+                bash tools/ci/changes.sh --all | tee -a "$GITHUB_OUTPUT"
+              fi ;;
+            workflow_dispatch)
+              # Exactly the scope it names, in full.
+              case "$SCOPE" in
+                all)    on="hub hub_os cloud app site images" ;;
+                hub)    on="hub hub_os" ;;
+                *)      on="$SCOPE" ;;
+              esac
+              for job in hub hub_os cloud app site images; do
+                if [[ " $on " == *" $job "* ]]; then echo "$job=true"; else echo "$job=false"; fi
+              done | tee -a "$GITHUB_OUTPUT" ;;
+            pull_request)
+              git diff --no-renames --name-only HEAD^1 HEAD | bash tools/ci/changes.sh | tee -a "$GITHUB_OUTPUT" ;;
+            push)
+              # Came through the merge queue: its `ci` already passed on this
+              # very commit, so only the caches it changed are saved. Anything
+              # else (a merge that bypassed the queue) runs what the queue
+              # would have.
+              queued=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=ci" \
+                --jq '[.check_runs[] | select(.conclusion == "success")] | length' 2>/dev/null) || queued=0
+              if [ "${queued:-0}" -gt 0 ]; then mode=--caches; else mode=--queue; fi
+              echo "the merge queue's ci on this commit: ${queued:-0} green; ${mode#--} mode"
+              if [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ] \
+                && { git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null \
+                  || git fetch --no-tags --depth=1 origin "$PUSH_BEFORE" 2>/dev/null; }; then
+                git diff --no-renames --name-only "$PUSH_BEFORE" HEAD | bash tools/ci/changes.sh "$mode" | tee -a "$GITHUB_OUTPUT"
+              else
+                echo "No diff base (first push or a forced update): every job."
+                bash tools/ci/changes.sh --all | tee -a "$GITHUB_OUTPUT"
+              fi ;;
+            *)
+              echo "::error::ci.yml doesn't know the event $EVENT_NAME"; exit 1 ;;
+          esac
 
   hub:
     name: hub (linux)
     needs: changes
     if: needs.changes.outputs.hub == 'true'
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free runner disk (preinstalled SDKs this job doesn't use)
@@ -157,6 +170,9 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           workspaces: hub
+          # Saved by runs on main only: a pull request or the merge queue restores
+          # main's, and a cache saved under its own ref would be read by nobody.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: make check (fmt, clippy -D warnings, tests, Python sample driver)
         run: tools/ci/devshell.sh rust make -C hub check
       - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
@@ -169,8 +185,9 @@ jobs:
   hub-macos:
     name: hub (macos)
     needs: changes
-    if: needs.changes.outputs.hub == 'true'
-    runs-on: ${{ github.event_name == 'pull_request' && 'macos-latest' || vars.RUNNER_MACOS || 'macos-latest' }}
+    if: needs.changes.outputs.hub_os == 'true'
+    runs-on: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'macos-latest' || vars.RUNNER_MACOS || 'macos-latest' }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Toolchain (hub/rust-toolchain.toml)
@@ -180,14 +197,18 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           workspaces: hub
+          # Saved by runs on main only: a pull request or the merge queue restores
+          # main's, and a cache saved under its own ref would be read by nobody.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: make check (fmt, clippy -D warnings, tests, Python sample driver)
         run: make -C hub check
 
   hub-windows:
     name: hub (windows)
     needs: changes
-    if: needs.changes.outputs.hub == 'true'
-    runs-on: ${{ github.event_name == 'pull_request' && 'windows-latest' || vars.RUNNER_WINDOWS || 'windows-latest' }}
+    if: needs.changes.outputs.hub_os == 'true'
+    runs-on: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'windows-latest' || vars.RUNNER_WINDOWS || 'windows-latest' }}
+    timeout-minutes: 150
     # LF line endings for fixtures, through git's environment rather than
     # its global config (a self-hosted runner's config isn't ours to change).
     env:
@@ -208,6 +229,9 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           workspaces: hub
+          # Saved by runs on main only: a pull request or the merge queue restores
+          # main's, and a cache saved under its own ref would be read by nobody.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: fmt
         working-directory: hub
         run: cargo fmt --all -- --check
@@ -225,7 +249,8 @@ jobs:
     name: cloud (unit + integration + e2e)
     needs: changes
     if: needs.changes.outputs.cloud == 'true'
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free runner disk (preinstalled SDKs this job doesn't use)
@@ -247,6 +272,9 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           workspaces: cloud
+          # Saved by runs on main only: a pull request or the merge queue restores
+          # main's, and a cache saved under its own ref would be read by nobody.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: make check (fmt, clippy -D warnings, unit tests, AWS-free check)
         run: tools/ci/devshell.sh rust make -C cloud check
       - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
@@ -266,7 +294,8 @@ jobs:
     name: app (analyze + tests + goldens)
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The self-hosted NixOS runner: Flutter (FVM's, app/.fvmrc), SQLite and
@@ -293,7 +322,8 @@ jobs:
     name: site (media + build + redirects)
     needs: changes
     if: needs.changes.outputs.site == 'true'
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The self-hosted NixOS runner: Node, pnpm and the media tools from the
@@ -318,7 +348,8 @@ jobs:
     name: images (hub + self-hosted helper)
     needs: changes
     if: needs.changes.outputs.images == 'true'
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Names and the host port are the run's own, and the last step removes
@@ -339,7 +370,7 @@ jobs:
           docker build -f cloud/selfhost/Dockerfile -t "camstead-helper:ci-$GITHUB_RUN_ID" .
           docker run -d --name "camstead-helper-ci-$GITHUB_RUN_ID" -p 127.0.0.1::8787 "camstead-helper:ci-$GITHUB_RUN_ID"
           port=$(docker port "camstead-helper-ci-$GITHUB_RUN_ID" 8787/tcp | head -1 | sed 's/.*://')
-          for i in $(seq 1 20); do
+          for _ in $(seq 1 20); do
             curl -fsS "http://127.0.0.1:$port/health" && exit 0
             sleep 1
           done
@@ -355,7 +386,8 @@ jobs:
     name: ci
     if: always()
     needs: [changes, hub, hub-macos, hub-windows, cloud, app, site, images]
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 5
     steps:
       - name: Verify all triggered CI jobs succeeded
         env:

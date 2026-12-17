@@ -133,6 +133,17 @@ if [ "$MODE" != secrets ]; then
   environment release false
   environment prod "$public"
 
+  # The merge queue runs ci.yml's jobs for what the queued change touches,
+  # with the hub on Linux, macOS and Windows, on the exact commit that lands
+  # (agent-notes/cloud-and-release.md "CI and the merge queue"). `ci`,
+  # `privacy` and `dco` all report on merge_group: a required check that
+  # doesn't would hold every queued pull request until
+  # check_response_timeout_minutes (above the Windows hub job's 150-minute
+  # limit) runs out.
+  # No approving review is required: only people with write access can merge
+  # or queue, so an outsider still can't land anything, and a maintainer's own
+  # pull request goes through the queue instead of `gh pr merge --admin` past
+  # it. Review threads must still be resolved.
   ruleset main-protection "$(jq -n '{
     name: "main-protection", target: "branch", enforcement: "active",
     bypass_actors: [
@@ -142,11 +153,14 @@ if [ "$MODE" != secrets ]; then
     rules: [
       {type: "deletion"},
       {type: "non_fast_forward"},
-      {type: "pull_request", parameters: {required_approving_review_count: 1, dismiss_stale_reviews_on_push: true,
+      {type: "pull_request", parameters: {required_approving_review_count: 0, dismiss_stale_reviews_on_push: false,
         require_code_owner_review: false, require_last_push_approval: false, required_review_thread_resolution: true,
         allowed_merge_methods: ["squash"]}},
       {type: "required_status_checks", parameters: {strict_required_status_checks_policy: false, do_not_enforce_on_create: true,
-        required_status_checks: [{context: "privacy"}, {context: "dco"}, {context: "ci"}]}}
+        required_status_checks: [{context: "privacy"}, {context: "dco"}, {context: "ci"}]}},
+      {type: "merge_queue", parameters: {merge_method: "SQUASH", grouping_strategy: "ALLGREEN",
+        max_entries_to_build: 2, min_entries_to_merge: 1, max_entries_to_merge: 5, min_entries_to_merge_wait_minutes: 0,
+        check_response_timeout_minutes: 180}}
     ]}')"
   ruleset release-tags "$(jq -n '{
     name: "release-tags", target: "tag", enforcement: "active",
