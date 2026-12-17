@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/push/push_cipher.dart';
 import 'package:camstead/core/push/push_delivery.dart';
+import 'package:camstead/core/push/push_picture.dart';
 import 'package:camstead/core/storage/secret_store.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -62,14 +63,45 @@ void main() {
     );
     final alert = PushEvent(hubId: hubId, event: event, cameraName: 'x');
 
-    test('on a ring or its Answer opens the camera to answer', () {
-      final payload = PushDelivery.payloadOf(ring);
-      for (final action in [null, RingAlerts.answer]) {
-        final open = PushOpen.parse(payload, action: action);
-        expect(open, isA<AnswerRing>());
-        expect(open!.hubId, hubId);
-        expect((open as AnswerRing).event.cameraId, event.cameraId);
-      }
+    test('on Answer opens the camera talking', () {
+      final open = PushOpen.parse(
+        PushDelivery.payloadOf(ring),
+        action: RingAlerts.answer,
+      );
+      expect(open, isA<AnswerRing>());
+      expect(open!.hubId, hubId);
+      expect((open as AnswerRing).event.cameraId, event.cameraId);
+      expect(open.talk, isTrue);
+    });
+
+    test('on the ring itself opens the camera, the microphone off', () {
+      final open = PushOpen.parse(PushDelivery.payloadOf(ring));
+      expect(open, isA<AnswerRing>());
+      expect((open! as AnswerRing).talk, isFalse);
+      expect((open as AnswerRing).picture, isNull);
+    });
+
+    test("carries the ring's picture, only for rings", () {
+      final picture = PushPicture(
+        id: base64Url.encode(List.filled(16, 7)).replaceAll('=', ''),
+        key: base64Url.encode(List.filled(32, 9)),
+      );
+      PushEvent withPicture({PushRing? ring}) => PushEvent(
+        hubId: hubId,
+        event: event,
+        cameraName: 'Front Door',
+        ring: ring,
+        picture: picture,
+      );
+      final open =
+          PushOpen.parse(
+                PushDelivery.payloadOf(withPicture(ring: const PushRing())),
+              )!
+              as AnswerRing;
+      expect(open.picture?.id, picture.id);
+      expect(open.picture?.key, picture.key);
+      final plain = jsonDecode(PushDelivery.payloadOf(withPicture())) as Map;
+      expect(plain.containsKey('picture'), isFalse);
     });
 
     test('on Dismiss opens nothing', () {

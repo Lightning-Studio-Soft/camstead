@@ -335,6 +335,9 @@ class LiveCubit extends Cubit<LiveState> {
   final GallerySaver _gallery;
   final Clock _clock;
 
+  /// When the page started, until its first frame.
+  DateTime? _startedAt;
+
   /// The hub stops a move 2 s after the last command; re-send while held.
   final Duration ptzRepeat;
 
@@ -467,6 +470,7 @@ class LiveCubit extends Cubit<LiveState> {
   }
 
   Future<void> start() async {
+    _startedAt = _clock.now();
     _sub = _hub.updates.listen(_onUpdate);
     // What this phone decodes: HD follows it (ADR 0049).
     unawaited(
@@ -1026,6 +1030,15 @@ class LiveCubit extends Cubit<LiveState> {
     if (!identical(conn, _current) || p == LivePhase.closed) return;
     if (p == LivePhase.playing) {
       _wokeAt = null;
+      if (_startedAt case final t?) {
+        // How long the page waited for its video (QA times rings by it).
+        _startedAt = null;
+        final ms = _clock.now().difference(t).inMilliseconds;
+        Log.i(
+          'live',
+          'first frame in $ms ms${away ? ' through the helper' : ''}',
+        );
+      }
       _watchStall();
       unawaited(_checkRelay(conn));
       if (conn.stream == 'main') unawaited(_noteRelayHd(conn));

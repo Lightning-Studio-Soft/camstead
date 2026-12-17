@@ -326,7 +326,13 @@ step can be skipped and saves only when confirmed.
   crying aren't held.
 - **Doorbell rings** with Answer ([ADR 0023](decisions/0023-doorbell-ring.md))
   and a ring sound per phone
-  ([ADR 0119](decisions/0119-ring-sound-per-phone.md)).
+  ([ADR 0119](decisions/0119-ring-sound-per-phone.md)). A tap on the ring
+  shows the door first, the microphone off, with the ring's picture at once
+  and Talk and Dismiss; Answer talks at once. Opened from a ring, the app
+  tries home and the helper together and says "Connecting away from home"
+  through the helper; iOS rings are Time Sensitive (2026-12-17,
+  [QA](qa/2026-12-17-doorbell/README.md)). A person hearing talk isn't
+  checked yet.
 - **Phone only homes** get Away alerts through the camera's webhook and the
   cloud ([ADR 0013](decisions/0013-away-access-details.md),
   [QA](qa/2026-10-11-away-alerts/)).

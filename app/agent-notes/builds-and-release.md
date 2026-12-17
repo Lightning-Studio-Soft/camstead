@@ -167,7 +167,8 @@ remote access, push and the account (`CLOUD_URL`), with the dev menu off.
   - App Store exports use our Apple Distribution certificate and three
     profiles (`docs/SECRETS.md`), through
     `tool/ios_release.sh` on a Mac:
-    - "Camstead App Store";
+    - "Camstead App Store" (carries Time Sensitive Notifications since
+      2026-12-17: an export with an older copy fails on that entitlement);
     - "Camstead Notification Service App Store";
     - "Camstead Matter App Store" (`camstead-matter-app-store.mobileprovision`,
       installed by `tool/mac_signing_keychain.sh`).

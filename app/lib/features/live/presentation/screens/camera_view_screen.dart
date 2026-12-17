@@ -1943,39 +1943,46 @@ class _RingBar extends StatelessWidget {
     final c = context.cs.colors;
     final l = context.l10n;
     final cubit = context.read<LiveCubit>();
-    return ColoredBox(
+    final dismiss = CsButton.secondary(
+      key: const Key('live.ringDismiss'),
+      label: l.doorbellDismiss,
+      icon: CsIconsBold.x,
+      onPressed: () async {
+        if (!await Navigator.of(context).maybePop()) cubit.dismissRing();
+      },
+    );
+    final talk = CsButton(
+      key: const Key('live.ringTalk'),
+      label: l.liveTalk,
+      icon: CsIconsFill.microphone,
+      onPressed: () => unawaited(CameraViewScreen.answerWhenUnlocked(cubit)),
+    );
+    // Large text: one above the other, Talk on top, so neither is cut.
+    final large = MediaQuery.textScalerOf(context).scale(16) / 16 > 1.5;
+    return Material(
       key: const Key('live.ringBar'),
       color: c.surface,
       child: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.all(CsSpace.screen),
-          child: Row(
-            children: [
-              Expanded(
-                child: CsButton.secondary(
-                  key: const Key('live.ringDismiss'),
-                  label: l.doorbellDismiss,
-                  icon: CsIconsBold.x,
-                  onPressed: () async {
-                    if (!await Navigator.of(context).maybePop()) {
-                      cubit.dismissRing();
-                    }
-                  },
+          child: large
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    talk,
+                    const SizedBox(height: CsSpace.s12),
+                    dismiss,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: dismiss),
+                    const SizedBox(width: CsSpace.s12),
+                    Expanded(child: talk),
+                  ],
                 ),
-              ),
-              const SizedBox(width: CsSpace.s12),
-              Expanded(
-                child: CsButton(
-                  key: const Key('live.ringTalk'),
-                  label: l.liveTalk,
-                  icon: CsIconsFill.microphone,
-                  onPressed: () =>
-                      unawaited(CameraViewScreen.answerWhenUnlocked(cubit)),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
