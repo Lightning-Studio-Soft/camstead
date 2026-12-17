@@ -345,6 +345,10 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   and says when it resets.
 - The self-hosted `camstead-helper` (rendezvous, push relay, Docker Compose with
   Caddy and coturn) does this without Camstead's cloud.
+- Through the helper, up to 64 requests travel at once and the rest wait their
+  turn, actions before pictures; opening an alert away from home no longer
+  shows "Too many tries" (2026-12-17). The push registration uses the open
+  connection, not a second session.
 
 Not checked: two phones on cellular with shared cameras; the live grid's relay
 question on a device (unit tests only).

@@ -78,7 +78,8 @@ class FakeSignal implements SignalSocket {
 }
 
 class RemoteHarness {
-  final peer = FakeRemotePeer();
+  RemoteHarness({FakeRemotePeer? peer}) : peer = peer ?? FakeRemotePeer();
+  final FakeRemotePeer peer;
   final signal = FakeSignal();
   final identity = DeviceIdentity(secrets: MemorySecretStore());
   final hubIdentity = DeviceIdentity(secrets: MemorySecretStore());
