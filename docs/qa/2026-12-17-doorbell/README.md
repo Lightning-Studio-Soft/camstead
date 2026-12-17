@@ -116,8 +116,8 @@ the other, load about 40 to 60. "Held 6 s": `HOLD=6`.
 
 ## Left
 
-- **The iOS Simulator** runs (ring to alert through APNs, tap to first frame,
-  at home and through the helper) weren't done in this pass.
+- **The iOS Simulator:** done the same evening ("iOS Simulator" below). Left
+  there: the helper held back while the tap lands (`HOLD`), and a real iPhone.
 - **Away, faster:** done the same day (the rerun above): the live request
   goes through the helper the moment its session is up.
 - The same runs on an unloaded machine, and on real phones, for numbers that
@@ -137,3 +137,144 @@ DEV=emulator-5670 python3 -I time_ring.py warm away
 HOLD=6 DEV=emulator-5670 python3 -I time_ring.py warm away   # the helper late: the tap lands first
 ./rig.sh stop
 ```
+
+## iOS Simulator
+
+Asked: does it work on iPhone? The same rig, on the iOS Simulator, with `main`
+at 648c275 (#9 and #10), then the away runs again with #11
+(fix/ring-live-via-helper at a0027fc, since merged).
+
+### Setup (iOS)
+
+- **Hub, doorbell, helper:** `rig.sh` on the Linux dev machine, as above.
+  This machine's firewall drops every connection from the Mac, so
+  `ios/tunnels.sh` forwards ports over SSH to the Mac's `127.0.0.1`: the
+  doorbell's event port always, the hub's API only "at home". The app was
+  paired with the invite's address changed to `127.0.0.1:18751`.
+- **Phone:** a Simulator of its own on the MacBook (iPhone 17 Pro, iOS 27.0,
+  Xcode 27.1), this tree's app as a **debug** build (`flutter build ios
+  --simulator --debug --dart-define-from-file=env/dev-ci.json`; Flutter
+  builds nothing else for the Simulator). SpringBoard restarted after boot
+  (`agent-notes/qa.md` "Traps: the Mac and the iOS Simulator"). Alerts on,
+  registered through Firebase.
+- **Alerts are real pushes:** hub → dev helper → FCM → Apple's APNs sandbox
+  → the Simulator, not `simctl push`.
+- **Away:** the API tunnel down: `127.0.0.1:18751` refuses and the hub's LAN
+  address never answers (dropped), so only the helper reaches the hub. Video
+  could still take the LAN over UDP, as on the emulator.
+- **Timing:** `ios/ring_ios.py warm|cold` runs `DoorbellUI.testRing` (an
+  XCTest UI test with no app of its own): it rings the doorbell, polls
+  SpringBoard for the banner (every 50 ms plus the query), and taps the
+  banner itself (not Answer). XCTest waits about 1.9 s for SpringBoard to
+  settle before it touches, so the tap is timed from its "Synthesize event".
+  The rest comes from the app's log (the Simulator's clock is the Mac's):
+  `[push] ring opened` and `[live] first frame in N ms`. Warm: the app open
+  10 s, then the home screen 2 s (or 120 s) before the ring. Cold: its process
+  ended with `simctl terminate`. After each run the harness goes back to Home
+  in the app: a camera page left open by an earlier ring doesn't log its
+  first frame again.
+- **Just left home:** `ios/left_home.sh`: the app reached the hub at home,
+  went behind the home screen, and the API tunnel went down 4 s later, while
+  the app was suspended; the ring came about 20 s after that.
+- **Load:** the Linux machine ran the hub at a load of about 80; the Mac ran
+  other projects' Simulators beside this one.
+
+### Results (iOS Simulator)
+
+| Run | Build | Ring → alert | Tap → app has it | Tap → first frame | Page open → first frame |
+|---|---|---|---|---|---|
+| At home, warm | main | 0.95 s | 0.15 s | 0.42 s | 0.24 s |
+| At home, warm | main | 0.97 s | 0.15 s | 0.41 s | 0.22 s |
+| At home, warm, 2 min behind | main | 1.27 s | 0.15 s | 0.46 s | 0.27 s |
+| At home, warm, 2 min behind | main | 1.19 s | 0.15 s | 0.40 s | 0.21 s |
+| At home, cold | main | 0.93 s | 2.96 s | 4.06 s | 1.06 s |
+| At home, cold | main | 0.84 s | 2.90 s | 4.09 s | 1.16 s |
+| At home, cold | main | 1.01 s | 3.04 s | 4.25 s | 1.16 s |
+| Away, warm | main | 0.93 s | 0.15 s | 0.76 s | 0.58 s, through the helper |
+| Away, warm | main | 0.72 s | 0.14 s | 1.66 s | 1.52 s, through the helper |
+| Away, warm, 2 min behind | main | 1.20 s | 0.15 s | 0.76 s | 0.58 s, through the helper |
+| Away, warm, 2 min behind | main | 1.27 s | 0.16 s | 0.76 s | 0.57 s, through the helper |
+| Away, warm, just left home | main | 1.05 s | 0.15 s | 0.74 s | 0.56 s, through the helper |
+| Away, warm, just left home | main | 2.08 s | 0.16 s | 0.71 s | 0.53 s, through the helper |
+| Away, cold | main | 0.86 s | 2.95 s | 5.20 s | 2.22 s, through the helper |
+| Away, cold | main | 0.93 s | 2.89 s | 5.14 s | 2.19 s, through the helper |
+| Away, warm | #11 | 1.52 s | 0.18 s | 1.01 s | 0.79 s, through the helper |
+| Away, warm | #11 | 1.14 s | 0.15 s | 0.75 s | 0.56 s, through the helper |
+| Away, warm, just left home | #11 | 0.92 s | 0.15 s | 4.33 s | 4.18 s, through the helper |
+| Away, warm, just left home | #11 | 7.54 s | 0.36 s | 1.08 s | 0.68 s, through the helper |
+| Away, cold | #11 | 7.06 s | 2.89 s | 4.98 s | 2.04 s, through the helper |
+| Away, cold | #11 | 0.87 s | 2.99 s | 5.10 s | 2.05 s, through the helper |
+
+What the runs show:
+
+- **It works on iPhone's software:** every ring came as an alert (0.7 to
+  2.1 s; twice 7 s, both with #11's build, once warm and once cold: the
+  push's way through FCM and APNs, not the app), and every tap gave the door's
+  video: 0.4 s at home, 0.7 to 1.7 s away, warm; 4 to 5 s cold, most of it
+  the debug build starting.
+- **Away was never stuck on "Connecting away from home"** in these runs. The
+  app had already moved its link to the helper before the tap ("last reached
+  through the helper: asking there first"), even just after leaving home, so
+  the ring's race wasn't needed. The case #10 and #11 fix (the tap before the
+  helper's session is up) wasn't made here: the Mac can't block the helper
+  for a few seconds without an administrator (`HOLD` on the emulator uses
+  iptables).
+- **#11 changed nothing measurable here**, as expected: same paths. One just-
+  left-home run took 4.3 s with nothing logged between the tap and the frame;
+  not looked into.
+- Faster than the emulator: the Simulator runs natively on the Mac's Apple
+  silicon, the emulator in software on a loaded machine.
+
+Runs left out: the first one (16:10), whose test pattern had stopped (another
+QA rig on the same ports had taken the stream; `rig.sh` now starts the
+pattern again when it stops); two warm runs timed before the tap correction;
+two runs on a camera page left open by an earlier ring (no first-frame line);
+two cold away runs the first harness didn't read; one run whose SSH tunnel
+had dropped before the ring (no ring sent).
+
+### What the Simulator can't show
+
+- **A real iPhone's push timing.** The pushes were real (APNs sandbox), but
+  the Simulator never sleeps, never saves power and is on the Mac's network;
+  a phone asleep in a pocket on cellular can get them later.
+- **Release speed.** Flutter builds only debug for the Simulator, so cold
+  taps (about 3 s until the app has the tap) are a debug engine starting.
+- **Away on a real network.** Same LAN, with the API blocked: no cellular
+  NAT, and TURN not tried.
+- **The tap.** XCTest's synthesized touch on the banner, not a finger; the
+  lock screen and Answer weren't tried, and nothing was ever sounded.
+- The hub library inside the app was 2026-12-13's (`camstead-embed` and its
+  binding unchanged since); it isn't used here, the hub is the rig's.
+
+### Rerun (iOS)
+
+```bash
+# Linux: the rig, then the Mac's way to it (MAC=user@mac-host)
+cd docs/qa/2026-12-17-doorbell && ./rig.sh start fresh && MAC=… ios/tunnels.sh home
+sed 's/&a=[^&]*/\&a=127.0.0.1:18751/' private/run/invite.secret > private/run/invite-home.secret
+# Mac, in the app tree (a copy, not a git checkout): build and a Simulator of its own
+flutter build ios --simulator --debug --dart-define-from-file=env/dev-ci.json
+xcrun simctl create "Camstead Doorbell iOS QA" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro \
+  com.apple.CoreSimulator.SimRuntime.iOS-27-0 > <qa>/sim.udid; xcrun simctl boot $(cat <qa>/sim.udid)
+# wait ~30 s for apsd, then: xcrun simctl spawn <udid> launchctl kickstart -k system/com.apple.SpringBoard
+xcrun simctl install <udid> build/ios/iphonesimulator/Runner.app
+# the UI tests (CocoaPods' Ruby for xcodeproj), in <qa>:
+ruby docs/qa/2026-12-17-doorbell/ios/make_project.rb ui
+xcodebuild build-for-testing -project ui/Doorbell.xcodeproj -scheme DoorbellUITests -destination id=<udid> -derivedDataPath ui/dd
+# pair: simctl openurl <udid> "$(cat invite-home.secret)"; ios/ui.sh AlertsUI/testTapSystem BUTTON=Open;
+# Pair, Agree, Not now, Turn on (ios/ui.sh AlertsUI/testTapAt X= Y=); ios/ui.sh AlertsUI/testAllow
+python3 docs/qa/2026-12-17-doorbell/ios/ring_ios.py warm home   # 30 s apart: a doorbell rings once every 30 s
+python3 …/ring_ios.py cold home; IDLE=120 python3 …/ring_ios.py warm home
+MAC=… ios/tunnels.sh away            # Linux
+python3 …/ring_ios.py warm away; python3 …/ring_ios.py cold away
+MAC=… ios/left_home.sh 2             # Linux: home, behind, away, ring
+MAC=… ios/tunnels.sh off && ./rig.sh stop
+```
+
+A Dart-only branch without a second Xcode build: `flutter assemble` with the
+Xcode build's settings (`ios/Flutter/flutter_export_environment.sh`,
+`debug_ios_bundle_flutter_assets`), copy its `kernel_blob.bin` into
+`Runner.app/Frameworks/App.framework/flutter_assets/`, `codesign --force
+--sign -` the framework and the app (`--preserve-metadata=entitlements`),
+and `simctl install` over the old one (the pairing stays). #11 was run that
+way.

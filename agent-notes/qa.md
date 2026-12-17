@@ -137,6 +137,7 @@ the iOS Simulator").
 | Live video and PTZ reliability (a real iPhone on a Mac, the test camera) | `cd hub && KC=<keychain folder on the Mac> ../docs/qa/2026-10-10-live-reliability/live_qa.sh <out> [soak s]` (`WIRELESS=1` without USB); HD pans: `hd_pans.sh` there (README there) |
 | Journeys on a real iPhone (on USB to a Mac; debug builds, the test camera, a hub on the Mac for manual recording) | `docs/qa/2026-10-17-iphone/harness/` (`journey.sh`, `run_journey.sh`, `locked_run.sh`; `UDID=…` from `xcrun devicectl list devices`): a warm-up run grants Local Network first, `devicectl` takes the screenshots (README there) |
 | Matter through Apple's MatterSupport (ADR 0102), no camera and no Matter device: Phone only's "Matter needs a hub on iPhone", a real `perform()` for a paired hub at a TEST-NET address, then demo mode's add; the extension's hand-off alone | in a copy of the app on a Mac, on a Simulator of its own: `tool/capture_shots.sh <simulator> <out> integration_test/matter_apple_test.dart`; `tool/test_matter_extension.sh` (`docs/qa/2026-10-25-ios-matter`, README there) |
+| Doorbell ring timings on a Mac's iOS Simulator (ring → alert through the dev helper, FCM and APNs; tap → first frame; home and away, warm and cold; fake doorbell, no camera) | the rig on a Linux machine (`docs/qa/2026-12-17-doorbell/rig.sh`, `ios/tunnels.sh`), then `ios/ring_ios.py warm\|cold` on the Mac and `ios/left_home.sh` (README there, "Rerun (iOS)") |
 | Camera settings, recording and automations on a Mac's iOS Simulator against the test camera (Phone only: settings, detection, masks and reads; a preset, an automation's Test, a time lapse; 24/7, Day, an export, Download to Photos) | `docs/qa/2026-10-17-ios-sim/harness/locked_sim.sh <name> integration_test/<journey>_real_test.dart --dart-define=CAM_HOST=…` from a Linux machine: it holds the camera lock and runs `sim_journey.sh` on the Mac, which reads the camera before and after (README there) |
 
 ## The desktop app
@@ -258,6 +259,11 @@ The desktop app as the hub (ADR 0109, the desktop hub):
   - The Matter extension never launches there. Its hand-off is tested
     with `tool/test_matter_extension.sh` instead, and the whole flow
     needs a real iPhone.
+- **XCTest's tap waits about 1.9 s before it touches** (2026-12-17, Xcode
+  27.1): `tap()` on a SpringBoard banner first waits for SpringBoard to
+  settle, then logs "Synthesize event". Timing from the call adds those
+  seconds: time a tap from "Synthesize event"
+  (`docs/qa/2026-12-17-doorbell/ios/ring_ios.py`).
 - **`simctl create` with "iPhone 17" needs the iOS 27.0 runtime**: with
   27.1 it says "Incompatible device".
 

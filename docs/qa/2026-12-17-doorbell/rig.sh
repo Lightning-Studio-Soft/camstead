@@ -23,9 +23,14 @@ start)
   (cd "$R" && exec nix shell nixpkgs#mediamtx -c mediamtx mediamtx.yml) > "$R/mediamtx.log" 2>&1 < /dev/null & echo $! > "$R/mediamtx.pid"
   # mediamtx may be fetched first: wait for its port, or ffmpeg finds no server.
   for _ in $(seq 120); do (exec 3<>/dev/tcp/127.0.0.1/$RTSP) 2>/dev/null && break; sleep 0.5; done
-  ffmpeg -nostdin -loglevel error -re -f lavfi -i testsrc2=size=640x360:rate=10 -c:v libx264 -preset ultrafast \
-    -tune zerolatency -g 10 -keyint_min 10 -sc_threshold 0 -pix_fmt yuv420p -f rtsp "rtsp://127.0.0.1:$RTSP/cam/realmonitor" \
-    > "$R/ffmpeg.log" 2>&1 < /dev/null & echo $! > "$R/ffmpeg.pid"
+  # The pattern starts again if mediamtx drops it (a busy machine starves ffmpeg:
+  # "Broken pipe" after a minute or two, then every DESCRIBE gets a 404).
+  (trap 'kill $c 2>/dev/null; exit' TERM
+   while :; do
+     ffmpeg -nostdin -loglevel error -re -f lavfi -i testsrc2=size=640x360:rate=10 -c:v libx264 -preset ultrafast \
+       -tune zerolatency -g 10 -keyint_min 10 -sc_threshold 0 -pix_fmt yuv420p -f rtsp "rtsp://127.0.0.1:$RTSP/cam/realmonitor" & c=$!
+     wait $c; echo "ffmpeg ended $(date +%T), again"; sleep 1
+   done) >> "$R/ffmpeg.log" 2>&1 < /dev/null & echo $! > "$R/ffmpeg.pid"
   "$H/examples/fake_dahua" --port $FAKE --rtsp-port $RTSP --class VTO > "$R/vto.log" 2>&1 < /dev/null & echo $! > "$R/vto.pid"
   RUST_LOG=${HUB_LOG:-info,str0m=warn,camstead_media=error} "$H/camstead-hub" --data-dir "$R/hub" --port $HUB --udp-port $UDP \
     --cloud-url "$HELPER" run > "$R/hub.log" 2>&1 < /dev/null & echo $! > "$R/hub.pid"
