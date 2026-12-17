@@ -11,7 +11,7 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.7 (36) | 2026-12-16 | In review at the App Store (released by hand after approval) and at Google Play (live by itself when approved), with the terms agreement. Not in the downloads yet. The production cloud runs its code |
+| 1.0.7 (36) | 2026-12-16 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.7 (`ed6a20f`), the day the repository went public. In review at the App Store (released by hand after approval) and at Google Play (live by itself when approved), with the terms agreement. The production cloud runs its code |
 | 1.0.7 (35) | 2026-12-16 | On Google Play since 2026-12-16, with Cloud AI Max. Not on the App Store: build 36 took its place in App Review |
 | 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on mycamstead.com, and on Google Play since 2026-12-16 (the first production release). Not on the App Store: 1.0.7 took its place in App Review |
 | 1.0.5 (29; iPhone 28) | 2026-12-10 | Downloads, Play internal testing, TestFlight |
@@ -48,9 +48,11 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   encryption filing.
 - **Signing:** the Mac downloads are signed by Lightning Studio LLC and
   notarized. The Windows installer is not signed (SmartScreen warns).
-- **Container images** `camstead-hub` and `camstead-helper` 1.0.0 were
-  published to GHCR and were private at that release; the by-hand releases
-  1.0.1 to 1.0.5 didn't rebuild them.
+- **Container images** `camstead-hub` and `camstead-helper` 1.0.7 (and
+  `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-16,
+  built by the `images` workflow (arm64 on GitHub's ARM runner). They are
+  still private: the organization allows only private packages. 1.0.1 to
+  1.0.6 had none.
 - How a release is made, and the gates before it: [`RELEASING.md`](RELEASING.md).
 
 ## The hub
