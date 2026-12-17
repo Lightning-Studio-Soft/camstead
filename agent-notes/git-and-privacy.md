@@ -116,9 +116,10 @@ description (repository settings, `tools/setup_github_repo.sh`).
 3. `tools/privacy_check.sh --all && git push -u origin <branch>` (a
    contributor's `origin` is the fork).
 4. `gh pr create -R Lightning-Studio-Soft/camstead --base main --title
-   '<type>(<scope>): …' --body-file <file>`, the body in the template's
-   sections. It becomes the commit's message: end it with the author's
-   `Signed-off-by:` line, and link no chat or agent session.
+   '<type>(<scope>): …' --body-file <file>`. The body follows the template
+   ("Pull request descriptions"). It becomes the commit's message: end it
+   with the author's `Signed-off-by:` line, and link no chat or agent
+   session.
 5. A change anyone can see: `tools/pr_screenshots.sh <n> --goldens` adds
    each golden the branch changed, before and after, and demo-mode captures
    given as arguments ("Screenshots for visible changes" in `qa.md`).
@@ -129,6 +130,32 @@ description (repository settings, `tools/setup_github_repo.sh`).
 
 The `pr-assets` branch holds those pictures, with no history of its own;
 never merge it.
+
+## Pull request descriptions
+
+Every pull request's description has the template's sections
+(`.github/PULL_REQUEST_TEMPLATE.md`), in plain words, for a reader who
+hasn't seen the code:
+
+- **Summary:** one or two lines on what changes and for whom, with the
+  issue it closes.
+- **Problem:** what was wrong or missing, as a person using Camstead saw
+  it, and its cause once known (a log line, a file and line).
+- **Fix:** what changed and why this way: the main parts, not every file.
+- **Reproduction steps:** a bug's numbered steps, what happened and what
+  should have; then what the same steps do now. A feature: how to try it.
+  Name the setup (phone or emulator, at home or away, the camera, demo
+  mode).
+- **How you tested it:** the commands, with each `make check` summary line,
+  and the template's checklist ticked or struck through.
+- **Screenshots:** before and after for a change anyone can see
+  (`tools/pr_screenshots.sh`), or "None" and why.
+
+Write the body from scratch rather than leaving the template's HTML
+comments in it (they'd land in the squashed commit), except the two
+screenshot markers. A section that doesn't apply says so in a line, never
+vanishes. Update the description when the change does: it is the commit
+message.
 
 ## Traps: filter-repo (the public history)
 
