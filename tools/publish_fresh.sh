@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Build a clean single-commit snapshot repository of REF (default: main) with
-# zero prior commit history, authored by Lightning Studio LLC, and verify it
+# zero prior commit history, authored by PUBLIC_AUTHOR, and verify it
 # with tools/privacy_check.sh and tools/scan_history.sh.
 #
 #   nix develop .#rust -c tools/publish_fresh.sh <empty out dir>
 #
 # Env:
 #   REF            git ref to export (default: main)
-#   PUBLIC_AUTHOR  author/committer "Name <email>"
-#                  (default: "Lightning Studio LLC <support@mycamstead.com>")
+#   PUBLIC_AUTHOR  author/committer "Name <email>" (required): the maintainer's
+#                  own GitHub user, through its users.noreply.github.com address
 #   COMMIT_MESSAGE commit subject (default: "Initial open-source release")
 #   DENYLIST, CAM_ENV, ALLOW_NO_DENYLIST, ALLOW_NO_CAM_ENV:
 #                  forwarded to tools/privacy_check.sh
@@ -25,7 +25,7 @@ case "$out" in /tmp | /tmp/*) die "use a folder on disk, not /tmp (small shared 
 [[ -z "$(ls -A "$out")" ]] || die "$out is not empty"
 
 ref=${REF:-main}
-author=${PUBLIC_AUTHOR:-Lightning Studio LLC <support@mycamstead.com>}
+author="${PUBLIC_AUTHOR:?set PUBLIC_AUTHOR to the maintainer GitHub user, as Name <email>}"
 author_name=${author% <*}
 author_email=${author#*<}
 author_email=${author_email%>}

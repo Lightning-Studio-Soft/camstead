@@ -69,8 +69,18 @@ it with `--no-verify`.
 ## The public history (ADR 0026)
 
 `tools/publish_history.sh` builds a public history from a private one
-(authors rewritten to the LLC, every commit checked) for a new public
-repository.
+(authors rewritten to `PUBLIC_AUTHOR`, every commit checked) for a new
+public repository.
+
+## Commit authorship
+
+Every commit is authored, committed and signed off (`Signed-off-by`) as the
+maintainer's own GitHub user, through its `<id>+<login>@users.noreply.github.com`
+address, so the commit links to that account and no private email enters
+the history. Never as the LLC or a shared address, and no other author or
+co-author lines. Agents pass the identity per command (`git -c user.name=…
+-c user.email=… commit`): the repository's shared config is the
+maintainer's.
 
 The licence (ADR 0105): MPL-2.0 (the root `LICENSE`) for the hub, the app
 and the rest, AGPL-3.0-only for `cloud/` (`cloud/LICENSE`), and Apache-2.0

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # The history that goes public (ADR 0026), built in a fresh clone and never
-# in this checkout: every author and committer becomes the publisher, and
+# in this checkout: every author and committer becomes PUBLIC_AUTHOR, and
 # every commit passes the privacy check (tools/scan_history.sh). Nothing is
 # pushed.
 #   nix develop .#rust -c tools/publish_history.sh <empty out dir>
 #
 # Env:
 #   REF                 branch to publish (default: main)
-#   PUBLIC_AUTHOR       author and committer of every commit (default
-#                       "Lightning Studio LLC <support@mycamstead.com>")
+#   PUBLIC_AUTHOR       author and committer of every commit (required): the
+#                       maintainer's own GitHub user, through its
+#                       users.noreply.github.com address
 #   STRIP_SESSION_LINKS 1 drops the `Claude-Session:` lines from commit
 #                       messages (links to private agent sessions)
 #   DENYLIST_SCRUB      1 replaces every literal entry in DENYLIST with
@@ -30,7 +31,7 @@ case "$out" in /tmp | /tmp/*) die "use a folder on disk, not /tmp (a small share
 [[ -z "$(ls -A "$out")" ]] || die "$out is not empty"
 
 ref=${REF:-main}
-author=${PUBLIC_AUTHOR:-Lightning Studio LLC <support@mycamstead.com>}
+author="${PUBLIC_AUTHOR:?set PUBLIC_AUTHOR to the maintainer GitHub user, as Name <email>}"
 denylist=${DENYLIST:-$src/.privacy-denylist}
 cam_env=${CAM_ENV:-$HOME/.config/camstead/cam.env}
 if [[ ! -f "$denylist" ]]; then
