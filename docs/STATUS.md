@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-16. What is true now, by area. Why it is so:
+Last updated: 2026-12-17. What is true now, by area. Why it is so:
 [`decisions/`](decisions/). What was run, and on what: [`qa/`](qa/). The exact
 behaviour: [`../contracts/`](../contracts/).
 
@@ -11,7 +11,7 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.7 (36) | 2026-12-16 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.7 (`ed6a20f`), the day the repository went public. In review at the App Store (released by hand after approval) and at Google Play (live by itself when approved), with the terms agreement. The production cloud runs its code |
+| 1.0.7 (36) | 2026-12-16 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.7 (tag `5b02bd1`; the downloads' `release.json` and the images name `ed6a20f`, the same code before the history's authors were rewritten on 2026-12-17), the day the repository went public. In review at the App Store (released by hand after approval) and at Google Play (live by itself when approved), with the terms agreement. The production cloud runs its code |
 | 1.0.7 (35) | 2026-12-16 | On Google Play since 2026-12-16, with Cloud AI Max. Not on the App Store: build 36 took its place in App Review |
 | 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on mycamstead.com, and on Google Play since 2026-12-16 (the first production release). Not on the App Store: 1.0.7 took its place in App Review |
 | 1.0.5 (29; iPhone 28) | 2026-12-10 | Downloads, Play internal testing, TestFlight |
