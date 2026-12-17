@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:camstead/core/legal/legal.dart';
+import 'package:camstead/core/links/links.dart';
 import 'package:camstead/features/settings/presentation/screens/about_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +86,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(copyrightNotice), findsOneWidget);
       expect(find.text('Open source · MPL-2.0'), findsOneWidget);
+      expect(find.byKey(const Key('about.source')), findsOneWidget);
+      expect(SiteLinks.source.host, 'github.com');
       await tester.tap(find.byKey(const Key('about.licenses')));
       await tester.pumpAndSettle();
       expect(find.byType(LicensePage), findsOneWidget);

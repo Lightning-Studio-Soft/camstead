@@ -14,6 +14,11 @@ abstract final class SiteLinks {
   /// The desktop apps and the phone stores (ADR 0109): Settings' "Update
   /// available" opens it.
   static final Uri download = Uri.parse('https://mycamstead.com/download');
+
+  /// The source code (ADR 0026, MPL-2.0 section 3.2): About links it.
+  static final Uri source = Uri.parse(
+    'https://github.com/Lightning-Studio-Soft/camstead',
+  );
 }
 
 /// Opens web pages in the system's in-app browser.
