@@ -13,7 +13,8 @@ name: images
 # The self-hosted Linux runner's `docker` is Podman, whose buildx is buildah's
 # and can't run the buildx actions; emulating amd64 on the Mac ran Colima out
 # of memory and would take hours (agent-notes/cloud-and-release.md
-# "Self-hosted runners"). On GitHub's runners arm64 builds under QEMU.
+# "Self-hosted runners"). On GitHub's runners arm64 builds natively on
+# ubuntu-24.04-arm (free for public repositories), not under QEMU.
 on:
   workflow_call:
     inputs:
@@ -67,7 +68,7 @@ jobs:
   arm64:
     name: arm64 images
     needs: meta
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_MACOS || 'ubuntu-latest' }}
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_MACOS || 'ubuntu-24.04-arm' }}
     timeout-minutes: 120
     permissions:
       contents: read
