@@ -89,7 +89,8 @@ site/                     the website, mycamstead.com (static, S3 + CloudFront) 
 ## Working rules: every task, definition of done, conventions
 
 - **An agent commits or pushes only when its user asks**, as Conventional
-  Commits (`feat(hub): …`, `fix(app): …`).
+  Commits (`feat(hub): …`, `fix(app): …`), and every change reaches `main`
+  as a squashed pull request (AGENTS.md rule 12).
 - **A git worktree** has none of the gitignored files, and one made for an
   agent may start at the last pushed commit (`git-and-privacy.md` "Traps:
   worktrees").
@@ -116,7 +117,8 @@ Definition of done (`DoD`):
 5. Hardware-facing changes are exercised against a real camera, with
    the command and its output in the hand-off; without one, say that only
    fakes were used.
-6. Visible changes: screenshots (`qa.md` "Screenshots for visible changes").
+6. Visible changes: before and after screenshots in the pull request (`qa.md`
+   "Screenshots for visible changes").
 7. Docs: the area's note (if a command or rule changed), `docs/STATUS.md`,
    and a Traps entry if you learned something non-obvious.
 

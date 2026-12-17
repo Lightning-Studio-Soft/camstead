@@ -72,16 +72,6 @@ it with `--no-verify`.
 (authors rewritten to `PUBLIC_AUTHOR`, every commit checked) for a new
 public repository.
 
-## Commit authorship
-
-Every commit is authored, committed and signed off (`Signed-off-by`) as the
-maintainer's own GitHub user, through its `<id>+<login>@users.noreply.github.com`
-address, so the commit links to that account and no private email enters
-the history. Never as the LLC or a shared address, and no other author or
-co-author lines. Agents pass the identity per command (`git -c user.name=…
--c user.email=… commit`): the repository's shared config is the
-maintainer's.
-
 The licence (ADR 0105): MPL-2.0 (the root `LICENSE`) for the hub, the app
 and the rest, AGPL-3.0-only for `cloud/` (`cloud/LICENSE`), and Apache-2.0
 `LICENSE` files in `hub/crates/camstead-driver-sdk`,
@@ -96,6 +86,49 @@ no CLA: pull requests need a DCO sign-off instead.
 | Goal | Command |
 |---|---|
 | The public history, locally (nothing pushed; ADR 0026) | `nix develop .#rust -c tools/publish_history.sh <empty folder>` (`STRIP_SESSION_LINKS=1`, `CAM_ENV`, … in its header) |
+
+## Commit authorship
+
+A maintainer's commits, their agents' included, are authored, committed and
+signed off (`Signed-off-by`) as that maintainer's own GitHub user, through
+its `<id>+<login>@users.noreply.github.com` address: the commit links to the
+account and no private email enters the history. Never as the LLC or a
+shared address, and no co-author lines. Agents pass the identity per command
+(`git -c user.name=… -c user.email=… commit`): the repository's shared
+config is the maintainer's. A squash merge takes the same address
+(`gh pr merge --author-email`), or GitHub uses the account's own commit
+email. Contributors sign off as themselves (`CONTRIBUTING.md`).
+
+## Pull requests
+
+`main` takes changes only as squashed pull requests (AGENTS.md rule 12). The
+`main-protection` ruleset refuses pushes, admins' too (they bypass only
+through a pull request), allows only squash, and wants `ci`, `privacy` and
+`dco` to pass; an outside contributor's pull request also needs a
+maintainer's review. The squashed commit takes the pull request's title and
+description (repository settings, `tools/setup_github_repo.sh`).
+
+1. Branch from the latest `origin/main`: `git fetch origin && git switch -c
+   <type>/<topic> origin/main`.
+2. Commit as the person you work for ("Commit authorship"), signed off,
+   never `[skip ci]`: a skipped check never reports, and the pull request
+   waits for it forever.
+3. `tools/privacy_check.sh --all && git push -u origin <branch>` (a
+   contributor's `origin` is the fork).
+4. `gh pr create -R Lightning-Studio-Soft/camstead --base main --title
+   '<type>(<scope>): …' --body-file <file>`, the body in the template's
+   sections. It becomes the commit's message: end it with the author's
+   `Signed-off-by:` line, and link no chat or agent session.
+5. A change anyone can see: `tools/pr_screenshots.sh <n> --goldens` adds
+   each golden the branch changed, before and after, and demo-mode captures
+   given as arguments ("Screenshots for visible changes" in `qa.md`).
+6. Merge only with the go-ahead of the person you work for, once the checks
+   pass: `gh pr merge <n> --squash --author-email <author's noreply address>`
+   (`--admin` too for a maintainer's own pull request, which has no second
+   reviewer). Then bring the local branch to `origin/main`.
+
+The `pr-assets` branch holds those pictures, with no history of its own;
+never merge it.
 
 ## Traps: filter-repo (the public history)
 

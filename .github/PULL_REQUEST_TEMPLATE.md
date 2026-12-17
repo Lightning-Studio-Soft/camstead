@@ -1,28 +1,26 @@
-## Summary
+<!-- The title becomes the squashed commit's: feat(app): …, fix(hub): …, docs: … -->
 
-<!-- What does this PR change and why? Link the issue if one exists (e.g. Closes #123). -->
+## What changes, and why
 
-## Areas Touched
+<!-- Closes #123 -->
 
-- [ ] `hub/` (Rust hub / drivers / media engine)
-- [ ] `app/` (Flutter mobile & desktop app)
-- [ ] `cloud/` (Self-hosted helper / cloud crates)
-- [ ] `contracts/` (Wire specs & cross-language fixtures)
-- [ ] `docs/` / `site/`
+## How you tested it
 
-## Verification
+<!-- The commands you ran and on what, with the summary line of each `make check`. A camera change
+     says which camera it was tested on (brand, model, firmware), or that only fakes were used. -->
 
-<!-- Paste the summary output of `make check` for every workspace you touched. -->
-- [ ] Ran `make check` in every modified workspace (`hub/`, `cloud/`, `app/`)
-- [ ] Ran `tools/privacy_check.sh --all` (no secrets, serials, MACs, IPs, or real-home images)
-- [ ] Every commit is signed off under the DCO (`git commit -s` -> `Signed-off-by: Name <email>`)
-- [ ] If UI changed: updated/verified golden tests (light, dark, and a third theme at 1x and 2x text scale; no hard-coded colors/sizes)
-- [ ] If wire payloads changed: updated `contracts/fixtures/` and asserted from both Rust and Dart
+- [ ] `make check` passes in every folder I changed (`hub/`, `cloud/`, `app/`, `site/`)
+- [ ] `tools/privacy_check.sh --all` passes (no secrets, serials, MAC or IP addresses, real homes)
+- [ ] A fix comes with a test that fails without it
+- [ ] Screens: golden tests in the default light and dark themes and one other, at 1x and 2x text
+- [ ] Wire payloads: `contracts/fixtures/` updated and checked from Rust and Dart
+- [ ] The docs say what the code now does
+- [ ] Every commit is signed off (`git commit -s`)
+- [ ] No maker SDK code, no documents under NDA, no keys or secrets from a maker's app or firmware
 
-### Hardware Testing (if applicable)
+## Screenshots
 
-<!-- If this touches a camera driver, preset, or media stream, note whether it was tested on real hardware (brand, model, firmware) or against fakes/fixtures. -->
-
-## Never Include
-
-- [ ] This PR has no maker SDK code, no documents under NDA, and no keys or secrets taken from a maker's app or firmware.
+<!-- A change anyone can see: before and after, from demo mode or the goldens, never a real home.
+     Drag the pictures here, or run `tools/pr_screenshots.sh <number> --goldens`. Otherwise: None. -->
+<!-- screenshots:start -->
+<!-- screenshots:end -->
