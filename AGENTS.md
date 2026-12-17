@@ -80,12 +80,14 @@ Code and docs cite these by number.
     `agent-notes/git-and-privacy.md`.
 12. **Every change reaches `main` through a pull request**, squashed into one commit that takes the pull
     request's title (a Conventional Commit) and description. Branch from the latest `main`, push the branch
-    (to your fork unless you're a maintainer) and open the pull request with the template; never push to
+    (to your fork unless you're a maintainer) and open the pull request with the template's description:
+    Summary, Problem, Fix, Reproduction steps, How you tested it, Screenshots. Never push to
     `main` (the ruleset refuses it), never `[skip ci]` in a pull request, and merge only with the go-ahead
     of the person you work for. **A change anyone can see carries before and after screenshots** in the
     description, from demo mode or the goldens (`tools/pr_screenshots.sh <n> --goldens`; rule 11).
     Commits are authored and signed off by the person you work for, and no commit or pull request links
-    a chat or agent session. How: `agent-notes/git-and-privacy.md` "Pull requests".
+    a chat or agent session. How: `agent-notes/git-and-privacy.md` "Pull requests" and "Pull request
+    descriptions".
 
 ## Owner's camera
 

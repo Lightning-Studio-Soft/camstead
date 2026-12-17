@@ -206,8 +206,9 @@ Every change reaches `main` through a pull request, the maintainers' too:
 - The pull request is squashed into one commit that takes its title and
   description, so title it like a commit: `feat(app): …`, `fix(hub): …`,
   `docs: …`.
-- Fill in the [template](.github/PULL_REQUEST_TEMPLATE.md): what changed,
-  why, and how you tested it.
+- Fill in the [template](.github/PULL_REQUEST_TEMPLATE.md): a short
+  summary, the problem, the fix, steps to reproduce it (or to try a new
+  feature), how you tested it, and screenshots for anything visible.
 - **A change anyone can see shows it:** before and after screenshots in the
   description, from demo mode or the goldens that changed, never a picture
   of a real home. Drag them into the description on GitHub, or run
