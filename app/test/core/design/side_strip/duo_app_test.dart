@@ -85,31 +85,32 @@ void main() {
     Duo.closedOnOtherSide,
     Duo.halfLeft,
   ]) {
-    testWidgets('${duo.name}: live view has Back, its alerts and its settings there', (
-      tester,
-    ) async {
-      await start(tester, duo);
-      final tile = find.byWidgetPredicate(
-        (w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('camera.'),
-      );
-      await tester.ensureVisible(tile.first);
-      await settle(tester);
-      await tester.tap(tile.first);
-      await settle(tester);
-      expect(find.byType(CameraView), findsOneWidget);
-      expect(strip.leading, 'Back');
-      expect(strip.actions, ['Alerts', 'Camera settings']);
-      expect(strip.tabs, isEmpty);
-      expect(find.byKey(const Key('live.back')).hitTestable(), findsNothing);
-      expectClear(tester, duo);
-      tapStrip('Back');
-      await settle(tester);
-      expect(find.byType(CameraView), findsNothing);
-      expect(strip.tabs, hasLength(3));
-      await closeTestApp(tester);
-    });
+    testWidgets(
+      '${duo.name}: live view has Back, its alerts and its settings there',
+      (tester) async {
+        await start(tester, duo);
+        final tile = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('camera.'),
+        );
+        await tester.ensureVisible(tile.first);
+        await settle(tester);
+        await tester.tap(tile.first);
+        await settle(tester);
+        expect(find.byType(CameraView), findsOneWidget);
+        expect(strip.leading, 'Back');
+        expect(strip.actions, ['Alerts', 'Camera settings']);
+        expect(strip.tabs, isEmpty);
+        expect(find.byKey(const Key('live.back')).hitTestable(), findsNothing);
+        expectClear(tester, duo);
+        tapStrip('Back');
+        await settle(tester);
+        expect(find.byType(CameraView), findsNothing);
+        expect(strip.tabs, hasLength(3));
+        await closeTestApp(tester);
+      },
+    );
   }
 
   testWidgets('a live camera goes on while the phone is opened, turned and '
