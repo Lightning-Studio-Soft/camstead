@@ -104,7 +104,10 @@ email. Contributors sign off as themselves (`CONTRIBUTING.md`).
 `main` takes changes only as squashed pull requests (AGENTS.md rule 12). The
 `main-protection` ruleset refuses pushes, admins' too (they bypass only
 through a pull request), allows only squash, and wants `ci`, `privacy` and
-`dco` to pass; an outside contributor's pull request also needs a
+`dco` to pass, on the pull request and, once the ruleset has its
+`merge_queue` rule, in the merge queue, which runs `ci` in full
+(cloud-and-release.md "CI and the merge queue"); an outside
+contributor's pull request also needs a
 maintainer's review. The squashed commit takes the pull request's title and
 description (repository settings, `tools/setup_github_repo.sh`).
 
@@ -123,9 +126,13 @@ description (repository settings, `tools/setup_github_repo.sh`).
    each golden the branch changed, before and after, and demo-mode captures
    given as arguments ("Screenshots for visible changes" in `qa.md`).
 6. Merge only with the go-ahead of the person you work for, once the checks
-   pass: `gh pr merge <n> --squash --author-email <author's noreply address>`
-   (`--admin` too for a maintainer's own pull request, which has no second
-   reviewer). Then bring the local branch to `origin/main`.
+   pass: `gh pr merge <n> --squash` adds it to the merge queue, which
+   merges it once `ci` passes in full. `--admin` (a maintainer's own pull
+   request, which has no second reviewer) merges at once, past the queue:
+   the push to main then runs that change's folders on every system after
+   the fact. A direct merge takes `--author-email <author's noreply
+   address>`; in the queue GitHub writes the squash itself, with the
+   account's own commit email. Then bring the local branch to `origin/main`.
 
 The `pr-assets` branch holds those pictures, with no history of its own;
 never merge it.
