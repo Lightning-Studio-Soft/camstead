@@ -11,7 +11,8 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.7 (35) | 2026-12-16 | On Google Play since 2026-12-16, with Cloud AI Max. In review at the App Store (released by hand after approval). Not in the downloads yet. The production cloud runs its code |
+| 1.0.7 (36) | 2026-12-16 | In review at the App Store (released by hand after approval) and at Google Play (live by itself when approved), with the terms agreement. Not in the downloads yet. The production cloud runs its code |
+| 1.0.7 (35) | 2026-12-16 | On Google Play since 2026-12-16, with Cloud AI Max. Not on the App Store: build 36 took its place in App Review |
 | 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on mycamstead.com, and on Google Play since 2026-12-16 (the first production release). Not on the App Store: 1.0.7 took its place in App Review |
 | 1.0.5 (29; iPhone 28) | 2026-12-10 | Downloads, Play internal testing, TestFlight |
 | 1.0.4 (28) | 2026-12-10 | The same |
@@ -22,6 +23,9 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 - **Store name:** "My Camstead: Home Cameras" in both stores since 2026-12-16
   (it was "Camstead: Home Cameras"). From 1.0.7 the phone's home screen says
   "My Camstead"; the app, the site and the code keep "Camstead".
+- **Age:** the terms allow 13 and over, with a parent's permission under 18.
+  Google Play's target audience stays 18 and over (decided 2026-12-16): adding
+  13 to 15 would bring Google's Families policy, which isn't checked yet.
 - **Google Play** sent 1.0.6 back on 2026-12-16: the privacy policy didn't say
   how the app uses location. The policy now has a "Location" paragraph, and
   it went back for review the same day. Play approved it, and 1.0.6 has been
@@ -226,7 +230,8 @@ Open points that only real hardware answers:
   Signed out, with the likely reason and Try again
   ([ADR 0121](decisions/0121-hub-connection-status.md)). Screens show what the
   phone kept at once ([ADR 0120](decisions/0120-hub-read-cache.md)).
-- **Agreeing to the terms** (built for 1.0.7 build 36, not yet in a store): the
+- **Agreeing to the terms** (1.0.7 build 36, in review at both stores; the terms and
+  privacy policy of 2026-12-16 are live on mycamstead.com): the
   line above the sign-in buttons, "Before you start" before the first setup,
   and "We've updated our terms" at home; alerts, live view and the hub never
   wait for it ([ADR 0124](decisions/0124-legal-lines.md),
