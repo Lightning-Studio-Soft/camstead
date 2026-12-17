@@ -359,6 +359,10 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   itself once the link is back, through the helper too: a ring tapped away
   from home, its video request sent home before the helper's session was
   up, no longer stays without video (2026-12-17).
+- A live view opened while the link is down goes home and through the helper
+  at once and keeps the first answer: a ring tapped away from home shows
+  video as soon as the helper's session is up, not after home's 5 s timeout;
+  at home the LAN answers first as before (2026-12-17).
 
 Not checked: two phones on cellular with shared cameras; the live grid's relay
 question on a device (unit tests only).

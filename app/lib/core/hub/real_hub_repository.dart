@@ -37,6 +37,7 @@ import 'package:camstead/core/hub/paired_hub.dart';
 import 'package:camstead/core/logging/log.dart';
 import 'package:camstead/core/remote/ice_store.dart';
 import 'package:camstead/core/remote/remote_ice.dart';
+import 'package:camstead/core/remote/remote_peer.dart' show hasCandidate;
 import 'package:camstead/core/remote/remote_session.dart';
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
@@ -242,9 +243,12 @@ class RealHubRepository implements HubRepository {
   @override
   bool get isRemote => route != HubRoute.lan;
 
+  /// Through the helper, or when the live view may go either way (the link
+  /// down, home not heard from lately: [startLive]): an offer that works
+  /// away from home too.
   @override
   List<Map<String, dynamic>> get iceServers =>
-      _usingRemote ? remoteIceServers : const [];
+      _usingRemote || _bothRoutes ? remoteIceServers : const [];
 
   /// STUN, and the hub's TURN while its credentials last; the public STUN
   /// servers when the hub gave none.
@@ -559,6 +563,7 @@ class RealHubRepository implements HubRepository {
       final found = r?.valueOrNull;
       if (found == null || _disposed || done.isCompleted) return failed();
       lanWon = true;
+      _lanAt = _clock.now();
       _learn(found.$2);
       if (found.$1 != _address) {
         _address = found.$1;
@@ -739,6 +744,11 @@ class RealHubRepository implements HubRepository {
         _socket.nudge();
       }
     }
+    return _settle(r);
+  }
+
+  /// The link and the kept route after an answer (or none).
+  Result<T> _settle<T>(Result<T> r) {
     switch (r.failureOrNull?.kind) {
       case FailureKind.unauthorized:
         _link = HubLink.unauthorized;
@@ -748,6 +758,7 @@ class RealHubRepository implements HubRepository {
         _setLink(HubLink.offline);
       case null:
         if (_link == HubLink.offline) _setLink(HubLink.connecting);
+        if (!_usingRemote) _lanAt = _clock.now();
         _reached();
       case FailureKind.forbidden ||
           FailureKind.outsideHours ||
@@ -768,6 +779,87 @@ class RealHubRepository implements HubRepository {
         break;
     }
     return r;
+  }
+
+  /// When the home network last answered; null when it hasn't.
+  DateTime? _lanAt;
+
+  /// The home network answered this recently: it's tried alone, as before.
+  static const lanFresh = Duration(seconds: 10);
+
+  /// Home and the helper are both worth a try: the link isn't up, the
+  /// helper isn't already the route and home hasn't answered lately.
+  bool get _bothRoutes {
+    if (_disposed || onDevice || _usingRemote || !_canRemote) return false;
+    if (_link == HubLink.online) return false;
+    final lan = _lanAt;
+    return lan == null || _clock.now().difference(lan) >= lanFresh;
+  }
+
+  /// A request that can't wait out the home network's timeout (the live
+  /// view opened from a ring away from home): sent home as before and, while
+  /// the link is down, through the helper the moment its session is up;
+  /// the first answer is kept. Home still wins when it answers: the helper's
+  /// session is closed then. A success from home after the helper's answer
+  /// is undone with [undo], so the hub keeps one session, not two.
+  Future<Result<T>> _eitherRoute<T>(
+    Future<Result<T>> Function(HubClient c) request, {
+    required Future<void> Function(HubClient c, T late) undo,
+  }) async {
+    await _applyLastRoute();
+    if (_hurrying case final race?) await race;
+    if (!_bothRoutes) return await _call(request);
+    final home = _client;
+    final lan = request(home);
+    final helper = _remoteConnection();
+    final first = Completer<bool>(); // true: the helper's session is up
+    var helperWon = false;
+    var lanDone = false;
+    var helperFailed = false;
+    unawaited(
+      lan.then((r) {
+        lanDone = true;
+        if (first.isCompleted) return;
+        // Home didn't answer: wait for the helper, unless it failed too.
+        if (r.failureOrNull?.kind == FailureKind.offline && !helperFailed) {
+          return;
+        }
+        first.complete(false);
+      }),
+    );
+    unawaited(
+      helper.then(
+        (session) async {
+          if (!first.isCompleted) {
+            helperWon = true;
+            first.complete(true);
+            return;
+          }
+          if (helperWon || _disposed) return;
+          // Home answered first: this session isn't needed.
+          if (identical(_remote, session)) _remote = null;
+          _usingRemote = false;
+          await session.close();
+        },
+        onError: (Object e) {
+          helperFailed = true;
+          Log.i('hub', 'the helper did not answer either: $e');
+          if (lanDone && !first.isCompleted) first.complete(false);
+        },
+      ),
+    );
+    if (!await first.future) return _settle(await lan);
+    Log.i('hub', 'the helper answered before home: asking there');
+    unawaited(
+      lan.then((r) async {
+        final late = r.valueOrNull;
+        if (late == null || _disposed) return;
+        Log.i('hub', 'home answered after the helper: undoing it there');
+        await undo(home, late);
+      }),
+    );
+    _socket.nudge();
+    return _settle(await request(_remoteApi));
   }
 
   // ---- Reads this phone keeps (ADR 0120) ------------------------------------
@@ -1877,14 +1969,25 @@ class RealHubRepository implements HubRepository {
       );
 
   @override
-  Future<Result<LiveAnswer>> startLive(String cameraId, LiveOffer offer) =>
-      _call(
-        (c) => c.post(
-          '${_camera(cameraId)}/live',
-          offer.toJson(),
-          LiveAnswer.fromJson,
-        ),
-      );
+  Future<Result<LiveAnswer>> startLive(String cameraId, LiveOffer offer) {
+    Future<Result<LiveAnswer>> request(HubClient c) => c.post(
+      '${_camera(cameraId)}/live',
+      offer.toJson(),
+      LiveAnswer.fromJson,
+    );
+    // An offer gathered for home only (no STUN or relay candidate) can't
+    // connect from away: it goes home, as before.
+    if (!hasCandidate(offer.sdp, 'srflx') &&
+        !hasCandidate(offer.sdp, 'relay')) {
+      return _call(request);
+    }
+    return _eitherRoute(
+      request,
+      // The session home made after the helper's answer is ended there.
+      undo: (c, late) =>
+          c.send('DELETE', '/v1/live/${Uri.encodeComponent(late.sessionId)}'),
+    );
+  }
 
   @override
   Future<Result<void>> stopLive(String sessionId) => _call(
