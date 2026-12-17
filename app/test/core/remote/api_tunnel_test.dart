@@ -136,32 +136,139 @@ void main() {
     await failed;
   });
 
-  test('limits outstanding requests without sending another frame', () async {
-    var sends = 0;
-    final tunnel = ApiTunnel(
-      send: (_) async {
-        sends++;
+  group('more requests than the window', () {
+    test('wait for a slot in order instead of failing', () async {
+      const total = ApiTunnel.window + 24;
+      final sent = <int>[];
+      final tunnel = ApiTunnel(
+        send: (frame) async => sent.add(asJson(jsonDecode(frame))['id'] as int),
+      );
+      final all = List.generate(
+        total,
+        (i) => tunnel.request('GET', '/v1/cameras/c$i/snapshot', null),
+      );
+      await pumpEventQueue();
+      expect(sent, List.generate(ApiTunnel.window, (i) => i + 1));
+      expect(tunnel.waiting, total - ApiTunnel.window);
+      // Each answer frees a slot for the next one waiting, never more than
+      // the window on the channel.
+      while (sent.isNotEmpty) {
+        expect(tunnel.inFlight, lessThanOrEqualTo(ApiTunnel.window));
+        final id = sent.removeAt(0);
+        tunnel.receive(jsonEncode(part(id, [id])));
+        await pumpEventQueue();
+      }
+      final bodies = [
+        for (final r in await Future.wait(all))
+          (await r.stream.expand((b) => b).toList()).single,
+      ];
+      expect(bodies, List.generate(total, (i) => i + 1));
+      expect(tunnel.inFlight, 0);
+      expect(tunnel.waiting, 0);
+      tunnel.close();
+    });
+
+    test('an action waits ahead of queued reads', () async {
+      final sent = <String>[];
+      final tunnel = ApiTunnel(
+        send: (frame) async => sent.add(
+          '${asJson(jsonDecode(frame))['method']} '
+          '${asJson(jsonDecode(frame))['path']}',
+        ),
+      );
+      final reads = List.generate(
+        ApiTunnel.window + 3,
+        (i) => tunnel.request('GET', '/read$i', null),
+      );
+      final live = tunnel.request('POST', '/v1/cameras/door/live', {});
+      await pumpEventQueue();
+      expect(sent, hasLength(ApiTunnel.window));
+      tunnel.receive(jsonEncode(part(1, [])));
+      await pumpEventQueue();
+      expect(sent.last, 'POST /v1/cameras/door/live');
+      tunnel.receive(jsonEncode(part(ApiTunnel.window + 4, [], status: 201)));
+      expect((await live).statusCode, 201);
+      tunnel.close();
+      for (final r in reads.skip(1)) {
+        await expectLater(r, throwsA(isA<AppFailure>()));
+      }
+    });
+
+    test('a waiting request keeps its deadline and never reaches the '
+        'channel once out of time', () async {
+      var sends = 0;
+      final tunnel = ApiTunnel(send: (_) async => sends++);
+      final held = List.generate(
+        ApiTunnel.window,
+        (_) => tunnel.request('GET', '/slow', null),
+      );
+      await expectLater(
+        tunnel.request(
+          'GET',
+          '/late',
+          null,
+          deadline: const Duration(milliseconds: 5),
+        ),
+        throwsA(
+          isA<AppFailure>()
+              .having((e) => e.kind, 'kind', FailureKind.offline)
+              .having((e) => e.code, 'code', 'remote_timeout'),
+        ),
+      );
+      expect(tunnel.waiting, 0);
+      tunnel.receive(jsonEncode(part(1, [])));
+      await held.first;
+      await pumpEventQueue();
+      expect(sends, ApiTunnel.window);
+      tunnel.close();
+      for (final r in held.skip(1)) {
+        await expectLater(r, throwsA(isA<AppFailure>()));
+      }
+    });
+
+    test(
+      'closing fails waiting requests as offline, never rate limited',
+      () async {
+        final tunnel = ApiTunnel(send: (_) async {});
+        final all = List.generate(
+          ApiTunnel.window + 5,
+          (_) => expectLater(
+            tunnel.request('GET', '/test', null),
+            throwsA(
+              isA<AppFailure>().having(
+                (e) => e.kind,
+                'kind',
+                FailureKind.offline,
+              ),
+            ),
+          ),
+        );
+        await pumpEventQueue();
+        tunnel.close();
+        await Future.wait(all);
+        expect(tunnel.waiting, 0);
       },
     );
-    final pending = List.generate(
-      16,
-      (_) => expectLater(
-        tunnel.request('GET', '/test', null),
-        throwsA(isA<AppFailure>()),
-      ),
-    );
-    await expectLater(
-      tunnel.request('GET', '/test', null),
-      throwsA(
-        isA<AppFailure>().having(
-          (e) => e.kind,
-          'kind',
-          FailureKind.rateLimited,
+
+    test('a phone stuck past the waiting bound is out of reach', () async {
+      final tunnel = ApiTunnel(send: (_) async {});
+      final all = List.generate(
+        ApiTunnel.window + ApiTunnel.maxWaiting,
+        (_) => expectLater(
+          tunnel.request('GET', '/test', null),
+          throwsA(isA<AppFailure>()),
         ),
-      ),
-    );
-    expect(sends, 16);
-    tunnel.close();
-    await Future.wait(pending);
+      );
+      await expectLater(
+        tunnel.request('GET', '/test', null),
+        throwsA(
+          isA<AppFailure>()
+              .having((e) => e.kind, 'kind', FailureKind.offline)
+              .having((e) => e.code, 'code', 'remote_busy'),
+        ),
+      );
+      tunnel.close();
+      await Future.wait(all);
+    });
   });
 }

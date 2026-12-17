@@ -445,7 +445,17 @@ class PushService with WidgetsBindingObserver {
         if (_registered[target] == address) continue;
         final secret = await store.token(hub.id);
         if (secret == null) continue;
-        final repo = openHub(hub, secret);
+        // The hub this app has open registers on its own connection: a
+        // repository of its own here opened a second session through the
+        // helper at every launch away from home, beside the one the screens
+        // were waiting for (2026-12-17).
+        final active = sessions.active;
+        final shared =
+            !sessions.isDemo &&
+            active != null &&
+            active.hubId == hub.id &&
+            sessions.activeHub?.deviceId == hub.deviceId;
+        final repo = shared ? active : openHub(hub, secret);
         try {
           // Resolve LAN/remote with a read before the registration mutation.
           final reachable = await repo.hub();
@@ -468,7 +478,7 @@ class PushService with WidgetsBindingObserver {
             _scheduleRetry();
           }
         } finally {
-          await repo.dispose();
+          if (!shared) await repo.dispose();
         }
       }
     } on Object {

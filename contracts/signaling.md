@@ -275,8 +275,11 @@ ordered channel; metadata must agree across them.
 
 The v1 hub buffers responses up to 64 MiB. A body read failure or larger
 response returns 502 `remote_body_unavailable`, never an empty 200. The app
-bounds total buffered responses at 64 MiB and in-flight requests at 16,
-with 15 s request deadlines (90 s for clips) and a 15 s session setup deadline.
+bounds total buffered responses at 64 MiB and in-flight requests at 64;
+further requests wait in order for a slot (requests other than GET ahead of
+queued GETs), up to 256 waiting, the wait counting in their deadline: a
+burst is never refused as rate limited (2026-12-17). Request deadlines are
+15 s (90 s for clips), and session setup has 15 s.
 It closes signaling after the authenticated data channel opens, so subsequent
 API/video traffic continues even if the rendezvous goes away. Reconnection
 uses a fresh session id and re-subscribes to updates.

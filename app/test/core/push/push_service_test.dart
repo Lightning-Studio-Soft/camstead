@@ -34,6 +34,19 @@ class RegistrationHub extends FakeHubRepository {
       register(registration);
 }
 
+/// The hub the app has open (its id, not the demo one).
+class OpenHub extends RegistrationHub {
+  OpenHub(super.register);
+  bool disposed = false;
+  @override
+  String get hubId => home.id;
+  @override
+  Future<void> dispose() async {
+    disposed = true;
+    await super.dispose();
+  }
+}
+
 void main() {
   late AppDatabase db;
   late HubStore store;
@@ -304,6 +317,46 @@ void main() {
     });
   });
 
+  test(
+    'the open hub registers on its own connection, never a second one',
+    () async {
+      final throughOpen = <PushRegistration>[];
+      final open = OpenHub((r) async {
+        throughOpen.add(r);
+        return const Ok(null);
+      });
+      final active = HubSessions(
+        store: store,
+        prefs: await LocalPrefs.open(),
+        open: (
+          hub,
+          token, {
+          required onAddressChanged,
+          required onUnauthorized,
+          required onReachChanged,
+        }) => open,
+        openDemo: () => FakeHubRepository(clock: pushClock),
+      );
+      await active.load();
+      var opened = 0;
+      final launch = PushService(
+        sessions: active,
+        store: store,
+        cipher: PushCipher(MemorySecretStore(), clock: pushClock),
+        onTap: (_) {},
+        openHub: (hub, token) {
+          opened++;
+          return RegistrationHub((_) async => const Ok(null));
+        },
+      );
+      await launch.updateToken('at-launch');
+      expect(opened, 0);
+      expect(throughOpen.single.token, 'at-launch');
+      expect(open.disposed, isFalse);
+      await launch.dispose();
+      active.dispose();
+    },
+  );
   test("iOS: the extension's share follows the paired hubs", () async {
     final secrets = MemorySecretStore();
     final shared = MemorySecretStore();
