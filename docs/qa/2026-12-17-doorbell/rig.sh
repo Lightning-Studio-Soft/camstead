@@ -19,7 +19,7 @@ start)
   stop
   [ "${2:-}" = fresh ] && rm -rf "$R/hub" "$R"/*.secret
   mkdir -p "$R/hub"
-  printf 'logLevel: warn\nrtspAddress: :%s\nrtpAddress: :18794\nrtcpAddress: :18795\nrtmp: no\nhls: no\nwebrtc: no\nsrt: no\napi: no\nmetrics: no\npprof: no\nplayback: no\npaths:\n  all_others:\n' "$RTSP" > "$R/mediamtx.yml"
+  printf 'logLevel: warn\nrtspAddress: :%s\nrtpAddress: :18794\nrtcpAddress: :18795\nrtmp: no\nhls: no\nwebrtc: no\nsrt: no\nmoq: no\napi: no\nmetrics: no\npprof: no\nplayback: no\npaths:\n  all_others:\n' "$RTSP" > "$R/mediamtx.yml"
   (cd "$R" && exec nix shell nixpkgs#mediamtx -c mediamtx mediamtx.yml) > "$R/mediamtx.log" 2>&1 < /dev/null & echo $! > "$R/mediamtx.pid"
   # mediamtx may be fetched first: wait for its port, or ffmpeg finds no server.
   for _ in $(seq 120); do (exec 3<>/dev/tcp/127.0.0.1/$RTSP) 2>/dev/null && break; sleep 0.5; done

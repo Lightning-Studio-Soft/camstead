@@ -245,6 +245,12 @@ checked from Rust and Dart).
 - Live video: the app sends `POST /v1/cameras/{id}/live` over the data
   channel with an offer for a **second** peer connection (same as on the LAN),
   or renegotiates the first. v1 uses a second peer connection for simplicity.
+  While its link to the hub is down and the home network hasn't answered in
+  the last 10 s (a ring tapped away from home, 2026-12-17), the app gathers
+  the offer with STUN and TURN and sends it on the LAN and, the moment this
+  session is up, over the channel too; it keeps the first answer. A session
+  the LAN answers after the channel's is ended at once with
+  `DELETE /v1/live/{session}` there, so the hub keeps one.
 - ICE servers: STUN always; TURN credentials come from the cloud account
   (`GET /v1/turn` on the cloud API, signed-in users) or the user's own TURN.
 
