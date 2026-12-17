@@ -37,7 +37,7 @@ by `camstead-domain` (`plans.rs`) and the app (`features/plans`).
 | `cloud.unlimited.30.monthly` / `.yearly` | group **Plus**, level 4, 1 month / 1 year; no introductory offer | subscription `cloud.unlimited.30`, base plans `monthly`, `yearly` |
 | `cloud.unlimited.180.monthly` / `.yearly` | group **Plus**, level 3 | subscription `cloud.unlimited.180`, base plans `monthly`, `yearly` |
 | `cloud.ai.monthly` / `.yearly` | group **Plus**, level 2 | subscription `cloud.ai`, base plans `monthly`, `yearly` |
-| `cloud.ai.max.monthly` / `.yearly` (ADR 0123: not in the stores yet) | group **Plus**, level 1 (the top) | subscription `cloud.ai.max`, base plans `monthly`, `yearly` |
+| `cloud.ai.max.monthly` / `.yearly` (ADR 0123) | group **Plus**, level 1 (the top) | subscription `cloud.ai.max`, base plans `monthly`, `yearly` |
 
 The levels are with Max in the group; until then each bundle and Plus is
 one higher (Cloud AI 1).
@@ -203,7 +203,7 @@ eligible codes) and the statement descriptor `CAMSTEAD`:
 | `cloud.unlimited.30.monthly` / `.yearly` | product `camstead_cloud_unlimited_30`, monthly / yearly; no trial | $4.99 / $49.99 |
 | `cloud.unlimited.180.monthly` / `.yearly` | product `camstead_cloud_unlimited_180`; no trial | $9.99 / $99.99 |
 | `cloud.ai.monthly` / `.yearly` | product `camstead_cloud_ai`; no trial | $14.99 / $149.99 |
-| `cloud.ai.max.monthly` / `.yearly` (ADR 0123: not in Stripe yet) | product `camstead_cloud_ai_max`; no trial | $24.99 / $249.99 |
+| `cloud.ai.max.monthly` / `.yearly` (ADR 0123) | product `camstead_cloud_ai_max`; no trial | $24.99 / $249.99 |
 
 Cloud recording tiers aren't sold through Stripe yet (`400`). Plus and the
 bundles are one plan: an account renewing one of them gets `409` on

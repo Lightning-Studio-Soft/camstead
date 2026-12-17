@@ -21,7 +21,6 @@
   "entitlements_cloud_ai.json": "Entitlements",
   "entitlements_cloud_unlimited30.json": "Entitlements",
   "entitlements_cloud_ai_max.json": "Entitlements",
-  "stripe_prices_max.json": "StripePrices",
   "hub_plan_ai.json": "HubPlan",
   "hub_plan_ai_max.json": "HubPlan",
   "hub_plan_free.json": "HubPlan"

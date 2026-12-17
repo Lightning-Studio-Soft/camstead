@@ -84,11 +84,11 @@ void main() {
       }
     });
 
-    // ADR 0123: approved, not on sale yet.
-    test('Cloud AI Max ranks on top, with no price until a store has it', () {
+    // ADR 0123: on sale in the stores and through Stripe since 2026-12-16.
+    test('Cloud AI Max ranks on top, at its Stripe price', () {
       for (final id in ['cloud.ai.max.monthly', 'cloud.ai.max.yearly']) {
         expect(PlanProducts.bundles, contains(id));
-        expect(StripeCatalogue.usCents, isNot(contains(id)));
+        expect(StripeCatalogue.usCents, contains(id));
         expect(PlanProducts.tierOf(id), CloudTier.aiMax);
         expect(PlanProducts.level(id), 4);
       }
@@ -142,7 +142,6 @@ void main() {
           .cast<String, int>();
       for (final id in PlanProducts.bundles) {
         expect(StripeCatalogue.sells(id), isTrue, reason: id);
-        // Cloud AI Max has neither until Stripe sells it.
         expect(StripeCatalogue.usCents[id], prices[id], reason: id);
       }
       expect(StripeCatalogue.sells('recording.tier.129'), isFalse);

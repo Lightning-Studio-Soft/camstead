@@ -133,9 +133,7 @@ abstract final class PlanProducts {
 /// `test/features/plans/stripe_catalogue_test.dart` keeps it equal to the
 /// contract. Cloud recording tiers aren't sold through Stripe yet.
 ///
-/// These are also what the app shows when the cloud can't say its prices, so
-/// Cloud AI Max joins them once Stripe has it (ADR 0123): until then it would
-/// be offered offline and refused at Checkout.
+/// These are also what the app shows when the cloud can't say its prices.
 abstract final class StripeCatalogue {
   static const currency = 'USD';
 
@@ -154,6 +152,8 @@ abstract final class StripeCatalogue {
     PlanProducts.unlimited180Yearly: 9999,
     PlanProducts.aiMonthly: 1499,
     PlanProducts.aiYearly: 14999,
+    PlanProducts.aiMaxMonthly: 2499,
+    PlanProducts.aiMaxYearly: 24999,
   };
 
   /// [id] can be bought through Stripe once it has a price, from the cloud or

@@ -81,9 +81,10 @@ The catalog knows `cloud.ai.max.monthly` and `.yearly`; its price is only in
 `catalog.rs` (`cloud_cents`) and `contracts/purchases.md`. Since 2026-12-16
 both stores have it: on sale on Google Play, in App Review with 1.0.7. The
 App Store's two are at level 1 with the bundles and Plus one level down
-(`levels` applied); Play's `cloud.ai.max` is active in 174 regions. Stripe doesn't have it yet, and a price
-Stripe doesn't have is left out of `GET /v1/plans/stripe/prices`. What each
-run changes:
+(`levels` applied); Play's `cloud.ai.max` is active in 174 regions. Stripe
+live has it too (2026-12-16), and the app's `StripeCatalogue.usCents` from
+the build after 1.0.7; a price Stripe doesn't have is left out of
+`GET /v1/plans/stripe/prices`. What each run changes:
 
 - **App Store:** `asc_plans.sh create cloud.ai.max.monthly
   cloud.ai.max.yearly` makes the two at level 1 and touches no other product.
