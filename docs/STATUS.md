@@ -50,8 +50,8 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   notarized. The Windows installer is not signed (SmartScreen warns).
 - **Container images** `camstead-hub` and `camstead-helper` 1.0.7 (and
   `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-16,
-  built by the `images` workflow (arm64 on GitHub's ARM runner). They are
-  still private: the organization allows only private packages. 1.0.1 to
+  built by the `images` workflow (arm64 on GitHub's ARM runner), public
+  (`docker pull` needs no login) and linked to this repository. 1.0.1 to
   1.0.6 had none.
 - How a release is made, and the gates before it: [`RELEASING.md`](RELEASING.md).
 
