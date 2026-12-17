@@ -505,6 +505,7 @@ class LiveCubit extends Cubit<LiveState> {
 
   void _onUpdate(HubUpdate u) {
     if (isClosed) return;
+    if (u case LinkChanged(link: HubLink.online)) unawaited(_hubBack());
     switch (u) {
       case Resynced():
         if (!state.recordBusy) unawaited(_loadRecording());
@@ -1229,6 +1230,32 @@ class LiveCubit extends Cubit<LiveState> {
     if (!isClosed) emit(state.copyWith(talking: false, talkBusy: false));
     await _current?.stopTalk();
   }
+
+  /// The link to the hub is up again after the video failed because the
+  /// hub was out of reach: open it again, without Retry. A ring opened
+  /// away from home sends the video's request home before the helper's
+  /// session is up; it times out, and the link comes back through the
+  /// helper a moment later (2026-12-17). Refusals (the relay's limit, live
+  /// view off) and a camera that didn't answer wait as before.
+  Future<void> _hubBack() async {
+    if (_reopening || _paused || state.private) return;
+    if (state.phase != LivePhase.failed) return;
+    final failure = state.failure;
+    if (failure == null ||
+        failure.kind != FailureKind.offline ||
+        failure.code == 'no_video') {
+      return;
+    }
+    Log.i('live', 'the hub is back: opening the video again');
+    _reopening = true;
+    try {
+      await retry();
+    } finally {
+      _reopening = false;
+    }
+  }
+
+  var _reopening = false;
 
   Future<void> retry() async {
     await _closeAll();

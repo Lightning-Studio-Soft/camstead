@@ -349,6 +349,10 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   turn, actions before pictures; opening an alert away from home no longer
   shows "Too many tries" (2026-12-17). The push registration uses the open
   connection, not a second session.
+- A live view that failed because the hub was out of reach opens again by
+  itself once the link is back, through the helper too: a ring tapped away
+  from home, its video request sent home before the helper's session was
+  up, no longer stays without video (2026-12-17).
 
 Not checked: two phones on cellular with shared cameras; the live grid's relay
 question on a device (unit tests only).

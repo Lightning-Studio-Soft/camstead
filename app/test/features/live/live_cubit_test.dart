@@ -707,6 +707,58 @@ void main() {
     });
   });
 
+  // A ring opened the app away from home: the video's request left for the
+  // home network before the helper's session was up, timed out, and the
+  // link came back through the helper a moment later (2026-12-17 QA).
+  group('the hub back after a video failed out of reach', () {
+    test('opens the video again, without Retry', () async {
+      final c = cubit();
+      await c.start();
+      engine.opened.single.fail(const AppFailure(FailureKind.offline));
+      expect(c.state.phase, LivePhase.failed);
+      hub
+        ..push(const LinkChanged(HubLink.offline))
+        ..push(const LinkChanged(HubLink.online));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(engine.opened, hasLength(2), reason: 'without Retry');
+      expect(c.state.phase, LivePhase.connecting);
+      engine.opened.last.play();
+      expect(c.state.phase, LivePhase.playing);
+      await c.close();
+    });
+
+    test('once, however many times the link says so', () async {
+      final c = cubit();
+      await c.start();
+      engine.opened.single.fail(const AppFailure(FailureKind.offline));
+      hub
+        ..push(const LinkChanged(HubLink.online))
+        ..push(const Resynced())
+        ..push(const LinkChanged(HubLink.online));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(engine.opened, hasLength(2));
+      await c.close();
+    });
+
+    test('a video playing, or one refused, is left alone', () async {
+      final c = cubit();
+      await c.start();
+      engine.opened.single.play();
+      hub.push(const LinkChanged(HubLink.online));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(engine.opened, hasLength(1), reason: 'playing');
+
+      await c.retry();
+      engine.opened.last.fail(
+        const AppFailure(FailureKind.relayLimit, code: 'relay_limit'),
+      );
+      hub.push(const LinkChanged(HubLink.online));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(engine.opened, hasLength(2), reason: 'the relay limit waits');
+      await c.close();
+    });
+  });
+
   test(
     'PTZ: move on press, again every second while held, stop on release',
     () {
