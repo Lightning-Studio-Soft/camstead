@@ -50,6 +50,27 @@ enum LiveEffect {
   cloudVideoFailed,
 }
 
+/// A picture's bytes in [LiveState]'s equality: the same bytes (the same list),
+/// not equal ones. Comparing every byte of a picture on each emit (the
+/// recording timer alone emits each second) costs too much, and comparing
+/// lengths took a different picture of the same size for the one shown (a new
+/// ring's). A picture only ever changes by being replaced with another list.
+@immutable
+class _SameBytes {
+  const _SameBytes(this._bytes);
+  final Uint8List _bytes;
+
+  static _SameBytes? of(Uint8List? bytes) =>
+      bytes == null ? null : _SameBytes(bytes);
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SameBytes && identical(_bytes, other._bytes);
+
+  @override
+  int get hashCode => identityHashCode(_bytes);
+}
+
 class LiveState extends Equatable {
   const LiveState({
     required this.cameraId,
@@ -256,7 +277,7 @@ class LiveState extends Equatable {
     cloudBusy,
     cameraId,
     camera,
-    placeholder?.length,
+    _SameBytes.of(placeholder),
     quality,
     phase,
     view,
@@ -271,7 +292,7 @@ class LiveState extends Equatable {
     recordElapsed,
     recordStopReason,
     failure,
-    snapshot?.length,
+    _SameBytes.of(snapshot),
     ptz,
     snapshotBusy,
     sirenBusy,

@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:camstead/core/db/app_database.dart';
+import 'package:camstead/core/design/cs_list_detail.dart';
 import 'package:camstead/core/env/env.dart';
+import 'package:camstead/core/hub/demo_hub.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/hub_store.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
@@ -14,6 +17,7 @@ import 'package:camstead/core/push/push_delivery.dart';
 import 'package:camstead/core/push/push_service.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/core/storage/secret_store.dart';
+import 'package:camstead/features/cameras/presentation/screens/cameras_screen.dart';
 import 'package:camstead/features/live/presentation/cubit/live_cubit.dart';
 import 'package:camstead/features/live/presentation/screens/camera_view_screen.dart';
 import 'package:camstead/features/lock/domain/lock_secret.dart';
@@ -88,6 +92,8 @@ void main() {
     String? active,
     bool locked = false,
     bool late = false,
+    Size size = const Size(1170, 2532),
+    double ratio = 3,
   }) async {
     addTearDown(PlatformCaps.debugOverride(const PlatformCaps(AppOs.ios)));
     // Its timer runs on the real clock here: a busy machine would reach it.
@@ -95,8 +101,8 @@ void main() {
     launchLimit = const Duration(minutes: 5);
     addTearDown(() => launchLimit = limit);
     tester.view
-      ..physicalSize = const Size(1170, 2532)
-      ..devicePixelRatio = 3;
+      ..physicalSize = size
+      ..devicePixelRatio = ratio;
     addTearDown(tester.view.reset);
     var asked = 0;
     messenger.setMockMethodCallHandler(alertActionsChannel, (call) async {
@@ -362,6 +368,197 @@ void main() {
     // One page: Back goes Home.
     await backToHome(tester);
     await close(tester);
+  });
+
+  /// A ring tapped while App lock is on waits for the unlock, then reaches
+  /// the page open under it: the lock turns tickers off until the frame
+  /// after unlocking, so nothing may read them then (2026-12-17).
+  group('App lock over an open camera page', () {
+    Future<void> lockedRing(
+      WidgetTester tester, {
+      required String first,
+      required bool alertOpened,
+    }) async {
+      await start(tester);
+      await settle(tester);
+      final service = GetIt.I<PushService>();
+      Future<void> tap() async {
+        final open = PushOpen.parse(
+          (await tester.runAsync<String?>(
+            () => service.delivery.opened({
+              'v': '1',
+              'ciphertext': _ring['ciphertext'],
+            }),
+          ))!,
+        )!;
+        service.onTap(open);
+        await settle(tester);
+      }
+
+      final lock = GetIt.I<AppLockCubit>();
+      if (alertOpened) {
+        await tap();
+        BlocProvider.of<LiveCubit>(tester.element(find.byType(CameraView)))
+            .dismissRing();
+        await settle(tester);
+        expect(find.byKey(const Key('live.ringBar')), findsNothing);
+      } else {
+        unawaited(GetIt.I<GoRouter>().push<void>('/camera/$_camera'));
+        await settle(tester);
+      }
+      expect(_top(), first);
+      lock.emit(lock.state.copyWith(locked: true));
+      await settle(tester);
+      await tap();
+      expect(_top(), first, reason: 'waits for the unlock');
+      lock.emit(lock.state.copyWith(locked: false));
+      await settle(tester);
+      expect(_top(), first, reason: 'no second page');
+      expect(find.byType(CameraView, skipOffstage: false), findsOneWidget);
+      expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+      await close(tester);
+    }
+
+    testWidgets(
+      'the page opened by hand: the ring after unlock reaches it',
+      (tester) =>
+          lockedRing(tester, first: '/camera/$_camera', alertOpened: false),
+    );
+
+    testWidgets(
+      'the page the alert opened: the next ring reaches it',
+      (tester) => lockedRing(
+        tester,
+        first: '/camera/$_camera?ring=1',
+        alertOpened: true,
+      ),
+    );
+  });
+
+  testWidgets('a ring while Back closes the page opens the page again', (
+    tester,
+  ) async {
+    await start(tester);
+    await settle(tester);
+    final service = GetIt.I<PushService>();
+    unawaited(GetIt.I<GoRouter>().push<void>('/camera/$_camera'));
+    await settle(tester);
+    GetIt.I<GoRouter>().pop();
+    // Mid-animation: the page is going, and must not take the ring.
+    await tester.pump(const Duration(milliseconds: 100));
+    final open = PushOpen.parse(
+      (await tester.runAsync<String?>(
+        () => service.delivery.opened({
+          'v': '1',
+          'ciphertext': _ring['ciphertext'],
+        }),
+      ))!,
+    )!;
+    service.onTap(open);
+    await settle(tester);
+    expect(_top(), '/camera/$_camera?ring=1');
+    expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+    await backToHome(tester);
+    await close(tester);
+  });
+
+  group('a wide window (ADR 0108): the camera beside the list', () {
+    const wide = Size(1600, 1000);
+
+    /// The cameras' list with [id] open beside it, then a ring tap.
+    Future<Future<PushOpen> Function([String? action])> wideWith(
+      WidgetTester tester, {
+      required String id,
+    }) async {
+      await start(tester, size: wide, ratio: 1);
+      await settle(tester);
+      expect(_top(), '/cameras');
+      BlocProvider.of<CsSelection<String>>(
+        tester.element(find.byType(CamerasView)),
+      ).select(id);
+      await settle(tester);
+      final service = GetIt.I<PushService>();
+      Future<PushOpen> ring([String? action]) async {
+        final open = PushOpen.parse(
+          (await tester.runAsync<String?>(
+            () => service.delivery.opened({
+              'v': '1',
+              'ciphertext': _ring['ciphertext'],
+            }),
+          ))!,
+          action: action,
+        )!;
+        service.onTap(open);
+        await settle(tester);
+        return open;
+      }
+
+      return ring;
+    }
+
+    LiveCubit shown(WidgetTester tester) =>
+        BlocProvider.of<LiveCubit>(tester.element(find.byType(CameraView)));
+
+    testWidgets('a ring for the camera in the pane: the pane, no second page', (
+      tester,
+    ) async {
+      final tap = await wideWith(tester, id: '$_camera');
+      expect(find.byType(CameraView), findsOneWidget);
+      await tap();
+      expect(_top(), '/cameras', reason: 'no second page');
+      expect(find.byType(CameraView), findsOneWidget, reason: 'one session');
+      expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+      // Dismissed, then rung again: the bar is back; Answer talks.
+      shown(tester).dismissRing();
+      await settle(tester);
+      expect(find.byKey(const Key('live.ringBar')), findsNothing);
+      await tap();
+      expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+      await tap(RingAlerts.answer);
+      expect(find.byKey(const Key('live.ringBar')), findsNothing);
+      expect(_top(), '/cameras');
+      expect(find.byType(CameraView), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets("a ring for another camera than the pane's: its own page", (
+      tester,
+    ) async {
+      final tap = await wideWith(tester, id: DemoHub.doorId);
+      await tap();
+      expect(_top(), '/camera/$_camera?ring=1');
+      expect(shown(tester).state.cameraId, '$_camera');
+      expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+      await backToHome(tester);
+      await close(tester);
+    });
+
+    testWidgets('the pane covered by a page: the page on top takes the ring', (
+      tester,
+    ) async {
+      final tap = await wideWith(tester, id: '$_camera');
+      // The camera's page by hand, over the list, whose pane shows it too.
+      unawaited(GetIt.I<GoRouter>().push<void>('/camera/$_camera'));
+      await settle(tester);
+      expect(_top(), '/camera/$_camera');
+      // The pane beside the list is built again under it (another camera
+      // and back here), after the page: its page is the newest of the camera.
+      final selection = BlocProvider.of<CsSelection<String>>(
+        tester.element(find.byType(CamerasView, skipOffstage: false)),
+      )..select(DemoHub.doorId);
+      await settle(tester);
+      selection.select('$_camera');
+      await settle(tester);
+      expect(_top(), '/camera/$_camera');
+      await tap();
+      expect(_top(), '/camera/$_camera', reason: 'no second page');
+      expect(shown(tester).state.ringing, isTrue, reason: 'the page on top');
+      expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+      GetIt.I<GoRouter>().pop();
+      await settle(tester);
+      expect(_top(), '/cameras');
+      await close(tester);
+    });
   });
 }
 

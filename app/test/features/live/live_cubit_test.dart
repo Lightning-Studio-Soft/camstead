@@ -543,7 +543,8 @@ void main() {
       "a repeat ring's picture takes the place of the one shown, until play",
       () async {
         final c = cubit(DemoHub.doorId);
-        final first = Uint8List.fromList([1]);
+        // The same size: a new ring's picture often is.
+        final first = Uint8List.fromList([1, 1]);
         final second = Uint8List.fromList([2, 2]);
         c
           ..ringPicture(first)
@@ -558,6 +559,22 @@ void main() {
         await c.close();
       },
     );
+
+    test('a picture is told apart from another of the same size', () {
+      final a = Uint8List.fromList([1, 2, 3]);
+      final b = Uint8List.fromList([1, 2, 3]);
+      final state = LiveState(cameraId: 'door', placeholder: a, snapshot: a);
+      // The same list: equal, and no byte is read to say so.
+      expect(state.copyWith(talkBusy: false), state);
+      expect(state.copyWith(placeholder: a, snapshot: a), state);
+      // Another list, even of the same bytes: another picture.
+      expect(state.copyWith(placeholder: b), isNot(state));
+      expect(state.copyWith(snapshot: b), isNot(state));
+      expect(
+        const LiveState(cameraId: 'door'),
+        const LiveState(cameraId: 'door'),
+      );
+    });
 
     test('a ring after Dismiss brings Talk and Dismiss back', () async {
       final c = cubit(DemoHub.doorId)

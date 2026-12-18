@@ -367,6 +367,13 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   before, or by hand) tells that page instead of opening nothing or a second
   one: Talk and Dismiss come back even after Dismiss, the ring's picture
   shows while the video connects, and Answer talks (2026-12-17).
+  Where the router is says which takes it: on a wide window the camera open
+  beside the list gets the ring while the list is on top (no second page); a
+  pane under a page, or a page under another, never does. It holds through App
+  lock (a ring tapped while locked reaches the page after the unlock) and a
+  ring while Back closes the page opens the page again; a dialog or sheet over
+  a camera's page leaves it that camera's page, which takes the ring. A new ring's picture shows even when it is the same size as the one
+  before (2026-12-17).
 
 Not checked: two phones on cellular with shared cameras; the live grid's relay
 question on a device (unit tests only).

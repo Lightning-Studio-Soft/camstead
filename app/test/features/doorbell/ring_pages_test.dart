@@ -1,3 +1,4 @@
+import 'package:camstead/core/push/alert_routes.dart' show RingSpot;
 import 'package:camstead/features/doorbell/data/ring_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,5 +37,22 @@ void main() {
     close();
     close();
     expect(pages.tap('door', talk: true), isFalse);
+  });
+
+  test("the spot the router is on: a pane never takes a page's ring", () {
+    final pages = RingPages();
+    final seen = <String>[];
+    pages
+      ..add('door', ({required talk}) => seen.add('page'))
+      // Built again later, under the page: the newest of the camera.
+      ..add('door', ({required talk}) => seen.add('pane'), spot: RingSpot.pane)
+      ..tap('door', talk: false)
+      ..tap('door', talk: false, spot: RingSpot.pane);
+    expect(seen, ['page', 'pane']);
+  });
+
+  test('no page or pane at the spot: nothing taken', () {
+    final pages = RingPages()..add('door', ({required talk}) => fail('a page'));
+    expect(pages.tap('door', talk: false, spot: RingSpot.pane), isFalse);
   });
 }
