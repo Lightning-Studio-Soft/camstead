@@ -447,6 +447,7 @@ For deployments of the hosted AWS stack (`cloud/template.yaml`, initialized by
 
 - `auth/signing_keys` and `auth/otp_pepper` — JWT signing keys and email OTP pepper;
 - `e2e/email_code` — synthetic e2e test code (`dev` only, never in `prod`);
+- `review/account` — `{"email", "code"}`: the store reviewers' account, which signs in with a fixed 6-digit code instead of an email and gets what a paying user has (`prod` since 2026-12-18; Google Play's "Sign in details" hold the same pair);
 - `fcm/service_account` — Firebase Cloud Messaging service account JSON;
 - `relay/budget_usd` and `cloudflare/turn` — monthly free-relay cap and Cloudflare TURN credentials;
 - `cloudflare/r2` — Cloudflare R2 credentials for optional encrypted cloud recording;
