@@ -70,6 +70,12 @@ Uploading is a maintainer's (rule 9): only with their OK, never a `v*` tag.
   Put the build on internal by API, then in Play Console: Production,
   Create new release, Add from library, the notes in `<en-US>` tags, Save,
   Publishing overview, Send for review.
+- **Play's "Sign in details" (App content) say Yes, with the review
+  account.** The app has sign-in and paid plans, so "No" got a build
+  rejected ("You didn't provide an active demo/guest account"). The entry
+  holds the address and code from SSM `review/account` (`docs/SECRETS.md`)
+  and how to reach "Try demo" without an account; keep it in step with the
+  parameter.
 - **`changesNotSentForReview` depends on the app's state.** While Play
   holds a rejected or unsent change, a commit needs `?changesNotSentForReview=true`;
   once the app is live with nothing pending, Play refuses that parameter

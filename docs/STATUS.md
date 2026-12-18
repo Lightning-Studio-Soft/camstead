@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-17. What is true now, by area. Why it is so:
+Last updated: 2026-12-18. What is true now, by area. Why it is so:
 [`decisions/`](decisions/). What was run, and on what: [`qa/`](qa/). The exact
 behaviour: [`../contracts/`](../contracts/).
 
@@ -11,7 +11,8 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.7 (36) | 2026-12-16 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.7 (tag `5b02bd1`; the downloads' `release.json` and the images name `ed6a20f`, the same code before the history's authors were rewritten on 2026-12-17), the day the repository went public. In review at the App Store (released by hand after approval) and at Google Play (live by itself when approved), with the terms agreement. The production cloud runs its code |
+| 1.0.7 (37) | 2026-12-18 | The phone app only: build 36 plus the doorbell fixes (#7 to #16). In review at the App Store (released by hand after approval) and at Google Play (live by itself when approved). Play's "Sign in details" now give its reviewers the review account |
+| 1.0.7 (36) | 2026-12-16 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.7 (tag `5b02bd1`; the downloads' `release.json` and the images name `ed6a20f`, the same code before the history's authors were rewritten on 2026-12-17), the day the repository went public. Not in the stores: Google Play rejected it (its reviewer had no account to sign in with) and it left App Review for build 37. The production cloud runs its code |
 | 1.0.7 (35) | 2026-12-16 | On Google Play since 2026-12-16, with Cloud AI Max. Not on the App Store: build 36 took its place in App Review |
 | 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on mycamstead.com, and on Google Play since 2026-12-16 (the first production release). Not on the App Store: 1.0.7 took its place in App Review |
 | 1.0.5 (29; iPhone 28) | 2026-12-10 | Downloads, Play internal testing, TestFlight |
@@ -232,7 +233,7 @@ Open points that only real hardware answers:
   Signed out, with the likely reason and Try again
   ([ADR 0121](decisions/0121-hub-connection-status.md)). Screens show what the
   phone kept at once ([ADR 0120](decisions/0120-hub-read-cache.md)).
-- **Agreeing to the terms** (1.0.7 build 36, in review at both stores; the terms and
+- **Agreeing to the terms** (1.0.7 build 37, in review at both stores; the terms and
   privacy policy of 2026-12-16 are live on mycamstead.com): the
   line above the sign-in buttons, "Before you start" before the first setup,
   and "We've updated our terms" at home; alerts, live view and the hub never
