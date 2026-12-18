@@ -1228,9 +1228,14 @@ class LiveCubit extends Cubit<LiveState> {
   bool get away => _hub.route == HubRoute.relay;
 
   /// The ring's own picture (from its alert): shown at once while the
-  /// video connects, unless the camera's picture came first.
-  void ringPicture(Uint8List jpeg) {
-    if (isClosed || state.placeholder != null) return;
+  /// video connects, unless the camera's picture came first. [again]: a
+  /// ring tapped with this page open already: the new ring's picture takes
+  /// the place of the one shown, until the video plays.
+  void ringPicture(Uint8List jpeg, {bool again = false}) {
+    if (isClosed) return;
+    if (again ? state.phase == LivePhase.playing : state.placeholder != null) {
+      return;
+    }
     emit(state.copyWith(placeholder: jpeg));
   }
 

@@ -539,6 +539,36 @@ void main() {
       return c.close();
     });
 
+    test(
+      "a repeat ring's picture takes the place of the one shown, until play",
+      () async {
+        final c = cubit(DemoHub.doorId);
+        final first = Uint8List.fromList([1]);
+        final second = Uint8List.fromList([2, 2]);
+        c
+          ..ringPicture(first)
+          ..ringPicture(second, again: true);
+        expect(c.state.placeholder, second);
+        await c.start();
+        engine.opened.single.play();
+        await Future<void>.delayed(Duration.zero);
+        expect(c.state.phase, LivePhase.playing);
+        c.ringPicture(first, again: true);
+        expect(c.state.placeholder, second, reason: 'the video is there');
+        await c.close();
+      },
+    );
+
+    test('a ring after Dismiss brings Talk and Dismiss back', () async {
+      final c = cubit(DemoHub.doorId)
+        ..ring()
+        ..dismissRing();
+      expect(c.state.ringing, isFalse);
+      c.ring();
+      expect(c.state.ringing, isTrue);
+      await c.close();
+    });
+
     test('answered while already playing: talk at once', () async {
       final c = cubit(DemoHub.doorId);
       await c.start();

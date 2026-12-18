@@ -96,5 +96,11 @@ The owner chose to see who is at the door before the microphone opens.
   and a speaker another phone holds (`talk_busy`) reads "Someone else is
   talking".
 - **iOS rings are Time Sensitive** (decision 5).
+- **A ring tapped with that camera's page already open** (the ring's own
+  page, or the camera opened by hand) goes to the open page: its Talk and
+  Dismiss come back, even after Dismiss, the ring's picture shows while the
+  video connects, and Answer talks. It doesn't open a second page (two
+  live sessions) or nothing. Other cameras' pages and other screens are
+  unchanged.
 - Times from a ring's alert to the first frame:
   [QA](../qa/2026-12-17-doorbell/README.md).

@@ -22,6 +22,7 @@ import 'package:camstead/features/alerts/presentation/cubit/alerts_cubit.dart';
 import 'package:camstead/features/cameras/presentation/cubit/camera_summary_cubit.dart';
 import 'package:camstead/features/cloud_recording/cloud_recording_offer.dart';
 import 'package:camstead/features/cloud_recording/presentation/cubit/camera_cloud_cubit.dart';
+import 'package:camstead/features/doorbell/data/ring_pages.dart';
 import 'package:camstead/features/doorbell/data/ring_pictures.dart';
 import 'package:camstead/features/hub_setup/hub_setup_paths.dart';
 import 'package:camstead/features/live/domain/live_engine.dart';
@@ -92,27 +93,47 @@ class CameraViewScreen extends StatelessWidget {
           ),
         );
         unawaited(cubit.start());
-        if (answer) {
-          unawaited(_answerWhenUnlocked(cubit));
-        } else if (ring) {
-          cubit.ring();
-        }
-        // The ring's picture from its alert, at once (no hub needed).
-        if (answer || ring) {
-          final picture = GetIt.I.isRegistered<RingPictures>()
-              ? GetIt.I<RingPictures>().take(cameraId)
-              : null;
-          unawaited(
-            picture?.then((jpeg) {
-              if (jpeg != null) cubit.ringPicture(jpeg);
-            }),
+        if (answer || ring) _ring(cubit, cameraId, talk: answer);
+        // A ring tapped later, with this page on top, comes here (not a
+        // second page).
+        if (GetIt.I.isRegistered<RingPages>()) {
+          final remove = GetIt.I<RingPages>().add(
+            cameraId,
+            ({required talk}) =>
+                _ring(cubit, cameraId, talk: talk, again: true),
           );
+          cubit.stream.listen(null, onDone: remove);
         }
         return cubit;
       },
       child: CameraView(hub: hub),
     ),
   );
+
+  /// A ring tapped for this camera: Talk and Dismiss over the door, or
+  /// [talk] (the alert's Answer) at once, and the ring's picture from its
+  /// alert while the video connects. [again]: this page was open already.
+  static void _ring(
+    LiveCubit cubit,
+    String cameraId, {
+    required bool talk,
+    bool again = false,
+  }) {
+    if (talk) {
+      unawaited(_answerWhenUnlocked(cubit));
+    } else {
+      cubit.ring();
+    }
+    // The ring's picture from its alert, at once (no hub needed).
+    final picture = GetIt.I.isRegistered<RingPictures>()
+        ? GetIt.I<RingPictures>().take(cameraId)
+        : null;
+    unawaited(
+      picture?.then((jpeg) {
+        if (jpeg != null) cubit.ringPicture(jpeg, again: again);
+      }),
+    );
+  }
 
   /// Never a microphone behind App lock: talk waits for the unlock.
   static Future<void> answerWhenUnlocked(LiveCubit cubit) =>

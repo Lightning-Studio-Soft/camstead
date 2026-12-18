@@ -14,6 +14,7 @@ import 'package:camstead/core/push/push_delivery.dart';
 import 'package:camstead/core/push/push_service.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/core/storage/secret_store.dart';
+import 'package:camstead/features/live/presentation/cubit/live_cubit.dart';
 import 'package:camstead/features/live/presentation/screens/camera_view_screen.dart';
 import 'package:camstead/features/lock/domain/lock_secret.dart';
 import 'package:camstead/features/lock/domain/lock_settings.dart';
@@ -21,6 +22,7 @@ import 'package:camstead/features/lock/presentation/cubit/app_lock_cubit.dart';
 import 'package:camstead/features/lock/presentation/screens/lock_screen.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -314,6 +316,50 @@ void main() {
     expect(_top(), '/camera/$_camera?ring=1');
     // A tap on the ring itself: the door first, Talk and Dismiss over it.
     expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+    await backToHome(tester);
+    await close(tester);
+  });
+
+  testWidgets('a ring tapped again with its page open: Talk and Dismiss back', (
+    tester,
+  ) async {
+    await start(tester);
+    await settle(tester);
+    final service = GetIt.I<PushService>();
+    Future<PushOpen> tap([String? action]) async {
+      final open = PushOpen.parse(
+        (await tester.runAsync<String?>(
+          () => service.delivery.opened({
+            'v': '1',
+            'ciphertext': _ring['ciphertext'],
+          }),
+        ))!,
+        action: action,
+      )!;
+      service.onTap(open);
+      await settle(tester);
+      return open;
+    }
+
+    await tap();
+    expect(_top(), '/camera/$_camera?ring=1');
+    expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+    // Dismissed: the bar is gone and the page stays.
+    BlocProvider.of<LiveCubit>(tester.element(find.byType(CameraView)))
+        .dismissRing();
+    await settle(tester);
+    expect(find.byKey(const Key('live.ringBar')), findsNothing);
+    // The same ring tapped again: the same page, the bar back.
+    await tap();
+    expect(_top(), '/camera/$_camera?ring=1');
+    expect(find.byType(CameraView), findsOneWidget);
+    expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+    // Answer from the alert, with that page open: it answers.
+    await tap(RingAlerts.answer);
+    expect(find.byType(CameraView), findsOneWidget);
+    expect(find.byKey(const Key('live.ringBar')), findsNothing);
+    expect(_top(), '/camera/$_camera?ring=1');
+    // One page: Back goes Home.
     await backToHome(tester);
     await close(tester);
   });
