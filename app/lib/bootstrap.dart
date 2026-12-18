@@ -45,6 +45,7 @@ import 'package:camstead/core/updates/app_updates.dart';
 import 'package:camstead/features/admin/data/hub_zone_seeder.dart';
 import 'package:camstead/features/alerts/alerts_paths.dart';
 import 'package:camstead/features/cloud_recording/data/phone_hub_keys.dart';
+import 'package:camstead/features/doorbell/data/ring_pages.dart';
 import 'package:camstead/features/doorbell/data/ring_pictures.dart';
 import 'package:camstead/features/doorbell/presentation/cubit/ring_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/settings_sync_cubit.dart';
@@ -415,7 +416,12 @@ Future<bool> openAlert(PushOpen open) async {
 }
 
 /// Where alert taps go ([openAlert]).
-final alertRoutes = AlertRoutes(() => GetIt.I<GoRouter>());
+final alertRoutes = AlertRoutes(
+  () => GetIt.I<GoRouter>(),
+  ringToPage: (cameraId, {required talk}) =>
+      GetIt.I.isRegistered<RingPages>() &&
+      GetIt.I<RingPages>().tap(cameraId, talk: talk),
+);
 
 Future<void> bootstrap(Env env) async {
   WidgetsFlutterBinding.ensureInitialized();

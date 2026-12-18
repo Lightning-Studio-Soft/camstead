@@ -363,6 +363,10 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   at once and keeps the first answer: a ring tapped away from home shows
   video as soon as the helper's session is up, not after home's 5 s timeout;
   at home the LAN answers first as before (2026-12-17).
+- A ring tapped while that camera's page is already open (opened by the ring
+  before, or by hand) tells that page instead of opening nothing or a second
+  one: Talk and Dismiss come back even after Dismiss, the ring's picture
+  shows while the video connects, and Answer talks (2026-12-17).
 
 Not checked: two phones on cellular with shared cameras; the live grid's relay
 question on a device (unit tests only).
