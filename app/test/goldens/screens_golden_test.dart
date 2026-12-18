@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:camstead/core/alerts/camera_alerts.dart';
@@ -1163,39 +1164,43 @@ void main() {
         wide(spec: w.spec, scale: w.scale, size: w.size, const WelcomeScreen()),
   );
 
+  final ringPicture = File('assets/demo/door_person.png').readAsBytesSync();
+
   /// The Cameras tab, with [open] live beside the list.
-  Widget camerasPanes(WideScenario w, {String? open}) => wide(
-    spec: w.spec,
-    scale: w.scale,
-    size: w.size,
-    tab: 0,
-    providers: [
-      BlocProvider<ThemeCubit>.value(value: themeCubits['grid']!),
-      BlocProvider<CamerasCubit>(
-        create: (_) => _SeededCameras(hub, camerasState()),
-      ),
-      BlocProvider<CsSelection<String>>(
-        create: (_) => CsSelection<String>(open),
-      ),
-    ],
-    CamerasPanes(
-      live: (id, camera, picture) => BlocProvider<LiveCubit>(
-        create: (_) => _SeededLive(
-          hub,
-          LiveState(
-            cameraId: id,
-            camera: camera,
-            placeholder: picture,
-            events: DemoHub.events(testNow)
-                .where((e) => e.cameraId == id)
-                .take(6)
-                .toList(),
+  Widget camerasPanes(WideScenario w, {String? open, bool ring = false}) =>
+      wide(
+        spec: w.spec,
+        scale: w.scale,
+        size: w.size,
+        tab: 0,
+        providers: [
+          BlocProvider<ThemeCubit>.value(value: themeCubits['grid']!),
+          BlocProvider<CamerasCubit>(
+            create: (_) => _SeededCameras(hub, camerasState()),
+          ),
+          BlocProvider<CsSelection<String>>(
+            create: (_) => CsSelection<String>(open),
+          ),
+        ],
+        CamerasPanes(
+          live: (id, camera, picture) => BlocProvider<LiveCubit>(
+            create: (_) => _SeededLive(
+              hub,
+              LiveState(
+                cameraId: id,
+                camera: camera,
+                placeholder: ring ? ringPicture : picture,
+                ringing: ring,
+                events: DemoHub.events(testNow)
+                    .where((e) => e.cameraId == id)
+                    .take(6)
+                    .toList(),
+              ),
+            ),
+            child: CameraView(hub: hub),
           ),
         ),
-        child: CameraView(hub: hub),
-      ),
-    ),
-  );
+      );
 
   // Nothing picked: a wide window opens the first online camera itself.
   wideGolden(
@@ -1211,6 +1216,14 @@ void main() {
     'cameras live',
     (w) => camerasPanes(w, open: DemoHub.doorId),
     // The connecting shimmer never settles.
+    pump: precacheThenPump(8),
+  );
+
+  // A ring tapped while the list is on top and the door open beside it
+  // (2026-12-17): Talk and Dismiss over the pane, no second page.
+  wideGolden(
+    'cameras ring',
+    (w) => camerasPanes(w, open: DemoHub.doorId, ring: true),
     pump: precacheThenPump(8),
   );
 

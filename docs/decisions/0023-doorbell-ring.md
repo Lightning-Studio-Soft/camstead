@@ -102,5 +102,13 @@ The owner chose to see who is at the door before the microphone opens.
   video connects, and Answer talks. It doesn't open a second page (two
   live sessions) or nothing. Other cameras' pages and other screens are
   unchanged.
+- **The router says which page takes it** (2026-12-17): on a wide window the
+  camera open beside the list is the page, so a ring for it goes to that pane
+  while the list is on top; a pane under a page, or a page under another,
+  never takes it. Not the tickers (App lock turns them off until the frame
+  after the unlock, when a ring tapped meanwhile arrives). A ring while Back
+  closes the page opens the page again; a dialog or sheet over the page
+  leaves it that camera's page. A ring for another camera, or with the list
+  covered, opens a page as before.
 - Times from a ring's alert to the first frame:
   [QA](../qa/2026-12-17-doorbell/README.md).

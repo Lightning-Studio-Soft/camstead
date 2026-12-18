@@ -418,9 +418,9 @@ Future<bool> openAlert(PushOpen open) async {
 /// Where alert taps go ([openAlert]).
 final alertRoutes = AlertRoutes(
   () => GetIt.I<GoRouter>(),
-  ringToPage: (cameraId, {required talk}) =>
+  ringToPage: (cameraId, {required talk, required spot}) =>
       GetIt.I.isRegistered<RingPages>() &&
-      GetIt.I<RingPages>().tap(cameraId, talk: talk),
+      GetIt.I<RingPages>().tap(cameraId, talk: talk, spot: spot),
 );
 
 Future<void> bootstrap(Env env) async {

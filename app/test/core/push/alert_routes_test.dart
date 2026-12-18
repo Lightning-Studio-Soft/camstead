@@ -109,6 +109,7 @@ void main() {
 
   group("a ring tapped while that camera's page is on top (2026-12-17)", () {
     /// Camera pages "open now": a tap for one of them is taken by it.
+    /// A page is 'c1', the pane beside the list 'c1 pane'.
     final taken = <String>[];
     var pages = <String>{};
 
@@ -118,8 +119,10 @@ void main() {
       await start(tester);
       alerts = AlertRoutes(
         () => router,
-        ringToPage: (id, {required talk}) {
-          if (!pages.contains(id)) return false;
+        ringToPage: (id, {required talk, required spot}) {
+          if (!pages.contains(spot == RingSpot.pane ? '$id pane' : id)) {
+            return false;
+          }
           taken.add('$id ${talk ? 'answer' : 'ring'}');
           return true;
         },
@@ -200,6 +203,50 @@ void main() {
       expect(top(), '/camera/c1?ring=1');
       await back(tester);
       expect(top(), '/cameras');
+    });
+
+    testWidgets(
+      'the list on top, its pane showing that camera: told, no page',
+      (tester) async {
+        await startWithPages(tester);
+        // Wide layouts: a camera opened by hand is the pane beside the list.
+        pages.add('c1 pane');
+        expect(top(), '/cameras');
+        alerts.open('/camera/c1?ring=1');
+        await tester.pumpAndSettle();
+        expect(taken, ['c1 ring']);
+        expect(top(), '/cameras', reason: 'no second page');
+        alerts.open('/camera/c1?answer=1');
+        await tester.pumpAndSettle();
+        expect(taken, ['c1 ring', 'c1 answer']);
+        expect(top(), '/cameras');
+      },
+    );
+
+    testWidgets('the list on top, its pane showing another camera: a page', (
+      tester,
+    ) async {
+      await startWithPages(tester);
+      pages.add('c2 pane');
+      alerts.open('/camera/c1?ring=1');
+      await tester.pumpAndSettle();
+      expect(taken, isEmpty);
+      expect(top(), '/camera/c1?ring=1');
+      await back(tester);
+      expect(top(), '/cameras');
+    });
+
+    testWidgets('the list covered (Settings on top): the ring opens a page', (
+      tester,
+    ) async {
+      await startWithPages(tester);
+      pages.add('c1 pane');
+      unawaited(router.push<void>('/settings'));
+      await tester.pumpAndSettle();
+      alerts.open('/camera/c1?ring=1');
+      await tester.pumpAndSettle();
+      expect(taken, isEmpty);
+      expect(top(), '/camera/c1?ring=1');
     });
 
     testWidgets('an event on top is never given to a camera page', (

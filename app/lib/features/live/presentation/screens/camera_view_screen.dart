@@ -13,6 +13,7 @@ import 'package:camstead/core/hub/phone_only.dart';
 import 'package:camstead/core/i18n/labels.dart';
 import 'package:camstead/core/lock/app_unlocked.dart';
 import 'package:camstead/core/platform/system_settings.dart';
+import 'package:camstead/core/push/alert_routes.dart' show RingSpot;
 import 'package:camstead/core/router/route_args.dart';
 import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
@@ -83,7 +84,7 @@ class CameraViewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ActiveHubBuilder(
     builder: (context, hub) => BlocProvider(
-      create: (_) {
+      create: (context) {
         final cubit = GetIt.I<LiveCubit>(
           param1: LiveArgs(
             hub: hub,
@@ -94,13 +95,17 @@ class CameraViewScreen extends StatelessWidget {
         );
         unawaited(cubit.start());
         if (answer || ring) _ring(cubit, cameraId, talk: answer);
-        // A ring tapped later, with this page on top, comes here (not a
-        // second page).
+        // A ring tapped later, with this page showing, comes here (not a
+        // second page). The router says which shows ([RingSpot]), so a pane
+        // under a page, or a page under another, takes none.
         if (GetIt.I.isRegistered<RingPages>()) {
           final remove = GetIt.I<RingPages>().add(
             cameraId,
             ({required talk}) =>
                 _ring(cubit, cameraId, talk: talk, again: true),
+            spot: context.getInheritedWidgetOfExactType<CsPane>() == null
+                ? RingSpot.page
+                : RingSpot.pane,
           );
           cubit.stream.listen(null, onDone: remove);
         }
