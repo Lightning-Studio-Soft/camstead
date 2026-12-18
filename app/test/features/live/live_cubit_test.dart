@@ -13,6 +13,7 @@ import 'package:camstead/features/live/domain/live_engine.dart';
 import 'package:camstead/features/live/presentation/cubit/live_cubit.dart';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/camera_settings_fixtures.dart';
@@ -868,6 +869,28 @@ void main() {
       await c.close();
     },
   );
+
+  // QA times a tapped ring by this line. A ring tapped while its camera's
+  // page is still open in the background opens no new page: the page comes
+  // back and opens the video again, and said nothing (2026-12-17).
+  test('a video opened again after the background says its first frame '
+      'too', () async {
+    final lines = <String>[];
+    final saved = debugPrint;
+    debugPrint = (m, {wrapWidth}) => lines.add(m ?? '');
+    addTearDown(() => debugPrint = saved);
+    List<String> frames() =>
+        lines.where((l) => l.startsWith('[live] first frame in')).toList();
+    final c = cubit();
+    await c.start();
+    engine.opened.single.play();
+    expect(frames(), hasLength(1));
+    await c.pause();
+    c.resume();
+    engine.opened.last.play();
+    expect(frames(), hasLength(2), reason: 'back from the background');
+    await c.close();
+  });
 
   test(
     "new events for this camera join the strip; an event's end updates it",

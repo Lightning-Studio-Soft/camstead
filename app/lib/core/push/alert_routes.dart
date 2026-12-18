@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:camstead/core/logging/log.dart';
 import 'package:go_router/go_router.dart';
 
 /// Opens the screen an alert names (a tap on a notification) without
@@ -22,7 +23,10 @@ class AlertRoutes {
     final top = router.state.uri.toString();
     final replace = _opened != null && top == _opened;
     _opened = location;
-    if (top == location) return;
+    if (top == location) {
+      Log.i('push', 'that screen is on top already: nothing new opened');
+      return;
+    }
     // Both complete only when the screen closes.
     unawaited(
       replace

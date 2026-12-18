@@ -84,7 +84,7 @@ the other, load about 40 to 60. "Held 6 s": `HOLD=6`.
 | At home, warm | before | 0.47 s | 0.37 s | 3.92 s | 3.4 s |
 | At home, warm | before | 0.35 s | 0.09 s | 1.64 s | 1.5 s |
 | At home, cold | before | 4.79 s | 2.88 s | 9.51 s | 6.4 s |
-| Away, warm, helper held 6 s | before | 0.45 s | 0.11 s | none in 60 s | none: reopened, the hub sent 493 frames, none drawn |
+| Away, warm, helper held 6 s | before | 0.45 s | 0.11 s | not logged | not logged: the cold run's page came back (see below) |
 | Away, warm, helper held 6 s | before | 0.49 s | 0.24 s | 14.74 s | 14.4 s, reopened when the link came back |
 | Away, warm | before | 0.32 s | 0.10 s | 4.03 s | 3.9 s, the helper won the ring's race |
 | Away, cold | before | 1.79 s | 1.99 s | 6.74 s | 4.6 s, through the helper |
@@ -110,9 +110,15 @@ the other, load about 40 to 60. "Held 6 s": `HOLD=6`.
   reached through the helper, so it asked there first (ADR 0120) and this
   change isn't involved; the spread (4.6 to 8.0 s from page open) is how
   long the helper's session took to open on this machine.
-- The before run without a frame is a separate finding: the reopened video
-  reached the phone (the hub counted 493 frames sent over 49 s) and the page
-  never drew one. Not seen in the other reopened runs; not looked into here.
+- The before run without a frame played; only its line was missing. The
+  cold run before it had left the camera's page open under Home, so the tap
+  opened no new page (the screen on top already, `AlertRoutes`): the page
+  came back from the background, its video was reopened through the helper
+  and played (the stall watchdog read 15 to 442 decoded frames), but the
+  page reports its first frame only once, timed from when it was built. The
+  same steps on main, with the page left open on purpose, showed the video
+  playing with Talk and Dismiss and no line. Since the fix that followed, a
+  page back from the background times its video again.
 
 ## Left
 

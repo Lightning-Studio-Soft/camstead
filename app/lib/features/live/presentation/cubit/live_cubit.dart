@@ -335,7 +335,8 @@ class LiveCubit extends Cubit<LiveState> {
   final GallerySaver _gallery;
   final Clock _clock;
 
-  /// When the page started, until its first frame.
+  /// When the page started or came back from the background, until its
+  /// first frame: the time QA reads from `[live] first frame in N ms`.
   DateTime? _startedAt;
 
   /// The hub stops a move 2 s after the last command; re-send while held.
@@ -1343,6 +1344,10 @@ class LiveCubit extends Cubit<LiveState> {
   void resume() {
     if (!_paused || isClosed) return;
     _paused = false;
+    // A ring tapped while this camera's page waits in the background opens
+    // no new page: this one comes back, and times its video too.
+    _startedAt = _clock.now();
+    Log.d('live', 'back from the background: opening the video again');
     _open();
     unawaited(_loadRecording());
   }
