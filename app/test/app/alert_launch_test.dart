@@ -370,6 +370,61 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('a ring tapped in full screen: Talk and Dismiss over the video', (
+    tester,
+  ) async {
+    await start(tester);
+    await settle(tester);
+    final service = GetIt.I<PushService>();
+    Future<void> tap([String? action]) async {
+      final open = PushOpen.parse(
+        (await tester.runAsync<String?>(
+          () => service.delivery.opened({
+            'v': '1',
+            'ciphertext': _ring['ciphertext'],
+          }),
+        ))!,
+        action: action,
+      )!;
+      service.onTap(open);
+      await settle(tester);
+    }
+
+    await tap();
+    BlocProvider.of<LiveCubit>(tester.element(find.byType(CameraView)))
+        .dismissRing();
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('live.fullscreen')).hitTestable());
+    await settle(tester);
+    expect(find.bySemanticsLabel('Exit full screen'), findsWidgets);
+    expect(find.byKey(const Key('live.ringBar')), findsNothing);
+    // The ring's tap, in full screen: the same page, the bar over the video.
+    await tap();
+    expect(_top(), '/camera/$_camera?ring=1', reason: 'no second page');
+    expect(find.byType(CameraView), findsOneWidget);
+    expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+    expect(find.bySemanticsLabel('Exit full screen'), findsWidgets);
+    // Answer from the alert: talking at once, full screen stays.
+    await tap(RingAlerts.answer);
+    expect(find.byKey(const Key('live.ringBar')), findsNothing);
+    expect(find.bySemanticsLabel('Exit full screen'), findsWidgets);
+    // Rung again, then Dismiss: the bar goes, the video stays full screen on
+    // the same page (the person was watching this camera before the ring).
+    BlocProvider.of<LiveCubit>(tester.element(find.byType(CameraView)))
+        .dismissRing();
+    await tap();
+    expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('live.ringDismiss')));
+    await settle(tester);
+    expect(find.byKey(const Key('live.ringBar')), findsNothing);
+    expect(find.byType(CameraView), findsOneWidget);
+    expect(find.bySemanticsLabel('Exit full screen'), findsWidgets);
+    expect(_top(), '/camera/$_camera?ring=1');
+    // The camera and its page are still there: Back goes Home.
+    await backToHome(tester);
+    await close(tester);
+  });
+
   /// A ring tapped while App lock is on waits for the unlock, then reaches
   /// the page open under it: the lock turns tickers off until the frame
   /// after unlocking, so nothing may read them then (2026-12-17).
@@ -520,6 +575,34 @@ void main() {
       expect(find.byType(CameraView), findsOneWidget);
       await close(tester);
     });
+
+    testWidgets(
+      'a ring tapped with the pane in full screen: Talk and Dismiss',
+      (tester) async {
+        final tap = await wideWith(tester, id: '$_camera');
+        await tester.tap(
+          find.byKey(const Key('live.fullscreen')).hitTestable(),
+        );
+        await settle(tester);
+        expect(find.bySemanticsLabel('Exit full screen'), findsWidgets);
+        expect(find.byKey(const Key('live.ringBar')), findsNothing);
+        await tap();
+        expect(_top(), '/cameras', reason: 'no second page');
+        expect(find.byType(CameraView), findsOneWidget, reason: 'one session');
+        expect(shown(tester).state.ringing, isTrue);
+        // One bar, the full screen's, over the video.
+        expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('live.ringDismiss')));
+        await settle(tester);
+        // The ring gone, the pane still in full screen over the list.
+        expect(find.byKey(const Key('live.ringBar')), findsNothing);
+        expect(find.bySemanticsLabel('Exit full screen'), findsWidgets);
+        expect(shown(tester).state.ringing, isFalse);
+        expect(_top(), '/cameras');
+        expect(find.byType(CameraView), findsOneWidget);
+        await close(tester);
+      },
+    );
 
     testWidgets("a ring for another camera than the pane's: its own page", (
       tester,

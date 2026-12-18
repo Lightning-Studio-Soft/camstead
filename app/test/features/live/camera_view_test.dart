@@ -227,6 +227,121 @@ void main() {
     await frames(tester);
   });
 
+  /// The door's page, in full screen when [full], not ringing yet.
+  Widget door({bool pane = false}) {
+    final page = BlocProvider(
+      create: (_) => startedLive(
+        LiveCubit(
+          hub: hub,
+          engine: engine,
+          sharer: RecordingSharer(),
+          clock: testClock,
+          cameraId: DemoHub.doorId,
+          camera: DemoHub.cameras(testNow)
+              .firstWhere((c) => c.id == DemoHub.doorId),
+        ),
+      ),
+      child: CameraView(hub: hub),
+    );
+    return pane ? CsPane(close: ([_]) {}, child: page) : page;
+  }
+
+  LiveCubit cubitOf(WidgetTester tester) =>
+      BlocProvider.of<LiveCubit>(tester.element(find.byType(CameraView)));
+
+  Future<void> fullScreen(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('live.fullscreen')).hitTestable());
+    await frames(tester);
+    expect(find.bySemanticsLabel('Exit full screen'), findsWidgets);
+  }
+
+  for (final pane in [false, true]) {
+    final where = pane ? 'beside a list' : 'on a phone';
+    group('a ring tapped in full screen, $where', () {
+      testWidgets('Talk and Dismiss come over the video; Talk talks', (
+        tester,
+      ) async {
+        await tester.pumpWidget(themedApp(door(pane: pane)));
+        await frames(tester);
+        engine.opened.single.play();
+        await frames(tester);
+        await fullScreen(tester);
+        expect(find.byKey(const Key('live.ringBar')), findsNothing);
+        cubitOf(tester).ring();
+        await frames(tester);
+        expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+        expect(find.byKey(const Key('live.ringDismiss')), findsOneWidget);
+        expect(engine.opened.single.talking, isFalse);
+        await tester.tap(find.byKey(const Key('live.ringTalk')));
+        await frames(tester);
+        expect(engine.opened.single.talking, isTrue);
+        expect(find.byKey(const Key('live.ringBar')), findsNothing);
+        // Still full screen, and it shows the microphone is on.
+        expect(find.bySemanticsLabel('Exit full screen'), findsWidgets);
+        expect(find.bySemanticsLabel('Stop talking'), findsWidgets);
+        await tester.tap(find.bySemanticsLabel('Stop talking').last);
+        await frames(tester);
+        expect(engine.opened.single.talking, isFalse);
+        await tester.pumpWidget(const SizedBox());
+        await frames(tester);
+      });
+
+      testWidgets('Answer talks at once and shows it', (tester) async {
+        await tester.pumpWidget(themedApp(door(pane: pane)));
+        await frames(tester);
+        engine.opened.single.play();
+        await frames(tester);
+        await fullScreen(tester);
+        cubitOf(tester).answer();
+        await frames(tester);
+        expect(engine.opened.single.talking, isTrue);
+        expect(find.byKey(const Key('live.ringBar')), findsNothing);
+        expect(find.bySemanticsLabel('Stop talking'), findsWidgets);
+        await tester.pumpWidget(const SizedBox());
+        await frames(tester);
+      });
+
+      testWidgets('Dismiss hides the bar, the video stays full screen', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          themedApp(
+            Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => door(pane: pane)),
+                ),
+                child: const Text('Cameras'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Cameras'));
+        await frames(tester);
+        engine.opened.single.play();
+        await frames(tester);
+        await fullScreen(tester);
+        cubitOf(tester).ring();
+        await frames(tester);
+        await tester.tap(find.byKey(const Key('live.ringDismiss')));
+        await frames(tester);
+        expect(find.byKey(const Key('live.ringBar')), findsNothing);
+        expect(engine.opened.single.talking, isFalse);
+        // Not talking, and still the same full screen over the same page.
+        expect(find.byType(CameraView), findsOneWidget);
+        expect(find.bySemanticsLabel('Exit full screen'), findsWidgets);
+        expect(cubitOf(tester).state.ringing, isFalse);
+        expect(find.text('Cameras'), findsNothing, reason: 'camera not left');
+        // Rung again: the bar is back.
+        cubitOf(tester).ring();
+        await frames(tester);
+        expect(find.byKey(const Key('live.ringBar')), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await frames(tester);
+      });
+    });
+  }
+
   testWidgets('through the helper it says Connecting away from home', (
     tester,
   ) async {

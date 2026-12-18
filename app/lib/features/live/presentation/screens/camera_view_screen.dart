@@ -499,7 +499,20 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
               child: SideStripImmersive(
                 child: Scaffold(
                   backgroundColor: t.colors.scrim,
-                  body: Center(child: stage),
+                  // A ring tapped now: Talk and Dismiss over the video.
+                  body: s.ringing
+                      ? Stack(
+                          children: [
+                            Center(child: stage),
+                            const Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: _RingBar(fullscreen: true),
+                            ),
+                          ],
+                        )
+                      : Center(child: stage),
                 ),
               ),
             ),
@@ -507,7 +520,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
         }
         return LiveKeys(
           onFullscreen: () => unawaited(_toggleFullscreen()),
-          child: s.ringing
+          child: s.ringing && !_fullscreen
               ? Stack(
                   children: [
                     _page(context, s, stage),
@@ -743,16 +756,28 @@ class _FullscreenPage extends StatelessWidget {
           child: Scaffold(
             backgroundColor: context.cs.colors.scrim,
             // Its picture doesn't fly from the list's tile.
-            body: HeroMode(
-              enabled: false,
-              child: Center(
-                child: _VideoStage(
-                  state: s,
-                  hub: hub,
-                  fullscreen: true,
-                  onFullscreen: close,
+            body: Stack(
+              children: [
+                HeroMode(
+                  enabled: false,
+                  child: Center(
+                    child: _VideoStage(
+                      state: s,
+                      hub: hub,
+                      fullscreen: true,
+                      onFullscreen: close,
+                    ),
+                  ),
                 ),
-              ),
+                // A ring tapped now: Talk and Dismiss over the video.
+                if (s.ringing)
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: _RingBar(fullscreen: true),
+                  ),
+              ],
             ),
           ),
         ),
@@ -1959,10 +1984,16 @@ class _Actions extends StatelessWidget {
 }
 
 /// A tap on a ring opened the door's video with the microphone off: Talk
-/// answers, Dismiss leaves (ADR 0023, 2026-12-17). Within the thumb's
-/// reach, over the controls until one is chosen.
+/// answers, Dismiss leaves (ADR 0023, 2026-12-17; over the full screen it only
+/// hides the bar). Within the thumb's
+/// reach, over the controls until one is chosen; the same bar over the full
+/// screen.
 class _RingBar extends StatelessWidget {
-  const _RingBar();
+  const _RingBar({this.fullscreen = false});
+
+  /// Over the full screen: Dismiss only hides the bar, the video stays as
+  /// the person had it (they opened the full screen before the ring).
+  final bool fullscreen;
 
   @override
   Widget build(BuildContext context) {
@@ -1974,6 +2005,7 @@ class _RingBar extends StatelessWidget {
       label: l.doorbellDismiss,
       icon: CsIconsBold.x,
       onPressed: () async {
+        if (fullscreen) return cubit.dismissRing();
         if (!await Navigator.of(context).maybePop()) cubit.dismissRing();
       },
     );

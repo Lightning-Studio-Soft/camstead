@@ -112,3 +112,14 @@ The owner chose to see who is at the door before the microphone opens.
   covered, opens a page as before.
 - Times from a ring's alert to the first frame:
   [QA](../qa/2026-12-17-doorbell/README.md).
+- **A ring tapped while the video is full screen** (2026-12-18): the page's
+  full screen, on a phone or the pane's over the whole window, shows the same
+  Talk and Dismiss bar over the video, from the same state (`ringing`), instead
+  of leaving the ring to the page under it. Talk and Answer talk as before and
+  the full screen's microphone button shows it. Dismiss there only hides the
+  bar and the video stays full screen (the person opened the full screen
+  before the ring, so they were watching this camera: dismissing returns them
+  to that, on a phone and in the pane, over any page); on the page itself
+  Dismiss still leaves the camera. Chosen over leaving full screen for the
+  page: the person keeps looking at the door and the system bars and
+  orientation stay as they were.
