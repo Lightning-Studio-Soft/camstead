@@ -374,6 +374,13 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   ring while Back closes the page opens the page again; a dialog or sheet over
   a camera's page leaves it that camera's page, which takes the ring. A new ring's picture shows even when it is the same size as the one
   before (2026-12-17).
+- A ring tapped while that camera's video is full screen (on a phone, or the
+  pane's video over the whole window beside a list) shows the same Talk and
+  Dismiss over the video, from the same state; Answer talks at once and the
+  microphone button shows it; Talk and Stop talking work from full screen.
+  Dismiss there only hides the bar: the video stays full screen, as the person
+  had it, whatever page is under it (on the page itself Dismiss still leaves
+  the camera). Looked at in goldens and tests only (2026-12-18).
 
 Not checked: two phones on cellular with shared cameras; the live grid's relay
 question on a device (unit tests only).

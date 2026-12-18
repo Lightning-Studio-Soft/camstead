@@ -7,6 +7,7 @@ import 'package:camstead/core/share/sharer.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/features/live/presentation/cubit/live_cubit.dart';
 import 'package:camstead/features/live/presentation/screens/camera_view_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -78,4 +79,41 @@ void main() {
       pump: precacheThenPump(8),
     );
   }
+
+  // A ring tapped while the video is full screen (a phone on its side):
+  // the same Talk and Dismiss over it (2026-12-18).
+  screenGolden(
+    'camera view ring full screen',
+    (spec, scale) => phone(
+      spec: spec,
+      scale: scale,
+      size: const Size(844, 390),
+      providers: [
+        BlocProvider<LiveCubit>(
+          create: (_) => _SeededLive(
+            fakeHub(),
+            LiveState(
+              cameraId: DemoHub.doorId,
+              camera: door,
+              placeholder: picture,
+            ),
+          ),
+        ),
+      ],
+      CameraView(hub: fakeHub()),
+    ),
+    pump: (tester) async {
+      // Into full screen (each scenario has its own page), then settled.
+      final buttons = find.byKey(const Key('live.fullscreen'));
+      for (var i = 0; i < buttons.evaluate().length; i++) {
+        await tester.tap(buttons.at(i), warnIfMissed: false);
+      }
+      // Then the ring is tapped, with the video full screen.
+      await tester.pump(const Duration(milliseconds: 500));
+      for (final page in find.byType(CameraView).evaluate()) {
+        BlocProvider.of<LiveCubit>(page).ring();
+      }
+      await precacheThenPump(8)(tester);
+    },
+  );
 }
