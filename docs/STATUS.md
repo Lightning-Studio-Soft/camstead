@@ -389,8 +389,13 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   name comes from the alert, and the hub's snapshot replaces it when it
   comes (2026-12-20, ADR 0023 amendment). The live view and the event page
   show a spinner wherever they wait (`CsSpinner`), the live view's with the
-  words, clear of a ring's Talk and Dismiss; the event page ends in "Can't
-  reach your hub" after ten seconds, not a wait with no end.
+  words (a small pill near the bottom over a picture, also over a frozen video
+  being opened again; a card in the middle with none), clear of a ring's Talk
+  and Dismiss; the event page ends in "Can't reach your hub" when the hub
+  can't be reached, not a wait with no end, and the hub's snapshot always
+  wins over the alert's picture. Both pages log when their first picture
+  showed (`[event] first picture in N ms, from the alert|hub`, `[live] alert
+  picture in N ms`).
 - A ring tapped while that camera's video is full screen (on a phone, or the
   pane's video over the whole window beside a list) shows the same Talk and
   Dismiss over the video, from the same state; Answer talks at once and the

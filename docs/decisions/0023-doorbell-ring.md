@@ -143,12 +143,19 @@ The picture the push names (ADR 0019) is not only a ring's.
   hub's own snapshot replaces the alert's picture when it comes, in the same
   widget, so nothing flashes.
 - **The live view shows a spinner with the words** ("Connecting", "Connecting
-  away from home") centred over the picture there is, from connecting until
-  the first frame; the title bar doesn't repeat them while it shows. It never
-  shows over the failure, privacy or cloud-off panels, and it lifts clear of
-  Talk and Dismiss, in full screen too.
+  away from home", "Reconnecting…" over a frozen video being opened again)
+  from connecting until the first frame; the title bar doesn't repeat them
+  while it shows. Over a picture (the alert's, the camera's, the frozen
+  frame) it is one small pill near the bottom, above the buttons there, so a
+  visitor's head and chest stay in view; with no picture yet it is a card in
+  the middle. It never shows over the failure, privacy or cloud-off panels,
+  and it lifts clear of Talk and Dismiss, in full screen too.
 - **The event page shows a spinner** for the picture and the camera's row
   while they are on their way, the camera's name from the alert until the
-  hub says it, and, when the hub hasn't answered in ten seconds, "Can't reach
-  your hub" under that name (root `AGENTS.md` rule 1: no wait without an
-  end).
+  hub says it, and, when the hub can't be reached (offline, or no answer in
+  ten seconds), "Can't reach your hub" under that name (root `AGENTS.md` rule
+  1: no wait without an end). Any other answer from the hub (the camera is
+  gone, refused) only ends the spinner. The hub's snapshot always wins over
+  the alert's picture, whichever comes first, and a second tap whose fetch
+  failed keeps the picture the first one brought. Forgetting a hub drops its
+  pictures (`EventThumbs.clearHub`).
