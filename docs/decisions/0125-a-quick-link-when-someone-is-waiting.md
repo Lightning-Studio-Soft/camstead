@@ -16,6 +16,14 @@ from home. What stood in the way:
   and a return to the app waited out home's timeouts (5 s, then 3 s) first.
 - A session opened in series: ask the helper where its rendezvous is, gather
   the offer, connect to the rendezvous, exchange, subscribe to live updates.
+- A try under way when the phone fell asleep, or begun in the background
+  (Android cuts the network there), fails or hangs once it wakes. The tap
+  joined that try, and the video failed with it. Live updates then came back
+  only at the end of their own backoff, up to 10 s later, and the video waits
+  for them to open again: 19.8 s to the first frame on an emulator whose app
+  really slept.
+- A request sent to the old way (home's 5 s timeout) and failing after the new
+  link was up marked that link offline.
 - On a cold start the video's offer could be gathered before the saved relay
   credentials were read, and so without a relay candidate.
 
@@ -43,6 +51,14 @@ from home. What stood in the way:
 - **Gathering stops** once the offer has a relay and a direct candidate. It
   waits 300 ms more for a direct one if the relay came first, and 100 ms with
   STUN alone.
+- **A waking phone starts its own try.** `hurry` starts one more beside a try
+  more than 500 ms old, by the clock, and the first one up is kept. For 5 s
+  after it, a helper that can't be reached is tried again after 300 ms. No
+  request goes through a session before it's up, so none is repeated.
+- **Live updates move to a new session at once**, not at the end of their
+  backoff.
+- **A failure counts only against the link it was sent on** (`_linkUps`), and
+  an answer with live updates open puts the link back online.
 - **The helper's rendezvous is kept between launches** (`RendezvousMemory`,
   the app's preferences): used at once, asked for again behind it, and asked
   for again before giving up when it can't be reached. A kept one must be a
@@ -58,6 +74,7 @@ Pinning, the signed offer and answer, and the order of WebRTC calls
 
 - An alert tapped at home can open a session through the helper that closes
   unused, as a ring's already did.
+- A second try may reach the hub as well; its session closes unused.
 - A live session that takes longer to answer than a new one takes to open is
   replaced. Nothing is lost but what was in flight.
 - Still in series: the session, then the video's own connection (a second

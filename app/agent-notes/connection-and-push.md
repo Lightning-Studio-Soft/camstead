@@ -153,6 +153,12 @@ sheet (above), never on its own. The demo hub marks `notify` as a hub would
   way (`_checkRemote`: one tiny read beside a new session, the first up is
   kept). Its trigger is `NetworkWatch.returns`, at once; `changes` comes
   700 ms later, after the live view has already asked.
+- **Put the app really to sleep to test a tap away from home** (ADR 0125):
+  `kill -STOP` on its process, as `ASLEEP` in `docs/qa/2026-12-17-doorbell/
+  time_ring.py` does. `am freeze` lets it run again within seconds, with
+  `--sticky` too, and then everything looks fast. A try begun before the
+  sleep or in the background (Android cuts the network there) is lost when
+  it wakes, so whoever waits starts one of their own.
 - **The session is the repository's, not the socket's.** `HubSocket` gets a
   `_RemoteLink` whose `close()` does nothing: closing the session there cut
   off a live request in flight. Going home is `_takeHome` / `_leaveRemote`

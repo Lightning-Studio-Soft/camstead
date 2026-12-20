@@ -316,6 +316,24 @@ void main() {
     await r.dispose();
   });
 
+  test('one request fails with live updates still open: the next answer '
+      'makes the link online again', () async {
+    var out = false;
+    final r = repo((a, o) async {
+      if (out) throw down(o);
+      return (200, fixture('mode.json'));
+    }, connector: (_) async => FakeConnection())..connect();
+    await pumpEventQueue();
+    expect(r.link, HubLink.online);
+    out = true;
+    await r.setMode(HubMode.away);
+    expect(r.link, HubLink.offline);
+    out = false;
+    await r.setMode(HubMode.away);
+    expect(r.link, HubLink.online);
+    await r.dispose();
+  });
+
   group('the network changed (ADR 0048)', () {
     test('at home and the hub still answers: the link stays', () async {
       var connects = 0;

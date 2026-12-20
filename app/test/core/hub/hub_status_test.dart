@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/api/dto/json.dart';
 import 'package:camstead/core/api/hub_client.dart';
+import 'package:camstead/core/api/hub_socket.dart';
 import 'package:camstead/core/hub/hub_read_cache.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/hub/hub_status.dart';
@@ -13,6 +14,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
+import '../api/hub_socket_test.dart' show FakeConnection;
 import 'real_hub_repository_test.dart' show FakeAdapter, Handler, fixture, home;
 
 /// One connection status for the whole app (ADR 0121).
@@ -170,6 +172,36 @@ void main() {
       expect(r.lastSeen, isNull);
       await r.hub();
       expect(r.lastSeen, testNow);
+    });
+
+    test('a slow read from before the link came up does not take it '
+        'down', () {
+      fakeAsync((async) {
+        final never = Completer<(int, Object?)>();
+        final up = Completer<SocketConnection>();
+        final r = RealHubRepository(
+          hub: home,
+          token: 'tok',
+          clock: testClock,
+          cache: HubReadCache(hubId: home.id, clock: testClock),
+          clientFactory: (a, {token}) => HubClient(
+            address: a,
+            pin: home.fingerprint,
+            dio: Dio(BaseOptions(baseUrl: a.baseUri.toString()))
+              ..httpClientAdapter = FakeAdapter(a, (a, o) => never.future),
+          ),
+          connector: (_) => up.future,
+        )..connect();
+        unawaited(r.cameras());
+        async.elapse(const Duration(seconds: 4));
+        up.complete(FakeConnection());
+        async.flushMicrotasks();
+        expect(r.link, HubLink.online);
+        async.elapse(const Duration(seconds: 2));
+        expect(r.link, HubLink.online);
+        unawaited(r.dispose());
+        async.flushMicrotasks();
+      });
     });
 
     test("no answer within 5 s and nothing saved: can't reach", () {

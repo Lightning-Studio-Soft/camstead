@@ -127,6 +127,96 @@ void main() {
     await r.dispose();
   });
 
+  group('a try from before the phone slept', () {
+    const unreachable = AppFailure(
+      FailureKind.offline,
+      code: rendezvousUnreachable,
+    );
+
+    /// The session ended in the background and [second] is what became of
+    /// the try that followed, under way when the phone slept.
+    Future<RealHubRepository> trying(Future<RemoteSession> second) async {
+      final r = await asleep(
+        Duration.zero,
+        open: (n) => switch (n) {
+          0 => hubs.first.open(),
+          1 => second,
+          _ => hubs.last.open(),
+        },
+      );
+      await hubs.first.peer.close();
+      await until(() => opened == 2);
+      now = now.add(const Duration(minutes: 2));
+      return r;
+    }
+
+    test('it never ends: an alert does not wait for it', () async {
+      final r = await trying(Completer<RemoteSession>().future);
+      r.hurry();
+      final answer = await r
+          .startLive('c1', offer)
+          .timeout(const Duration(seconds: 2));
+      expect(answer.valueOrNull?.sessionId, 'live-1');
+      expect(live(hubs.last), hasLength(1));
+      expect(opened, 3);
+      await until(() => r.link == HubLink.online);
+      await r.dispose();
+    });
+
+    test('it fails as the phone wakes: the request does not', () async {
+      final second = Completer<RemoteSession>();
+      final r = await trying(second.future);
+      r.hurry();
+      final answer = r.startLive('c1', offer);
+      second.completeError(unreachable);
+      expect(
+        (await answer.timeout(const Duration(seconds: 2)))
+            .valueOrNull
+            ?.sessionId,
+        'live-1',
+      );
+      await r.dispose();
+    });
+
+    test('it comes up after all: closed, the first one up stays', () async {
+      final second = Completer<RemoteSession>();
+      final r = await trying(second.future);
+      r.hurry();
+      expect((await r.startLive('c1', offer)).isOk, isTrue);
+      final late = RemoteHarness(clock: Clock(() => now));
+      await late.prepare();
+      second.complete(await late.open());
+      await until(() => late.peer.closed);
+      expect(hubs.last.peer.closed, isFalse);
+      await r.dispose();
+    });
+  });
+
+  test('the network is not back yet when the phone wakes: tried again, '
+      'while someone waits only', () async {
+    final r = await asleep(
+      Duration.zero,
+      open: (n) async => switch (n) {
+        0 => await hubs.first.open(),
+        1 || 2 => throw const AppFailure(
+          FailureKind.offline,
+          code: rendezvousUnreachable,
+        ),
+        _ => await hubs.last.open(),
+      },
+    );
+    now = now.add(const Duration(minutes: 2));
+    r.hurry();
+    await hubs.first.peer.close();
+    final answer = await r
+        .startLive('c1', offer)
+        .timeout(const Duration(seconds: 3));
+    expect(answer.valueOrNull?.sessionId, 'live-1');
+    expect(opened, 4);
+    await until(() => r.link == HubLink.online);
+    await r.dispose();
+  });
+
   test('a session that still answers stays', () async {
     final r = await asleep(const Duration(minutes: 2));
     r.hurry(helperAfter: const Duration(seconds: 1));

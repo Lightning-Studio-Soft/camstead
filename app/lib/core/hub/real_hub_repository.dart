@@ -396,11 +396,73 @@ class RealHubRepository implements HubRepository {
   Future<RemoteSession> _openRemote() async {
     final home = _homeEpoch;
     final session = await _connectRemote();
-    _adopt(session, home);
+    // Live updates go through it now, not at the end of their backoff.
+    if (_adopt(session, home)) _socket.nudge();
     return session;
   }
 
-  Future<RemoteSession> _connectRemote() async {
+  /// The session being opened now.
+  _Opening? _opening;
+
+  /// When someone last waited for the hub ([hurry]).
+  DateTime? _hurriedAt;
+
+  /// A try that began this long before someone waits is likely from before
+  /// the phone slept, or from the background, where Android cuts the
+  /// network: one more starts beside it.
+  static const _oldTry = Duration(milliseconds: 500);
+
+  /// While someone waits, a helper that can't be reached (the network isn't
+  /// back yet) is tried again after a moment, for this long.
+  static const _tryAgainAfter = Duration(milliseconds: 300);
+  static const _tryAgainFor = Duration(seconds: 5);
+
+  Future<RemoteSession> _connectRemote() {
+    final o = _opening = _Opening();
+    _tryToOpen(o);
+    return o.done.future.whenComplete(() {
+      if (identical(_opening, o)) _opening = null;
+    });
+  }
+
+  /// One more try for [o]; the first one up is kept. Nothing is sent to the
+  /// hub through a session before that, so trying again repeats nothing.
+  void _tryToOpen(_Opening o) {
+    o
+      ..out += 1
+      ..last = _clock.now();
+    unawaited(
+      _openOnce().then(
+        (session) {
+          o.out--;
+          if (o.done.isCompleted) {
+            unawaited(session.close());
+          } else {
+            o.done.complete(session);
+          }
+        },
+        onError: (Object e, StackTrace st) {
+          o.out--;
+          if (o.done.isCompleted || o.out > 0) return;
+          final hurried = _hurriedAt;
+          if (!_disposed &&
+              e is AppFailure &&
+              e.code == rendezvousUnreachable &&
+              hurried != null &&
+              _clock.now().difference(hurried) < _tryAgainFor) {
+            Timer(_tryAgainAfter, () {
+              if (!o.done.isCompleted && o.out == 0) _tryToOpen(o);
+            });
+            return;
+          }
+          o.done.completeError(e, st);
+        },
+      ),
+    );
+  }
+
+  Future<RemoteSession> _openOnce() async {
+    if (_disposed) throw const AppFailure(FailureKind.offline);
     await _iceLoaded;
     final openRemote = this.openRemote;
     if (openRemote == null || rendezvous == null) {
@@ -626,6 +688,9 @@ class RealHubRepository implements HubRepository {
 
   DateTime? _linkSince;
 
+  /// Counts the times the link came up ([_settle]).
+  var _linkUps = 0;
+
   static String _seconds(Duration d) =>
       '${(d.inMilliseconds / 1000).toStringAsFixed(1)} s';
 
@@ -691,6 +756,7 @@ class RealHubRepository implements HubRepository {
   void _onSocketStatus(SocketStatus s) {
     switch (s) {
       case SocketStatus.open:
+        _linkUps++;
         _setLink(HubLink.online);
         _reached();
         unawaited(_warm());
@@ -725,6 +791,10 @@ class RealHubRepository implements HubRepository {
   @override
   void hurry({Duration helperAfter = Duration.zero}) {
     if (_disposed || onDevice || !_canRemote) return;
+    final now = _hurriedAt = _clock.now();
+    if (_opening case final o? when now.difference(o.last) >= _oldTry) {
+      _tryToOpen(o);
+    }
     if (_hurrying != null) {
       // Already racing (the app came back, then the alert's tap arrived).
       if (helperAfter == Duration.zero) _letHelperGo();
@@ -755,10 +825,12 @@ class RealHubRepository implements HubRepository {
     _checkRemote(freshAfter);
     if (_checkingRemote == null) {
       unawaited(
-        _remoteConnection().then<void>(
-          (_) {},
-          onError: (Object e) => Log.i('hub', 'no session yet: $e'),
-        ),
+        _remoteConnection().then<void>((_) {
+          // Live updates may still be trying home.
+          if (_usingRemote && _socket.status != SocketStatus.open) {
+            unawaited(_reopenSocket());
+          }
+        }, onError: (Object e) => Log.i('hub', 'no session yet: $e')),
       );
     }
     _socket.nudge();
@@ -1008,6 +1080,7 @@ class RealHubRepository implements HubRepository {
     }
     final remoteFirst = _usingRemote && early == null;
     final session = _remote;
+    final ups = _linkUps;
     var r = early ?? await request(_usingRemote ? _remoteApi : _client);
     // Its session was replaced under it (the hub had ended it while the
     // phone slept): a read goes again on the new one.
@@ -1052,7 +1125,7 @@ class RealHubRepository implements HubRepository {
         _socket.nudge();
       }
     }
-    return _settle(r);
+    return _settle(r, ups);
   }
 
   /// A read while home and the helper race: at home it needn't wait for
@@ -1073,17 +1146,23 @@ class RealHubRepository implements HubRepository {
     return _usingRemote || !identical(home, _client) ? null : await lan;
   }
 
-  /// The link and the kept route after an answer (or none).
-  Result<T> _settle<T>(Result<T> r) {
+  /// The link and the kept route after an answer (or none). [ups]: how often
+  /// the link had come up when it was asked. One that failed on the way the
+  /// link had before (home's timeout, after the helper's session was up) says
+  /// nothing about the link now.
+  Result<T> _settle<T>(Result<T> r, int ups) {
     switch (r.failureOrNull?.kind) {
       case FailureKind.unauthorized:
         _link = HubLink.unauthorized;
         _emit(const LinkChanged(HubLink.unauthorized));
         onUnauthorized?.call();
       case FailureKind.offline:
-        _setLink(HubLink.offline);
+        if (ups == _linkUps) _setLink(HubLink.offline);
       case null:
-        if (_link == HubLink.offline) _setLink(HubLink.connecting);
+        if (_link == HubLink.offline) {
+          final live = _socket.status == SocketStatus.open;
+          _setLink(live ? HubLink.online : HubLink.connecting);
+        }
         if (!_usingRemote) _lanAt = _homeHeardAt = _clock.now();
         _reached();
       case FailureKind.forbidden ||
@@ -1136,6 +1215,7 @@ class RealHubRepository implements HubRepository {
     if (_hurrying case final race?) await race;
     if (!_bothRoutes) return await _call(request);
     final home = _client;
+    final ups = _linkUps;
     final lan = request(home);
     final epoch = _homeEpoch;
     final helper = _remoteConnection();
@@ -1173,7 +1253,7 @@ class RealHubRepository implements HubRepository {
         },
       ),
     );
-    if (!await first.future) return _settle(await lan);
+    if (!await first.future) return _settle(await lan, ups);
     Log.i('hub', 'the helper answered before home: asking there');
     unawaited(
       lan.then((r) async {
@@ -1184,7 +1264,7 @@ class RealHubRepository implements HubRepository {
       }),
     );
     _socket.nudge();
-    return _settle(await request(_remoteApi));
+    return _settle(await request(_remoteApi), _linkUps);
   }
 
   // ---- Reads this phone keeps (ADR 0120) ------------------------------------
@@ -1330,7 +1410,7 @@ class RealHubRepository implements HubRepository {
         onTimeout: () {
           late = true;
           // No answer while the link isn't up: say so (ADR 0121).
-          _setLink(HubLink.offline);
+          if (_link != HubLink.online) _setLink(HubLink.offline);
           return const Err(AppFailure(FailureKind.offline, code: 'slow'));
         },
       );
@@ -3312,4 +3392,15 @@ class _RemoteLink implements SocketConnection {
 
   @override
   Future<void> close() async {}
+}
+
+/// A session through the helper being opened, by one try or more.
+class _Opening {
+  final done = Completer<RemoteSession>();
+
+  /// Tries under way.
+  int out = 0;
+
+  /// When the last one began, by the clock: time asleep counts.
+  late DateTime last;
 }

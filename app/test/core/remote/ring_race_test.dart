@@ -130,6 +130,32 @@ void main() {
     await r.dispose();
   });
 
+  test('a request sent home before the helper won fails late: the new link '
+      'stays up', () async {
+    final h = RemoteHarness();
+    await h.prepare();
+    final sent = Completer<void>();
+    final timeout = Completer<void>();
+    final cache = HubReadCache(hubId: h.hub.id)..lastRoute = LastRoute.lan;
+    final r = repo(h, cache, (a, o) async {
+      if (o.method == 'GET') return await Completer<(int, Object?)>().future;
+      sent.complete();
+      await timeout.future;
+      throw DioException.connectionError(requestOptions: o, reason: 'late');
+    });
+    final early = r.setMode(HubMode.away);
+    await sent.future;
+    r
+      ..connect()
+      ..hurry();
+    await until(() => r.link == HubLink.online);
+    timeout.complete();
+    expect((await early).failureOrNull?.kind, FailureKind.offline);
+    expect(r.link, HubLink.online);
+    expect(r.isRemote, isTrue);
+    await r.dispose();
+  });
+
   test('home answers after the helper won: back home', () async {
     final h = RemoteHarness();
     await h.prepare();
