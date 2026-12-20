@@ -168,6 +168,22 @@ void main() {
       ('small, page with a ring', const Size(667, 375), 1.0, false, true),
       ('small, page with a ring at 2x', const Size(667, 375), 2.0, false, true),
       ('small, full screen, ring, 2x', const Size(667, 375), 2.0, true, true),
+      // Too short for both at large text: the pill keeps three quarters of
+      // its size and the badges sit over its top.
+      (
+        '360 high, page with a ring at 2x',
+        const Size(640, 360),
+        2.0,
+        false,
+        true,
+      ),
+      (
+        '360 high, page with a ring at 3x',
+        const Size(640, 360),
+        3.0,
+        false,
+        true,
+      ),
     ]) {
       testWidgets(name, (tester) async {
         tester.view
@@ -193,6 +209,7 @@ void main() {
         expect(video.contains(box.topLeft), isTrue, reason: 'inside the video');
         expect(video.contains(box.bottomRight), isTrue);
         expect(box.center.dx, closeTo(video.center.dx, 1));
+        final natural = 20 * scale + 16;
         // Near the bottom of what shows of the picture, not over its middle.
         final shownBottom = ring
             ? math.min(
@@ -200,10 +217,13 @@ void main() {
                 tester.getRect(find.byKey(const Key('live.ringBar'))).top,
               )
             : video.bottom;
-        expect(
-          box.center.dy,
-          greaterThan(video.top + (shownBottom - video.top) / 2),
-        );
+        // (Where the pill takes most of what shows, there is no middle.)
+        if (shownBottom - video.top >= 2 * (20 * scale + 16)) {
+          expect(
+            box.center.dy,
+            greaterThan(video.top + (shownBottom - video.top) / 2),
+          );
+        }
         for (final key in ['live.fullscreen', 'live.sound', 'live.talk']) {
           final button = find.byKey(Key(key));
           if (button.evaluate().isEmpty) continue;
@@ -219,8 +239,27 @@ void main() {
             reason: key,
           );
         }
+        // Three quarters of its size, or all there is above Talk and Dismiss.
+        expect(
+          box.height,
+          greaterThanOrEqualTo(
+            math.min(0.75 * natural, shownBottom - 8 - video.top) - 0.5,
+          ),
+        );
         for (final badge in [find.byType(CsLiveBadge)]) {
           if (badge.evaluate().isEmpty) continue;
+          final room =
+              (ring
+                  ? math.min(
+                      video.bottom,
+                      tester
+                              .getRect(find.byKey(const Key('live.ringBar')))
+                              .top -
+                          8,
+                    )
+                  : video.bottom - 60) -
+              tester.getRect(badge).bottom;
+          if (room < 0.75 * natural) continue;
           expect(box.top, greaterThanOrEqualTo(tester.getRect(badge).bottom));
         }
         if (ring) {

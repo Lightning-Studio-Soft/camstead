@@ -1593,15 +1593,20 @@ class _WaitingState extends State<_Waiting> {
       );
     }
     // The pill: above the row of buttons, or just above the ring's bar when
-    // that covers them; below the badges, smaller when little is left.
+    // that covers them; below the badges, smaller when little is left, but
+    // never under three quarters of its size (a phone on its side at large
+    // text: the badges then sit over its top).
     const row = CsSpace.s4 + _buttonRow;
     final bottom = math.max(row, _lift) + CsSpace.s8;
+    final least =
+        0.75 *
+        (MediaQuery.textScalerOf(context).scale(_pillLine) + 2 * CsSpace.s8);
     return IgnorePointer(
       child: LayoutBuilder(
         builder: (context, box) => Padding(
           padding: EdgeInsets.fromLTRB(
             CsSpace.s12,
-            (box.maxHeight - bottom - CsSpace.s32).clamp(0.0, row),
+            (box.maxHeight - bottom - least).clamp(0.0, row),
             CsSpace.s12,
             bottom,
           ),
@@ -1610,6 +1615,9 @@ class _WaitingState extends State<_Waiting> {
       ),
     );
   }
+
+  /// The pill's line: its words (the label style's 18) or its spinner.
+  static const _pillLine = 20.0;
 
   /// The buttons along the video's bottom, and the badges along its top:
   /// one touch target high.
