@@ -77,6 +77,19 @@ class PictureFetcher {
     Duration(seconds: 3),
   ];
 
+  /// From a tap on the alert: the picture has usually been there for a
+  /// while, so the first try is at once; the same ten seconds in all.
+  static const List<Duration> tapWaits = [
+    Duration.zero,
+    Duration(milliseconds: 500),
+    Duration(milliseconds: 500),
+    Duration(seconds: 1),
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 2),
+    Duration(seconds: 3),
+  ];
+
   final Dio _dio;
   final List<Duration> waits;
   final Future<void> Function(Duration) _sleep;
@@ -91,7 +104,7 @@ class PictureFetcher {
         '${helperUrl.replaceAll(RegExp(r'/+$'), '')}'
         '/v1/relay/pictures/${picture.id}';
     for (final wait in waits) {
-      await _sleep(wait);
+      if (wait > Duration.zero) await _sleep(wait);
       try {
         final r = await _dio.get<Object?>(
           url,

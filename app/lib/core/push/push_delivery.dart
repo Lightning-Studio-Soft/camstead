@@ -162,17 +162,32 @@ sealed class PushOpen {
               talk: action == RingAlerts.answer,
               picture: PushPicture.fromJson(json['picture']),
             )
-          : OpenEvent(hubId, event);
+          : OpenEvent(
+              hubId,
+              event,
+              cameraName: json['cameraName'] as String? ?? '',
+              picture: PushPicture.fromJson(json['picture']),
+            );
     } on Object {
       return null;
     }
   }
 }
 
-/// An ordinary alert: its event.
+/// An ordinary alert: its event, with the camera's name and the picture the
+/// alert carried, both shown by the event page before the hub answers.
 final class OpenEvent extends PushOpen {
-  const OpenEvent(super.hubId, this.event);
+  const OpenEvent(
+    super.hubId,
+    this.event, {
+    this.cameraName = '',
+    this.picture,
+  });
   final HubEvent event;
+  final String cameraName;
+
+  /// The alert's picture at the helper (ADR 0019, 0023).
+  final PushPicture? picture;
 }
 
 /// A doorbell ring: its camera's live view (ADR 0023). Answer talks at
@@ -534,9 +549,10 @@ class PushDelivery {
     'event': event.event.toJson(),
     'cameraName': event.cameraName,
     if (event.ring != null) 'ring': true,
-    // A ring's picture, shown while its video connects; the alert that
-    // holds this already shows the picture.
-    if (event.ring != null && event.picture != null)
+    // The picture, shown at once by the page the tap opens (a ring's
+    // while its video connects, an event's while the hub is reached); the
+    // alert that holds this already shows it.
+    if (event.picture != null)
       'picture': {'id': event.picture!.id, 'key': event.picture!.key},
   });
 }

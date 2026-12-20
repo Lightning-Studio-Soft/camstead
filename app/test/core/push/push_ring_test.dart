@@ -81,7 +81,7 @@ void main() {
       expect((open as AnswerRing).picture, isNull);
     });
 
-    test("carries the ring's picture, only for rings", () {
+    test("carries the alert's picture, for rings and events alike", () {
       final picture = PushPicture(
         id: base64Url.encode(List.filled(16, 7)).replaceAll('=', ''),
         key: base64Url.encode(List.filled(32, 9)),
@@ -93,15 +93,28 @@ void main() {
         ring: ring,
         picture: picture,
       );
-      final open =
+      final ring =
           PushOpen.parse(
                 PushDelivery.payloadOf(withPicture(ring: const PushRing())),
               )!
               as AnswerRing;
+      expect(ring.picture?.id, picture.id);
+      expect(ring.picture?.key, picture.key);
+      final open =
+          PushOpen.parse(PushDelivery.payloadOf(withPicture()))! as OpenEvent;
       expect(open.picture?.id, picture.id);
       expect(open.picture?.key, picture.key);
-      final plain = jsonDecode(PushDelivery.payloadOf(withPicture())) as Map;
-      expect(plain.containsKey('picture'), isFalse);
+      expect(open.cameraName, 'Front Door', reason: 'shown before the hub');
+      // No picture in the push: none in the payload.
+      final plain = PushEvent(hubId: hubId, event: event, cameraName: 'x');
+      expect(
+        (jsonDecode(PushDelivery.payloadOf(plain)) as Map).containsKey(
+          'picture',
+        ),
+        isFalse,
+      );
+      final bare = PushOpen.parse(PushDelivery.payloadOf(plain))! as OpenEvent;
+      expect(bare.picture, isNull);
     });
 
     test('on Dismiss opens nothing', () {

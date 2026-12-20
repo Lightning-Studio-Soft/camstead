@@ -12,6 +12,7 @@ import 'package:camstead/core/desktop/keyring.dart';
 import 'package:camstead/core/di/core_module.dart';
 import 'package:camstead/core/env/env.dart';
 import 'package:camstead/core/hub/device_identity.dart';
+import 'package:camstead/core/hub/event_thumbs.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/hub_store.dart';
 import 'package:camstead/core/hub/phone_hub.dart';
@@ -25,10 +26,10 @@ import 'package:camstead/core/platform/linux_sound.dart';
 import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/push/alert_launch.dart';
 import 'package:camstead/core/push/alert_permission.dart';
+import 'package:camstead/core/push/alert_picture.dart';
 import 'package:camstead/core/push/alert_routes.dart';
 import 'package:camstead/core/push/push_cipher.dart';
 import 'package:camstead/core/push/push_delivery.dart';
-import 'package:camstead/core/push/push_picture.dart';
 import 'package:camstead/core/push/push_service.dart';
 import 'package:camstead/core/push/push_share.dart';
 import 'package:camstead/core/push/ring_sound.dart';
@@ -366,15 +367,20 @@ Future<bool> openAlert(PushOpen open) async {
   final sessions = getIt<HubSessions>();
   // A forgotten hub's alert opens nothing.
   if (!sessions.hubs.any((h) => h.id == open.hubId)) return false;
-  // A ring: its picture from the helper at once, while the hub is reached.
-  if (open case AnswerRing(:final event, :final picture?)
-      when getIt.isRegistered<RingPictures>()) {
-    getIt<RingPictures>().put(event.cameraId, () async {
-      final helper = await helperOf(getIt<HubStore>(), open.hubId);
-      return helper == null
-          ? null
-          : await PictureFetcher().fetch(helper, picture);
-    }());
+  // The alert's own picture from the helper at once, while the hub is
+  // reached: a ring's for its camera's page, an event's for its page.
+  final bytes = alertPicture(
+    open,
+    helper: (hubId) => helperOf(getIt<HubStore>(), hubId),
+  );
+  if (bytes != null) {
+    if (open case AnswerRing(:final event)
+        when getIt.isRegistered<RingPictures>()) {
+      getIt<RingPictures>().put(event.cameraId, bytes);
+    } else if (open case OpenEvent(:final event)
+        when getIt.isRegistered<EventThumbs>()) {
+      getIt<EventThumbs>().preview(open.hubId, event.id, bytes);
+    }
   }
   await sessions.switchTo(open.hubId);
   if (open is AnswerRing) {
@@ -398,10 +404,14 @@ Future<bool> openAlert(PushOpen open) async {
       alertRoutes.open(
         AppRoutes.camera(event.cameraId, answer: talk, ring: !talk),
       );
-    case OpenEvent(:final event):
+    case OpenEvent(:final event, :final cameraName):
       alertRoutes.open(
         AppRoutes.event(event.id),
-        extra: EventRouteArgs(event: event, heroScope: 'push'),
+        extra: EventRouteArgs(
+          event: event,
+          heroScope: 'push',
+          cameraName: cameraName,
+        ),
       );
     // "Alert settings" under an alert: that camera's alerts.
     case OpenCameraAlerts(:final cameraId):

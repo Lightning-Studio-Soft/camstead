@@ -144,6 +144,46 @@ void main() {
     expect(bad?.picture, isNull, reason: 'the alert still shows, as words');
   });
 
+  test('a tapped iOS alert opens its event with the picture', () async {
+    final secrets = MemorySecretStore();
+    final now = DateTime.utc(2026, 10, 12, 20);
+    final cipher = PushCipher(secrets, clock: Clock.fixed(now));
+    final event = HubEvent(
+      id: 'e1',
+      cameraId: 'c1',
+      kind: Detection.person,
+      startedAt: now,
+      hasSnapshot: false,
+    );
+    final delivery = PushDelivery(
+      cipher: cipher,
+      hubIds: () async => ['hub-1'],
+    );
+    final key = await cipher.publicKey();
+    Future<PushOpen?> tapped(Map<String, Object?> extra) async {
+      final data = {
+        'v': '1',
+        'ciphertext': await sealPush(key, 'hub-1', {
+          'v': 1,
+          'hubId': 'hub-1',
+          'kind': 'event',
+          'event': event.toJson(),
+          'cameraName': 'Porch',
+          'title': 'Person',
+          'body': 'Porch',
+          ...extra,
+        }),
+      };
+      return PushOpen.parse((await delivery.opened(data))!);
+    }
+
+    final open = (await tapped({'picture': fixture['picture']}))! as OpenEvent;
+    expect(open.picture?.id, picture.id);
+    expect(open.picture?.key, picture.key);
+    expect(open.cameraName, 'Porch');
+    expect(((await tapped({}))! as OpenEvent).picture, isNull);
+  });
+
   group("fetching from the hub's helper", () {
     PictureFetcher fetcher(FakeHelper helper) => PictureFetcher(
       dio: Dio()..httpClientAdapter = helper,
