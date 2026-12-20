@@ -66,6 +66,10 @@ class LocalPrefs {
   static const kUpdateCheckedAt = 'update.checkedAt';
   static const kUpdateLatest = 'update.latest';
 
+  /// The rendezvous a helper last named (`RendezvousMemory`), by the
+  /// helper's URL.
+  static String rendezvous(String helperBase) => 'rendezvous.$helperBase';
+
   /// What each hub was last told of the account's plan (JSON, by hub id).
   static const kPlanTold = 'plan.told';
 
