@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/errors/result.dart';
-import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/hub/demo_hub.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
+import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/share/sharer.dart';
 import 'package:camstead/features/live/presentation/cubit/live_cubit.dart';
 import 'package:camstead/features/live/presentation/screens/camera_view_screen.dart';
@@ -129,7 +129,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('the words are the spinner\'s label for a screen reader', (
+  testWidgets("the words are the spinner's label for a screen reader", (
     tester,
   ) async {
     final handle = tester.ensureSemantics();

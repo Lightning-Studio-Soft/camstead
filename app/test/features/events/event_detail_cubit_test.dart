@@ -424,8 +424,9 @@ void main() {
         final c = open(away, EventThumbs());
         await c.start();
         expect(c.state.unreached, isTrue);
-        away.reply = _Mode.normal;
-        away.push(const LinkChanged(HubLink.online));
+        away
+          ..reply = _Mode.normal
+          ..push(const LinkChanged(HubLink.online));
         await pumpEventQueue();
         expect(c.state.camera?.id, done.cameraId);
         expect(c.state.unreached, isFalse);

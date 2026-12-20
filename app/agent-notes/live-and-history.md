@@ -11,6 +11,23 @@ Read before working on the camera grid and its tiles, live view (WebRTC, HD, PTZ
 - The demo hub plays windows of the bundled 12 s videos, so trims behave
   like the hub's (cuts round outwards to whole seconds).
 
+## Waiting for video and for an alert's page
+
+- **The live view's spinner** (`_Waiting` in `camera_view_screen.dart`,
+  `CsSpinner` from `core/design/cs_spinner.dart`): while `phase` is
+  connecting and the camera isn't private or cloud-off; the words are
+  `liveConnecting` / `liveConnectingAway`, so the title bar's status is empty
+  then (not said twice). With a ring's bar it measures itself against the
+  page's bottom and lifts clear of `_RingBar.height`: keep that formula true
+  to the bar (`test/features/live/live_connecting_test.dart`).
+- **The event page** (`EventDetailCubit`): the alert's picture
+  (`EventThumbs.preview`) and camera name (`EventRouteArgs.cameraName`) show
+  first; `loading` is a picture on its way, `unreached` a hub that didn't
+  answer for the camera in `patience` (10 s): the camera row says it, the
+  spinners end. A new wait on that page ends the same way.
+- `CsSpinner` is the one spinner built from tokens; the older
+  `CircularProgressIndicator`s elsewhere are unchanged.
+
 ## Traps: live view and PTZ
 
 - **The joystick disappears when the camera goes offline** (it's shown only
