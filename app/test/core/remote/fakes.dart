@@ -25,6 +25,10 @@ class FakeRemotePeer implements RemotePeer {
   String? accepted;
   bool becomeReady = true;
 
+  /// The hub ended the session and the phone wasn't told: what is sent
+  /// here is never answered.
+  bool silent = false;
+
   @override
   Future<String> offer() async =>
       await (offerResult ?? Future.value('test offer'));
@@ -42,6 +46,7 @@ class FakeRemotePeer implements RemotePeer {
   Future<void> send(String frame) async {
     final request = asJson(jsonDecode(frame));
     requests.add(request);
+    if (silent) return;
     final body = response?.call(request) ?? <String, dynamic>{};
     input.add(
       jsonEncode(part(request['id'] as int, utf8.encode(jsonEncode(body)))),
@@ -78,7 +83,10 @@ class FakeSignal implements SignalSocket {
 }
 
 class RemoteHarness {
-  RemoteHarness({FakeRemotePeer? peer}) : peer = peer ?? FakeRemotePeer();
+  RemoteHarness({FakeRemotePeer? peer, Clock? clock})
+    : peer = peer ?? FakeRemotePeer(),
+      clock = clock ?? remoteClock;
+  final Clock clock;
   final FakeRemotePeer peer;
   final signal = FakeSignal();
   final identity = DeviceIdentity(secrets: MemorySecretStore());
@@ -98,7 +106,7 @@ class RemoteHarness {
       pairedAt: home.pairedAt,
     );
     signal.onSend = (j) async {
-      final envelope = await SignedEnvelope(clock: remoteClock).seal(
+      final envelope = await SignedEnvelope(clock: clock).seal(
         identity: hubIdentity,
         from: hub.id,
         sessionId: j['sessionId'] as String,
@@ -119,7 +127,7 @@ class RemoteHarness {
       RemoteSession.open(
         hub: hub,
         identity: identity,
-        clock: remoteClock,
+        clock: clock,
         rendezvous: rendezvousUri('https://rv.example'),
         createPeer: () => peer,
         connectSignal: (_) async => signal,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:camstead/core/errors/result.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 /// Testable boundary around native WebRTC. No camera or microphone access.
@@ -15,12 +16,13 @@ abstract interface class RemotePeer {
 
 /// Waits for a complete, non-trickle offer, with a bounded wait. iOS rarely
 /// calls gathering complete before [timeout] (2026-10-10: every remote live
-/// start waited the full 4 s), so it also stops [settle] after the offer
-/// has what the session needs: a relay candidate when [iceServers] has a
-/// TURN server, else a server-reflexive one when it has STUN, else a host
-/// one. [localDescription] reads the offer as it grows (through the
-/// connection's call queue when it has one); the connection's own
-/// `getLocalDescription` by default.
+/// start waited the full 4 s), so it also stops once the offer has what the
+/// session needs: a relay candidate when [iceServers] has a TURN server,
+/// else a server-reflexive one when it has STUN, else a host one. What may
+/// still come after it gets [settle] more ([settleFor]).
+/// [localDescription] reads the offer as it grows (through the connection's
+/// call queue when it has one); the connection's own `getLocalDescription`
+/// by default.
 Future<void> gatherIce(
   RTCPeerConnection pc,
   Duration timeout, {
@@ -30,7 +32,7 @@ Future<void> gatherIce(
 }) async {
   final read = localDescription ?? pc.getLocalDescription;
   final needed = neededCandidate(iceServers);
-  final waited = Stopwatch()..start();
+  final waited = clock.stopwatch()..start();
   Duration? enoughAt;
   while (waited.elapsed < timeout) {
     if (pc.iceGatheringState ==
@@ -38,13 +40,25 @@ Future<void> gatherIce(
       return;
     }
     final sdp = (await read())?.sdp ?? '';
-    if (enoughAt == null && hasCandidate(sdp, needed)) {
-      enoughAt = waited.elapsed;
+    if (hasCandidate(sdp, needed)) {
+      final since = enoughAt ??= waited.elapsed;
+      if (waited.elapsed - since >= settleFor(sdp, needed, settle)) return;
     }
-    if (enoughAt != null && waited.elapsed - enoughAt >= settle) return;
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
 }
+
+/// How long an offer with its [needed] candidate waits for others: not at
+/// all with both a relay and a server-reflexive one (the fallback and the
+/// direct path are there); a third of [settle] when STUN is all there is to
+/// ask; else [settle] (a relay that came before STUN's answer; the other
+/// addresses of a phone at home).
+Duration settleFor(String sdp, String needed, Duration settle) =>
+    switch (needed) {
+      'relay' => hasCandidate(sdp, 'srflx') ? Duration.zero : settle,
+      'srflx' => settle ~/ 3,
+      _ => settle,
+    };
 
 /// The candidate type a session with these ICE servers waits for.
 String neededCandidate(List<Map<String, dynamic>> iceServers) {
