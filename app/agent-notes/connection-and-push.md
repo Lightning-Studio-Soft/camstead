@@ -217,6 +217,17 @@ sheet (above), never on its own. The demo hub marks `notify` as a hub would
   - iOS: the scene and the notification delegate both call
     `AlertActions.launched`, so the last ask can give the launch's alert
     again. `PushService.listenForTaps` drops it.
+- **Android gives a remade activity its task's first intent** (2026-12-20):
+  the pairing link or the alert that first opened the app, days later, when an
+  alert, a link or the app's icon starts it after its process ended. Only a
+  start from Recents is marked (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`), the
+  one mark app_links and flutter_local_notifications look at.
+  `MainActivity.onCreate` replaces the intent when there is saved state,
+  before the plugins read it; what starts the app now comes in `onNewIntent`.
+  Don't refuse a link for being the last one: the same QR code scanned again
+  must work. iOS has no such replay: a link comes only from the scene's
+  `urlContexts` for that open. Check on an emulator:
+  `docs/qa/2026-12-17-doorbell/cold_tap.py`.
 - **An alert's picture arrives after the alert** (ADR 0019). Showing the
   same id again after the person dismissed it brings it back, ringing:
   `PushDelivery` checks the alert is still active first.

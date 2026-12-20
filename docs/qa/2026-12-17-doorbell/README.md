@@ -120,6 +120,27 @@ the other, load about 40 to 60. "Held 6 s": `HOLD=6`.
   playing with Talk and Dismiss and no line. Since the fix that followed, a
   page back from the background times its video again.
 
+## One tap, one page (2026-12-20)
+
+`cold_tap.py`, same rig and emulator setup, a profile build before and after
+the fixes. Each cell: rings opened / links opened, from the app's log.
+
+| Start, the process ended each time | Want | Before | After |
+|---|---|---|---|
+| A link, no task | 0 / 1 | 0 / 1 | 0 / 1 |
+| A ring's alert, the task first opened by the link | 1 / 0 | 2 / 1 | 1 / 0 |
+| The app's icon, same task | 0 / 0 | 0 / 1 | 0 / 0 |
+| The same link again | 0 / 1 | 0 / 2 | 0 / 1 |
+| The same link, the app open | 0 / 1 | 0 / 1 | 0 / 1 |
+| A ring's alert, no task | 1 / 0 | 1 / 0 | 1 / 0 |
+| The app's icon, the task first opened by that alert | 0 / 0 | 1 / 0 | 0 / 0 |
+
+Android keeps the intent a task was first opened with and gives it to the
+activity each time it is made again; the alert comes after it, and the
+notifications plugin tells of it twice. Answer and an event's alert are in
+`app/test/core/push/alert_launch_test.dart`, not run here. iOS: from the code
+and those tests only.
+
 ## Left
 
 - **The iOS Simulator:** done the same evening ("iOS Simulator" below). Left
@@ -141,6 +162,7 @@ DEV=emulator-5670 python3 -I time_ring.py warm            # 32 s apart: a doorbe
 adb shell iptables -A OUTPUT -d <hub LAN address> -p tcp --dport 18751 -j DROP   # away
 DEV=emulator-5670 python3 -I time_ring.py warm away
 HOLD=6 DEV=emulator-5670 python3 -I time_ring.py warm away   # the helper late: the tap lands first
+DEV=emulator-5670 python3 -I cold_tap.py                  # "One tap, one page"; ends with 1 on a wrong count
 ./rig.sh stop
 ```
 

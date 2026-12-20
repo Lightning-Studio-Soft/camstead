@@ -66,6 +66,8 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   a Moto G Play (armv7) as well as computers.
 - **Pairing** by QR code with a pinned certificate; a link opened from outside
   the app asks first and never replaces a paired hub whose certificate differs.
+  Android no longer takes an old link or alert again when the app restarts
+  (2026-12-20, emulator, [QA](qa/2026-12-17-doorbell/README.md)).
   People can also ask to join ([ADR 0107](decisions/0107-access-requests.md)).
 - **Live video** over WebRTC without transcoding, H.264 and H.265, sound from
   AAC and G.711, talk where the camera has it
