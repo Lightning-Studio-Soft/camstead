@@ -78,6 +78,9 @@ class PushService with WidgetsBindingObserver {
   /// The alert that started the app, if one did ([opensAtLaunch]). The
   /// plugins report its tap too, later: it isn't opened again.
   final AlertLaunch? launch;
+
+  /// iOS: the alert found by the last ask ([listenForTaps]).
+  AlertLaunch? _missed;
   final Duration retryDelay;
   late final PushDelivery delivery;
   late final Future<bool> Function() _startFcm;
@@ -159,10 +162,10 @@ class PushService with WidgetsBindingObserver {
 
   /// iOS: a tap on an alert (or a ring's Answer, its action identifier)
   /// gives back the encrypted message. The one that started the app is open
-  /// already ([launch]).
+  /// already ([launch], or the last ask's).
   @visibleForTesting
   Future<void> tapped(RemoteMessage message) async {
-    if (launch?.isFor(message.data) ?? false) return;
+    if (_openedAtLaunch(message.data)) return;
     try {
       final payload = await delivery.opened(message.data);
       final open = payload == null
@@ -175,14 +178,21 @@ class PushService with WidgetsBindingObserver {
   }
 
   /// iOS: the taps Firebase reports from now on, and before them one that
-  /// came too late to be [launch] but before this listened.
+  /// came too late to be [launch] but before this listened. iOS may name the
+  /// launch's own alert again there (the scene does, then the notification
+  /// delegate): that one is open already.
   @visibleForTesting
   Future<void> listenForTaps(Stream<RemoteMessage> opened) async {
     final missed = await AlertLaunch.ask(last: true);
     if (_closed) return;
     _subscriptions.add(opened.listen(tapped));
+    if (missed == null || _openedAtLaunch(missed.push ?? const {})) return;
+    _missed = missed;
     if (await _opens(missed) case final open?) onTap(open);
   }
+
+  bool _openedAtLaunch(Map<String, dynamic> push) =>
+      (launch?.isFor(push) ?? false) || (_missed?.isFor(push) ?? false);
 
   /// iOS: "Snooze 1 hour" under an alert while the app runs, and iOS
   /// Settings' way in to the alerts (`ios/Runner/AlertActions.swift`; with
@@ -217,7 +227,7 @@ class PushService with WidgetsBindingObserver {
   /// iOS Settings' "Camstead Notification Settings": the alerts of the
   /// camera whose alert it came from ([data], its push), else every camera's.
   Future<void> openAlertSettings(Map<String, dynamic> data) async {
-    if (launch?.isFor(data) ?? false) return;
+    if (_openedAtLaunch(data)) return;
     final payload = await delivery.opened(data);
     final camera = payload == null
         ? null
@@ -256,7 +266,7 @@ class PushService with WidgetsBindingObserver {
     try {
       if (!_ready) {
         if (PlatformCaps.current.isAndroid) {
-          await delivery.initialize(onTap: onTap, launchOpened: launch != null);
+          await delivery.initialize(onTap: onTap, launch: launch);
         } else if (share != null) {
           // iOS: a ring's buttons and an alert's (the extension marks each).
           final l = AppLocalizationsEn();

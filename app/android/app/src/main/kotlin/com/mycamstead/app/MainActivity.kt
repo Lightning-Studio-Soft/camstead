@@ -4,6 +4,7 @@ import android.content.Intent
 import android.media.MediaPlayer
 import android.media.Ringtone
 import android.media.RingtoneManager
+import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.WindowManager
@@ -19,6 +20,17 @@ import kotlin.concurrent.thread
 
 // A FragmentActivity: local_auth shows the OS biometric prompt (app lock).
 class MainActivity : FlutterFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Made again after Android closed it: its first intent comes back (a
+        // pairing link, an alert), and was taken when it first came. The plugins
+        // read it once attached, so it goes before that. What starts the app now
+        // (an alert, a link) comes after, in onNewIntent.
+        if (savedInstanceState != null) {
+            intent = Intent(Intent.ACTION_MAIN).setClass(this, javaClass)
+        }
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // App lock → "Hide in app switcher": FLAG_SECURE blanks the recents

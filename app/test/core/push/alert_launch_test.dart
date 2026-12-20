@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show channelBuffers;
 
 import 'package:camstead/core/db/app_database.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
@@ -214,6 +215,166 @@ void main() {
         AlertLaunch(payload: payload, action: RingAlerts.answer),
       );
       expect(await android.opensAtLaunch(), isA<AnswerRing>());
+    });
+
+    test(
+      'iOS: the same alert, kept again for the last ask, opens once',
+      () async {
+        // The scene names it, then the notification delegate does, after Dart's
+        // first ask (`AlertActions.launched`).
+        addTearDown(PlatformCaps.debugOverride(const PlatformCaps(AppOs.ios)));
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(alertActionsChannel, null),
+        );
+        messenger.setMockMethodCallHandler(
+          alertActionsChannel,
+          (call) async => push(ring),
+        );
+        final s = await service(AlertLaunch(push: push(ring)));
+        expect(await s.opensAtLaunch(), isA<AnswerRing>());
+        await s.listenForTaps(const Stream.empty());
+        expect(opened, isEmpty);
+      },
+    );
+
+    test("iOS: the last ask's alert isn't opened again by Firebase", () async {
+      addTearDown(PlatformCaps.debugOverride(const PlatformCaps(AppOs.ios)));
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(alertActionsChannel, null),
+      );
+      messenger.setMockMethodCallHandler(
+        alertActionsChannel,
+        (call) async => push(ring),
+      );
+      final s = await service(null);
+      await s.listenForTaps(const Stream.empty());
+      expect(opened.single, isA<AnswerRing>());
+      // `getInitialMessage`, right after.
+      await s.tapped(RemoteMessage(data: push(ring)));
+      expect(opened, hasLength(1));
+      await s.tapped(RemoteMessage(data: push(alert)));
+      expect(opened.last, isA<OpenEvent>());
+    });
+
+    group('Android: the activity made again for a tap', () {
+      // Android makes it with its first intent, then hands it the alert's: the
+      // plugin keeps that one as the launch's and reports the tap as well,
+      // before Dart listens (the engine keeps the message).
+      Map<String, Object?> response(String payload, String? action) => {
+        'notificationId': 1,
+        'actionId': action,
+        'payload': payload,
+        'notificationResponseType': action == null ? 0 : 1,
+      };
+
+      void report(String payload, {String? action}) => channelBuffers.push(
+        localNotifications.name,
+        const StandardMethodCodec().encodeMethodCall(
+          MethodCall(
+            'didReceiveNotificationResponse',
+            response(payload, action),
+          ),
+        ),
+        (_) {},
+      );
+
+      /// What the plugin says started the app (the activity's intent).
+      void launchedBy(Map<String, Object?>? tap) {
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(localNotifications, null),
+        );
+        messenger.setMockMethodCallHandler(
+          localNotifications,
+          (call) async => switch (call.method) {
+            'initialize' => true,
+            'getNotificationAppLaunchDetails' => {
+              'notificationLaunchedApp': tap != null,
+              'notificationResponse': ?tap,
+            },
+            _ => null,
+          },
+        );
+      }
+
+      Future<(String, String)> payloads() async {
+        final s = await service(null);
+        return (
+          (await s.delivery.opened(push(ring)))!,
+          (await s.delivery.opened(push(alert)))!,
+        );
+      }
+
+      setUp(() {
+        addTearDown(
+          PlatformCaps.debugOverride(const PlatformCaps(AppOs.android)),
+        );
+        AndroidFlutterLocalNotificationsPlugin.registerWith();
+        // Nobody listens yet: the plugin is one for the whole process, and
+        // the test before left its handler.
+        channelBuffers.clearListener(localNotifications.name);
+      });
+
+      for (final (name, isRing, action) in [
+        ("a ring's alert", true, null),
+        ("a ring's Answer", true, RingAlerts.answer),
+        ("an event's alert", false, null),
+      ]) {
+        test('$name that started the app opens once', () async {
+          final (ringPayload, eventPayload) = await payloads();
+          final (first, other) = isRing
+              ? (ringPayload, eventPayload)
+              : (eventPayload, ringPayload);
+          Matcher opens({required bool ring}) =>
+              ring ? isA<AnswerRing>() : isA<OpenEvent>();
+          launchedBy(response(first, action));
+          report(first, action: action);
+          final s = await service(AlertLaunch(payload: first, action: action));
+          await s.sessions.load();
+          s.start();
+          expect(await s.opensAtLaunch(), opens(ring: isRing));
+          await pumpEventQueue();
+          expect(opened, isEmpty, reason: 'opened at launch already');
+
+          report(other);
+          await pumpEventQueue();
+          expect(opened.single, opens(ring: !isRing), reason: 'another alert');
+
+          report(first, action: action);
+          await pumpEventQueue();
+          expect(opened.last, opens(ring: isRing), reason: 'again, later');
+          expect(opened, hasLength(2));
+        });
+      }
+
+      test('another alert tapped before Dart listens opens too', () async {
+        final (ringPayload, alertPayload) = await payloads();
+        launchedBy(response(alertPayload, null));
+        report(alertPayload);
+        final s = await service(AlertLaunch(payload: ringPayload));
+        await s.sessions.load();
+        s.start();
+        await pumpEventQueue();
+        expect(opened.single, isA<OpenEvent>());
+      });
+
+      test('a tap while the app runs opens once, however often push setup '
+          'starts again', () async {
+        final (ringPayload, _) = await payloads();
+        launchedBy(null);
+        final s = await service(null);
+        await s.sessions.load();
+        s.start();
+        await pumpEventQueue();
+        // The tap: the plugin keeps its intent as the activity's.
+        launchedBy(response(ringPayload, null));
+        report(ringPayload);
+        s.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await pumpEventQueue();
+        expect(opened.single, isA<AnswerRing>());
+        s.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await pumpEventQueue();
+        expect(opened, hasLength(1));
+      });
     });
   });
 
