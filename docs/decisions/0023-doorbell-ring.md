@@ -124,3 +124,39 @@ The owner chose to see who is at the door before the microphone opens.
   Dismiss still leaves the camera. Chosen over leaving full screen for the
   page: the person keeps looking at the door and the system bars and
   orientation stay as they were.
+
+## Amendment 2026-12-20: every alert's picture at once, and a spinner where the page waits
+
+The picture the push names (ADR 0019) is not only a ring's.
+
+- **A tap on any event alert fetches its picture at once** from the helper the
+  phone knows for that hub, with the alert's own key, and the event page shows
+  it before the hub is reached, as the ring's page does. It never waits for
+  the hub. The tap's payload (`PushDelivery.payloadOf`, on Android and, after
+  a tap, on iOS) carries `picture` and `cameraName` for ordinary events too.
+- **The first try is immediate from a tap** (`PictureFetcher.tapWaits`, the
+  same ten seconds in all): from a tap the picture has usually been at the
+  helper for a while. The notification path keeps its half second
+  (`defaultWaits`).
+- **In memory only**: the ring's picture is held by `RingPictures`, an event's
+  by `EventThumbs.preview`, a few at a time; nothing is written to disk. The
+  hub's own snapshot replaces the alert's picture when it comes, in the same
+  widget, so nothing flashes.
+- **The live view shows a spinner with the words** ("Connecting", "Connecting
+  away from home", "Reconnecting…" over a frozen video being opened again)
+  from connecting until the first frame; the title bar doesn't repeat them
+  while it shows. Over a picture (the alert's, the camera's, the frozen
+  frame) it is one small pill near the bottom, above the buttons there (or
+  just above Talk and Dismiss when they cover them), so a visitor's face
+  stays in view as far as the room allows: in full screen at large text the
+  pill can reach the chin. With no picture yet it is a card in the middle. It never shows over the failure, privacy or cloud-off panels,
+  and it lifts clear of Talk and Dismiss, in full screen too.
+- **The event page shows a spinner** for the picture and the camera's row
+  while they are on their way, the camera's name from the alert until the
+  hub says it, and, when the hub can't be reached (offline, or no answer in
+  ten seconds), "Can't reach your hub" under that name (root `AGENTS.md` rule
+  1: no wait without an end). Any other answer from the hub (the camera is
+  gone, refused) only ends the spinner. The hub's snapshot always wins over
+  the alert's picture, whichever comes first, and a second tap whose fetch
+  failed keeps the picture the first one brought. Forgetting a hub drops its
+  pictures (`EventThumbs.clearHub`).

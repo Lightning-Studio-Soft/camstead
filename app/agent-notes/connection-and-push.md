@@ -45,6 +45,17 @@ Read before working on how the app reaches a hub (home addresses, the helper, th
   Swift keeps it and Dart asks three times: at the start, before drawing, and
   a last time in `PushService.listenForTaps` (Firebase drops what it reports
   before that). `docs/qa/2026-12-15-answer-flash/`.
+- **An alert's picture on the page its tap opens** (ADR 0023, 2026-12-20):
+  `PushDelivery.payloadOf` puts `picture` (and `cameraName`) in the tap payload
+  of every event, `openAlert` fetches it with `alertPicture`
+  (`core/push/alert_picture.dart`, `PictureFetcher.tapWaits`: first try at
+  once) and hands it to `RingPictures` (a ring's camera page) or
+  `EventThumbs.preview` (an event's page; `EventDetailCubit` shows it, the
+  hub's snapshot replaces it, never the other way round). Memory only, a few
+  at a time; `HubSessions.forget` drops a hub's (`EventThumbs.clearHub`). A
+  second tap whose fetch failed keeps what the first brought. QA times a tap
+  by `[live] alert picture in N ms` and `[event] first picture in N ms, from
+  the alert|hub` (from the page's build).
 - The server credential stays in `cloud/private/`, never the app.
 - iOS: the NotificationService extension and `ENABLE_PUSH` with the
   `FIREBASE_*` ids (`app/agent-notes/builds-and-release.md` "App icon and

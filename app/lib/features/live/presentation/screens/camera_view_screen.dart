@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:camstead/core/api/dto/hub_dto.dart';
@@ -809,6 +810,19 @@ bool _outOfReach(LiveState state) {
   return unreachable && phoneOnlyActive();
 }
 
+/// The page waits for the video: connecting, reopening, or for the camera
+/// to answer. Not over a panel that says why there is none (privacy mode,
+/// Ring's cloud off, a failure), and gone with the first frame.
+bool _waitsForVideo(LiveState state) =>
+    state.phase == LivePhase.connecting &&
+    !state.private &&
+    !state.cloudVideoOff;
+
+/// The video froze and the page is opening it again: the last frame is
+/// there, and the waiting pill says so (the title doesn't, and not twice).
+bool _reconnects(LiveState state) =>
+    state.phase == LivePhase.playing && state.stalled && !state.private;
+
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.state});
   final LiveState state;
@@ -819,9 +833,11 @@ class _TopBar extends StatelessWidget {
     final l = context.l10n;
     final status = switch (state.phase) {
       _ when state.private => l.livePrivacyOn,
-      LivePhase.playing when state.stalled => l.liveReconnecting,
+      // The pill over the video says it (and not twice).
+      LivePhase.playing when _reconnects(state) => '',
       LivePhase.playing => state.hd ? l.liveStatusHd : l.liveStatusSd,
       LivePhase.failed => _videoFailure(l, state),
+      _ when _waitsForVideo(state) => '',
       _ when context.read<LiveCubit>().away => l.liveConnectingAway,
       _ => l.liveConnecting,
     };
@@ -891,10 +907,12 @@ class _TopBar extends StatelessWidget {
                   ),
                   AnimatedSwitcher(
                     duration: CsMotion.of(context, CsMotion.base),
+                    // Keeps its line while the spinner has the words.
                     child: Text(
-                      status,
+                      status.isEmpty ? '\u00A0' : status,
                       key: ValueKey(status),
                       style: t.text.caption,
+                      semanticsLabel: status.isEmpty ? '' : null,
                     ),
                   ),
                 ],
@@ -1218,6 +1236,25 @@ class _VideoStage extends StatelessWidget {
                     ),
                   ),
                 ),
+              // Waiting for the video: a spinner and the words. Over a picture
+              // (the alert's, the camera's last, a frozen frame) one small
+              // pill near the bottom, so a visitor stays in view; with none,
+              // a card in the middle. Gone with the first frame.
+              AnimatedSwitcher(
+                duration: CsMotion.of(context, CsMotion.slow),
+                child: _waitsForVideo(state) || _reconnects(state)
+                    ? _Waiting(
+                        key: const Key('live.connecting'),
+                        words: _reconnects(state)
+                            ? l.liveReconnecting
+                            : cubit.away
+                            ? l.liveConnectingAway
+                            : l.liveConnecting,
+                        ringBar: state.ringing,
+                        pill: _reconnects(state) || placeholder != null,
+                      )
+                    : const SizedBox.shrink(),
+              ),
               // A sleeping camera has nothing to switch or hear: only the
               // panel. Nor has one whose video through its maker's cloud
               // is off (ADR 0061).
@@ -1436,6 +1473,155 @@ Future<void> _switchCodec(BuildContext context, LiveCubit cubit) async {
   } else {
     showFailure(context, failure);
   }
+}
+
+/// The spinner and its words over the video while it connects or
+/// reconnects. Over a picture ([pill]) it is one small pill near the
+/// bottom, above the buttons there, so a visitor's head and chest stay in
+/// view; with no picture it is a card in the middle. With a ring's Talk and
+/// Dismiss over the bottom of the screen ([ringBar]; the full screen too)
+/// it keeps clear of them: it measures where it is and lifts out of what
+/// the bar covers.
+class _Waiting extends StatefulWidget {
+  const _Waiting({
+    required this.words,
+    required this.ringBar,
+    required this.pill,
+    super.key,
+  });
+  final String words;
+  final bool ringBar;
+  final bool pill;
+
+  @override
+  State<_Waiting> createState() => _WaitingState();
+}
+
+class _WaitingState extends State<_Waiting> {
+  double _lift = 0;
+
+  void _measure() {
+    if (!mounted) return;
+    var lift = 0.0;
+    final box = context.findRenderObject();
+    // The page's bottom edge, where the bar sits: the navigator's, in the
+    // same coordinates as this (a window may be placed anywhere).
+    final page = Navigator.maybeOf(context)?.context.findRenderObject();
+    if (widget.ringBar &&
+        box is RenderBox &&
+        box.hasSize &&
+        page is RenderBox &&
+        page.hasSize) {
+      final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+      final pageBottom = page.localToGlobal(Offset(0, page.size.height)).dy;
+      final barTop = pageBottom - _RingBar.height(context);
+      lift = (bottom - barTop).clamp(0.0, box.size.height);
+    }
+    if ((lift - _lift).abs() > 0.5) setState(() => _lift = lift);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.cs;
+    final c = t.colors;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    final words = Text(
+      widget.words,
+      key: const Key('live.connectingText'),
+      style: t.text.label.copyWith(color: c.onScrim),
+      textAlign: TextAlign.center,
+    );
+    final Widget shown = widget.pill
+        ? DecoratedBox(
+            key: const Key('live.waitingPill'),
+            // The scrim of the buttons beside it.
+            decoration: BoxDecoration(
+              color: c.scrim.withValues(alpha: 0.55),
+              borderRadius: t.radii.pillBr,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CsSpace.s16,
+                vertical: CsSpace.s8,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CsSpinner(key: Key('live.spinner'), onMedia: true),
+                  const SizedBox(width: CsSpace.s12),
+                  words,
+                ],
+              ),
+            ),
+          )
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.scrim.withValues(alpha: 0.6),
+              borderRadius: t.radii.cardBr,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CsSpace.s20,
+                vertical: CsSpace.s16,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CsSpinner(
+                    key: Key('live.spinner'),
+                    size: CsSpace.s40,
+                    onMedia: true,
+                  ),
+                  const SizedBox(height: CsSpace.s12),
+                  words,
+                ],
+              ),
+            ),
+          );
+    // A video too small for it (a phone on its side, large text) shrinks it
+    // rather than cutting it.
+    final fitted = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Semantics(liveRegion: true, container: true, child: shown),
+    );
+    if (!widget.pill) {
+      return IgnorePointer(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: _lift),
+          child: Center(child: fitted),
+        ),
+      );
+    }
+    // The pill: above the row of buttons, or just above the ring's bar when
+    // that covers them; below the badges, smaller when little is left, but
+    // never under three quarters of its size (a phone on its side at large
+    // text: the badges then sit over its top).
+    const row = CsSpace.s4 + _buttonRow;
+    final bottom = math.max(row, _lift) + CsSpace.s8;
+    final least =
+        0.75 *
+        (MediaQuery.textScalerOf(context).scale(_pillLine) + 2 * CsSpace.s8);
+    return IgnorePointer(
+      child: LayoutBuilder(
+        builder: (context, box) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            CsSpace.s12,
+            (box.maxHeight - bottom - least).clamp(0.0, row),
+            CsSpace.s12,
+            bottom,
+          ),
+          child: Align(alignment: Alignment.bottomCenter, child: fitted),
+        ),
+      ),
+    );
+  }
+
+  /// The pill's line: its words (the label style's 18) or its spinner.
+  static const _pillLine = 20.0;
+
+  /// The buttons along the video's bottom, and the badges along its top:
+  /// one touch target high.
+  static const _buttonRow = 48.0;
 }
 
 /// Over the video while the camera sleeps: no old picture, one way back.
@@ -1994,6 +2180,19 @@ class _RingBar extends StatelessWidget {
   /// Over the full screen: Dismiss only hides the bar, the video stays as
   /// the person had it (they opened the full screen before the ring).
   final bool fullscreen;
+
+  /// How much of the screen's bottom the bar covers: its padding, its
+  /// buttons (one above the other at large text) and the safe area.
+  static double height(BuildContext context) {
+    final text = MediaQuery.textScalerOf(context).scale(16);
+    final large = text / 16 > 1.5;
+    // A large button grows with its label.
+    final line = text * (context.cs.text.label.height ?? 1.25);
+    final button = math.max(52, line + 2 * CsSpace.s8);
+    return 2 * CsSpace.screen +
+        (large ? 2 * button + CsSpace.s12 : button) +
+        MediaQuery.paddingOf(context).bottom;
+  }
 
   @override
   Widget build(BuildContext context) {

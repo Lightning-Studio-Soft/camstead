@@ -39,6 +39,9 @@ A picture can't ride in the push. FCM and APNs carry 4 KB, the relay takes
    - Android updates the alert without a second sound. iOS's extension
      waits up to about 10 s for the picture.
    - No helper, or no phone that wants pictures: none leaves the hub.
+   - A tap on the alert reads the same picture again for its page: the tap
+     payload carries `picture` for every event, and the app fetches it from
+     the helper at once (ADR 0023, amendment 2026-12-20).
 5. **App lock's "Hide pictures on the lock screen"** (on by default) keeps
    its meaning:
    - Android keeps the alert private on a secure lock screen and shows the

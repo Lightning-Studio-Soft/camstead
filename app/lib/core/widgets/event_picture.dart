@@ -5,16 +5,20 @@ import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/design/design.dart';
 import 'package:camstead/core/hub/event_thumbs.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
+import 'package:camstead/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
-/// An event's snapshot: a shimmer, then the picture fading in. Events
+/// An event's snapshot: a shimmer (with a spinner on the event's own page,
+/// [waiting]), then the picture fading in. Events
 /// without a snapshot show the kind's icon on a tinted ground.
 class EventPicture extends StatefulWidget {
   const EventPicture({
     required this.hub,
     required this.event,
     this.initial,
+    this.waiting,
+    this.preview = false,
     super.key,
   });
 
@@ -22,12 +26,24 @@ class EventPicture extends StatefulWidget {
   final HubEvent event;
   final Uint8List? initial;
 
+  /// Whether a picture is on its way, when the page knows better than the
+  /// widget (the alert's own picture comes from elsewhere): a spinner shows
+  /// while it is. Null: while this widget fetches the snapshot.
+  final bool? waiting;
+
+  /// [initial] is the alert's own picture, not the hub's snapshot: the
+  /// hub's snapshot, once this widget has it, is never replaced by it.
+  final bool preview;
+
   @override
   State<EventPicture> createState() => _EventPictureState();
 }
 
 class _EventPictureState extends State<EventPicture> {
   Uint8List? _bytes;
+
+  /// [_bytes] is the hub's snapshot.
+  var _hubs = false;
   var _done = false;
 
   EventThumbs get _thumbs => GetIt.I<EventThumbs>();
@@ -43,15 +59,28 @@ class _EventPictureState extends State<EventPicture> {
   void didUpdateWidget(EventPicture old) {
     super.didUpdateWidget(old);
     final other = old.event.id != widget.event.id;
-    final came =
-        _bytes == null &&
-        (widget.initial != null ||
-            (widget.event.hasSnapshot && !old.event.hasSnapshot));
-    if (other || came) _start();
+    final next = widget.initial;
+    if (other) {
+      _start();
+    } else if (next != null && !identical(next, _bytes)) {
+      // The hub's snapshot over the alert's picture: the same widget under
+      // the same key, so nothing flashes.
+      if (!(widget.preview && _hubs)) {
+        _bytes = next;
+        _hubs = !widget.preview;
+      }
+      _done = true;
+    } else if (_bytes == null &&
+        widget.event.hasSnapshot &&
+        !old.event.hasSnapshot) {
+      _start();
+    }
   }
 
   void _start() {
-    _bytes = widget.initial ?? _thumbs.peek(widget.hub.hubId, widget.event.id);
+    final kept = _thumbs.peek(widget.hub.hubId, widget.event.id);
+    _hubs = kept != null || (widget.initial != null && !widget.preview);
+    _bytes = kept ?? widget.initial;
     _done = _bytes != null || !widget.event.hasSnapshot;
     if (!_done) unawaited(_load());
   }
@@ -61,7 +90,9 @@ class _EventPictureState extends State<EventPicture> {
     final b = await _thumbs.load(widget.hub, id);
     if (!mounted || id != widget.event.id) return;
     setState(() {
-      _bytes = b;
+      // A null answer doesn't take away what the alert brought.
+      _bytes = b ?? _bytes;
+      if (b != null) _hubs = true;
       _done = true;
     });
   }
@@ -80,7 +111,24 @@ class _EventPictureState extends State<EventPicture> {
         excludeFromSemantics: true,
         cacheWidth: 640,
       );
-    } else if (_done) {
+    } else if (widget.waiting ?? !_done) {
+      child = Stack(
+        key: const ValueKey('loading'),
+        fit: StackFit.expand,
+        children: [
+          CsShimmer(child: ColoredBox(color: t.colors.surface)),
+          // The event's page says it plainly; a list's tiles stay a shimmer.
+          if (widget.waiting != null)
+            Center(
+              child: CsSpinner(
+                key: const Key('event.pictureSpinner'),
+                size: CsSpace.s32,
+                label: context.l10n.commonLoading,
+              ),
+            ),
+        ],
+      );
+    } else {
       final color = t.badgeColor(widget.event.kind);
       child = ColoredBox(
         key: const ValueKey('none'),
@@ -88,11 +136,6 @@ class _EventPictureState extends State<EventPicture> {
         child: Center(
           child: Icon(detectionIcon(widget.event.kind), color: color, size: 28),
         ),
-      );
-    } else {
-      child = CsShimmer(
-        key: const ValueKey('loading'),
-        child: ColoredBox(color: t.colors.surface),
       );
     }
     return AnimatedSwitcher(

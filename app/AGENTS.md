@@ -102,8 +102,8 @@ Simulator: `app/agent-notes/testing.md` "Journeys". Store builds:
   that the defaults' primary is teal; nothing is written while one fails.
 - Components: CsButton, CsCircleButton, CsCard, CsChip, CsSegmented,
   CsSheet / showCsSheet / showCsConfirm / showCsTextSheet, CsToast,
-  CsEmptyState, CsSkeleton / CsShimmer, CsLiveBadge, CsActivityBadge,
-  CsClipBadge, CsPop, CsEntrance, CsHoldButton, CsGroup / CsRow /
+  CsEmptyState, CsSkeleton / CsShimmer, CsSpinner (a wait with no shape),
+  CsLiveBadge, CsActivityBadge, CsClipBadge, CsPop, CsEntrance, CsHoldButton, CsGroup / CsRow /
   CsSwitchRow, CsTickGrid (rows of ticks, a column a mode),
   CsSectionHeader, CsFootnote, CsNotice (the read-only line at the top of
   a settings page). Gallery: dev menu (7 taps on the version in Settings →

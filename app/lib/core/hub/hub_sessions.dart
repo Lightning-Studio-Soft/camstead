@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:camstead/core/hub/event_thumbs.dart';
 import 'package:camstead/core/hub/hub_address.dart';
 import 'package:camstead/core/hub/hub_read_cache.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
@@ -27,8 +28,10 @@ class HubSessions extends ChangeNotifier {
     required HubOpener open,
     required HubRepository Function() openDemo,
     HubCacheStore? cache,
+    EventThumbs? thumbs,
   }) : _store = store,
        _cache = cache,
+       _thumbs = thumbs,
        _prefs = prefs,
        _open = open,
        _openDemo = openDemo;
@@ -41,6 +44,9 @@ class HubSessions extends ChangeNotifier {
   /// What this phone keeps of each hub's reads (ADR 0120): dropped when
   /// the hub is forgotten or this phone's role on it changes.
   final HubCacheStore? _cache;
+
+  /// The pictures kept in memory for each hub: dropped with the hub.
+  final EventThumbs? _thumbs;
 
   List<PairedHub> _hubs = const [];
   HubRepository? _active;
@@ -254,6 +260,7 @@ class HubSessions extends ChangeNotifier {
   Future<void> forget(String hubId) async {
     await _store.remove(hubId);
     await _cache?.clear(hubId);
+    _thumbs?.clearHub(hubId);
     _hubs = _hubs.where((h) => h.id != hubId).toList();
     if (_activeId == hubId) {
       final next = _hubs.firstOrNull;
@@ -274,6 +281,7 @@ class HubSessions extends ChangeNotifier {
       await _store.remove(h.id);
     }
     await _cache?.clearAll();
+    _thumbs?.clear();
     _hubs = const [];
     await _prefs.setBool(LocalPrefs.kDemoMode, value: false);
     await _activate();

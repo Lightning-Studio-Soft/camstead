@@ -2163,6 +2163,10 @@
       }
     }
   },
+  "commonLoading": "Loading",
+  "@commonLoading": {
+    "description": "What a screen reader says for a spinner with no words beside it"
+  },
   "commonNotSet": "Not set",
   "@commonNotSet": {
     "description": "A value the camera or hub has none for"

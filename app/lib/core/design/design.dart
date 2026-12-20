@@ -20,6 +20,7 @@ export 'package:camstead/core/design/cs_section_header.dart';
 export 'package:camstead/core/design/cs_segmented.dart';
 export 'package:camstead/core/design/cs_sheet.dart';
 export 'package:camstead/core/design/cs_skeleton.dart';
+export 'package:camstead/core/design/cs_spinner.dart';
 export 'package:camstead/core/design/cs_tick_grid.dart';
 export 'package:camstead/core/design/cs_toast.dart';
 export 'package:camstead/core/design/side_strip/cs_app_bar.dart';

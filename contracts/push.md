@@ -147,8 +147,11 @@ to the alert: Android shows the text at once, then the same notification
 with the picture (no second sound); iOS's extension waits for it before
 showing the alert. With "Hide pictures on the lock screen" (App lock),
 Android keeps the alert private on a secure lock screen and iOS adds no
-picture and no caption (the title's sentence alone). `fixtures/push/picture.json` is a sealed picture Rust, Dart and
-Swift open.
+picture and no caption (the title's sentence alone). A tap on an event
+alert fetches the same picture again for the page it opens, the first try at
+once (the notification path waits half a second), and keeps it in memory
+only. `fixtures/push/picture.json` is a sealed picture Rust, Dart and Swift
+open.
 
 ## Doorbell rings (ADR 0023)
 

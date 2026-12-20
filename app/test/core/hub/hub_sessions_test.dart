@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/db/app_database.dart';
+import 'package:camstead/core/hub/event_thumbs.dart';
 import 'package:camstead/core/hub/hub_address.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/hub_store.dart';
@@ -27,7 +30,8 @@ void main() {
   late MemorySecretStore secrets;
   late LocalPrefs prefs;
 
-  HubSessions sessions() => HubSessions(
+  HubSessions sessions({EventThumbs? thumbs}) => HubSessions(
+    thumbs: thumbs,
     store: HubStore(dao: db.hubsDao, secrets: secrets),
     prefs: prefs,
     open: (
@@ -95,6 +99,21 @@ void main() {
     expect(s.activeHub?.id, 'h1');
     await s.forget('h1');
     expect(s.hasHub, isFalse);
+  });
+
+  test("forgetting a hub drops its pictures, the alerts' too, and no "
+      "other hub's", () async {
+    final thumbs = EventThumbs()
+      ..preview('h1', 'e1', Future.value(Uint8List.fromList([1])))
+      ..preview('h2', 'e1', Future.value(Uint8List.fromList([2])));
+    await pumpEventQueue();
+    final s = sessions(thumbs: thumbs);
+    await s.addPaired(hub('h1', 'Home'), 't1');
+    await s.addPaired(hub('h2', 'Cabin'), 't2');
+    await s.forget('h2');
+    expect(thumbs.peekPreview('h2', 'e1'), isNull);
+    expect(thumbs.previewOf('h2', 'e1'), isNull);
+    expect(thumbs.peekPreview('h1', 'e1'), isNotNull);
   });
 
   group('a hub claiming an id this phone has (pairing links)', () {

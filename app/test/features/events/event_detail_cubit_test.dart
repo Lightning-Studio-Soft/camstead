@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/errors/result.dart';
@@ -6,6 +8,8 @@ import 'package:camstead/core/hub/event_thumbs.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/features/events/presentation/cubit/event_detail_cubit.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
@@ -279,6 +283,245 @@ void main() {
         },
       );
     });
+
+    group('opened from its alert', () {
+      final done = DemoHub.events(testNow)
+          .firstWhere((e) => e.hasClip && e.hasSnapshot && !e.ongoing);
+      // What the push carried: no picture yet in the event itself.
+      final alertCopy = HubEvent(
+        id: done.id,
+        cameraId: done.cameraId,
+        kind: done.kind,
+        startedAt: done.startedAt,
+        hasSnapshot: false,
+      );
+      final alertJpeg = Uint8List.fromList([9, 9, 9]);
+
+      EventDetailCubit open(
+        HubRepository h,
+        EventThumbs thumbs, {
+        Duration patience = const Duration(seconds: 10),
+      }) => EventDetailCubit(
+        hub: h,
+        thumbs: thumbs,
+        event: alertCopy,
+        cameraName: 'Porch',
+        patience: patience,
+      );
+
+      test(
+        "the alert's picture shows without the hub, and waits for it",
+        () async {
+          final thumbs = EventThumbs();
+          final fromHelper = Completer<Uint8List?>();
+          final silent = _SilentHub();
+          thumbs.preview(silent.hubId, alertCopy.id, fromHelper.future);
+          final c = open(silent, thumbs);
+          expect(c.state.loading, isTrue, reason: 'a picture is on its way');
+          expect(c.state.picture, isNull);
+          expect(c.state.alertCameraName, 'Porch');
+          unawaited(c.start());
+          await pumpEventQueue();
+          expect(c.state.loading, isTrue);
+          fromHelper.complete(alertJpeg);
+          await pumpEventQueue();
+          // The hub never answered: the alert's picture is there.
+          expect(c.state.picture, alertJpeg);
+          expect(c.state.previewShown, isTrue);
+          expect(c.state.loading, isFalse);
+          await c.close();
+        },
+      );
+
+      test(
+        'already there when the page opens, it shows in the first state',
+        () async {
+          final thumbs = EventThumbs()
+            ..preview('hub', alertCopy.id, Future.value(alertJpeg));
+          await pumpEventQueue();
+          final h = _SilentHub(id: 'hub');
+          final c = open(h, thumbs);
+          expect(c.state.picture, alertJpeg);
+          expect(c.state.loading, isFalse);
+          await c.close();
+        },
+      );
+
+      test("the hub's snapshot replaces it when it comes", () async {
+        final thumbs = EventThumbs()
+          ..preview(hub.hubId, alertCopy.id, Future.value(alertJpeg));
+        await pumpEventQueue();
+        final c = open(hub, thumbs);
+        expect(c.state.picture, alertJpeg);
+        await c.start();
+        expect(c.state.event, done);
+        expect(c.state.picture, isNot(alertJpeg));
+        expect(c.state.previewShown, isFalse);
+        expect(c.state.loading, isFalse);
+        // Never a stretch with no picture between the two.
+        await c.close();
+      });
+
+      test(
+        'a picture that never came ends in the kind icon, not a wait',
+        () async {
+          final thumbs = EventThumbs()
+            ..preview(hub.hubId, alertCopy.id, Future.value());
+          final silent = _SilentHub();
+          final c = open(silent, thumbs);
+          await c.start().timeout(const Duration(seconds: 1), onTimeout: () {});
+          await pumpEventQueue();
+          expect(c.state.picture, isNull);
+          expect(c.state.loading, isFalse);
+          await c.close();
+        },
+      );
+
+      test('a picture that is too slow stops the wait, and shows when it '
+          'comes after all', () async {
+        final thumbs = EventThumbs();
+        final slow = Completer<Uint8List?>();
+        final silent = _SilentHub();
+        thumbs.preview(silent.hubId, alertCopy.id, slow.future);
+        final c = open(silent, thumbs, patience: Duration.zero);
+        expect(c.state.loading, isTrue);
+        unawaited(c.start());
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(c.state.loading, isFalse);
+        slow.complete(alertJpeg);
+        await pumpEventQueue();
+        expect(c.state.picture, alertJpeg);
+        await c.close();
+      });
+
+      test("the camera's name is the alert's until the hub says it", () async {
+        final c = open(hub, EventThumbs());
+        expect(c.state.alertCameraName, 'Porch');
+        expect(c.state.camera, isNull);
+        expect(c.state.unreached, isFalse);
+        await c.start();
+        expect(c.state.camera?.id, done.cameraId);
+        expect(c.state.unreached, isFalse);
+        await c.close();
+      });
+
+      test("a hub that doesn't answer ends in unreached, not a wait", () async {
+        final c = open(
+          _SilentHub(),
+          EventThumbs(),
+          patience: const Duration(milliseconds: 30),
+        );
+        unawaited(c.start());
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        expect(c.state.camera, isNull);
+        expect(c.state.unreached, isTrue);
+        expect(c.state.alertCameraName, 'Porch');
+        await c.close();
+      });
+
+      test('a hub that answers "gone" ends the wait without saying it cannot '
+          'be reached', () async {
+        final c = open(_SilentHub(reply: _Mode.gone), EventThumbs());
+        await c.start();
+        expect(c.state.camera, isNull);
+        expect(c.state.cameraPending, isFalse, reason: 'nothing spins');
+        expect(c.state.unreached, isFalse);
+        await c.close();
+      });
+
+      test('coming back from the clip page keeps what the page said: the '
+          'camera was not reached and nothing spins again', () async {
+        final c = open(_SilentHub(reply: _Mode.offline), EventThumbs());
+        await c.start();
+        expect(c.state.unreached, isTrue);
+        expect(c.state.cameraPending, isFalse);
+        await c.refreshClip();
+        expect(c.state.unreached, isTrue);
+        expect(c.state.cameraPending, isFalse);
+        expect(c.state.alertCameraName, 'Porch');
+        await c.close();
+      });
+
+      test(
+        "the hub's snapshot is kept when the alert's picture comes late",
+        () async {
+          final thumbs = EventThumbs();
+          final late = Completer<Uint8List?>();
+          thumbs.preview(hub.hubId, alertCopy.id, late.future);
+          final c = open(hub, thumbs);
+          // A list or the picture itself had the snapshot already.
+          final snap = await thumbs.load(hub, done.id);
+          expect(snap, isNotNull);
+          unawaited(c.start());
+          await pumpEventQueue();
+          late.complete(alertJpeg);
+          await pumpEventQueue();
+          expect(c.state.picture, snap);
+          expect(c.state.previewShown, isFalse);
+          await c.close();
+        },
+      );
+
+      test(
+        'says when its first picture showed, once, and from where',
+        () async {
+          final lines = <String>[];
+          final saved = debugPrint;
+          debugPrint = (m, {wrapWidth}) => lines.add(m ?? '');
+          addTearDown(() => debugPrint = saved);
+          List<String> firsts() => lines
+              .where((l) => l.startsWith('[event] first picture'))
+              .toList();
+          var now = DateTime.utc(2026, 12, 20, 12);
+          final clock = Clock(() => now);
+          // The alert's own picture, on its way: 250 ms after the page.
+          final thumbs = EventThumbs();
+          final fromHelper = Completer<Uint8List?>();
+          final silent = _SilentHub();
+          thumbs.preview(silent.hubId, alertCopy.id, fromHelper.future);
+          final c = EventDetailCubit(
+            hub: silent,
+            thumbs: thumbs,
+            event: alertCopy,
+            clock: clock,
+          );
+          unawaited(c.start());
+          await pumpEventQueue();
+          now = now.add(const Duration(milliseconds: 250));
+          fromHelper.complete(alertJpeg);
+          await pumpEventQueue();
+          expect(firsts(), ['[event] first picture in 250 ms, from the alert']);
+          await c.close();
+          // From the hub: its snapshot, with the event.
+          lines.clear();
+          now = DateTime.utc(2026, 12, 20, 13);
+          final h = EventDetailCubit(
+            hub: hub,
+            thumbs: EventThumbs(),
+            event: done,
+            clock: clock,
+          );
+          await h.start();
+          expect(firsts(), ['[event] first picture in 0 ms, from the hub']);
+          await h.close();
+        },
+      );
+
+      test('a hub that says offline ends the same way, and when it is back '
+          'the camera comes', () async {
+        final away = _SilentHub(reply: _Mode.offline);
+        final c = open(away, EventThumbs());
+        await c.start();
+        expect(c.state.unreached, isTrue);
+        away
+          ..reply = _Mode.normal
+          ..push(const LinkChanged(HubLink.online));
+        await pumpEventQueue();
+        expect(c.state.camera?.id, done.cameraId);
+        expect(c.state.unreached, isFalse);
+        await c.close();
+      });
+    });
   });
 }
 
@@ -302,4 +545,39 @@ class _AwayHub extends FakeHubRepository {
   Future<Result<HubEvent>> event(String eventId) async => away
       ? const Err(AppFailure(FailureKind.offline))
       : await super.event(eventId);
+}
+
+enum _Mode { silent, offline, gone, normal }
+
+/// A hub that doesn't answer for the camera and its event: never ([_Mode
+/// .silent]), with "can't be reached" ([_Mode.offline]), or as the demo hub.
+class _SilentHub extends FakeHubRepository {
+  _SilentHub({this.reply = _Mode.silent, String id = 'silent'})
+    : _id = id,
+      super(clock: testClock, bundle: DiskBundle());
+
+  final String _id;
+  _Mode reply;
+
+  @override
+  String get hubId => _id;
+
+  @override
+  Future<Result<Camera>> camera(String id) async => switch (reply) {
+    _Mode.normal => await super.camera(id),
+    _Mode.offline => const Err(AppFailure(FailureKind.offline)),
+    _Mode.gone => const Err(AppFailure(FailureKind.notFound, status: 404)),
+    _Mode.silent => await Completer<Result<Camera>>().future,
+  };
+
+  @override
+  Future<Result<HubEvent>> event(String eventId) async => switch (reply) {
+    _Mode.normal => await super.event(eventId),
+    _Mode.offline || _Mode.gone => const Err(AppFailure(FailureKind.offline)),
+    _Mode.silent => await Completer<Result<HubEvent>>().future,
+  };
+
+  @override
+  Future<Result<Uint8List>> eventSnapshot(String eventId) async =>
+      const Err(AppFailure(FailureKind.offline));
 }

@@ -13,9 +13,16 @@ class CameraViewArgs {
 /// What the event detail route gets: the event (there is no single-event
 /// endpoint) and which picture it flies from.
 class EventRouteArgs {
-  const EventRouteArgs({required this.event, this.heroScope = 'list'});
+  const EventRouteArgs({
+    required this.event,
+    this.heroScope = 'list',
+    this.cameraName = '',
+  });
   final HubEvent event;
   final String heroScope;
+
+  /// The camera's name as the alert said it, shown until the hub answers.
+  final String cameraName;
 }
 
 /// What the live grid gets from the cameras tab: the latest pictures, shown

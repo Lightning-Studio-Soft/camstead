@@ -11,6 +11,35 @@ Read before working on the camera grid and its tiles, live view (WebRTC, HD, PTZ
 - The demo hub plays windows of the bundled 12 s videos, so trims behave
   like the hub's (cuts round outwards to whole seconds).
 
+## Waiting for video and for an alert's page
+
+- **The live view's spinner** (`_Waiting` in `camera_view_screen.dart`,
+  `CsSpinner` from `core/design/cs_spinner.dart`): while `phase` is
+  connecting and the camera isn't private or cloud-off, or `playing` and
+  `stalled` (a frozen video being opened again). The words are
+  `liveConnecting` / `liveConnectingAway` / `liveReconnecting`, so the title
+  bar's status is empty then (not said twice). With a picture on screen
+  (`placeholder`, or a frozen frame) it is a compact pill, centred, above the
+  48 px row of buttons along the bottom; with none it is a card in the
+  middle. With a ring's bar it measures itself against the page's bottom and
+  lifts clear of `_RingBar.height`: keep that formula true to the bar
+  (`test/features/live/live_connecting_test.dart` checks the pill against the
+  buttons, badge and bar in the page and in full screen at 1x and 2x text).
+  The pill has the buttons' scrim (0.55).
+- **The event page** (`EventDetailCubit`): the alert's picture
+  (`EventThumbs.preview`) and camera name (`EventRouteArgs.cameraName`) show
+  first; `loading` is a picture on its way, `cameraPending` the camera's
+  answer not yet here, `unreached` a hub that can't be reached (an `offline`
+  answer, or none in `patience`, 10 s): the camera row says it, the spinners
+  end. Any other answer only ends the spinner. A new wait on that page ends
+  the same way. `refreshClip` uses `copyWith`, so a field added to the state
+  isn't lost on the way back from the clip page. The hub's snapshot always
+  wins over the alert's picture: `EventPicture.preview` marks `initial` as
+  the alert's, and the cubit checks `EventThumbs.peek` before showing it. Both
+  pages log when their first picture showed, for timing runs.
+- `CsSpinner` is the one spinner built from tokens; the older
+  `CircularProgressIndicator`s elsewhere are unchanged.
+
 ## Traps: live view and PTZ
 
 - **The joystick disappears when the camera goes offline** (it's shown only
