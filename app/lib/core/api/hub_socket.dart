@@ -30,9 +30,15 @@ enum SocketStatus {
 /// came back ([reconnects]) so callers refetch `/v1/cameras` and
 /// `/v1/mode` (contracts/hub-api.md → Live updates).
 class HubSocket {
-  HubSocket({required Uri Function() uri, required SocketConnector connector})
-    : _uri = uri,
-      _connector = connector;
+  HubSocket({
+    required Uri Function() uri,
+    required SocketConnector connector,
+    this.onFrame,
+  }) : _uri = uri,
+       _connector = connector;
+
+  /// Anything came from the hub, its pings too.
+  final void Function()? onFrame;
 
   /// The real connector: bearer token in the `Authorization` header, TLS
   /// through the pinned certificate.
@@ -129,6 +135,7 @@ class HubSocket {
   }
 
   void _onFrame(String frame) {
+    onFrame?.call();
     try {
       final msg = WsMessage.fromJson(asJson(jsonDecode(frame)));
       if (msg is WsPing || msg is WsUnknown) return;

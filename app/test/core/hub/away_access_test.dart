@@ -265,7 +265,8 @@ void main() {
       );
       r.connect();
       await online;
-      expect(connected, [lan.host, vpn.host]);
+      // The launch's race found it: the dead address isn't tried first.
+      expect(connected, [vpn.host]);
       expect(r.route, HubRoute.vpn);
       expect(r.isRemote, isTrue, reason: 'away from home for presence');
       expect(r.iceServers, isEmpty, reason: 'host candidates over the VPN');

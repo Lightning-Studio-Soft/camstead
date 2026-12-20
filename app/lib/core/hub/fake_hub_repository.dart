@@ -2218,6 +2218,9 @@ class FakeHubRepository implements HubRepository {
   List<Map<String, dynamic>> get iceServers => const [];
 
   @override
+  Future<List<Map<String, dynamic>>> liveIceServers() async => iceServers;
+
+  @override
   HubLink get link => _connected ? HubLink.online : HubLink.connecting;
 
   /// Tests set it to show "last seen".
@@ -2329,8 +2332,12 @@ class FakeHubRepository implements HubRepository {
   @override
   void nudge() {}
 
+  /// The head starts asked for, for tests.
+  final hurried = <Duration>[];
+
   @override
-  void hurry() {}
+  void hurry({Duration helperAfter = Duration.zero}) =>
+      hurried.add(helperAfter);
 
   /// Counted, for tests (the demo hub has no link to check).
   int networkChanges = 0;

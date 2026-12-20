@@ -6,6 +6,7 @@ import 'package:camstead/core/db/app_database.dart';
 import 'package:camstead/core/design/cs_list_detail.dart';
 import 'package:camstead/core/env/env.dart';
 import 'package:camstead/core/hub/demo_hub.dart';
+import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/hub_store.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
@@ -82,6 +83,8 @@ void main() {
     return resetTestApp();
   });
 
+  late FakeHubRepository opened;
+
   /// Starts the app and stops at the first frame sent to the screen.
   /// Returns where the app is then, and how many frames it took.
   Future<(String, int)> start(
@@ -140,7 +143,7 @@ void main() {
           required onAddressChanged,
           required onUnauthorized,
           required onReachChanged,
-        }) => fakeHub(),
+        }) => opened = fakeHub(),
       );
     });
     await tester.pumpWidget(app!);
@@ -206,6 +209,8 @@ void main() {
   testWidgets('an ordinary alert: its event first', (tester) async {
     final (top, _) = await start(tester, push: _alert);
     expect(top, '/event/$_event');
+    // Home and the helper at once, as for a ring (ADR 0125).
+    expect(opened.hurried, contains(Duration.zero));
     expect(find.byKey(const Key('cameras.mode')), findsNothing);
     await settle(tester);
     await backToHome(tester);

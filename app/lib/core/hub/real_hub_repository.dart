@@ -72,6 +72,7 @@ class RealHubRepository implements HubRepository {
     this.revive,
     this.defaultHelperUrl = '',
     RendezvousResolver? resolveRendezvous,
+    this.rediscoverRendezvous,
     RemoteIceFetcher? fetchIce,
     IceStore? iceStore,
     Clock? clock,
@@ -100,27 +101,43 @@ class RealHubRepository implements HubRepository {
         connector ?? HubSocket.pinned(token: token, pin: hub.fingerprint);
     _socket = HubSocket(
       uri: () => _address.socketUri,
-      connector: (uri) async {
+      onFrame: _heardSocket,
+      connector: (_) async {
+        // The socket may be reopened while this try is still out: it then
+        // changes nothing any more.
+        final attempt = ++_socketAttempt;
+        bool stale() => _disposed || attempt != _socketAttempt;
+        Future<SocketConnection> viaHelper() async {
+          final session = await _remoteConnection();
+          await session.subscribed;
+          return _RemoteLink(session);
+        }
+
+        SocketConnection atHome(SocketConnection local) {
+          if (!stale()) _leaveRemote();
+          return local;
+        }
+
         await _applyLastRoute();
         if (_hurrying case final race?) await race;
+        if (stale()) throw const AppFailure(FailureKind.offline);
         // Through the helper first when that is how the hub was last
         // reached (ADR 0120); home is checked in the background.
         var triedRemote = false;
         if (_usingRemote && _canRemote) {
           triedRemote = true;
           try {
-            final remote = await _remoteConnection();
+            final remote = await viaHelper();
             unawaited(_backHome());
             return remote;
           } on Object catch (e) {
             Log.i('hub', 'the helper did not answer first: $e');
-            _usingRemote = false;
+            if (!stale()) _usingRemote = false;
           }
         }
         try {
-          final local = await direct(uri);
-          _usingRemote = false;
-          return local;
+          // The address as the race left it.
+          return atHome(await direct(_address.socketUri));
         } on HandshakeException {
           rethrow;
         } on TlsException {
@@ -135,23 +152,21 @@ class RealHubRepository implements HubRepository {
           // If it stopped answering (iOS can close its port while the app
           // sleeps), restart it and try once more.
           if (onDevice) {
-            if (await _revived()) return await direct(uri);
+            if (await _revived()) return await direct(_address.socketUri);
             rethrow;
           }
           // Another address first (the VPN away from home, a new lease).
           if (await _relocate()) {
             try {
-              final moved = await direct(_address.socketUri);
-              _usingRemote = false;
-              return moved;
+              return atHome(await direct(_address.socketUri));
             } on Object catch (e) {
               Log.i('hub', 'moved to $_address, which failed too: $e');
             }
           }
-          if (!_canRemote || triedRemote) rethrow;
+          if (!_canRemote || triedRemote || stale()) rethrow;
           Log.i('hub', 'no answer at $_address ($e): through the helper');
           try {
-            return await _remoteConnection();
+            return await viaHelper();
           } on Object catch (e) {
             Log.i('hub', 'the helper did not reach the hub either: $e');
             rethrow;
@@ -205,6 +220,10 @@ class RealHubRepository implements HubRepository {
   /// Where a helper's rendezvous is ([discoverRendezvous] in the app).
   final RendezvousResolver _resolveRendezvous;
 
+  /// Asks the helper again, when the rendezvous it was said to have can't
+  /// be reached (`RendezvousMemory` keeps it between launches).
+  final RendezvousResolver? rediscoverRendezvous;
+
   /// Fresh relay credentials through the rendezvous (away from home).
   final RemoteIceFetcher? _fetchIce;
   final Clock _clock;
@@ -215,6 +234,7 @@ class RealHubRepository implements HubRepository {
   Future<RemoteSession>? _openingRemote;
   HubClient? _remoteClient;
   bool _usingRemote = false;
+  var _socketAttempt = 0;
   bool _disposed = false;
 
   /// The hub as last learned (addresses, helper).
@@ -248,7 +268,21 @@ class RealHubRepository implements HubRepository {
   /// away from home too.
   @override
   List<Map<String, dynamic>> get iceServers =>
-      _usingRemote || _bothRoutes ? remoteIceServers : const [];
+      _usingRemote || _bothRoutes || _hurrying != null
+      ? remoteIceServers
+      : const [];
+
+  /// On a cold start the last route and the saved relay credentials are
+  /// still being read when the live view opens: an offer gathered before
+  /// them had no relay candidate. Away with credentials that ran out, the
+  /// live request waits for the session anyway, and so for the new ones.
+  @override
+  Future<List<Map<String, dynamic>>> liveIceServers() async {
+    await _applyLastRoute();
+    await _iceLoaded;
+    if (_usingRemote) await _renewingIce;
+    return iceServers;
+  }
 
   /// STUN, and the hub's TURN while its credentials last; the public STUN
   /// servers when the hub gave none.
@@ -315,7 +349,14 @@ class RealHubRepository implements HubRepository {
 
   /// Away from home: relay credentials that ran out are renewed through the
   /// rendezvous before the session (the hub can't be asked over HTTPS).
-  Future<void> _iceForRemote(Uri rendezvous) async {
+  Future<void> _iceForRemote(Uri rendezvous) =>
+      _renewingIce ??= _renewIce(rendezvous).whenComplete(() {
+        _renewingIce = null;
+      });
+
+  Future<void>? _renewingIce;
+
+  Future<void> _renewIce(Uri rendezvous) async {
     final fetch = _fetchIce;
     final ice = _ice;
     if (fetch == null ||
@@ -338,39 +379,178 @@ class RealHubRepository implements HubRepository {
     onReachChanged?.call(next);
   }
 
+  /// The session through the helper: the open one, the one a check of it
+  /// ends with ([_checkRemote]), or one opened now.
   Future<RemoteSession> _remoteConnection() async {
+    if (_checkingRemote case final check?) return await check;
     final existing = _remote;
     if (existing != null && !existing.isClosed) {
       _usingRemote = true;
       return existing;
     }
-    final pending = _openingRemote;
-    if (pending != null) return await pending;
-    final future = () async {
-      await existing?.close();
-      await _iceLoaded;
-      if (openRemote == null || rendezvous == null) {
-        throw const AppFailure(FailureKind.offline, message: 'no helper');
-      }
-      final rv = await _resolveRendezvous(_hub.helperUrl ?? defaultHelperUrl);
-      await _iceForRemote(rv);
-      final connection = await openRemote!(
-        RemoteTarget(hub: _hub, rendezvous: rv, iceServers: remoteIceServers),
-      );
-      if (_disposed) {
-        await connection.close();
-        throw const AppFailure(FailureKind.offline);
-      }
-      _remote = connection;
-      _usingRemote = true;
-      return connection;
-    }();
-    _openingRemote = future;
-    try {
-      return await future;
-    } finally {
+    return await (_openingRemote ??= _openRemote().whenComplete(() {
       _openingRemote = null;
+    }));
+  }
+
+  Future<RemoteSession> _openRemote() async {
+    final home = _homeEpoch;
+    final session = await _connectRemote();
+    _adopt(session, home);
+    return session;
+  }
+
+  Future<RemoteSession> _connectRemote() async {
+    await _iceLoaded;
+    final openRemote = this.openRemote;
+    if (openRemote == null || rendezvous == null) {
+      throw const AppFailure(FailureKind.offline, message: 'no helper');
     }
+    final helper = _hub.helperUrl ?? defaultHelperUrl;
+    final rv = await _resolveRendezvous(helper);
+    await _iceForRemote(rv);
+    Future<RemoteSession> open(Uri at) => openRemote(
+      RemoteTarget(hub: _hub, rendezvous: at, iceServers: remoteIceServers),
+    );
+    RemoteSession session;
+    try {
+      session = await open(rv);
+    } on AppFailure catch (e) {
+      final ask = rediscoverRendezvous;
+      if (ask == null || e.code != rendezvousUnreachable || _disposed) rethrow;
+      // Nothing was sent: the helper may have moved since it was asked.
+      final now = await ask(helper);
+      if (now == rv) rethrow;
+      Log.i('hub', 'the helper has moved: trying it there');
+      session = await open(now);
+    }
+    if (_disposed) {
+      await session.close();
+      throw const AppFailure(FailureKind.offline);
+    }
+    return session;
+  }
+
+  /// Counts the times home answered and became the route again.
+  var _homeEpoch = 0;
+
+  /// [session] is the route now, unless home answered since [home]: then
+  /// only what already waited for it goes through it.
+  bool _adopt(RemoteSession session, int home) {
+    if (home != _homeEpoch) {
+      unawaited(session.closeWhenIdle(after: const Duration(seconds: 1)));
+      return false;
+    }
+    _remote = session;
+    _usingRemote = true;
+    return true;
+  }
+
+  /// Home is the route again. The session through the helper closes once
+  /// what it carries (a live request) is answered.
+  void _leaveRemote() {
+    _homeEpoch++;
+    _usingRemote = false;
+    final session = _remote;
+    _remote = null;
+    if (session != null) unawaited(session.closeWhenIdle());
+  }
+
+  /// A session that heard nothing for this long may be gone: the hub ends
+  /// one 10 s after its phone fell asleep, and the phone isn't told.
+  static const doubtAfter = Duration(seconds: 8);
+
+  /// After a network change, only what was heard since it settled counts.
+  static const _sinceChange = Duration(milliseconds: 700);
+
+  Future<RemoteSession>? _checkingRemote;
+
+  /// Finds out whether the session through the helper still works, when it
+  /// has been quiet for [quiet]: one tiny read, and after [freshAfter]
+  /// without an answer a new session beside it. The first one up is kept,
+  /// so a working session stays and nothing waits on a dead one. Requests
+  /// made meanwhile wait for it ([_remoteConnection]).
+  void _checkRemote(Duration freshAfter, {Duration quiet = doubtAfter}) {
+    final session = _remote;
+    if (_disposed || _checkingRemote != null) return;
+    if (session == null || session.isClosed || session.quietFor < quiet) return;
+    _checkingRemote = _verify(session, freshAfter).whenComplete(() {
+      _checkingRemote = null;
+    })..ignore();
+  }
+
+  Future<RemoteSession> _verify(RemoteSession old, Duration freshAfter) async {
+    final took = _clock.stopwatch()..start();
+    final home = _homeEpoch;
+    final done = Completer<RemoteSession>();
+    var gone = false;
+    var started = false;
+    Object? freshFailed;
+    void neither() {
+      if (gone && freshFailed != null && !done.isCompleted) {
+        done.completeError(freshFailed!);
+      }
+    }
+
+    void fresh() {
+      if (started || done.isCompleted) return;
+      started = true;
+      unawaited(
+        _connectRemote().then(
+          (session) {
+            if (done.isCompleted) {
+              unawaited(session.close());
+            } else {
+              done.complete(session);
+            }
+          },
+          onError: (Object e) {
+            freshFailed = e;
+            neither();
+          },
+        ),
+      );
+    }
+
+    final later = Timer(freshAfter, fresh);
+    unawaited(
+      old.answers(within: lanCheckTimeout).then((alive) {
+        if (done.isCompleted) return;
+        if (alive) {
+          done.complete(old);
+        } else {
+          gone = true;
+          fresh();
+          neither();
+        }
+      }),
+    );
+    try {
+      final session = await done.future;
+      final ms = took.elapsedMilliseconds;
+      if (identical(session, old)) {
+        Log.i('hub', 'the session through the helper still answers ($ms ms)');
+        return old;
+      }
+      Log.i('hub', 'the session through the helper was gone: new in $ms ms');
+      if (_adopt(session, home)) unawaited(_reopenSocket());
+      await old.close();
+      return session;
+    } on Object {
+      Log.i('hub', 'the session through the helper is gone, and no new one');
+      await old.close();
+      rethrow;
+    } finally {
+      later.cancel();
+    }
+  }
+
+  /// The live updates over the route as it is now. Nothing when they were
+  /// never asked for.
+  Future<void> _reopenSocket() async {
+    if (_disposed || _socket.status == SocketStatus.stopped) return;
+    await _socket.stop();
+    if (!_disposed) _socket.start();
   }
 
   HubClient get _remoteApi => _remoteClient ??= _watchWrites(
@@ -530,68 +710,148 @@ class RealHubRepository implements HubRepository {
   }
 
   @override
-  void connect() => _socket.start();
+  void connect() {
+    if (_socket.status == SocketStatus.stopped) {
+      hurry(helperAfter: HubRepository.homeHeadStart);
+    }
+    _socket.start();
+  }
 
   Future<void>? _hurrying;
 
+  /// Completed when the helper's turn in the race has come.
+  Completer<void>? _helperGo;
+
   @override
-  void hurry() {
-    if (_disposed || onDevice || _usingRemote || !_canRemote) return;
-    if (_hurrying != null || _link == HubLink.online) return;
-    _hurrying = _race().whenComplete(() => _hurrying = null);
+  void hurry({Duration helperAfter = Duration.zero}) {
+    if (_disposed || onDevice || !_canRemote) return;
+    if (_hurrying != null) {
+      // Already racing (the app came back, then the alert's tap arrived).
+      if (helperAfter == Duration.zero) _letHelperGo();
+      return;
+    }
+    if (_usingRemote) return _hurryRemote(helperAfter);
+    if (_link == HubLink.online && _heardHomeWithin(doubtAfter)) return;
+    _startRace(helperAfter);
   }
 
-  /// The home network's addresses and the helper at once; done when either
-  /// answers, or both failed.
-  Future<void> _race() async {
+  void _startRace(Duration helperAfter) {
+    _helperGo = Completer<void>();
+    if (helperAfter == Duration.zero) _letHelperGo();
+    _hurrying = _race(helperAfter).whenComplete(() {
+      _hurrying = null;
+      _helperGo = null;
+    });
+  }
+
+  void _letHelperGo() {
+    final go = _helperGo;
+    if (go != null && !go.isCompleted) go.complete();
+  }
+
+  /// The helper is the route: its session is checked or opened now, not at
+  /// the first request, and home is tried beside it.
+  void _hurryRemote(Duration freshAfter) {
+    _checkRemote(freshAfter);
+    if (_checkingRemote == null) {
+      unawaited(
+        _remoteConnection().then<void>(
+          (_) {},
+          onError: (Object e) => Log.i('hub', 'no session yet: $e'),
+        ),
+      );
+    }
+    _socket.nudge();
+    unawaited(_backHome());
+  }
+
+  /// The hub's own addresses (home, the VPN) and the helper at once; done
+  /// when either answers, or both failed. The helper starts after
+  /// [helperAfter], sooner when home can't be reached at all. Home wins
+  /// even after the helper did: that session closes, the link goes back.
+  Future<void> _race(Duration helperAfter) async {
+    final go = _helperGo!;
+    await _applyLastRoute();
+    if (_disposed) return;
+    if (_usingRemote) {
+      return _hurryRemote(go.isCompleted ? Duration.zero : helperAfter);
+    }
+    final took = _clock.stopwatch()..start();
     final done = Completer<void>();
-    var lanWon = false;
-    var left = 2;
-    void failed() {
-      if (--left == 0 && !done.isCompleted) done.complete();
+    var homeFailed = false;
+    var helperFailed = false;
+    var impostor = false;
+    var won = false;
+    void win() {
+      won = true;
+      if (!done.isCompleted) done.complete();
+    }
+
+    void neither() {
+      if (homeFailed && helperFailed && !done.isCompleted) done.complete();
     }
 
     unawaited(() async {
-      final home = _hub.orderedAddresses.where((a) => !_hub.isVpn(a));
-      final r = home.isEmpty
-          ? null
-          : await probeHub(
-              home.toList(),
-              (a, {token}) => _clientFor(a),
-              timeout: lanCheckTimeout,
-            );
-      final found = r?.valueOrNull;
-      if (found == null || _disposed || done.isCompleted) return failed();
-      lanWon = true;
-      _lanAt = _clock.now();
-      _learn(found.$2);
-      if (found.$1 != _address) {
-        _address = found.$1;
-        _client.close();
-        _client = _newClient(_address);
-        onAddressChanged?.call(_address);
+      final r = await probeHub(
+        _hub.orderedAddresses,
+        (a, {token}) => _clientFor(a),
+        timeout: lanCheckTimeout,
+        preferred: (a) => !_hub.isVpn(a),
+      );
+      final found = r.valueOrNull;
+      if (_disposed) return done.isCompleted ? null : done.complete();
+      if (found == null) {
+        homeFailed = true;
+        // Something else answered with another certificate: never a reason
+        // to go around it.
+        impostor = r.failureOrNull?.kind == FailureKind.pinMismatch;
+        if (!go.isCompleted) go.complete();
+        return neither();
       }
-      done.complete();
-    }());
-    unawaited(() async {
-      try {
-        final session = await _remoteConnection();
-        if (lanWon || _disposed) {
-          // Home answered first: this session isn't needed.
-          if (identical(_remote, session)) _remote = null;
-          _usingRemote = false;
-          await session.close();
-          return;
-        }
-        Log.i('hub', 'opened from a ring: the helper answered first');
+      final late = done.isCompleted;
+      // The VPN is no better than a helper that's already up.
+      if (late && _hub.isVpn(found.$1)) return;
+      final ms = took.elapsedMilliseconds;
+      Log.i('hub', 'home answered ${late ? 'after the helper ' : ''}in $ms ms');
+      final moved = _takeHome(found);
+      if (late || (moved && _socket.status == SocketStatus.open)) {
+        unawaited(_reopenSocket());
+      } else {
         _socket.nudge();
-        if (!done.isCompleted) done.complete();
+      }
+      win();
+    }());
+    final turn = Timer(helperAfter, () {
+      if (!go.isCompleted) go.complete();
+    });
+    unawaited(() async {
+      await go.future;
+      if (done.isCompleted) return;
+      if (_disposed || impostor) {
+        helperFailed = true;
+        return neither();
+      }
+      final home = _homeEpoch;
+      try {
+        await _remoteConnection();
+        // Home answered first: the session isn't needed ([_adopt]).
+        if (home != _homeEpoch || _disposed) return;
+        final ms = took.elapsedMilliseconds;
+        Log.i('hub', 'the helper answered first, in $ms ms');
+        unawaited(_reopenSocket());
+        win();
       } on Object catch (e) {
-        Log.i('hub', 'opened from a ring: no helper ($e)');
-        failed();
+        Log.i('hub', 'no helper: $e');
+        helperFailed = true;
+        neither();
       }
     }());
     await done.future;
+    turn.cancel();
+    // The link looked open, and nothing answers: it's dead.
+    if (!won && _socket.status == SocketStatus.open) {
+      unawaited(_reopenSocket());
+    }
   }
 
   @override
@@ -604,13 +864,19 @@ class RealHubRepository implements HubRepository {
     // phone got home (the app came back, the camera grid came back). The
     // working session stays until the LAN answers: tearing it down first
     // stalled every request, a PTZ stop too, for about a second each time
-    // the grid came back (2026-10-10).
+    // the grid came back (2026-10-10). One that went quiet is checked.
+    if (_usingRemote) _checkRemote(HubRepository.homeHeadStart);
+    _socket.nudge();
     unawaited(_backHome());
   }
 
   @override
   void networkChanged() {
     if (_disposed) return;
+    if (_usingRemote) {
+      // The old network's path is gone with it, however lately it worked.
+      _checkRemote(HubRepository.homeHeadStart, quiet: _sinceChange);
+    }
     // Loopback (the hub inside the app) doesn't change with the network;
     // away, home is tried as when the app comes back.
     if (onDevice || route != HubRoute.lan) {
@@ -621,15 +887,33 @@ class RealHubRepository implements HubRepository {
       _socket.nudge();
       return;
     }
-    unawaited(_checkLan());
+    if (_hurrying != null || _heardHomeWithin(_sinceChange)) return;
+    if (_canRemote) {
+      _startRace(HubRepository.homeHeadStart);
+    } else {
+      unawaited(_checkLan());
+    }
+  }
+
+  /// When the hub was last heard on its own address (an answer, or a frame
+  /// on the socket).
+  DateTime? _homeHeardAt;
+
+  void _heardSocket() {
+    if (!_usingRemote) _homeHeardAt = _clock.now();
+  }
+
+  bool _heardHomeWithin(Duration d) {
+    final at = _homeHeardAt;
+    return at != null && _clock.now().difference(at) < d;
   }
 
   Future<void>? _checkingLan;
 
-  /// On the home network with the link open, after the network changed:
-  /// does the hub still answer there? A phone that left the Wi-Fi keeps a
-  /// dead socket until two pings are missed (40 s); reconnecting now tries
-  /// the other addresses and the helper at once.
+  /// On the home network with the link open and no helper, after the network
+  /// changed: does the hub still answer there? A phone that left the Wi-Fi
+  /// keeps a dead socket until two pings are missed (40 s); reconnecting now
+  /// tries the other addresses at once. With a helper, [_race] does it.
   Future<void> _checkLan() => _checkingLan ??= () async {
     try {
       final r = await probeHub(
@@ -639,8 +923,7 @@ class RealHubRepository implements HubRepository {
       );
       if (r.isOk || _disposed) return;
       Log.i('hub', 'no answer at $_address since the network changed');
-      await _socket.stop();
-      if (!_disposed) _socket.start();
+      await _reopenSocket();
     } finally {
       _checkingLan = null;
     }
@@ -658,25 +941,31 @@ class RealHubRepository implements HubRepository {
       final r = await probeHub(
         home.toList(),
         (a, {token}) => _clientFor(a),
-        timeout: const Duration(seconds: 3),
+        timeout: lanCheckTimeout,
       );
       final found = r.valueOrNull;
       if (found == null || _disposed) return;
-      _learn(found.$2);
       // Home answers: reads go there again, the socket too.
-      _usingRemote = false;
-      if (found.$1 != _address) {
-        _address = found.$1;
-        _client.close();
-        _client = _newClient(_address);
-        onAddressChanged?.call(_address);
-      }
-      await _socket.stop();
-      if (!_disposed) _socket.start();
+      _takeHome(found);
+      await _reopenSocket();
     } finally {
       _checkingHome = null;
     }
   }();
+
+  /// The hub answered at [found]: that's the route. True when it's another
+  /// address than before.
+  bool _takeHome((HubAddress, HubInfo) found) {
+    _learn(found.$2);
+    _lanAt = _homeHeardAt = _clock.now();
+    _leaveRemote();
+    if (found.$1 == _address) return false;
+    _address = found.$1;
+    _client.close();
+    _client = _newClient(_address);
+    onAddressChanged?.call(_address);
+    return true;
+  }
 
   /// Finds the address that answers now; true when it changed.
   Future<bool> _relocate() => _relocating ??= () async {
@@ -709,9 +998,28 @@ class RealHubRepository implements HubRepository {
     bool retry = false,
   }) async {
     await _applyLastRoute();
-    if (_hurrying case final race?) await race;
-    final remoteFirst = _usingRemote;
-    var r = await request(_usingRemote ? _remoteApi : _client);
+    Result<T>? early;
+    if (_hurrying case final race?) {
+      if (retry) {
+        early = await _homeDuring(race, request);
+      } else {
+        await race;
+      }
+    }
+    final remoteFirst = _usingRemote && early == null;
+    final session = _remote;
+    var r = early ?? await request(_usingRemote ? _remoteApi : _client);
+    // Its session was replaced under it (the hub had ended it while the
+    // phone slept): a read goes again on the new one.
+    if (retry &&
+        remoteFirst &&
+        session != null &&
+        r.failureOrNull?.kind == FailureKind.offline) {
+      final now = _remote;
+      if (now != null && !identical(now, session) && !now.isClosed) {
+        r = await request(_remoteApi);
+      }
+    }
     // The hub on this phone stopped answering: restarted, the request
     // never reached it, so it can run again.
     if (r.failureOrNull?.kind == FailureKind.offline && await _revived()) {
@@ -740,11 +1048,29 @@ class RealHubRepository implements HubRepository {
         r = await request(_client);
       }
       if (r.isOk) {
-        _usingRemote = false;
+        _leaveRemote();
         _socket.nudge();
       }
     }
     return _settle(r);
+  }
+
+  /// A read while home and the helper race: at home it needn't wait for
+  /// the race, so it's asked there at once. Null when the helper won, or
+  /// home moved to another address: then it's asked again there.
+  Future<Result<T>?> _homeDuring<T>(
+    Future<void> race,
+    Future<Result<T>> Function(HubClient c) request,
+  ) async {
+    final home = _client;
+    final lan = request(home);
+    await Future.any([
+      race,
+      lan.then((r) async {
+        if (!r.isOk) await race;
+      }),
+    ]);
+    return _usingRemote || !identical(home, _client) ? null : await lan;
   }
 
   /// The link and the kept route after an answer (or none).
@@ -758,7 +1084,7 @@ class RealHubRepository implements HubRepository {
         _setLink(HubLink.offline);
       case null:
         if (_link == HubLink.offline) _setLink(HubLink.connecting);
-        if (!_usingRemote) _lanAt = _clock.now();
+        if (!_usingRemote) _lanAt = _homeHeardAt = _clock.now();
         _reached();
       case FailureKind.forbidden ||
           FailureKind.outsideHours ||
@@ -811,6 +1137,7 @@ class RealHubRepository implements HubRepository {
     if (!_bothRoutes) return await _call(request);
     final home = _client;
     final lan = request(home);
+    final epoch = _homeEpoch;
     final helper = _remoteConnection();
     final first = Completer<bool>(); // true: the helper's session is up
     var helperWon = false;
@@ -835,11 +1162,9 @@ class RealHubRepository implements HubRepository {
             first.complete(true);
             return;
           }
-          if (helperWon || _disposed) return;
           // Home answered first: this session isn't needed.
-          if (identical(_remote, session)) _remote = null;
-          _usingRemote = false;
-          await session.close();
+          if (helperWon || _disposed || epoch != _homeEpoch) return;
+          if (identical(_remote, session)) _leaveRemote();
         },
         onError: (Object e) {
           helperFailed = true;
@@ -2973,4 +3298,18 @@ class RealHubRepository implements HubRepository {
     await _remote?.close();
     unawaited(_updates.close());
   }
+}
+
+/// The helper's session as the live updates' connection. The session is the
+/// repository's, shared with the requests: the socket letting go of it
+/// doesn't close it.
+class _RemoteLink implements SocketConnection {
+  _RemoteLink(this._session);
+  final RemoteSession _session;
+
+  @override
+  Stream<String> get frames => _session.frames;
+
+  @override
+  Future<void> close() async {}
 }
