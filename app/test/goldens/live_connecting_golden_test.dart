@@ -3,6 +3,7 @@ import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/share/sharer.dart';
 import 'package:camstead/core/theme/theme_spec.dart';
+import 'package:camstead/features/live/domain/live_engine.dart';
 import 'package:camstead/features/live/presentation/cubit/live_cubit.dart';
 import 'package:camstead/features/live/presentation/screens/camera_view_screen.dart';
 import 'package:flutter/widgets.dart';
@@ -36,8 +37,8 @@ class _SeededLive extends LiveCubit {
 }
 
 /// The live view while it waits for the video (2026-12-20): a spinner and
-/// the words, centred over the picture there is, clear of a ring's Talk and
-/// Dismiss.
+/// the words: a small pill near the bottom over a picture, a card in the
+/// middle with none, clear of a ring's Talk and Dismiss.
 void main() {
   final hub = fakeHub();
   final door = DemoHub.cameras(testNow)
@@ -65,7 +66,7 @@ void main() {
 
   final picture = assetBytes(DemoHub.sceneAsset(DemoHub.doorId));
 
-  // The alert's picture under the spinner.
+  // The alert's picture under the pill.
   screenGolden(
     'live connecting',
     (spec, scale) => page(
@@ -76,7 +77,7 @@ void main() {
     pump: precacheThenPump(8),
   );
 
-  // A ring: Talk and Dismiss at the bottom, the spinner above them.
+  // A ring: Talk and Dismiss at the bottom, the pill above them.
   screenGolden(
     'live connecting ring',
     (spec, scale) => page(
@@ -87,6 +88,24 @@ void main() {
         camera: door,
         placeholder: picture,
         ringing: true,
+      ),
+    ),
+    pump: precacheThenPump(8),
+  );
+
+  // The video froze and is being opened again: the same pill over the last
+  // frame, and the title doesn't say it too.
+  screenGolden(
+    'live reconnecting',
+    (spec, scale) => page(
+      spec,
+      scale,
+      LiveState(
+        cameraId: DemoHub.doorId,
+        camera: door,
+        placeholder: picture,
+        phase: LivePhase.playing,
+        stalled: true,
       ),
     ),
     pump: precacheThenPump(8),

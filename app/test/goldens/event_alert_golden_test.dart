@@ -89,8 +89,11 @@ void main() {
   // The hub can't be reached: no wait, the kind's icon and one line.
   screenGolden(
     'event alert offline',
-    (spec, scale) =>
-        page(spec, scale, waiting.copyWith(loading: false, unreached: true)),
+    (spec, scale) => page(
+      spec,
+      scale,
+      waiting.copyWith(loading: false, unreached: true, cameraPending: false),
+    ),
     pump: precacheThenPump(8),
   );
 }
