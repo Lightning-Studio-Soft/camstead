@@ -15,6 +15,17 @@ import 'api_tunnel_test.dart' show part;
 
 final remoteClock = Clock.fixed(DateTime.utc(2026, 10, 5, 12));
 
+/// Waits for [check] itself, not for a time a busy machine can miss.
+Future<void> until(bool Function() check) async {
+  final waited = Stopwatch()..start();
+  while (!check()) {
+    if (waited.elapsed > const Duration(seconds: 10)) {
+      throw StateError('it never happened');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+}
+
 class FakeRemotePeer implements RemotePeer {
   final input = StreamController<String>.broadcast();
   final requests = <Json>[];

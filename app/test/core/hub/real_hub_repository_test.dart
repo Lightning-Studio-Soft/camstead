@@ -338,11 +338,12 @@ void main() {
     test("at home and it doesn't answer: reconnects now, not after two "
         'missed pings', () async {
       var connects = 0;
+      final again = Completer<void>();
       var answers = true;
       final r = repo(
         (a, o) async => answers ? (200, fixture('hub.json')) : throw down(o),
         connector: (_) async {
-          connects++;
+          if (++connects == 2) again.complete();
           return FakeConnection();
         },
       )..connect();
@@ -351,8 +352,8 @@ void main() {
       // The phone left the Wi-Fi: the open socket looks fine but is dead.
       answers = false;
       r.networkChanged();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(connects, 2, reason: 'a fresh connection at once');
+      // A fresh connection at once (two missed pings take 40 s).
+      await again.future.timeout(const Duration(seconds: 5));
       await r.dispose();
     });
   });

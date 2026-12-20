@@ -142,9 +142,8 @@ void main() {
     await r.setMode(HubMode.away);
     expect(r.isRemote, isTrue);
     late.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await until(() => h.peer.closed);
     expect(r.isRemote, isFalse);
-    expect(h.peer.closed, isTrue);
     await r.dispose();
   });
 

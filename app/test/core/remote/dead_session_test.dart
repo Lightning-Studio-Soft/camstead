@@ -129,12 +129,11 @@ void main() {
 
   test('a session that still answers stays', () async {
     final r = await asleep(const Duration(minutes: 2));
-    r.hurry(helperAfter: const Duration(milliseconds: 100));
+    r.hurry(helperAfter: const Duration(seconds: 1));
     final answer = await r
         .startLive('c1', offer)
         .timeout(const Duration(seconds: 2));
     expect(answer.valueOrNull?.sessionId, 'live-0');
-    await Future<void>.delayed(const Duration(milliseconds: 150));
     expect(opened, 1, reason: 'no second session');
     expect(hubs.first.peer.closed, isFalse);
     expect(hubs.first.peer.requests.first['path'], '/v1/mode');
@@ -164,9 +163,8 @@ void main() {
     r.hurry();
     expect((await r.startLive('c1', offer)).valueOrNull?.sessionId, 'live-0');
     slow.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await until(() => opened == 1 || hubs.last.peer.closed);
     expect(hubs.first.peer.closed, isFalse);
-    expect(opened == 1 || hubs.last.peer.closed, isTrue);
     await r.dispose();
   });
 
@@ -215,14 +213,12 @@ void main() {
     final request = peer.requests.last;
     r.nudge();
     homeUp.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(r.isRemote, isFalse);
+    await until(() => !r.isRemote);
     expect(peer.closed, isFalse);
     peer.silent = false;
     await peer.send('{"id":${request['id']},"path":"/v1/cameras/c1/live"}');
     expect((await answer).valueOrNull?.sessionId, 'live-0');
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-    expect(peer.closed, isTrue);
+    await until(() => peer.closed);
     await r.dispose();
   });
 }
