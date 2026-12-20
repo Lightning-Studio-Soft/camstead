@@ -80,16 +80,23 @@ def hub_sent_snapshot(since):
         if t >= since: return t
     return None
 
-def freeze_app(seconds):
-    """Freezes the app's process (Android 14 and later) and always lets it go."""
-    def am(what):
-        out = adb("shell", f"am {what} {PKG} 2>&1; echo rc=$?")
-        assert "rc=0" in out and "Error" not in out and "Unknown" not in out, f"am {what}: {out.strip()}"
-    assert sh(f"pidof {PKG}").strip(), "the app isn't running: nothing to freeze"
+def asleep(seconds, wake=None):
+    """Stops the app's process (SIGSTOP, needs root), then lets it go: after
+    the shell command [wake] if given, as a tap wakes a phone's app. Not
+    `am freeze`: Android lets the app run again within seconds, with --sticky
+    too. A run where it ran meanwhile doesn't count. Returns when it woke."""
+    pid = sh(f"pidof {PKG}").strip()
+    assert pid.isdigit(), "the app isn't running: nothing to stop"
+    state = lambda: sh(f"grep State: /proc/{pid}/status").split()[1:2]
+    lines = lambda: len(adb("logcat", "-d", "-s", "flutter:I").splitlines())
     try:
-        am("freeze"); time.sleep(seconds)
+        sh(f"kill -STOP {pid}"); time.sleep(1); before = lines(); time.sleep(seconds - 1)
+        assert state() == ["T"] and lines() == before, "the app ran while it was meant to be asleep"
+        t = time.time()
+        if wake: sh(f"{wake}; kill -CONT {pid}")
+        return t
     finally:
-        am("unfreeze")
+        sh(f"kill -CONT {pid}")
 
 def main():
     mode = sys.argv[1]; away = len(sys.argv) > 2 and sys.argv[2] == "away"
@@ -104,7 +111,7 @@ def main():
         assert not sh(f"pidof {PKG}").strip(), "process still there"
     sh("cmd notification cancel_all 2>/dev/null; service call notification 1 >/dev/null")
     adb("logcat", "-c")
-    if FREEZE: freeze_app(FREEZE)
+    if FREEZE: asleep(FREEZE)
     if HOLD: sh(f"iptables -I OUTPUT {HOLD_RULE}")
     t_ring = time.time()
     subprocess.run([os.path.join(HERE, "rig.sh"), WHAT], capture_output=True)
@@ -121,9 +128,9 @@ def main():
     if xy is None:
         if HOLD: sh(f"iptables -D OUTPUT {HOLD_RULE}")
         print("alert not found in the shade"); return 1
-    if ASLEEP: freeze_app(ASLEEP)
-    t_tap = time.time()
-    sh(f"input tap {xy[0]} {xy[1]}")
+    tap = f"input tap {xy[0]} {xy[1]}"
+    t_tap = asleep(ASLEEP, wake=tap) if ASLEEP else time.time()
+    if not ASLEEP: sh(tap)
     if HOLD:
         time.sleep(HOLD); sh(f"iptables -D OUTPUT {HOLD_RULE}")
     opened = frame = None; ms = None; helper = reopened = False; steps = []
