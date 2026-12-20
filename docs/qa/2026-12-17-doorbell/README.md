@@ -141,6 +141,57 @@ notifications plugin tells of it twice. Answer and an event's alert are in
 `app/test/core/push/alert_launch_test.dart`, not run here. iOS: from the code
 and those tests only.
 
+## Away and asleep: a quick link (2026-12-20)
+
+The question: away from home, a tap on an alert after the phone slept, is the
+door's first frame there within 2 to 3 s (ADR 0125)? Same rig, a new emulator
+(API 36, rooted, software GPU), profile builds. Before: `main` at d184c91.
+After: ADR 0125 with this pull request's alert pictures and launch fixes
+merged in. One run of each kind per block, the builds' blocks alternating,
+three rounds away and one at home, 33 s apart.
+
+"Asleep": the app's process stopped 30 s from the alert (`ASLEEP=30`, SIGSTOP)
+and woken by the tap, so the hub has ended its session and the app doesn't
+know. An event's time is to its page's first picture; a ring's, to the first
+video frame. Load: the machine's load average at each run (32 cores), shared
+with other work. It fell from about 90 to about 20 during the runs, so the
+rounds are listed apart.
+
+| Away | Build | Round 1, load 65 to 99 | Rounds 2 and 3, load 16 to 56 |
+|---|---|---|---|
+| Ring, asleep | before | 7.33, 6.28 s | 3.69, 5.36, 5.21, 3.43 s |
+| Ring, asleep | after | 6.70, 4.70 s | 2.10, 1.91, 2.43, 2.66 s |
+| Event, asleep | before | 6.11, 4.99 s | 3.79, 7.90, 7.99 s |
+| Event, asleep | after | 1.30, 1.20 s | 0.93, 2.01, 1.53, 1.21 s |
+| Ring, awake | before | 10.62 s | 2.14, 2.16 s |
+| Ring, awake | after | 3.31 s | 1.49, 1.72 s |
+| Ring, app closed (cold) | before | 16.78 s | 5.60 s |
+| Ring, app closed (cold) | after | 9.02 s | 2.85, 2.67 s |
+
+| At home, load 11 to 37 | Before | After |
+|---|---|---|
+| Ring, awake | 1.54 s | none: the doorbell's 30 s limit (below) |
+| Ring, asleep | 2.44 s | 1.63 s |
+| Ring, app closed | 3.80 s | 2.39 s |
+
+- **Asleep away, the ring's first frame in 1.9 to 2.7 s** at a load of 16 to
+  47, against 3.4 to 5.4 s before at 28 to 53. The tap starts its own session
+  through the helper: up 1.1 to 1.6 s after the tap, the video's answer within
+  0.3 s of it, the first frame 0.5 to 0.8 s later. Before, nothing was asked
+  until the dead session was found out (2.7 to 3.9 s).
+- **An event's picture in 0.9 to 2.0 s, from the alert**, against 3.8 to 8.0 s
+  for the hub's answer before; that answer still replaces it when it comes.
+- What's left in series: the session, then the video's own connection and its
+  first keyframe (0.5 to 1 s). Sending the video's offer with the session's
+  would need a hub and contract change (ADR 0125, "Not chosen").
+- Before the fixes that came out of these runs, the same build took 19.8 s
+  asleep: the try under way when the app slept failed as it woke, and the
+  video waited for live updates' 10 s backoff. And `am freeze` had let the app
+  run again within seconds, so the first "asleep" runs had been awake.
+- Three runs don't count: an old build that didn't close in 2 s, the run after
+  it (the app ran while meant to be asleep: refused), and the first at home
+  after, whose ring came 22 s after the last block's (the hub rang once).
+
 ## Left
 
 - **The iOS Simulator:** done the same evening ("iOS Simulator" below). Left
@@ -163,14 +214,17 @@ adb shell iptables -A OUTPUT -d <hub LAN address> -p tcp --dport 18751 -j DROP  
 DEV=emulator-5670 python3 -I time_ring.py warm away
 HOLD=6 DEV=emulator-5670 python3 -I time_ring.py warm away   # the helper late: the tap lands first
 DEV=emulator-5670 python3 -I cold_tap.py                  # "One tap, one page"; ends with 1 on a wrong count
-FREEZE=30 DEV=emulator-5670 python3 -I time_ring.py warm away   # asleep 30 s: the helper's session is dead and the app doesn't know (ADR 0125)
+ASLEEP=30 DEV=emulator-5670 python3 -I time_ring.py warm away   # asleep 30 s until the tap wakes it (ADR 0125); needs root
+ASLEEP=30 WHAT=event DEV=emulator-5670 python3 -I time_ring.py warm away   # a person seen: to the event page's first picture
 ./rig.sh stop
 ```
 
-`FREEZE` was added on 2026-12-20 with ADR 0125 and has no run yet. It needs an
-app last reached through the helper (one `warm away` run first) and lets the
-app go just before the ring, or the push couldn't draw the alert. Each run now
-also prints the app's own timing lines up to the first frame.
+`ASLEEP` and `FREEZE` stop the app's process (`kill -STOP`): `am freeze` lets
+it run again within seconds. `ASLEEP` wakes it with the tap, `FREEZE` just
+before the ring. Both refuse a run where the app logged anything meanwhile.
+They need an app last reached through the helper (one `warm away` run first).
+Leave 30 s between the last ring and the next, across builds too: a doorbell
+rings once every 30 s. Each run also prints the app's own timing lines.
 
 ## iOS Simulator
 
