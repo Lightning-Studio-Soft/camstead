@@ -33,6 +33,26 @@ void main() {
       expect(thumbs.peekPreview('hub', 'e1'), isNull);
     });
 
+    test('a second tap whose fetch failed keeps the first picture', () async {
+      final thumbs = EventThumbs()..preview('hub', 'e1', Future.value(jpeg));
+      await pumpEventQueue();
+      thumbs.preview('hub', 'e1', Future.value());
+      await pumpEventQueue();
+      expect(thumbs.peekPreview('hub', 'e1'), jpeg);
+      expect(await thumbs.previewOf('hub', 'e1'), jpeg);
+    });
+
+    test("forgetting a hub drops its pictures and no other hub's", () async {
+      final thumbs = EventThumbs()
+        ..preview('hub', 'e1', Future.value(jpeg))
+        ..preview('other', 'e1', Future.value(jpeg));
+      await pumpEventQueue();
+      thumbs.clearHub('hub');
+      expect(thumbs.peekPreview('hub', 'e1'), isNull);
+      expect(thumbs.previewOf('hub', 'e1'), isNull);
+      expect(thumbs.peekPreview('other', 'e1'), jpeg);
+    });
+
     test('keeps only a few, in memory', () async {
       final thumbs = EventThumbs();
       for (var i = 0; i < 6; i++) {

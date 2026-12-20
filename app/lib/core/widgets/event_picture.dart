@@ -18,6 +18,7 @@ class EventPicture extends StatefulWidget {
     required this.event,
     this.initial,
     this.waiting,
+    this.preview = false,
     super.key,
   });
 
@@ -30,12 +31,19 @@ class EventPicture extends StatefulWidget {
   /// while it is. Null: while this widget fetches the snapshot.
   final bool? waiting;
 
+  /// [initial] is the alert's own picture, not the hub's snapshot: the
+  /// hub's snapshot, once this widget has it, is never replaced by it.
+  final bool preview;
+
   @override
   State<EventPicture> createState() => _EventPictureState();
 }
 
 class _EventPictureState extends State<EventPicture> {
   Uint8List? _bytes;
+
+  /// [_bytes] is the hub's snapshot.
+  var _hubs = false;
   var _done = false;
 
   EventThumbs get _thumbs => GetIt.I<EventThumbs>();
@@ -57,7 +65,10 @@ class _EventPictureState extends State<EventPicture> {
     } else if (next != null && !identical(next, _bytes)) {
       // The hub's snapshot over the alert's picture: the same widget under
       // the same key, so nothing flashes.
-      _bytes = next;
+      if (!(widget.preview && _hubs)) {
+        _bytes = next;
+        _hubs = !widget.preview;
+      }
       _done = true;
     } else if (_bytes == null &&
         widget.event.hasSnapshot &&
@@ -67,7 +78,9 @@ class _EventPictureState extends State<EventPicture> {
   }
 
   void _start() {
-    _bytes = widget.initial ?? _thumbs.peek(widget.hub.hubId, widget.event.id);
+    final kept = _thumbs.peek(widget.hub.hubId, widget.event.id);
+    _hubs = kept != null || (widget.initial != null && !widget.preview);
+    _bytes = kept ?? widget.initial;
     _done = _bytes != null || !widget.event.hasSnapshot;
     if (!_done) unawaited(_load());
   }
@@ -79,6 +92,7 @@ class _EventPictureState extends State<EventPicture> {
     setState(() {
       // A null answer doesn't take away what the alert brought.
       _bytes = b ?? _bytes;
+      if (b != null) _hubs = true;
       _done = true;
     });
   }

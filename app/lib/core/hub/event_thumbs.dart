@@ -59,7 +59,12 @@ class EventThumbs {
     while (_previews.length > 4) {
       _previews.remove(_previews.keys.first);
     }
-    unawaited(picture.then<void>((bytes) => p.bytes = bytes, onError: (_) {}));
+    unawaited(
+      picture.then<void>((bytes) {
+        // A second tap whose fetch failed keeps what the first one had.
+        if (bytes != null) p.bytes = bytes;
+      }, onError: (_) {}),
+    );
   }
 
   /// The alert's picture, once it has come.
@@ -70,6 +75,14 @@ class EventThumbs {
   /// isn't kept any more); completes with null when it didn't come.
   Future<Uint8List?>? previewOf(String hubId, String eventId) =>
       _previews['$hubId/$eventId']?.future;
+
+  /// Drops every picture kept for [hubId] (its snapshots and its alerts'
+  /// pictures): the hub is forgotten on this phone.
+  void clearHub(String hubId) {
+    final prefix = '$hubId/';
+    _cache.removeWhere((k, _) => k.startsWith(prefix));
+    _previews.removeWhere((k, _) => k.startsWith(prefix));
+  }
 
   void clear() {
     _cache.clear();

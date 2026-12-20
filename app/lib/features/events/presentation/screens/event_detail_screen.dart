@@ -101,7 +101,7 @@ class EventDetailView extends StatelessWidget {
       title: name.isEmpty ? (offline ?? '') : name,
       subtitle: name.isEmpty ? null : offline,
       value: camera?.model,
-      trailing: camera == null && offline == null
+      trailing: camera == null && s.cameraPending
           ? CsSpinner(
               key: const Key('event.cameraSpinner'),
               label: l.commonLoading,
@@ -157,6 +157,7 @@ class EventDetailView extends StatelessWidget {
               event: e,
               initial: s.picture,
               waiting: s.loading,
+              preview: s.previewShown,
             ),
           ),
           hasClip: e.hasClip,

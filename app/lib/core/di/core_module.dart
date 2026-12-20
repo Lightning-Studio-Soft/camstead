@@ -149,6 +149,7 @@ Future<void> registerCore(
 }) async {
   final prefs = overrides.prefs ?? await LocalPrefs.open();
   final clock = overrides.clock ?? AppClock();
+  final thumbs = EventThumbs();
   final secrets = overrides.secrets ?? SecureSecretStore();
   final db = overrides.database ?? AppDatabase.open();
   final appInfo = overrides.appInfo ?? await AppInfo.load();
@@ -265,7 +266,7 @@ Future<void> registerCore(
       ThemeCubit(repository: getIt<ThemeRepository>(), prefs: prefs),
       dispose: (c) => unawaited(c.close()),
     )
-    ..registerSingleton<EventThumbs>(EventThumbs())
+    ..registerSingleton<EventThumbs>(thumbs)
     ..registerSingleton<HubStore>(store)
     ..registerSingleton<HubCacheStore>(hubCache)
     ..registerSingleton<DeviceIdentity>(
@@ -278,6 +279,7 @@ Future<void> registerCore(
         open: overrides.openHub ?? openReal,
         openDemo: overrides.openDemo ?? openDemo,
         cache: hubCache,
+        thumbs: thumbs,
       ),
       dispose: (s) => s.dispose(),
     )

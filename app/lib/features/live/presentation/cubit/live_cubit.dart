@@ -332,6 +332,7 @@ class LiveCubit extends Cubit<LiveState> {
        _sharer = sharer,
        _gallery = gallery,
        _clock = clock,
+       _builtAt = clock.now(),
        super(
          LiveState(
            cameraId: cameraId,
@@ -355,6 +356,9 @@ class LiveCubit extends Cubit<LiveState> {
   final Sharer _sharer;
   final GallerySaver _gallery;
   final Clock _clock;
+
+  /// When the page was built, for `[live] alert picture in N ms`.
+  final DateTime _builtAt;
 
   /// When the page started or came back from the background, until its
   /// first frame: the time QA reads from `[live] first frame in N ms`.
@@ -1269,7 +1273,15 @@ class LiveCubit extends Cubit<LiveState> {
       return;
     }
     emit(state.copyWith(placeholder: jpeg));
+    // Once per page opened: QA times a tapped ring by it.
+    if (!again && !_pictureLogged) {
+      _pictureLogged = true;
+      final ms = _clock.now().difference(_builtAt).inMilliseconds;
+      Log.i('live', 'alert picture in $ms ms');
+    }
   }
+
+  var _pictureLogged = false;
 
   var _answering = false;
 

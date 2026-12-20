@@ -117,11 +117,11 @@ void main() {
     sharer = RecordingSharer();
   });
 
-  LiveCubit cubit([String id = DemoHub.livingId]) => LiveCubit(
+  LiveCubit cubit([String id = DemoHub.livingId, Clock? clock]) => LiveCubit(
     hub: hub,
     engine: engine,
     sharer: sharer,
-    clock: testClock,
+    clock: clock ?? testClock,
     cameraId: id,
   );
 
@@ -537,6 +537,25 @@ void main() {
       c.ringPicture(Uint8List.fromList([4]));
       expect(c.state.placeholder, ring);
       return c.close();
+    });
+
+    // QA times a tapped ring by this line: once per page, from its build.
+    test('says when the alert picture showed, once', () async {
+      final lines = <String>[];
+      final saved = debugPrint;
+      debugPrint = (m, {wrapWidth}) => lines.add(m ?? '');
+      addTearDown(() => debugPrint = saved);
+      var now = DateTime.utc(2026, 12, 20, 12);
+      final c = cubit(DemoHub.doorId, Clock(() => now));
+      now = now.add(const Duration(milliseconds: 320));
+      c
+        ..ringPicture(Uint8List.fromList([1, 2, 3]))
+        ..ringPicture(Uint8List.fromList([4, 5]), again: true);
+      expect(
+        lines.where((l) => l.startsWith('[live] alert picture')).toList(),
+        ['[live] alert picture in 320 ms'],
+      );
+      await c.close();
     });
 
     test(
