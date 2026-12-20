@@ -146,9 +146,10 @@ The picture the push names (ADR 0019) is not only a ring's.
   away from home", "Reconnecting…" over a frozen video being opened again)
   from connecting until the first frame; the title bar doesn't repeat them
   while it shows. Over a picture (the alert's, the camera's, the frozen
-  frame) it is one small pill near the bottom, above the buttons there, so a
-  visitor's head and chest stay in view; with no picture yet it is a card in
-  the middle. It never shows over the failure, privacy or cloud-off panels,
+  frame) it is one small pill near the bottom, above the buttons there (or
+  just above Talk and Dismiss when they cover them), so a visitor's face
+  stays in view as far as the room allows: in full screen at large text the
+  pill can reach the chin. With no picture yet it is a card in the middle. It never shows over the failure, privacy or cloud-off panels,
   and it lifts clear of Talk and Dismiss, in full screen too.
 - **The event page shows a spinner** for the picture and the camera's row
   while they are on their way, the camera's name from the alert until the

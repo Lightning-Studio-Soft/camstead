@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:camstead/core/api/dto/hub_dto.dart';
@@ -1583,30 +1584,35 @@ class _WaitingState extends State<_Waiting> {
       fit: BoxFit.scaleDown,
       child: Semantics(liveRegion: true, container: true, child: shown),
     );
+    if (!widget.pill) {
+      return IgnorePointer(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: _lift),
+          child: Center(child: fitted),
+        ),
+      );
+    }
+    // The pill: above the row of buttons, or just above the ring's bar when
+    // that covers them; below the badges, smaller when little is left.
+    const row = CsSpace.s4 + _buttonRow;
+    final bottom = math.max(row, _lift) + CsSpace.s8;
     return IgnorePointer(
-      child: Padding(
-        padding: EdgeInsets.only(bottom: _lift),
-        child: widget.pill
-            ? Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  // Above the row of buttons (a touch target each, 48) and
-                  // inside the video's sides.
-                  padding: const EdgeInsets.fromLTRB(
-                    CsSpace.s12,
-                    0,
-                    CsSpace.s12,
-                    CsSpace.s4 + _buttonRow + CsSpace.s8,
-                  ),
-                  child: fitted,
-                ),
-              )
-            : Center(child: fitted),
+      child: LayoutBuilder(
+        builder: (context, box) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            CsSpace.s12,
+            (box.maxHeight - bottom - CsSpace.s32).clamp(0.0, row),
+            CsSpace.s12,
+            bottom,
+          ),
+          child: Align(alignment: Alignment.bottomCenter, child: fitted),
+        ),
       ),
     );
   }
 
-  /// The buttons along the video's bottom: one touch target high.
+  /// The buttons along the video's bottom, and the badges along its top:
+  /// one touch target high.
   static const _buttonRow = 48.0;
 }
 
@@ -2170,8 +2176,11 @@ class _RingBar extends StatelessWidget {
   /// How much of the screen's bottom the bar covers: its padding, its
   /// buttons (one above the other at large text) and the safe area.
   static double height(BuildContext context) {
-    final large = MediaQuery.textScalerOf(context).scale(16) / 16 > 1.5;
-    const button = 52.0;
+    final text = MediaQuery.textScalerOf(context).scale(16);
+    final large = text / 16 > 1.5;
+    // A large button grows with its label.
+    final line = text * (context.cs.text.label.height ?? 1.25);
+    final button = math.max(52, line + 2 * CsSpace.s8);
     return 2 * CsSpace.screen +
         (large ? 2 * button + CsSpace.s12 : button) +
         MediaQuery.paddingOf(context).bottom;

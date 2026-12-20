@@ -163,6 +163,11 @@ void main() {
       ('full screen at 2x text', const Size(844, 390), 2.0, true, false),
       ('full screen with a ring', const Size(844, 390), 1.0, true, true),
       ('full screen with a ring at 2x', const Size(844, 390), 2.0, true, true),
+      // A small phone on its side: Talk and Dismiss cover the video's own
+      // buttons, and little of the picture is left.
+      ('small, page with a ring', const Size(667, 375), 1.0, false, true),
+      ('small, page with a ring at 2x', const Size(667, 375), 2.0, false, true),
+      ('small, full screen, ring, 2x', const Size(667, 375), 2.0, true, true),
     ]) {
       testWidgets(name, (tester) async {
         tester.view
@@ -202,6 +207,12 @@ void main() {
         for (final key in ['live.fullscreen', 'live.sound', 'live.talk']) {
           final button = find.byKey(Key(key));
           if (button.evaluate().isEmpty) continue;
+          // Under Talk and Dismiss: not there to be covered.
+          if (ring &&
+              tester.getRect(button).top >=
+                  tester.getRect(find.byKey(const Key('live.ringBar'))).top) {
+            continue;
+          }
           expect(
             box.bottom,
             lessThanOrEqualTo(tester.getRect(button).top + 0.5),
@@ -215,6 +226,10 @@ void main() {
         if (ring) {
           final bar = tester.getRect(find.byKey(const Key('live.ringBar')));
           expect(box.bottom, lessThanOrEqualTo(bar.top + 0.5));
+          // Right above it when it covers the video's own buttons.
+          if (bar.top < video.bottom - 52) {
+            expect(box.bottom, closeTo(bar.top - 8, 1));
+          }
         }
         await close(tester);
       });
