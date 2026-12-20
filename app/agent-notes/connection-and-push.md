@@ -37,8 +37,9 @@ Read before working on how the app reaches a hub (home addresses, the helper, th
 - **An alert that starts the closed app shows its page first**
   (`core/push/alert_launch.dart`): `AlertLaunch.ask` reads which alert it was
   before Firebase is up, and `openFromLaunch` keeps the launch screen until
-  the page is built, 1.5 s at most, never when the app is locked. Firebase
-  reports the same tap later; `PushService.tapped` drops it. On iOS 27 a
+  the page is built, 1.5 s at most, never when the app is locked. The plugins
+  report the same tap later; `PushService.tapped` (iOS) and
+  `PushDelivery.initialize` (Android) drop it. On iOS 27 a
   button (Answer) is not in the scene's `notificationResponse`, a plain tap
   is: `AppDelegate` passes buttons on. One may come after Dart first asks, so
   Swift keeps it and Dart asks three times: at the start, before drawing, and
@@ -205,6 +206,17 @@ sheet (above), never on its own. The demo hub marks `notify` as a hub would
   `listenForUnifiedPushHere` (first thing in `alertActionInBackground`)
   is the fix; another background entry point that stays alive needs the
   same.
+- **One tap on an alert is told twice when it starts the app** (2026-12-20).
+  - Android, the process gone but its task kept: the alert comes in
+    `onNewIntent`. flutter_local_notifications makes it the activity's intent
+    (so `getNotificationAppLaunchDetails` names it) and also sends
+    `didReceiveNotificationResponse`, which the engine keeps until
+    `initialize` listens. `PushDelivery.initialize(launch:)` drops that one.
+    Never read the launch details after `AlertLaunch.ask`: a tap while the app
+    runs is in them too, so each new try at push setup opened it again.
+  - iOS: the scene and the notification delegate both call
+    `AlertActions.launched`, so the last ask can give the launch's alert
+    again. `PushService.listenForTaps` drops it.
 - **An alert's picture arrives after the alert** (ADR 0019). Showing the
   same id again after the person dismissed it brings it back, ringing:
   `PushDelivery` checks the alert is still active first.

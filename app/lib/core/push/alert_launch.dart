@@ -55,7 +55,13 @@ final class AlertLaunch {
     }
   }
 
-  /// Whether a tap reported later, with its push [data], is this one.
+  /// Android: whether a tap the plugin reports is this one.
+  bool isResponse(NotificationResponse response) =>
+      payload != null &&
+      payload == response.payload &&
+      action == response.actionId;
+
+  /// iOS: whether a tap reported later, with its push [data], is this one.
   bool isFor(Map<String, dynamic> data) =>
       push?['ciphertext'] != null && push!['ciphertext'] == data['ciphertext'];
 }

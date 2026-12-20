@@ -8,6 +8,7 @@ import 'package:camstead/core/hub/hub_store.dart';
 import 'package:camstead/core/logging/log.dart';
 import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/push/alert_actions.dart';
+import 'package:camstead/core/push/alert_launch.dart';
 import 'package:camstead/core/push/push_cipher.dart';
 import 'package:camstead/core/push/push_picture.dart';
 import 'package:camstead/core/push/ring_sound.dart';
@@ -276,17 +277,29 @@ class PushDelivery {
 
   /// Android: the plugin, and what a tap (or a button) opens. iOS: only the
   /// buttons ([iosCategories]: a ring's, an alert's); the notification
-  /// extension shows alerts, and Firebase reports the taps. [launchOpened]:
-  /// the alert that started the app is opened already.
+  /// extension shows alerts, and Firebase reports the taps.
+  ///
+  /// [launch]: the alert that started the app, opened already. When Android
+  /// makes the closed app's screen again for a tap, the plugin keeps that tap
+  /// as what started the app and reports it too: the report waits in the
+  /// engine until this listens, so it comes before this ends, and is dropped.
+  /// A tap after that is a new one, the same alert's included. Without a
+  /// [launch] the report is the only one read: what the plugin says started
+  /// the app may be a tap it has reported.
   Future<void> initialize({
     void Function(PushOpen open)? onTap,
-    bool launchOpened = false,
+    AlertLaunch? launch,
     List<DarwinNotificationCategory> iosCategories = const [],
   }) async {
-    void open(NotificationResponse? response) {
-      final payload = response?.payload;
+    var opened = launch;
+    void open(NotificationResponse response) {
+      final payload = response.payload;
       if (payload == null) return;
-      final what = PushOpen.parse(payload, action: response?.actionId);
+      if (opened?.isResponse(response) ?? false) {
+        opened = null;
+        return;
+      }
+      final what = PushOpen.parse(payload, action: response.actionId);
       if (what != null) onTap?.call(what);
     }
 
@@ -305,11 +318,7 @@ class PushDelivery {
       onDidReceiveNotificationResponse: open,
       onDidReceiveBackgroundNotificationResponse: alertActionInBackground,
     );
-    if (launchOpened) return;
-    final initial = await notifications.getNotificationAppLaunchDetails();
-    if (initial?.didNotificationLaunchApp ?? false) {
-      open(initial?.notificationResponse);
-    }
+    opened = null;
   }
 
   /// The alert's id on Android: stable per hub and event, so a duplicate
