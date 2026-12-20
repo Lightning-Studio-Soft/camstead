@@ -817,6 +817,11 @@ bool _waitsForVideo(LiveState state) =>
     !state.private &&
     !state.cloudVideoOff;
 
+/// The video froze and the page is opening it again: the last frame is
+/// there, and the waiting pill says so (the title doesn't, and not twice).
+bool _reconnects(LiveState state) =>
+    state.phase == LivePhase.playing && state.stalled && !state.private;
+
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.state});
   final LiveState state;
@@ -827,10 +832,10 @@ class _TopBar extends StatelessWidget {
     final l = context.l10n;
     final status = switch (state.phase) {
       _ when state.private => l.livePrivacyOn,
-      LivePhase.playing when state.stalled => l.liveReconnecting,
+      // The pill over the video says it (and not twice).
+      LivePhase.playing when _reconnects(state) => '',
       LivePhase.playing => state.hd ? l.liveStatusHd : l.liveStatusSd,
       LivePhase.failed => _videoFailure(l, state),
-      // The spinner over the video says it (and not twice).
       _ when _waitsForVideo(state) => '',
       _ when context.read<LiveCubit>().away => l.liveConnectingAway,
       _ => l.liveConnecting,
@@ -1230,17 +1235,22 @@ class _VideoStage extends StatelessWidget {
                     ),
                   ),
                 ),
-              // Waiting for the video: a spinner and the words, centred over
-              // the picture there is; gone with the first frame.
+              // Waiting for the video: a spinner and the words. Over a picture
+              // (the alert's, the camera's last, a frozen frame) one small
+              // pill near the bottom, so a visitor stays in view; with none,
+              // a card in the middle. Gone with the first frame.
               AnimatedSwitcher(
                 duration: CsMotion.of(context, CsMotion.slow),
-                child: _waitsForVideo(state)
+                child: _waitsForVideo(state) || _reconnects(state)
                     ? _Waiting(
                         key: const Key('live.connecting'),
-                        words: cubit.away
+                        words: _reconnects(state)
+                            ? l.liveReconnecting
+                            : cubit.away
                             ? l.liveConnectingAway
                             : l.liveConnecting,
                         ringBar: state.ringing,
+                        pill: _reconnects(state) || placeholder != null,
                       )
                     : const SizedBox.shrink(),
               ),
@@ -1464,15 +1474,23 @@ Future<void> _switchCodec(BuildContext context, LiveCubit cubit) async {
   }
 }
 
-/// Over the video while the camera sleeps: no old picture, one way back.
-/// The spinner and its words, centred over the video while it connects.
-/// With a ring's Talk and Dismiss over the bottom of the screen
-/// ([ringBar]; the full screen too) it keeps clear of them: it measures
-/// where it is and lifts out of what the bar covers.
+/// The spinner and its words over the video while it connects or
+/// reconnects. Over a picture ([pill]) it is one small pill near the
+/// bottom, above the buttons there, so a visitor's head and chest stay in
+/// view; with no picture it is a card in the middle. With a ring's Talk and
+/// Dismiss over the bottom of the screen ([ringBar]; the full screen too)
+/// it keeps clear of them: it measures where it is and lifts out of what
+/// the bar covers.
 class _Waiting extends StatefulWidget {
-  const _Waiting({required this.words, required this.ringBar, super.key});
+  const _Waiting({
+    required this.words,
+    required this.ringBar,
+    required this.pill,
+    super.key,
+  });
   final String words;
   final bool ringBar;
+  final bool pill;
 
   @override
   State<_Waiting> createState() => _WaitingState();
@@ -1506,54 +1524,93 @@ class _WaitingState extends State<_Waiting> {
     final t = context.cs;
     final c = t.colors;
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    final words = Text(
+      widget.words,
+      key: const Key('live.connectingText'),
+      style: t.text.label.copyWith(color: c.onScrim),
+      textAlign: TextAlign.center,
+    );
+    final Widget shown = widget.pill
+        ? DecoratedBox(
+            key: const Key('live.waitingPill'),
+            // The scrim of the buttons beside it.
+            decoration: BoxDecoration(
+              color: c.scrim.withValues(alpha: 0.55),
+              borderRadius: t.radii.pillBr,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CsSpace.s16,
+                vertical: CsSpace.s8,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CsSpinner(key: Key('live.spinner'), onMedia: true),
+                  const SizedBox(width: CsSpace.s12),
+                  words,
+                ],
+              ),
+            ),
+          )
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.scrim.withValues(alpha: 0.6),
+              borderRadius: t.radii.cardBr,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CsSpace.s20,
+                vertical: CsSpace.s16,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CsSpinner(
+                    key: Key('live.spinner'),
+                    size: CsSpace.s40,
+                    onMedia: true,
+                  ),
+                  const SizedBox(height: CsSpace.s12),
+                  words,
+                ],
+              ),
+            ),
+          );
+    // A video too small for it (a phone on its side, large text) shrinks it
+    // rather than cutting it.
+    final fitted = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Semantics(liveRegion: true, container: true, child: shown),
+    );
     return IgnorePointer(
       child: Padding(
         padding: EdgeInsets.only(bottom: _lift),
-        child: Center(
-          // A video too small for it (a phone on its side, large text)
-          // shrinks it rather than cutting it.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Semantics(
-              liveRegion: true,
-              container: true,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c.scrim.withValues(alpha: 0.6),
-                  borderRadius: t.radii.cardBr,
-                ),
+        child: widget.pill
+            ? Align(
+                alignment: Alignment.bottomCenter,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CsSpace.s20,
-                    vertical: CsSpace.s16,
+                  // Above the row of buttons (a touch target each, 48) and
+                  // inside the video's sides.
+                  padding: const EdgeInsets.fromLTRB(
+                    CsSpace.s12,
+                    0,
+                    CsSpace.s12,
+                    CsSpace.s4 + _buttonRow + CsSpace.s8,
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const CsSpinner(
-                        key: Key('live.spinner'),
-                        size: CsSpace.s40,
-                        onMedia: true,
-                      ),
-                      const SizedBox(height: CsSpace.s12),
-                      Text(
-                        widget.words,
-                        key: const Key('live.connectingText'),
-                        style: t.text.label.copyWith(color: c.onScrim),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
+                  child: fitted,
                 ),
-              ),
-            ),
-          ),
-        ),
+              )
+            : Center(child: fitted),
       ),
     );
   }
+
+  /// The buttons along the video's bottom: one touch target high.
+  static const _buttonRow = 48.0;
 }
 
+/// Over the video while the camera sleeps: no old picture, one way back.
 class _PrivacyPanel extends StatelessWidget {
   const _PrivacyPanel({required this.busy, this.onTurnOff, super.key});
 

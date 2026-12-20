@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:camstead/core/api/dto/hub_dto.dart';
+import 'package:camstead/core/design/design.dart';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/demo_hub.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
@@ -40,15 +43,18 @@ void main() {
   final spinner = find.byKey(const Key('live.spinner'));
   final words = find.byKey(const Key('live.connectingText'));
 
-  Widget door({bool ring = false}) => themedApp(
+  final picture = assetBytes('assets/demo/door_person.png');
+
+  Widget door({bool ring = false, bool withPicture = false}) => themedApp(
     BlocProvider(
       create: (_) {
-        final c = LiveCubit(
+        final c = _Freezable(
           hub: hub,
           engine: engine,
           sharer: RecordingSharer(),
           clock: testClock,
           cameraId: DemoHub.doorId,
+          placeholder: withPicture ? picture : null,
           camera: DemoHub.cameras(testNow)
               .firstWhere((c) => c.id == DemoHub.doorId),
         );
@@ -67,6 +73,8 @@ void main() {
   testWidgets('a spinner and the words, once, until the first frame', (
     tester,
   ) async {
+    // The camera has no picture yet: the card is in the middle.
+    hub = _NoPicture();
     await tester.pumpWidget(door());
     await frames(tester);
     expect(spinner, findsOneWidget);
@@ -140,6 +148,155 @@ void main() {
     await close(tester);
   });
 
+  group('over a picture, one small pill near the bottom', () {
+    final pill = find.byKey(const Key('live.waitingPill'));
+    final stage = find.byKey(const Key('live.connecting'));
+
+    // Clear of the buttons along the bottom, the badges at the top, and
+    // Talk and Dismiss, in the page and in full screen, at any text.
+    for (final (name, size, scale, full, ring) in [
+      ('page', const Size(390, 844), 1.0, false, false),
+      ('page at 2x text', const Size(390, 844), 2.0, false, false),
+      ('page with a ring', const Size(390, 844), 1.0, false, true),
+      ('page with a ring at 2x text', const Size(390, 844), 2.0, false, true),
+      ('full screen', const Size(844, 390), 1.0, true, false),
+      ('full screen at 2x text', const Size(844, 390), 2.0, true, false),
+      ('full screen with a ring', const Size(844, 390), 1.0, true, true),
+      ('full screen with a ring at 2x', const Size(844, 390), 2.0, true, true),
+    ]) {
+      testWidgets(name, (tester) async {
+        tester.view
+          ..physicalSize = const Size(390, 844)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await tester.pumpWidget(door(ring: ring, withPicture: true));
+        await frames(tester);
+        if (full) {
+          await tester.tap(
+            find.byKey(const Key('live.fullscreen')).hitTestable(),
+          );
+          await frames(tester);
+        }
+        tester.view.physicalSize = size;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await frames(tester);
+        expect(pill, findsOneWidget);
+        expect(find.byKey(const Key('live.connectingText')), findsOneWidget);
+        final box = tester.getRect(pill);
+        final video = tester.getRect(stage);
+        expect(video.contains(box.topLeft), isTrue, reason: 'inside the video');
+        expect(video.contains(box.bottomRight), isTrue);
+        expect(box.center.dx, closeTo(video.center.dx, 1));
+        // Near the bottom of what shows of the picture, not over its middle.
+        final shownBottom = ring
+            ? math.min(
+                video.bottom,
+                tester.getRect(find.byKey(const Key('live.ringBar'))).top,
+              )
+            : video.bottom;
+        expect(
+          box.center.dy,
+          greaterThan(video.top + (shownBottom - video.top) / 2),
+        );
+        for (final key in ['live.fullscreen', 'live.sound', 'live.talk']) {
+          final button = find.byKey(Key(key));
+          if (button.evaluate().isEmpty) continue;
+          expect(
+            box.bottom,
+            lessThanOrEqualTo(tester.getRect(button).top + 0.5),
+            reason: key,
+          );
+        }
+        for (final badge in [find.byType(CsLiveBadge)]) {
+          if (badge.evaluate().isEmpty) continue;
+          expect(box.top, greaterThanOrEqualTo(tester.getRect(badge).bottom));
+        }
+        if (ring) {
+          final bar = tester.getRect(find.byKey(const Key('live.ringBar')));
+          expect(box.bottom, lessThanOrEqualTo(bar.top + 0.5));
+        }
+        await close(tester);
+      });
+    }
+
+    testWidgets('with no picture yet it stays in the middle', (tester) async {
+      hub = _NoPicture();
+      await tester.pumpWidget(door());
+      await frames(tester, 2);
+      expect(pill, findsNothing);
+      final video = tester.getRect(stage);
+      expect(tester.getCenter(spinner).dx, closeTo(video.center.dx, 1));
+      await close(tester);
+    });
+
+    testWidgets('it has the scrim of the buttons beside it', (tester) async {
+      await tester.pumpWidget(door(withPicture: true));
+      await frames(tester);
+      final decoration =
+          tester.widget<DecoratedBox>(pill).decoration as BoxDecoration;
+      expect(decoration.color!.a, closeTo(0.55, 0.01));
+      await close(tester);
+    });
+  });
+
+  group('a frozen video being opened again', () {
+    final pill = find.byKey(const Key('live.waitingPill'));
+
+    testWidgets('shows the pill over the last frame, and the title does not '
+        'say it too', (tester) async {
+      late _Freezable cubit;
+      await tester.pumpWidget(
+        themedApp(
+          BlocProvider(
+            create: (_) {
+              cubit = _Freezable(
+                hub: hub,
+                engine: engine,
+                sharer: RecordingSharer(),
+                clock: testClock,
+                cameraId: DemoHub.doorId,
+                camera: DemoHub.cameras(testNow)
+                    .firstWhere((c) => c.id == DemoHub.doorId),
+              );
+              return startedLive(cubit);
+            },
+            child: CameraView(hub: hub),
+          ),
+        ),
+      );
+      await frames(tester);
+      engine.opened.single.play();
+      await frames(tester);
+      expect(pill, findsNothing);
+      cubit.freeze();
+      await frames(tester);
+      expect(pill, findsOneWidget);
+      expect(find.text('Reconnecting…'), findsOneWidget);
+      expect(
+        find.descendant(of: pill, matching: find.text('Reconnecting…')),
+        findsOneWidget,
+      );
+      cubit.thaw();
+      await frames(tester);
+      expect(pill, findsNothing);
+      expect(find.text('Reconnecting…'), findsNothing);
+      // Never over a panel that says why there is no video.
+      cubit.freeze();
+      hub.push(
+        CameraUpdated(
+          DemoHub.cameras(testNow)
+              .firstWhere((c) => c.id == DemoHub.doorId)
+              .copyWith(status: CameraStatus.privacy),
+        ),
+      );
+      await frames(tester);
+      expect(find.byKey(const Key('live.privacyPanel')), findsOneWidget);
+      expect(pill, findsNothing);
+      await close(tester);
+    });
+  });
+
   group('a ring tapped while it connects', () {
     // Talk and Dismiss cover the bottom of the screen: the spinner and its
     // words stay above them, in the page and in full screen, at any text.
@@ -187,4 +344,32 @@ void main() {
 LiveCubit startedLive(LiveCubit c) {
   unawaited(c.start());
   return c;
+}
+
+/// A page whose video the test freezes and thaws (a stall, as the cubit
+/// finds one).
+class _Freezable extends LiveCubit {
+  _Freezable({
+    required super.hub,
+    required super.engine,
+    required super.sharer,
+    required super.clock,
+    required super.cameraId,
+    super.camera,
+    super.placeholder,
+  });
+
+  void freeze() => emit(state.copyWith(stalled: true));
+  void thaw() => emit(state.copyWith(stalled: false));
+}
+
+/// A hub whose camera pictures never come.
+class _NoPicture extends FakeHubRepository {
+  _NoPicture() : super(clock: testClock, bundle: DiskBundle());
+
+  @override
+  Future<Result<Uint8List>> snapshot(
+    String cameraId, {
+    String stream = 'sub',
+  }) => Completer<Result<Uint8List>>().future;
 }
