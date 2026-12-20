@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/design/design.dart';
+import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/active_hub.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/i18n/labels.dart';
@@ -31,10 +32,7 @@ class EventDetailScreen extends StatelessWidget {
     builder: (context, hub) {
       final view = BlocProvider(
         create: (_) {
-          final cubit = GetIt.I<EventDetailCubit>(
-            param1: hub,
-            param2: args.event,
-          );
+          final cubit = GetIt.I<EventDetailCubit>(param1: hub, param2: args);
           unawaited(cubit.start());
           return cubit;
         },
@@ -88,6 +86,30 @@ class EventDetailView extends StatelessWidget {
     if (ok) await cubit.delete();
   }
 
+  /// The camera: its name from the alert until the hub says it, a spinner
+  /// for what it hasn't said yet, and, when it can't be reached, that.
+  Widget _cameraRow(BuildContext context, EventDetailState s) {
+    final l = context.l10n;
+    final camera = s.camera;
+    final name = camera?.name ?? s.alertCameraName;
+    final offline = camera == null && s.unreached
+        ? failureText(l, const AppFailure(FailureKind.offline))
+        : null;
+    return CsRow(
+      key: const Key('event.camera'),
+      icon: CsIconsFill.videoCamera,
+      title: name.isEmpty ? (offline ?? '') : name,
+      subtitle: name.isEmpty ? null : offline,
+      value: camera?.model,
+      trailing: camera == null && offline == null
+          ? CsSpinner(
+              key: const Key('event.cameraSpinner'),
+              label: l.commonLoading,
+            )
+          : null,
+    );
+  }
+
   /// The event's clip in History's player, with its tools and their role
   /// rules (2026-12-10). Beside History's list it takes the
   /// event's place there; else it opens on top, and coming back shows the
@@ -130,7 +152,12 @@ class EventDetailView extends StatelessWidget {
         final player = EventClipPlayer(
           picture: Hero(
             tag: eventHeroTag(e.id, heroScope),
-            child: EventPicture(hub: hub, event: e, initial: s.picture),
+            child: EventPicture(
+              hub: hub,
+              event: e,
+              initial: s.picture,
+              waiting: s.loading,
+            ),
           ),
           hasClip: e.hasClip,
           autoplay: autoplay,
@@ -170,11 +197,7 @@ class EventDetailView extends StatelessWidget {
                   icon: CsIconsFill.sparkle,
                   title: caption,
                 ),
-              CsRow(
-                icon: CsIconsFill.videoCamera,
-                title: s.camera?.name ?? '',
-                value: s.camera?.model,
-              ),
+              _cameraRow(context, s),
               CsRow(
                 icon: CsIconsFill.clock,
                 title: DateFormat.MMMEd(locale).format(when),
@@ -241,7 +264,12 @@ class EventDetailView extends StatelessWidget {
                   ),
             // "Someone at Front Door" (2026-12-04).
             title: Text(
-              eventSentence(l, e, s.camera?.name),
+              eventSentence(
+                l,
+                e,
+                s.camera?.name ??
+                    (s.alertCameraName.isEmpty ? null : s.alertCameraName),
+              ),
               key: const Key('event.title'),
             ),
           ),

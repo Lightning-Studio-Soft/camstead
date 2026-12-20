@@ -5656,6 +5656,12 @@ abstract class AppLocalizations {
   /// **'{start} to {end}'**
   String commonRange(String start, String end);
 
+  /// What a screen reader says for a spinner with no words beside it
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get commonLoading;
+
   /// A value the camera or hub has none for
   ///
   /// In en, this message translates to:

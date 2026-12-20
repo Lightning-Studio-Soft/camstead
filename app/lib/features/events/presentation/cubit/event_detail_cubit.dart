@@ -15,6 +15,9 @@ class EventDetailState extends Equatable {
     required this.event,
     this.camera,
     this.picture,
+    this.previewShown = false,
+    this.alertCameraName = '',
+    this.unreached = false,
     this.loading = true,
     this.deleting = false,
     this.deleted = false,
@@ -28,6 +31,19 @@ class EventDetailState extends Equatable {
   final HubEvent event;
   final Camera? camera;
   final Uint8List? picture;
+
+  /// [picture] is the alert's own, from its helper: the hub's snapshot
+  /// replaces it when it comes.
+  final bool previewShown;
+
+  /// The camera's name as the alert said it, until the hub says it.
+  final String alertCameraName;
+
+  /// The hub didn't answer for the camera in time: the page says so
+  /// (offline) instead of waiting for ever.
+  final bool unreached;
+
+  /// A picture is on its way and none is shown yet.
   final bool loading;
   final bool deleting;
 
@@ -47,6 +63,8 @@ class EventDetailState extends Equatable {
     HubEvent? event,
     Camera? camera,
     Uint8List? picture,
+    bool? previewShown,
+    bool? unreached,
     bool? loading,
     bool? deleting,
     bool? deleted,
@@ -59,6 +77,9 @@ class EventDetailState extends Equatable {
     event: event ?? this.event,
     camera: camera ?? this.camera,
     picture: picture ?? this.picture,
+    previewShown: previewShown ?? this.previewShown,
+    alertCameraName: alertCameraName,
+    unreached: unreached ?? this.unreached,
     loading: loading ?? this.loading,
     deleting: deleting ?? this.deleting,
     deleted: deleted ?? this.deleted,
@@ -74,6 +95,9 @@ class EventDetailState extends Equatable {
     event,
     camera,
     picture?.length,
+    previewShown,
+    alertCameraName,
+    unreached,
     loading,
     deleting,
     deleted,
@@ -89,28 +113,56 @@ class EventDetailState extends Equatable {
 /// when it started) and as it goes on ([HubRepository.updates]), its
 /// snapshot (`GET /v1/events/{id}/snapshot`), its camera, its clip and the
 /// owner's delete.
+///
+/// Opened from an alert it shows what the alert had at once: its picture
+/// (from the helper, [EventThumbs.preview]; the hub's snapshot replaces it
+/// when it comes) and the camera's name (`cameraName`). What the hub hasn't
+/// said yet waits for [patience], then the page says the hub can't be
+/// reached ([EventDetailState.unreached]): never a wait with no end.
 class EventDetailCubit extends Cubit<EventDetailState> {
   EventDetailCubit({
     required HubRepository hub,
     required EventThumbs thumbs,
     required HubEvent event,
+    String cameraName = '',
+    this.patience = const Duration(seconds: 10),
   }) : _hub = hub,
        _thumbs = thumbs,
-       super(
-         EventDetailState(
-           event: event,
-           picture: thumbs.peek(hub.hubId, event.id),
-           loading:
-               event.hasSnapshot && thumbs.peek(hub.hubId, event.id) == null,
-         ),
-       );
+       super(_first(hub, thumbs, event, cameraName));
+
+  static EventDetailState _first(
+    HubRepository hub,
+    EventThumbs thumbs,
+    HubEvent event,
+    String cameraName,
+  ) {
+    final hubs = thumbs.peek(hub.hubId, event.id);
+    final alerts = thumbs.peekPreview(hub.hubId, event.id);
+    final coming = thumbs.previewOf(hub.hubId, event.id) != null;
+    final picture = hubs ?? alerts;
+    return EventDetailState(
+      event: event,
+      picture: picture,
+      previewShown: hubs == null && alerts != null,
+      alertCameraName: cameraName,
+      loading: picture == null && (event.hasSnapshot || coming),
+    );
+  }
 
   final HubRepository _hub;
   final EventThumbs _thumbs;
 
+  /// How long the hub may take for the camera before the page says it
+  /// can't be reached.
+  final Duration patience;
+
   HubRole get role => _hub.role;
 
   StreamSubscription<HubUpdate>? _updates;
+
+  // What is still on its way, for [EventDetailState.loading].
+  var _snapshotPending = false;
+  var _previewPending = false;
 
   Future<void> start() async {
     // Opened from its alert, it's seconds old: its picture, clip and end
@@ -118,8 +170,16 @@ class EventDetailCubit extends Cubit<EventDetailState> {
     _updates ??= _hub.updates.listen(_onUpdate);
     final eventF = _hub.event(state.event.id);
     final cameraF = _loadCamera();
+    // The alert's own picture, from the helper: no hub needed.
+    final preview = _thumbs.previewOf(_hub.hubId, state.event.id);
+    if (preview != null && state.picture == null) {
+      _previewPending = true;
+      unawaited(_showPreview(preview));
+    }
     // With the event, not after it.
-    if (state.loading) unawaited(_thumbs.load(_hub, state.event.id));
+    if (state.loading && state.event.hasSnapshot) {
+      unawaited(_snapshot(state.event.id).then((_) => _settle()));
+    }
     // The event as it is now: an alert's copy has no end, clip or picture
     // yet. Kept as it is when the hub can't say (offline, an older hub's
     // 405, gone).
@@ -129,9 +189,65 @@ class EventDetailCubit extends Cubit<EventDetailState> {
     await cameraF;
   }
 
+  /// The hub's snapshot, given [patience].
+  Future<Uint8List?> _snapshot(String id) async {
+    _snapshotPending = true;
+    try {
+      return await _thumbs
+          .load(_hub, id)
+          .timeout(patience, onTimeout: () => null);
+    } finally {
+      _snapshotPending = false;
+    }
+  }
+
+  /// Nothing more is coming for a picture that isn't here: stop waiting.
+  void _settle() {
+    if (!isClosed && state.loading && !_snapshotPending && !_previewPending) {
+      emit(state.copyWith(loading: false));
+    }
+  }
+
+  Future<void> _showPreview(Future<Uint8List?> preview) async {
+    void show(Uint8List? bytes) {
+      // The hub's own snapshot may have come first: it stays.
+      if (isClosed || bytes == null || state.picture != null) return;
+      emit(state.copyWith(picture: bytes, previewShown: true, loading: false));
+    }
+
+    try {
+      show(await preview.timeout(patience));
+    } on TimeoutException {
+      // Given up on for the spinner; it still shows if it comes after all.
+      unawaited(preview.then(show, onError: (Object _) {}));
+    } on Object {
+      // It didn't come.
+    }
+    _previewPending = false;
+    _settle();
+  }
+
   Future<void> _loadCamera() async {
-    final camera = (await _hub.camera(state.event.cameraId)).valueOrNull;
-    if (!isClosed && camera != null) emit(state.copyWith(camera: camera));
+    final asked = _hub.camera(state.event.cameraId);
+    void apply(Result<Camera> r) {
+      if (isClosed) return;
+      final camera = r.valueOrNull;
+      if (camera != null) {
+        emit(state.copyWith(camera: camera, unreached: false));
+      } else if (state.camera == null) {
+        emit(state.copyWith(unreached: true));
+      }
+    }
+
+    try {
+      apply(await asked.timeout(patience));
+    } on TimeoutException {
+      // Said, not waited for; it still shows if it comes after all.
+      if (!isClosed && state.camera == null) {
+        emit(state.copyWith(unreached: true));
+      }
+      unawaited(asked.then(apply));
+    }
   }
 
   void _onUpdate(HubUpdate update) {
@@ -148,6 +264,8 @@ class EventDetailCubit extends Cubit<EventDetailState> {
   }
 
   Future<void> _refetch() async {
+    // The camera too, if the hub hadn't answered for it before.
+    if (state.camera == null) unawaited(_loadCamera());
     final fresh = (await _hub.event(state.event.id)).valueOrNull;
     if (fresh != null && !isClosed) await _take(fresh);
   }
@@ -157,12 +275,21 @@ class EventDetailCubit extends Cubit<EventDetailState> {
   Future<void> _take(HubEvent fresh) async {
     // An answer from before its end: the end came first.
     final e = fresh.ongoing && !state.event.ongoing ? state.event : fresh;
-    final wantsPicture = e.hasSnapshot && state.picture == null;
-    emit(state.copyWith(event: e, loading: wantsPicture));
+    // The alert's own picture stays until the hub's snapshot is there.
+    final wantsPicture =
+        e.hasSnapshot && (state.picture == null || state.previewShown);
+    final waits = state.picture == null && (wantsPicture || _previewPending);
+    emit(state.copyWith(event: e, loading: waits));
     if (wantsPicture) {
-      final bytes = await _thumbs.load(_hub, e.id);
+      final bytes = await _snapshot(e.id);
       if (isClosed) return;
-      emit(state.copyWith(picture: bytes, loading: false));
+      emit(
+        state.copyWith(
+          picture: bytes,
+          previewShown: bytes == null && state.previewShown,
+          loading: state.picture == null && bytes == null && _previewPending,
+        ),
+      );
     }
     final clipId = e.clipId;
     if (clipId == null || state.clipInfo?.id == clipId) return;
@@ -226,6 +353,8 @@ class EventDetailCubit extends Cubit<EventDetailState> {
         event: fresh ?? state.event,
         camera: state.camera,
         picture: state.picture,
+        previewShown: state.previewShown,
+        alertCameraName: state.alertCameraName,
         loading: false,
         clipStatus: same ? state.clipStatus : ClipStatus.idle,
         clip: same ? state.clip : null,
