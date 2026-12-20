@@ -163,8 +163,14 @@ adb shell iptables -A OUTPUT -d <hub LAN address> -p tcp --dport 18751 -j DROP  
 DEV=emulator-5670 python3 -I time_ring.py warm away
 HOLD=6 DEV=emulator-5670 python3 -I time_ring.py warm away   # the helper late: the tap lands first
 DEV=emulator-5670 python3 -I cold_tap.py                  # "One tap, one page"; ends with 1 on a wrong count
+FREEZE=30 DEV=emulator-5670 python3 -I time_ring.py warm away   # asleep 30 s: the helper's session is dead and the app doesn't know (ADR 0125)
 ./rig.sh stop
 ```
+
+`FREEZE` was added on 2026-12-20 with ADR 0125 and has no run yet. It needs an
+app last reached through the helper (one `warm away` run first) and lets the
+app go just before the ring, or the push couldn't draw the alert. Each run now
+also prints the app's own timing lines up to the first frame.
 
 ## iOS Simulator
 
