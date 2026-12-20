@@ -13,7 +13,8 @@ Read before looking for where something lives in `lib/`, `test/` or `integration
     backoff), cert_pinning.dart, api_errors.dart, dto/hub_dto.dart (every
     contract type).
   - `remote/`: SignedEnvelope (pinned Ed25519), RemoteSession (rendezvous +
-    WebRTC), ApiTunnel (bounded multipart responses + updates),
+    WebRTC), RendezvousMemory (where each helper's rendezvous was last),
+    ApiTunnel (bounded multipart responses + updates),
     RemoteAdapter (same typed API client over the data channel).
   - `push/`: PushCipher (separate X25519 key, bounded/fresh payloads),
     PushService (registration/retry/token rotation), PushDelivery

@@ -147,6 +147,21 @@ sheet (above), never on its own. The demo hub marks `notify` as a hub would
   the kept ones (Settings → Hub's pair requests held the whole screen until
   the 8 s timeouts). Tests that build `RealHubRepository` without `cache:`
   get the old behaviour (no cache, no 5 s give-up, LAN first).
+- **A session through the helper can be dead and look online** (ADR 0125):
+  the hub ends it 10 s after the phone sleeps. Nothing may use `_remote`
+  directly: go through `_remoteConnection()`, which waits for a check under
+  way (`_checkRemote`: one tiny read beside a new session, the first up is
+  kept). Its trigger is `NetworkWatch.returns`, at once; `changes` comes
+  700 ms later, after the live view has already asked.
+- **The session is the repository's, not the socket's.** `HubSocket` gets a
+  `_RemoteLink` whose `close()` does nothing: closing the session there cut
+  off a live request in flight. Going home is `_takeHome` / `_leaveRemote`
+  (it closes once idle). An opening that ends after home answered doesn't
+  take the route back (`_homeEpoch`).
+- **`hurry()` races home and the helper**; `helperAfter` is home's head start
+  (none for an alert, `homeHeadStart` for a launch or return). Reads go home
+  at once meanwhile, actions wait. After a race use `_address`, not one read
+  before it (the race may have found the VPN).
 - **`nudge()` away from home must not drop the working session.** It runs
   each time the camera grid comes back. It used to restart the socket,
   which closed the remote session and stalled every request (a PTZ stop
