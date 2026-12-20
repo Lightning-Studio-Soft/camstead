@@ -703,6 +703,30 @@ void main() {
     },
   );
 
+  test("nothing kept of the camera and the hub not reached yet: the video's "
+      'offer is gathered meanwhile', () {
+    fakeAsync((async) {
+      final reaching = _Reaching();
+      final c = LiveCubit(
+        hub: reaching,
+        engine: engine,
+        sharer: sharer,
+        clock: testClock,
+        cameraId: DemoHub.livingId,
+      );
+      unawaited(c.start());
+      async.elapse(LiveCubit.cameraWait);
+      expect(engine.opened, hasLength(1));
+      expect(c.state.camera, isNull);
+      reaching.reached.complete();
+      async.elapse(const Duration(seconds: 1));
+      expect(c.state.camera?.id, DemoHub.livingId);
+      expect(engine.opened, hasLength(1), reason: 'not opened twice');
+      unawaited(c.close());
+      async.flushMicrotasks();
+    });
+  });
+
   test('an offline camera fails at once, without opening a session', () async {
     final c = cubit(DemoHub.garageId);
     await c.start();
@@ -1512,6 +1536,19 @@ void main() {
       await c.close();
     });
   });
+}
+
+/// A hub that is still being reached: its cameras answer once [reached].
+class _Reaching extends FakeHubRepository {
+  _Reaching() : super(clock: testClock, bundle: DiskBundle());
+
+  final reached = Completer<void>();
+
+  @override
+  Future<Result<Camera>> camera(String id) async {
+    await reached.future;
+    return await super.camera(id);
+  }
 }
 
 /// A hub whose PTZ calls take [delay]; the first [failStops] stops fail.

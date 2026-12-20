@@ -13,12 +13,16 @@ import 'package:camstead/core/remote/remote_peer.dart';
 import 'package:camstead/core/remote/signed_envelope.dart';
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/io.dart';
 
 abstract interface class SignalSocket implements SocketConnection {
   void send(String frame);
 }
+
+/// The rendezvous itself couldn't be reached ([AppFailure.code]).
+const rendezvousUnreachable = 'rendezvous_unreachable';
 
 typedef SignalConnector = Future<SignalSocket> Function(Uri uri);
 typedef RemoteSessionFactory = Future<RemoteSession> Function(RemoteTarget to);
@@ -61,11 +65,22 @@ final _rendezvousCache = <String, Uri>{};
 /// The rendezvous a helper names (`GET /v1/helper`, ADR 0014) with
 /// `?role=device`. Hosted, that's the WebSocket API's own endpoint; a helper
 /// that doesn't say falls back to its own `/v1/device` ([rendezvousUri]).
-/// Throws [FormatException] for an unusable helper URL.
+/// Throws [FormatException] for an unusable helper URL. Asked once a launch;
+/// `RendezvousMemory` keeps the answer between launches.
 Future<Uri> discoverRendezvous(String helperBase, {Dio? dio}) async {
   final cached = _rendezvousCache[helperBase];
   if (cached != null) return cached;
   final fallback = rendezvousUri(helperBase);
+  return (await askRendezvous(helperBase, dio: dio)).named ?? fallback;
+}
+
+/// What a helper says now, never the cached answer. `answered` is false when
+/// nothing came back (or an error of the server's own); `named` is null when
+/// it names none (an older or self-hosted helper).
+Future<({bool answered, Uri? named})> askRendezvous(
+  String helperBase, {
+  Dio? dio,
+}) async {
   final client =
       dio ??
       Dio(
@@ -77,27 +92,42 @@ Future<Uri> discoverRendezvous(String helperBase, {Dio? dio}) async {
   try {
     final base = helperBase.replaceFirst(RegExp(r'/+$'), '');
     final r = await client.get<Map<String, dynamic>>('$base/v1/helper');
-    final named = r.data?['rendezvousUrl'];
-    if (named is String) {
-      final u = Uri.tryParse(named);
-      if (u != null && ['ws', 'wss'].contains(u.scheme) && u.host.isNotEmpty) {
-        // A custom domain's URL has no path, and API Gateway refuses
-        // `GET ?role=device` (400): always send one.
-        final found = u.replace(
-          path: u.path.isEmpty ? '/' : u.path,
-          queryParameters: {'role': 'device'},
-        );
-        _rendezvousCache[helperBase] = found;
-        return found;
-      }
+    final named = namedRendezvous(r.data?['rendezvousUrl']);
+    if (named == null) {
+      _rendezvousCache.remove(helperBase);
+    } else {
+      _rendezvousCache[helperBase] = named;
     }
+    return (answered: true, named: named);
   } on Object catch (e) {
     Log.d('remote', 'no rendezvous named by the helper: $e');
+    return (
+      answered: e is DioException && e.response?.statusCode == 404,
+      named: null,
+    );
   } finally {
     if (dio == null) client.close();
   }
-  return fallback;
 }
+
+/// A rendezvous URL as a helper gave it, with `?role=device`; null when it
+/// isn't a WebSocket's.
+Uri? namedRendezvous(Object? url) {
+  final u = url is String ? Uri.tryParse(url) : null;
+  if (u == null || !['ws', 'wss'].contains(u.scheme) || u.host.isEmpty) {
+    return null;
+  }
+  // A custom domain's URL has no path, and API Gateway refuses
+  // `GET ?role=device` (400): always send one.
+  return u.replace(
+    path: u.path.isEmpty ? '/' : u.path,
+    queryParameters: {'role': 'device'},
+  );
+}
+
+/// Tests: as after a new launch.
+@visibleForTesting
+void forgetRendezvous() => _rendezvousCache.clear();
 
 /// The helper's own `/v1/device` path, without asking it (tests, offline).
 Future<Uri> rendezvousAtHelper(String helperBase) async =>
@@ -112,18 +142,73 @@ const remoteStunServers = <Map<String, dynamic>>[
 /// One authenticated API session. The signaling socket is discarded once
 /// DTLS is established: a relay outage cannot interrupt a connected session.
 class RemoteSession implements SocketConnection {
-  RemoteSession._(this._peer) : _tunnel = ApiTunnel(send: _peer.send) {
+  RemoteSession._(this._peer, this._clock)
+    : _tunnel = ApiTunnel(send: _peer.send) {
+    _heardAt = _clock.now();
     _sub = _peer.frames.listen(
-      _tunnel.receive,
+      (frame) {
+        _heardAt = _clock.now();
+        _tunnel.receive(frame);
+      },
       onError: (Object _) => unawaited(close()),
       onDone: () => unawaited(close()),
     );
   }
   final RemotePeer _peer;
+  final Clock _clock;
   final ApiTunnel _tunnel;
   late final StreamSubscription<String> _sub;
+  late DateTime _heardAt;
   bool _closed = false;
   bool get isClosed => _closed || _tunnel.isClosed;
+
+  /// How long since the hub last sent anything here. The hub ends a session
+  /// 10 s after its phone went silent (asleep), and the phone isn't told.
+  Duration get quietFor => _clock.now().difference(_heardAt);
+
+  /// Live updates are coming through this session too (`GET /v1/ws`). The
+  /// session is usable before: requests don't wait for it. Fails, and the
+  /// session with it, when the hub refuses.
+  late final Future<void> subscribed;
+
+  Future<void> _subscribe() async {
+    try {
+      final response = await request('GET', '/v1/ws', null);
+      if (response.statusCode == 200) return;
+    } on Object {
+      // Closed below.
+    }
+    await close();
+    throw const AppFailure(FailureKind.offline);
+  }
+
+  /// Whether the hub still answers here: one tiny read, whatever its answer.
+  Future<bool> answers({Duration within = const Duration(seconds: 3)}) async {
+    try {
+      await request('GET', '/v1/mode', null, deadline: within);
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Closes it once nothing waits for an answer here ([atMost] from now),
+  /// [after] a moment for who was just given it.
+  Future<void> closeWhenIdle({
+    Duration after = Duration.zero,
+    Duration atMost = const Duration(seconds: 5),
+  }) async {
+    if (after > Duration.zero) await Future<void>.delayed(after);
+    const step = Duration(milliseconds: 100);
+    for (
+      var waited = after;
+      !isClosed && _tunnel.inFlight > 0 && waited < atMost;
+      waited += step
+    ) {
+      await Future<void>.delayed(step);
+    }
+    await close();
+  }
 
   static Future<RemoteSession> open({
     required PairedHub hub,
@@ -137,7 +222,7 @@ class RemoteSession implements SocketConnection {
     Duration timeout = const Duration(seconds: 15),
   }) async {
     final peer = createPeer?.call() ?? WebRtcRemotePeer(iceServers);
-    final session = RemoteSession._(peer);
+    final session = RemoteSession._(peer, clock);
     final id = (newSessionId ?? () => const Uuid().v7())();
     final signatures = SignedEnvelope(clock: clock);
     SignalSocket? socket;
@@ -145,17 +230,51 @@ class RemoteSession implements SocketConnection {
     final answer = Completer<String>();
     unawaited(answer.future.then<void>((_) {}, onError: (Object _) {}));
     var ended = false;
-    Future<void> negotiate() async {
+    // Where the time went, for the log: each step, since the start.
+    final took = clock.stopwatch()..start();
+    var offerMs = 0;
+    var rendezvousMs = 0;
+    Future<String> gather() async {
       final sdp = await peer.offer();
-      Log.d('remote', 'offer gathered');
-      if (ended) return;
-      final connected = await (connectSignal ?? _connect)(rendezvous);
-      socket = connected;
-      Log.d('remote', 'rendezvous connected');
+      offerMs = took.elapsedMilliseconds;
+      Log.d('remote', 'offer gathered in $offerMs ms');
+      return sdp;
+    }
+
+    Future<SignalSocket> reach() async {
+      final SignalSocket connected;
+      try {
+        connected = await (connectSignal ?? _connect)(rendezvous);
+      } on AppFailure {
+        rethrow;
+      } on Object {
+        throw const AppFailure(
+          FailureKind.offline,
+          code: rendezvousUnreachable,
+        );
+      }
       if (ended) {
         await connected.close();
-        return;
+        throw const AppFailure(FailureKind.offline);
       }
+      socket = connected;
+      rendezvousMs = took.elapsedMilliseconds;
+      Log.d('remote', 'rendezvous connected in $rendezvousMs ms');
+      return connected;
+    }
+
+    Future<void> negotiate() async {
+      // The device's key, read while the rest is under way.
+      identity.publicKey().ignore();
+      // Both at once: neither needs the other until the offer is sent.
+      final rendezvousUp = reach();
+      final ready = await Future.wait<Object>([
+        gather(),
+        rendezvousUp,
+      ], eagerError: true);
+      if (ended) return;
+      final sdp = ready.first as String;
+      final connected = await rendezvousUp;
       signals = connected.frames.listen(
         (frame) async {
           if (answer.isCompleted || ended) return;
@@ -216,17 +335,20 @@ class RemoteSession implements SocketConnection {
         }),
       );
       final sdpAnswer = await answer.future;
-      Log.d('remote', 'hub answer verified');
+      final answerMs = took.elapsedMilliseconds;
+      Log.d('remote', 'hub answer verified in $answerMs ms');
       if (ended) return;
       await peer.answer(sdpAnswer);
       await peer.ready;
-      Log.i('remote', 'session open through the helper');
       if (ended) return;
-      // Subscribes to the same updates as the LAN WebSocket.
-      final response = await session.request('GET', '/v1/ws', null);
-      if (response.statusCode != 200) {
-        throw const AppFailure(FailureKind.offline);
-      }
+      Log.i(
+        'remote',
+        'session open through the helper in ${took.elapsedMilliseconds} ms '
+            '(offer $offerMs, rendezvous $rendezvousMs, answer $answerMs)',
+      );
+      // Subscribes to the same updates as the LAN WebSocket. Requests go at
+      // once; only the link waits for it ([subscribed]).
+      session.subscribed = session._subscribe()..ignore();
     }
 
     try {

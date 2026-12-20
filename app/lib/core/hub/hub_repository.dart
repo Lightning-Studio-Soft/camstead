@@ -295,6 +295,10 @@ abstract interface class HubRepository {
   /// ICE helpers for the current route. Empty on the LAN (no internet).
   List<Map<String, dynamic>> get iceServers;
 
+  /// [iceServers] for a live view opened now, once the last route and the
+  /// saved relay credentials are read (a cold start).
+  Future<List<Map<String, dynamic>>> liveIceServers();
+
   /// Screens show this phone's copy of the hub's reads because the hub
   /// doesn't answer (ADR 0120): when the oldest of them was fresh. Null
   /// while the hub answers, or when nothing kept was shown.
@@ -325,11 +329,17 @@ abstract interface class HubRepository {
   /// The app came back to the foreground: reconnect now if waiting.
   void nudge();
 
-  /// Opened from a doorbell ring: reach the hub through the home network
-  /// and the helper at the same time and take the first that answers,
-  /// rather than the home network's timeouts first (a phone that just left
-  /// home). Requests wait for the race (ADR 0023, 2026-12-17).
-  void hurry();
+  /// Someone is waiting (an alert's tap, the app just back in front): reach
+  /// the hub through the home network and the helper at the same time and
+  /// take the first that answers, rather than the home network's timeouts
+  /// first (a phone that just left home). A session through the helper that
+  /// went quiet while the phone slept is checked. Actions wait for the race
+  /// (ADR 0125). The helper starts [helperAfter] later.
+  void hurry({Duration helperAfter = Duration.zero});
+
+  /// The home network's head start when nobody tapped an alert, so a phone
+  /// at home opens no session through the helper.
+  static const homeHeadStart = Duration(milliseconds: 400);
 
   /// The phone's network changed (ADR 0048). At home: the hub's address
   /// is checked, and the link reconnects at once if it doesn't answer (a

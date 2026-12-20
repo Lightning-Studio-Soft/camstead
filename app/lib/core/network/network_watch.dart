@@ -52,6 +52,7 @@ class NetworkWatch {
   // because the answer is late.
   final _network = ValueNotifier<PhoneNetwork>(PhoneNetwork.wifi);
   final _changes = StreamController<NetworkChange>.broadcast();
+  final _returns = StreamController<void>.broadcast(sync: true);
   StreamSubscription<PhoneNetwork>? _sub;
   Timer? _quiet;
   Timer? _cap;
@@ -71,6 +72,10 @@ class NetworkWatch {
 
   /// Each settled change (and each return to the front). Broadcast.
   Stream<NetworkChange> get changes => _changes.stream;
+
+  /// The app came back to the front, said at once ([changes] waits for the
+  /// network to settle): what the screens ask next needs a link that works.
+  Stream<void> get returns => _returns.stream;
 
   Future<void> start() async {
     if (_sub != null) return;
@@ -97,6 +102,7 @@ class NetworkWatch {
 
   /// The app came back to the front: the cameras are tried again too.
   void resumed() {
+    _returns.add(null);
     if (_settled == null) return;
     _resumed = true;
     _arm();
@@ -134,6 +140,7 @@ class NetworkWatch {
     _cap?.cancel();
     await _sub?.cancel();
     await _changes.close();
+    await _returns.close();
     _network.dispose();
   }
 }

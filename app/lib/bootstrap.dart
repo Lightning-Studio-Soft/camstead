@@ -377,11 +377,11 @@ Future<bool> openAlert(PushOpen open) async {
     }());
   }
   await sessions.switchTo(open.hubId);
-  // A ring away from home: the home network and the helper at once.
   if (open is AnswerRing) {
     Log.i('push', 'ring opened: ${open.talk ? 'Answer' : 'the alert'}');
-    sessions.active?.hurry();
   }
+  // Away from home: the home network and the helper at once (ADR 0125).
+  sessions.active?.hurry();
   // Answered from the alert: the in-app ring sheet goes too.
   if (open case AnswerRing(:final event) when getIt.isRegistered<RingCubit>()) {
     getIt<RingCubit>().handled(event.id);

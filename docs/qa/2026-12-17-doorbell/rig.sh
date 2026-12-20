@@ -2,12 +2,13 @@
 # The QA hub for ring timings (README.md): a fake Dahua doorbell (VTO) whose
 # RTSP port is mediamtx serving ffmpeg's test pattern, and a hub that uses the
 # dev helper. Nothing here is a real camera or a real home.
-#   rig.sh start [fresh] | stop | ring      (RUN=<folder>, default ./private/run)
+#   rig.sh start [fresh] | stop | ring | event      (RUN=<folder>, default ./private/run)
 # The owner's token and the app's invite stay in $RUN/*.secret, never printed.
+# BIN=<folder> with camstead-hub and examples/fake_dahua (default: hub/target/debug).
 # HUB_LOG=<RUST_LOG> for the hub (default: info, media errors only).
 set -u
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../../.." && pwd)
-R=${RUN:-$here/private/run}; H=$root/hub/target/debug; mkdir -p "$R"
+R=${RUN:-$here/private/run}; H=${BIN:-$root/hub/target/debug}; mkdir -p "$R"
 HELPER=${HELPER:-https://api-dev.mycamstead.com}
 FAKE=18790; RTSP=18792; HUB=18751; UDP=18761
 stop() { for p in "$R"/*.pid; do [ -f "$p" ] && kill "$(cat "$p")" 2>/dev/null; rm -f "$p"; done; }
@@ -15,6 +16,8 @@ case ${1:-} in
 stop) stop ;;
 ring) curl -s -X POST --data 'Code=CallNoAnswered;action=Pulse;index=0' "http://127.0.0.1:$FAKE/_fake/event"
   echo "ring $(date +%s.%N)" ;;
+event) curl -s -X POST --data 'Code=SmartMotionHuman;action=Pulse;index=0' "http://127.0.0.1:$FAKE/_fake/event"
+  echo "event $(date +%s.%N)" ;;
 start)
   stop
   [ "${2:-}" = fresh ] && rm -rf "$R/hub" "$R"/*.secret
@@ -45,5 +48,5 @@ start)
     call POST /v1/invites '{"role":"admin","expiresInMinutes":600}' | grep -o '"uri":"[^"]*"' | cut -d'"' -f4 | tr -d '\n' > "$R/invite.secret"
   fi
   echo started ;;
-*) echo "start [fresh] | stop | ring"; exit 2 ;;
+*) echo "start [fresh] | stop | ring | event"; exit 2 ;;
 esac

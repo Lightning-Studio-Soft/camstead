@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-18. What is true now, by area. Why it is so:
+Last updated: 2026-12-20. What is true now, by area. Why it is so:
 [`decisions/`](decisions/). What was run, and on what: [`qa/`](qa/). The exact
 behaviour: [`../contracts/`](../contracts/).
 
@@ -366,6 +366,13 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   at once and keeps the first answer: a ring tapped away from home shows
   video as soon as the helper's session is up, not after home's 5 s timeout;
   at home the LAN answers first as before (2026-12-17).
+- **Opened from any alert, launched or back in front, away from home** (ADR
+  0125, 2026-12-20, not released): home and the helper are tried at once, a
+  session the hub ended while the phone slept is replaced before anything
+  waits on it, and a session opens with its steps side by side. On an
+  emulator, a ring tapped after the app slept 30 s shows video in 1.9 to
+  2.7 s, against 3.4 to 5.4 s before ([QA](qa/2026-12-17-doorbell/README.md));
+  not timed on a phone.
 - A ring tapped while that camera's page is already open (opened by the ring
   before, or by hand) tells that page instead of opening nothing or a second
   one: Talk and Dismiss come back even after Dismiss, the ring's picture

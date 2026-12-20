@@ -88,7 +88,8 @@ The owner chose to see who is at the door before the microphone opens.
   decision 6 (after App lock); Dismiss leaves the camera.
 - **Answer still talks at once**, from the system alert's Answer and the
   in-app ring sheet's Answer (decision 6 unchanged for them).
-- **Opened from a ring, the hub is tried through the home network and the
+- (Since ADR 0125 every alert does this, and launches too.)
+  **Opened from a ring, the hub is tried through the home network and the
   helper at the same time**, whatever route worked last; the first to
   answer is used and the helper session closes when home won. Requests wait
   for that race rather than the home network's timeouts.

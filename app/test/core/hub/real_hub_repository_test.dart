@@ -316,6 +316,24 @@ void main() {
     await r.dispose();
   });
 
+  test('one request fails with live updates still open: the next answer '
+      'makes the link online again', () async {
+    var out = false;
+    final r = repo((a, o) async {
+      if (out) throw down(o);
+      return (200, fixture('mode.json'));
+    }, connector: (_) async => FakeConnection())..connect();
+    await pumpEventQueue();
+    expect(r.link, HubLink.online);
+    out = true;
+    await r.setMode(HubMode.away);
+    expect(r.link, HubLink.offline);
+    out = false;
+    await r.setMode(HubMode.away);
+    expect(r.link, HubLink.online);
+    await r.dispose();
+  });
+
   group('the network changed (ADR 0048)', () {
     test('at home and the hub still answers: the link stays', () async {
       var connects = 0;
@@ -338,11 +356,12 @@ void main() {
     test("at home and it doesn't answer: reconnects now, not after two "
         'missed pings', () async {
       var connects = 0;
+      final again = Completer<void>();
       var answers = true;
       final r = repo(
         (a, o) async => answers ? (200, fixture('hub.json')) : throw down(o),
         connector: (_) async {
-          connects++;
+          if (++connects == 2) again.complete();
           return FakeConnection();
         },
       )..connect();
@@ -351,8 +370,8 @@ void main() {
       // The phone left the Wi-Fi: the open socket looks fine but is dead.
       answers = false;
       r.networkChanged();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(connects, 2, reason: 'a fresh connection at once');
+      // A fresh connection at once (two missed pings take 40 s).
+      await again.future.timeout(const Duration(seconds: 5));
       await r.dispose();
     });
   });

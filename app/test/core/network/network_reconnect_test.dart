@@ -2,6 +2,7 @@ import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/db/app_database.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/hub_address.dart';
+import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/hub_store.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
@@ -100,6 +101,13 @@ void main() {
       expect(active.networkChanges, 1);
     },
   );
+
+  test('back in front: the link is hurried at once, before the network '
+      'settles, with a head start for home', () {
+    watch.resumed();
+    expect(active.hurried, [HubRepository.homeHeadStart]);
+    expect(active.networkChanges, 0);
+  });
 
   test('with no hub inside the app, only the link', () async {
     phone.hubId = null;

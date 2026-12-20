@@ -33,6 +33,7 @@ import 'package:camstead/core/presence/geofencer.dart';
 import 'package:camstead/core/presence/presence_reporter.dart';
 import 'package:camstead/core/remote/remote_ice.dart';
 import 'package:camstead/core/remote/remote_session.dart';
+import 'package:camstead/core/remote/rendezvous_memory.dart';
 import 'package:camstead/core/share/sharer.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/core/storage/secret_store.dart';
@@ -189,6 +190,7 @@ Future<void> registerCore(
     latency: overrides.demoLatency ?? const Duration(milliseconds: 280),
     liveEvents: env.demoLiveEvents,
   );
+  final rendezvous = RendezvousMemory(prefs);
   HubRepository openReal(
     PairedHub hub,
     String token, {
@@ -211,7 +213,8 @@ Future<void> registerCore(
       iceServers: to.iceServers,
     ),
     defaultHelperUrl: env.rendezvousUrl,
-    resolveRendezvous: discoverRendezvous,
+    resolveRendezvous: rendezvous.resolve,
+    rediscoverRendezvous: rendezvous.rediscover,
     fetchIce: (hub, rendezvous) => fetchRemoteIce(
       hub: hub,
       identity: getIt<DeviceIdentity>(),

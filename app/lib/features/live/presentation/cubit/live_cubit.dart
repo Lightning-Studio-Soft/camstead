@@ -360,6 +360,9 @@ class LiveCubit extends Cubit<LiveState> {
   /// first frame: the time QA reads from `[live] first frame in N ms`.
   DateTime? _startedAt;
 
+  /// How long the first video waits for the camera's details.
+  static const cameraWait = Duration(milliseconds: 150);
+
   /// The hub stops a move 2 s after the last command; re-send while held.
   final Duration ptzRepeat;
 
@@ -502,14 +505,22 @@ class LiveCubit extends Cubit<LiveState> {
     );
     final cameraF = _hub.camera(state.cameraId);
     final eventsF = _hub.events(cameraId: state.cameraId, limit: 12);
+    Camera? known;
     if (state.camera == null) {
-      final c = (await cameraF).valueOrNull;
+      // What this phone kept comes at once. A hub that must be reached first
+      // answers when the link is up: the video's offer is gathered meanwhile
+      // (the hub itself refuses a private camera, or one whose cloud video
+      // is off).
+      known = await cameraF
+          .then((r) => r.valueOrNull)
+          .timeout(cameraWait, onTimeout: () => null);
       if (isClosed) return;
-      if (c != null) {
-        emit(state.copyWith(camera: c));
+      if (known != null) {
+        emit(state.copyWith(camera: known));
         _answerWhenReady();
       }
-    } else {
+    }
+    if (known == null) {
       unawaited(
         cameraF.then((r) {
           final c = r.valueOrNull;

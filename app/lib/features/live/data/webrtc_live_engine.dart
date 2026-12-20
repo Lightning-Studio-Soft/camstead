@@ -9,6 +9,7 @@ import 'package:camstead/core/remote/relay.dart';
 import 'package:camstead/core/remote/remote_peer.dart';
 import 'package:camstead/features/live/data/webrtc_stats.dart';
 import 'package:camstead/features/live/domain/live_engine.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -211,7 +212,11 @@ class WebRtcConnection implements LiveConnection {
   Future<void> start() => _start();
 
   Future<void> _start() async {
+    final took = clock.stopwatch()..start();
     try {
+      // Read once: the link can change while the offer is gathered, and an
+      // offer waits only for what its own servers can give.
+      final asking = _hub.liveIceServers()..ignore();
       await _calls.run(() async {
         await _renderer.initialize();
         _rendererReady = true;
@@ -220,9 +225,10 @@ class WebRtcConnection implements LiveConnection {
         _timeout?.cancel();
         if (!_closed) _phase.value = LivePhase.playing;
       };
+      final iceServers = await asking;
       final pc = await _calls.run(
         () async => _pc = await _api.peer({
-          'iceServers': _hub.iceServers,
+          'iceServers': iceServers,
           'sdpSemantics': 'unified-plan',
           'bundlePolicy': 'max-bundle',
         }),
@@ -269,19 +275,14 @@ class WebRtcConnection implements LiveConnection {
         }),
       );
       await _calls.run(() => pc.setLocalDescription(offer));
-      final gathering = Stopwatch()..start();
       await gatherIce(
         pc,
-        Duration(seconds: _hub.iceServers.isEmpty ? 2 : 4),
-        iceServers: _hub.iceServers,
+        Duration(seconds: iceServers.isEmpty ? 2 : 4),
+        iceServers: iceServers,
         localDescription: () => _calls.run(pc.getLocalDescription),
       );
       final local = await _calls.run(pc.getLocalDescription);
-      Log.d(
-        'live',
-        '$stream: ice gathered in ${gathering.elapsedMilliseconds} ms',
-      );
-      final asked = Stopwatch()..start();
+      final offerMs = took.elapsedMilliseconds;
       final r = await _hub.startLive(
         cameraId,
         LiveOffer(stream: stream, sdp: local?.sdp ?? offer.sdp ?? ''),
@@ -299,12 +300,13 @@ class WebRtcConnection implements LiveConnection {
           _sessionId = value.sessionId;
           _served = value.stream;
           _codec = value.codec;
-          Log.d(
+          Log.i(
             'live',
-            'answer for $_asked in ${asked.elapsedMilliseconds} ms: '
-                'session ${value.sessionId}, serving $stream '
+            'answer for $_asked in ${took.elapsedMilliseconds} ms '
+                '(offer $offerMs), serving $stream '
                 '(${value.codec ?? 'h264'})',
           );
+          Log.d('live', 'session ${value.sessionId}');
           // The plugin adds the received tracks while this runs; what
           // _onTrack does with them waits in the queue until it's done.
           await _calls.run(

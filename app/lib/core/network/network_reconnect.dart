@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/phone_hub.dart';
 import 'package:camstead/core/network/network_watch.dart';
@@ -11,6 +12,9 @@ import 'package:camstead/core/network/network_watch.dart';
 /// - the active hub's link checks itself: at home, that the hub still
 ///   answers; away, whether home answers again (a working remote session
 ///   stays until it does).
+/// Back in front, the active hub's link is hurried at once too, before the
+/// network settles (ADR 0125): the session through the helper died while
+/// the phone slept, or the phone left home.
 /// With no network at all there's nothing to try.
 class NetworkReconnect {
   NetworkReconnect({
@@ -25,8 +29,15 @@ class NetworkReconnect {
   final PhoneHub _phone;
   final HubSessions _sessions;
   StreamSubscription<NetworkChange>? _sub;
+  StreamSubscription<void>? _returns;
 
-  void start() => _sub ??= _watch.changes.listen((c) => unawaited(_changed(c)));
+  void start() {
+    _sub ??= _watch.changes.listen((c) => unawaited(_changed(c)));
+    _returns ??= _watch.returns.listen((_) {
+      if (_sessions.isDemo) return;
+      _sessions.active?.hurry(helperAfter: HubRepository.homeHeadStart);
+    });
+  }
 
   Future<void> _changed(NetworkChange change) async {
     if (!change.reconnects) return;
@@ -38,5 +49,8 @@ class NetworkReconnect {
     if (!_sessions.isDemo) _sessions.active?.networkChanged();
   }
 
-  Future<void> dispose() async => await _sub?.cancel();
+  Future<void> dispose() async {
+    await _sub?.cancel();
+    await _returns?.cancel();
+  }
 }

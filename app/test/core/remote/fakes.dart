@@ -15,6 +15,17 @@ import 'api_tunnel_test.dart' show part;
 
 final remoteClock = Clock.fixed(DateTime.utc(2026, 10, 5, 12));
 
+/// Waits for [check] itself, not for a time a busy machine can miss.
+Future<void> until(bool Function() check) async {
+  final waited = Stopwatch()..start();
+  while (!check()) {
+    if (waited.elapsed > const Duration(seconds: 10)) {
+      throw StateError('it never happened');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+}
+
 class FakeRemotePeer implements RemotePeer {
   final input = StreamController<String>.broadcast();
   final requests = <Json>[];
@@ -24,6 +35,10 @@ class FakeRemotePeer implements RemotePeer {
   bool closed = false;
   String? accepted;
   bool becomeReady = true;
+
+  /// The hub ended the session and the phone wasn't told: what is sent
+  /// here is never answered.
+  bool silent = false;
 
   @override
   Future<String> offer() async =>
@@ -42,6 +57,7 @@ class FakeRemotePeer implements RemotePeer {
   Future<void> send(String frame) async {
     final request = asJson(jsonDecode(frame));
     requests.add(request);
+    if (silent) return;
     final body = response?.call(request) ?? <String, dynamic>{};
     input.add(
       jsonEncode(part(request['id'] as int, utf8.encode(jsonEncode(body)))),
@@ -78,7 +94,10 @@ class FakeSignal implements SignalSocket {
 }
 
 class RemoteHarness {
-  RemoteHarness({FakeRemotePeer? peer}) : peer = peer ?? FakeRemotePeer();
+  RemoteHarness({FakeRemotePeer? peer, Clock? clock})
+    : peer = peer ?? FakeRemotePeer(),
+      clock = clock ?? remoteClock;
+  final Clock clock;
   final FakeRemotePeer peer;
   final signal = FakeSignal();
   final identity = DeviceIdentity(secrets: MemorySecretStore());
@@ -98,7 +117,7 @@ class RemoteHarness {
       pairedAt: home.pairedAt,
     );
     signal.onSend = (j) async {
-      final envelope = await SignedEnvelope(clock: remoteClock).seal(
+      final envelope = await SignedEnvelope(clock: clock).seal(
         identity: hubIdentity,
         from: hub.id,
         sessionId: j['sessionId'] as String,
@@ -119,7 +138,7 @@ class RemoteHarness {
       RemoteSession.open(
         hub: hub,
         identity: identity,
-        clock: remoteClock,
+        clock: clock,
         rendezvous: rendezvousUri('https://rv.example'),
         createPeer: () => peer,
         connectSignal: (_) async => signal,
