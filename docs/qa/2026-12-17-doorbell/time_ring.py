@@ -33,7 +33,7 @@ ASLEEP = float(os.environ.get("ASLEEP", "0"))
 WHAT = os.environ.get("WHAT", "ring")
 RUN = os.environ.get("RUN", os.path.join(HERE, "private", "run"))
 STEPS = ("[remote] session open", "[hub] the helper answered", "[hub] home answered",
-         "[hub] the session through the helper", "[live] answer for", "[hub] link ")
+         "[hub] the session through the helper", "[live] answer for", "[live] alert picture", "[hub] link ")
 
 def adb(*a, **k):
     return subprocess.run(["adb", "-s", DEV, *a], capture_output=True, text=True, **k).stdout
