@@ -287,6 +287,7 @@ class FakeApi extends WebRtcApi {
   FakeApi(this.plugin);
   final FakePlugin plugin;
   final peers = <FakePeer>[];
+  final configurations = <Map<String, dynamic>>[];
   final renderers = <FakeRenderer>[];
   final microphones = <FakeStream>[];
   final ownStreams = <FakeLocalStream>[];
@@ -337,6 +338,7 @@ class FakeApi extends WebRtcApi {
 
   @override
   Future<RTCPeerConnection> peer(Map<String, dynamic> configuration) async {
+    configurations.add(configuration);
     final p = FakePeer(plugin, 'pc${peers.length + 1}')..noMsid = noMsid;
     noMsid = false;
     peers.add(p);
@@ -373,6 +375,13 @@ class AnswerHub extends FakeHubRepository {
   AnswerHub() : super(clock: testClock, bundle: DiskBundle());
 
   Completer<void>? holdAnswer;
+
+  /// The relay credentials are still being read (a cold start).
+  Completer<List<Map<String, dynamic>>>? holdIce;
+
+  @override
+  Future<List<Map<String, dynamic>>> liveIceServers() async =>
+      await holdIce?.future ?? await super.liveIceServers();
   int asked = 0;
   final stopped = <String>[];
   final talkStopped = <String>[];
@@ -454,6 +463,23 @@ void main() {
     expect(c.phase.value, LivePhase.playing);
     return c;
   }
+
+  test('the offer waits for the saved relay credentials, not for the link: '
+      'without them it had no relay candidate (a cold start)', () async {
+    const turn = [
+      {'urls': 'turn:turn.example', 'username': 'u', 'credential': 'c'},
+    ];
+    hub.holdIce = Completer();
+    final c = connection();
+    final started = c.start();
+    await pumpEventQueue();
+    expect(api.peers, isEmpty);
+    hub.holdIce!.complete(turn);
+    await started;
+    expect(api.configurations.single['iceServers'], turn);
+    expect(hub.asked, 1);
+    await c.close();
+  });
 
   group('H.265 (ADR 0049)', () {
     test('the offer puts H.265 first, then H.264, through the queue and '
