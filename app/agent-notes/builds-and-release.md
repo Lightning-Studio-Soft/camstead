@@ -250,7 +250,10 @@ remote access, push and the account (`CLOUD_URL`), with the dev menu off.
   search list while it exports. A Camstead export then fails with
   `No signing certificate "iOS Distribution" found`. Wait for that script
   to exit, check `security list-keychains -d user`, then export the same
-  archive again with `SKIP_ARCHIVE=1`.
+  archive again with `SKIP_ARCHIVE=1`. If no export is running and ours is
+  still missing (2026-12-20: the other script had ended hours before without
+  putting it back), add it at the end of the list as
+  `tool/mac_signing_keychain.sh` does, leaving the other entries as they are.
 - `Camstead.storekit` on a Mac: `app/agent-notes/account-and-cloud.md`
   "Traps: plans and store purchases".
 - **An extension's module can't be named `Matter`** (2026-10-25): it

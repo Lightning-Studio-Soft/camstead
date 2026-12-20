@@ -11,7 +11,8 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.7 (37) | 2026-12-18 | The phone app only: build 36 plus the doorbell fixes (#7 to #16). In review at the App Store (released by hand after approval) and at Google Play (live by itself when approved). Play's "Sign in details" now give its reviewers the review account |
+| 1.0.7 (38) | 2026-12-20 | The phone app only: build 37 plus #19 (an alert opened once, never an old link), #20 (a quick link away from home, even after the phone slept) and #21 (an event's alert picture at once, a spinner wherever the app waits). In review at the App Store, in 37's place (released by hand after approval), and at Google Play (live by itself when approved) |
+| 1.0.7 (37) | 2026-12-18 | The phone app only: build 36 plus the doorbell fixes (#7 to #16). On Google Play since 2026-12-18. Not on the App Store: build 38 took its place in App Review. Play's "Sign in details" give its reviewers the review account |
 | 1.0.7 (36) | 2026-12-16 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.7 (tag `5b02bd1`; the downloads' `release.json` and the images name `ed6a20f`, the same code before the history's authors were rewritten on 2026-12-17), the day the repository went public. Not in the stores: Google Play rejected it (its reviewer had no account to sign in with) and it left App Review for build 37. The production cloud runs its code |
 | 1.0.7 (35) | 2026-12-16 | On Google Play since 2026-12-16, with Cloud AI Max. Not on the App Store: build 36 took its place in App Review |
 | 1.0.6 (33) | 2026-12-15 | Released: hub and desktop downloads on mycamstead.com, and on Google Play since 2026-12-16 (the first production release). Not on the App Store: 1.0.7 took its place in App Review |
@@ -235,7 +236,7 @@ Open points that only real hardware answers:
   Signed out, with the likely reason and Try again
   ([ADR 0121](decisions/0121-hub-connection-status.md)). Screens show what the
   phone kept at once ([ADR 0120](decisions/0120-hub-read-cache.md)).
-- **Agreeing to the terms** (1.0.7 build 37, in review at both stores; the terms and
+- **Agreeing to the terms** (1.0.7: on Google Play since build 37, in review at the App Store; the terms and
   privacy policy of 2026-12-16 are live on mycamstead.com): the
   line above the sign-in buttons, "Before you start" before the first setup,
   and "We've updated our terms" at home; alerts, live view and the hub never
@@ -367,7 +368,7 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   video as soon as the helper's session is up, not after home's 5 s timeout;
   at home the LAN answers first as before (2026-12-17).
 - **Opened from any alert, launched or back in front, away from home** (ADR
-  0125, 2026-12-20, not released): home and the helper are tried at once, a
+  0125, 2026-12-20, 1.0.7 build 38, in review): home and the helper are tried at once, a
   session the hub ended while the phone slept is replaced before anything
   waits on it, and a session opens with its steps side by side. On an
   emulator, a ring tapped after the app slept 30 s shows video in 1.9 to
