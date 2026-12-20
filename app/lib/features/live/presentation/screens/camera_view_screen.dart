@@ -809,6 +809,14 @@ bool _outOfReach(LiveState state) {
   return unreachable && phoneOnlyActive();
 }
 
+/// The page waits for the video: connecting, reopening, or for the camera
+/// to answer. Not over a panel that says why there is none (privacy mode,
+/// Ring's cloud off, a failure), and gone with the first frame.
+bool _waitsForVideo(LiveState state) =>
+    state.phase == LivePhase.connecting &&
+    !state.private &&
+    !state.cloudVideoOff;
+
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.state});
   final LiveState state;
@@ -822,6 +830,8 @@ class _TopBar extends StatelessWidget {
       LivePhase.playing when state.stalled => l.liveReconnecting,
       LivePhase.playing => state.hd ? l.liveStatusHd : l.liveStatusSd,
       LivePhase.failed => _videoFailure(l, state),
+      // The spinner over the video says it (and not twice).
+      _ when _waitsForVideo(state) => '',
       _ when context.read<LiveCubit>().away => l.liveConnectingAway,
       _ => l.liveConnecting,
     };
@@ -891,10 +901,12 @@ class _TopBar extends StatelessWidget {
                   ),
                   AnimatedSwitcher(
                     duration: CsMotion.of(context, CsMotion.base),
+                    // Keeps its line while the spinner has the words.
                     child: Text(
-                      status,
+                      status.isEmpty ? '\u00A0' : status,
                       key: ValueKey(status),
                       style: t.text.caption,
+                      semanticsLabel: status.isEmpty ? '' : null,
                     ),
                   ),
                 ],
@@ -1218,6 +1230,20 @@ class _VideoStage extends StatelessWidget {
                     ),
                   ),
                 ),
+              // Waiting for the video: a spinner and the words, centred over
+              // the picture there is; gone with the first frame.
+              AnimatedSwitcher(
+                duration: CsMotion.of(context, CsMotion.slow),
+                child: _waitsForVideo(state)
+                    ? _Waiting(
+                        key: const Key('live.connecting'),
+                        words: cubit.away
+                            ? l.liveConnectingAway
+                            : l.liveConnecting,
+                        ringBar: state.ringing,
+                      )
+                    : const SizedBox.shrink(),
+              ),
               // A sleeping camera has nothing to switch or hear: only the
               // panel. Nor has one whose video through its maker's cloud
               // is off (ADR 0061).
@@ -1439,6 +1465,95 @@ Future<void> _switchCodec(BuildContext context, LiveCubit cubit) async {
 }
 
 /// Over the video while the camera sleeps: no old picture, one way back.
+/// The spinner and its words, centred over the video while it connects.
+/// With a ring's Talk and Dismiss over the bottom of the screen
+/// ([ringBar]; the full screen too) it keeps clear of them: it measures
+/// where it is and lifts out of what the bar covers.
+class _Waiting extends StatefulWidget {
+  const _Waiting({required this.words, required this.ringBar, super.key});
+  final String words;
+  final bool ringBar;
+
+  @override
+  State<_Waiting> createState() => _WaitingState();
+}
+
+class _WaitingState extends State<_Waiting> {
+  double _lift = 0;
+
+  void _measure() {
+    if (!mounted) return;
+    var lift = 0.0;
+    final box = context.findRenderObject();
+    // The page's bottom edge, where the bar sits: the navigator's, in the
+    // same coordinates as this (a window may be placed anywhere).
+    final page = Navigator.maybeOf(context)?.context.findRenderObject();
+    if (widget.ringBar &&
+        box is RenderBox &&
+        box.hasSize &&
+        page is RenderBox &&
+        page.hasSize) {
+      final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+      final pageBottom = page.localToGlobal(Offset(0, page.size.height)).dy;
+      final barTop = pageBottom - _RingBar.height(context);
+      lift = (bottom - barTop).clamp(0.0, box.size.height);
+    }
+    if ((lift - _lift).abs() > 0.5) setState(() => _lift = lift);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.cs;
+    final c = t.colors;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    return IgnorePointer(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: _lift),
+        child: Center(
+          // A video too small for it (a phone on its side, large text)
+          // shrinks it rather than cutting it.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Semantics(
+              liveRegion: true,
+              container: true,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.scrim.withValues(alpha: 0.6),
+                  borderRadius: t.radii.cardBr,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CsSpace.s20,
+                    vertical: CsSpace.s16,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CsSpinner(
+                        key: Key('live.spinner'),
+                        size: CsSpace.s40,
+                        onMedia: true,
+                      ),
+                      const SizedBox(height: CsSpace.s12),
+                      Text(
+                        widget.words,
+                        key: const Key('live.connectingText'),
+                        style: t.text.label.copyWith(color: c.onScrim),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PrivacyPanel extends StatelessWidget {
   const _PrivacyPanel({required this.busy, this.onTurnOff, super.key});
 
@@ -1994,6 +2109,16 @@ class _RingBar extends StatelessWidget {
   /// Over the full screen: Dismiss only hides the bar, the video stays as
   /// the person had it (they opened the full screen before the ring).
   final bool fullscreen;
+
+  /// How much of the screen's bottom the bar covers: its padding, its
+  /// buttons (one above the other at large text) and the safe area.
+  static double height(BuildContext context) {
+    final large = MediaQuery.textScalerOf(context).scale(16) / 16 > 1.5;
+    const button = 52.0;
+    return 2 * CsSpace.screen +
+        (large ? 2 * button + CsSpace.s12 : button) +
+        MediaQuery.paddingOf(context).bottom;
+  }
 
   @override
   Widget build(BuildContext context) {

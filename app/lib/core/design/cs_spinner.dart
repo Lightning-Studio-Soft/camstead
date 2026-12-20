@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 /// A spinner that says "waiting" where a page has nothing to show yet.
 ///
 /// Its colors come from the theme: the primary arc on the surface, or, with
-/// [onMedia], light on a dark disc so it reads over any picture or video.
+/// [onMedia], the light on-scrim arc for a dark ground (a scrim over a
+/// picture or video; the caller puts it there).
 /// It grows with the text size (up to double) and, with reduce motion, stands
 /// still as an open ring instead of turning. [label] is what a screen reader
 /// says; leave it out when words beside the spinner say the same.
@@ -24,7 +25,8 @@ class CsSpinner extends StatelessWidget {
   /// Its width at normal text.
   final double size;
 
-  /// Over a picture or video: on a dark disc, in the on-scrim color.
+  /// On a dark ground (a scrim over a picture or video): in the on-scrim
+  /// color.
   final bool onMedia;
 
   /// What a screen reader says, when nothing beside it does.
@@ -37,7 +39,6 @@ class CsSpinner extends StatelessWidget {
     final side = size * scale.clamp(1.0, 2.0);
     final reduce = CsMotion.reduce(context);
     final arc = onMedia ? c.onScrim : c.primary;
-    final disc = onMedia ? side * 0.4 : 0.0;
     final spinner = SizedBox.square(
       dimension: side,
       child: CircularProgressIndicator(
@@ -47,19 +48,10 @@ class CsSpinner extends StatelessWidget {
         backgroundColor: onMedia ? c.onScrim.withValues(alpha: 0.24) : c.line,
       ),
     );
-    final child = onMedia
-        ? DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.scrim.withValues(alpha: 0.55),
-              shape: BoxShape.circle,
-            ),
-            child: Padding(padding: EdgeInsets.all(disc / 2), child: spinner),
-          )
-        : spinner;
     return Semantics(
       label: label,
       container: label != null,
-      child: ExcludeSemantics(child: child),
+      child: ExcludeSemantics(child: spinner),
     );
   }
 }

@@ -167,7 +167,13 @@ void main() {
         [for (final t in tester.widgetList<Text>(texts)) t.data],
         ['Cloud recording', ''],
       );
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(
+        find.descendant(
+          of: tile('cloud'),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsNothing,
+      );
       await close(tester);
     });
 
