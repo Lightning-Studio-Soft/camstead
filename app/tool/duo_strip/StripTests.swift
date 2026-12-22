@@ -16,6 +16,9 @@ final class StripTests: XCTestCase {
     XCUIDevice.shared.orientation = side ? .landscapeLeft : .portrait
     // main.dart beside this file reads it and asks iOS to turn.
     try? Data((side ? "left" : "").utf8).write(to: URL(fileURLWithPath: "\(out)/turn"))
+    if let edge = ProcessInfo.processInfo.environment["CASE_EDGE"] {
+      app.launchEnvironment = ["CASE_EDGE": edge]
+    }
     app.launch()
     let demo = app.buttons.matching(
       NSPredicate(format: "label CONTAINS[c] 'demo' AND NOT label CONTAINS[c] 'set up'")

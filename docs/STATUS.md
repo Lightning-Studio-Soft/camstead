@@ -269,6 +269,9 @@ Not checked:
   and an Android emulator, [QA](qa/2026-12-15-answer-flash/)).
 - The iPhone Duo open: goldens only; closed was checked on the Simulator
   ([QA](qa/2026-12-13-iphone-duo/)).
+- A case on the iPhone Duo with iOS's "Shift Left Edge" on: simulated only, as
+  Apple doesn't say how apps are told
+  ([ADR 0122](decisions/0122-iphone-duo.md)).
 - iPad Split View and Stage Manager.
 - Matter setup on iPhone through Apple's sheet
   ([ADR 0102](decisions/0102-ios-matter-support.md)).

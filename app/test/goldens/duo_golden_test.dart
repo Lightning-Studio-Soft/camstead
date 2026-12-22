@@ -42,37 +42,47 @@ void main() {
     await resetTestApp();
   });
 
+  Future<void> start(WidgetTester tester, Duo duo) async {
+    FakeVideoPlatform.install(
+      frame: () => Image.asset('assets/demo/door_person.png', fit: BoxFit.fill),
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SideStrip.debugChannel,
+      (_) async => null,
+    );
+    // What the alerts pages ask the phone: its time zone, and whether it
+    // shows alerts.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('flutter_timezone'),
+      (_) async => null,
+    );
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.runAsync(loadAppFonts);
+    await pumpTestApp(tester);
+    GetIt.I
+      ..unregister<AlertPermission>()
+      ..registerSingleton<AlertPermission>(
+        FakeAlertPermission(access: AlertAccess.on),
+      );
+    holdDuo(tester, duo);
+    await settle(tester, const Duration(milliseconds: 300));
+    final demo = find.byKey(const Key('welcome.demo'));
+    await tester.ensureVisible(demo);
+    await tester.tap(demo);
+    await settle(tester);
+  }
+
+  Future<ui.Image> picture(WidgetTester tester, Duo duo) async {
+    await _decodeImages(tester);
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: '$duo');
+    return (await tester.runAsync(() => _picture(tester, duo)))!;
+  }
+
   void sheet(String name, Future<void> Function(WidgetTester tester) open) {
     if (skipOffLinux('duo $name')) return;
     testWidgets('duo $name', (tester) async {
-      FakeVideoPlatform.install(
-        frame: () =>
-            Image.asset('assets/demo/door_person.png', fit: BoxFit.fill),
-      );
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SideStrip.debugChannel,
-        (_) async => null,
-      );
-      // What the alerts pages ask the phone: its time zone, and whether it
-      // shows alerts.
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('flutter_timezone'),
-        (_) async => null,
-      );
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.runAsync(loadAppFonts);
-      await pumpTestApp(tester);
-      GetIt.I
-        ..unregister<AlertPermission>()
-        ..registerSingleton<AlertPermission>(
-          FakeAlertPermission(access: AlertAccess.on),
-        );
-      holdDuo(tester, _held.first.$1);
-      await settle(tester, const Duration(milliseconds: 300));
-      final demo = find.byKey(const Key('welcome.demo'));
-      await tester.ensureVisible(demo);
-      await tester.tap(demo);
-      await settle(tester);
+      await start(tester, _held.first.$1);
       await open(tester);
       final pictures = <ui.Image>[];
       for (final (duo, theme, scale) in _held) {
@@ -80,13 +90,47 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         holdDuo(tester, duo);
         await settle(tester);
-        await _decodeImages(tester);
-        await settle(tester);
-        expect(tester.takeException(), isNull, reason: '$duo');
-        pictures.add((await tester.runAsync(() => _picture(tester, duo)))!);
+        pictures.add(await picture(tester, duo));
       }
       final all = await tester.runAsync(() => _tile(pictures));
       await expectLater(all, matchesGoldenFile('goldens/linux/duo_$name.png'));
+      await closeTestApp(tester);
+    });
+  }
+
+  // A case over the left edge, darkened here, with "Shift Left Edge" on.
+  if (!skipOffLinux('duo case')) {
+    testWidgets('duo case', (tester) async {
+      const duo = Duo.closedInCase;
+      await start(tester, duo);
+      final pictures = [await picture(tester, duo)];
+      Future<void> next(
+        String theme,
+        Future<void> Function() go, {
+        double text = 1,
+      }) async {
+        await go();
+        await GetIt.I<ThemeCubit>().selectTheme(theme);
+        tester.platformDispatcher.textScaleFactorTestValue = text;
+        await settle(tester);
+        pictures.add(await picture(tester, duo));
+      }
+
+      await next('lagoon_night', () => _live(tester));
+      tapStrip('Back');
+      await settle(tester);
+      await next('sunrise', () => tapTab('History'));
+      await next('lagoon', () => _clip(tester));
+      tapStrip('Back');
+      await settle(tester);
+      await next('lagoon_night', () => tapTab('Settings'), text: 2);
+      tester.platformDispatcher.textScaleFactorTestValue = 1;
+      holdDuo(tester, Duo.closedInCaseOnSide);
+      await GetIt.I<ThemeCubit>().selectTheme('sunrise');
+      await settle(tester);
+      pictures.add(await picture(tester, Duo.closedInCaseOnSide));
+      final all = await tester.runAsync(() => _tile(pictures));
+      await expectLater(all, matchesGoldenFile('goldens/linux/duo_case.png'));
       await closeTestApp(tester);
     });
   }
@@ -204,6 +248,16 @@ Future<ui.Image> _picture(WidgetTester tester, Duo duo) async {
     );
   if (duo.strip && SideStrip.instance.debugShown?['hidden'] == null) {
     _sketch(canvas, duo);
+  }
+  if (duo.name.startsWith('closedInCase')) {
+    final upright = duo.size.height > duo.size.width;
+    canvas.drawRect(
+      Offset.zero &
+          (upright
+              ? Size(Duo.caseEdge, duo.size.height)
+              : Size(duo.size.width, Duo.caseEdge)),
+      Paint()..color = Colors.black87,
+    );
   }
   return await recorder.endRecording().toImage(
     duo.size.width.round(),
