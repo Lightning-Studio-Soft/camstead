@@ -92,11 +92,11 @@ class _ClipFullscreenState extends State<ClipFullscreen> {
     final c = context.cs.colors;
     final l = context.l10n;
     final aspect = widget.video.value.aspectRatio;
-    // Clear of the camera, the cut-out and the home indicator; the video
-    // runs under them.
+    // Clear of the camera, the cut-out, the home indicator and a case over
+    // the edge; the video runs under them.
     final safe = MediaQuery.viewPaddingOf(context);
     final sides = EdgeInsets.only(
-      left: CsSpace.s12 + safe.left,
+      left: SideStripScope.leftMargin(context, CsSpace.s12) + safe.left,
       right: CsSpace.s12 + safe.right,
     );
     return CsPageKeys(

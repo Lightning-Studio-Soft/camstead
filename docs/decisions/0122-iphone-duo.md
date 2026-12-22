@@ -83,17 +83,29 @@ release does this.
 ## Amendment 2026-12-22: a case over the left edge
 
 iOS has a setting for cases that cover the closed phone's left edge ("Shift
-Left Edge"). Apple documents it for people only: not how an app is told, nor by
-how many points, and the Simulator hasn't got it.
+Left Edge"). Apple documents it for people only, and the Simulator hasn't got
+it. Read on the owner's iPhone Duo (iOS 27.4), closed, upright, a case on and
+the setting on:
 
-- **Every way iOS could say it ends as safe area.** A narrower window or a
-  deeper safe area needs nothing. A region iOS 27.1 calls occluded along a
-  whole side, which Flutter doesn't read, becomes safe area in
-  `SideStrip.swift` (`CoveredSides`): the deeper of the two, never their sum.
-- **The page moves, its background doesn't.** Pages keep their margin from the
-  covered edge, and their colour goes on under the case.
-- **Only a thin edge counts** (40 points at most), so nothing else iOS may call
-  occluded moves the app.
-- Not seen on a real iPhone Duo with the setting on. The Simulator is told of a
-  covered edge (`CASE_EDGE` in `app/tool/duo_strip/run.sh`), 12 points wide by
-  guess.
+| | Without | With |
+|---|---|---|
+| Screen and window | 466×678 | 461×678 |
+| Safe area | right 84, bottom 34 | the same: nothing at the left |
+| Regions iOS calls occluded | | none |
+
+The case still comes about 8 points over what is left.
+
+- **The narrower screen is all an app is told.** `SideStripFrame` knows it by
+  its shape: the strip at the right, not unfolded, upright, narrower than the
+  closed phone.
+- **There, text, buttons and frames start 20 points in** (`CsSpace.screen`, a
+  page's own margin). What stood nearer asks `SideStripScope.leftMargin`: a
+  bar's title, live view's name and video, the live grid's title, the buttons
+  over a full-screen video, the doorbell's banner. Everything else was at 20
+  and hasn't moved.
+- **Backgrounds and a full-screen video go on under the case.**
+- **Without the setting nothing changes.**
+- The first version of this amendment made safe area of a region iOS might call
+  occluded (`CoveredSides`). The phone names none, so that code is gone.
+- Not measured: on its side with the setting on, which is how a full-screen
+  video is mostly held. Nothing moves there.

@@ -176,8 +176,8 @@ class _Sheet extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          CsSpace.s12,
+        padding: EdgeInsets.fromLTRB(
+          SideStripScope.leftMargin(context, CsSpace.s12),
           0,
           CsSpace.s12,
           CsSpace.s12,

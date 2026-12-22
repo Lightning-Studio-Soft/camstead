@@ -12,8 +12,8 @@
 # Dark and large text are the simulator's:
 #   xcrun simctl ui <udid> appearance dark
 #   xcrun simctl ui <udid> content_size accessibility-extra-large
-# CASE_EDGE=12 before it: a case over the left edge, so many points wide, as iOS
-# may say it with "Shift Left Edge" on (SideStrip.swift, CoveredSides).
+# CASE_EDGE=5 before it: iOS's "Shift Left Edge" (a case over the closed phone's
+# left edge), as a real one has it: a screen 5 points narrower. Upright only.
 # Pictures and result.txt go to the out folder.
 set -euo pipefail
 U="${1:?simulator udid}"; OUT="${2:?out folder}"; LABEL="${3:-light}"; shift $(( $# < 3 ? $# : 3 ))

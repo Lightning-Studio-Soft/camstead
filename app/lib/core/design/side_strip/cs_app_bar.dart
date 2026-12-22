@@ -45,6 +45,10 @@ class CsAppBar extends StatelessWidget implements PreferredSizeWidget {
         automaticallyImplyLeading: !buttons.inStrip,
         leading: buttons.inStrip ? null : leading,
         title: title,
+        titleSpacing: SideStripScope.leftMargin(
+          context,
+          NavigationToolbar.kMiddleSpacing,
+        ),
         actions: buttons.inStrip
             ? [?buttons.leading, ...buttons.actions]
             : actions,

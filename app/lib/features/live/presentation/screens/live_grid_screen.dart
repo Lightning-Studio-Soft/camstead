@@ -329,7 +329,11 @@ class _TopBar extends StatelessWidget {
         builder: (context, buttons) => Row(
           children: [
             ?buttons.leading,
-            SizedBox(width: buttons.inStrip ? CsSpace.s12 : CsSpace.s4),
+            SizedBox(
+              width: buttons.inStrip
+                  ? SideStripScope.leftMargin(context, CsSpace.s16) - CsSpace.s4
+                  : CsSpace.s4,
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
