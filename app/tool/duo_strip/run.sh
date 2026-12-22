@@ -12,6 +12,8 @@
 # Dark and large text are the simulator's:
 #   xcrun simctl ui <udid> appearance dark
 #   xcrun simctl ui <udid> content_size accessibility-extra-large
+# CASE_EDGE=12 before it: a case over the left edge, so many points wide, as iOS
+# may say it with "Shift Left Edge" on (SideStrip.swift, CoveredSides).
 # Pictures and result.txt go to the out folder.
 set -euo pipefail
 U="${1:?simulator udid}"; OUT="${2:?out folder}"; LABEL="${3:-light}"; shift $(( $# < 3 ? $# : 3 ))
@@ -39,6 +41,7 @@ scheme.add_test_target(target)
 scheme.save_as(project.path, 'Strip')
 R
 ONLY=(); for t in "$@"; do ONLY+=("-only-testing:StripTests/StripTests/$t"); done
+[ -z "${CASE_EDGE:-}" ] || export TEST_RUNNER_CASE_EDGE="$CASE_EDGE"
 TEST_RUNNER_OUT="$OUT" TEST_RUNNER_LABEL="$LABEL" xcodebuild test -project "$W/Strip.xcodeproj" \
   -scheme Strip -destination "id=$U" -derivedDataPath "$W/derived" -resultBundlePath "$W/$LABEL-$(date +%s).xcresult" \
   ${ONLY[@]+"${ONLY[@]}"} > "$OUT/$LABEL.txt" 2>&1 < /dev/null || true

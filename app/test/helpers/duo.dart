@@ -13,6 +13,26 @@ enum Duo {
   closed(Size(466, 678), EdgeInsets.only(right: 84, bottom: 34)),
   closedOnSide(Size(678, 466), EdgeInsets.only(right: 84, bottom: 34)),
 
+  /// A case over its left edge, with iOS's "Shift Left Edge" on: the edge as
+  /// an inset beside the strip's. Apple says neither how an app is told nor
+  /// how wide it is: [caseEdge] is assumed.
+  closedInCase(
+    Size(466, 678),
+    EdgeInsets.only(left: caseEdge, right: 84, bottom: 34),
+  ),
+
+  /// The same on its side, that edge up.
+  closedInCaseOnSide(
+    Size(678, 466),
+    EdgeInsets.only(top: caseEdge, right: 84, bottom: 34),
+  ),
+
+  /// The same as a narrower window, if that is what iOS does.
+  closedShifted(
+    Size(466 - caseEdge, 678),
+    EdgeInsets.only(right: 84, bottom: 34),
+  ),
+
   /// Turned the other way, the camera on the left.
   closedOnOtherSide(Size(678, 466), EdgeInsets.only(left: 84, bottom: 34)),
   open(Size(669, 951), EdgeInsets.only(top: 24, bottom: 34)),
@@ -26,6 +46,8 @@ enum Duo {
 
   Duo(this.size, this.padding);
 
+  static const double caseEdge = 12;
+
   final Size size;
   final EdgeInsets padding;
 
@@ -34,7 +56,7 @@ enum Duo {
 
   SideStripEdge? get edge => !strip
       ? null
-      : padding.left > 0
+      : padding.left > padding.right
       ? SideStripEdge.left
       : SideStripEdge.right;
 

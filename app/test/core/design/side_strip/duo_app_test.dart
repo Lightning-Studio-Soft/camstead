@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:camstead/core/design/design.dart';
 import 'package:camstead/features/history/presentation/widgets/clip_controls.dart';
 import 'package:camstead/features/live/presentation/cubit/live_cubit.dart';
@@ -57,6 +59,33 @@ void main() {
         );
       }
     }
+  }
+
+  /// The same to the pixel, on both sides: what is under a case or beside a
+  /// camera can't be read, even in part. Returns the least space between
+  /// them and the safe area, at the left and on top.
+  Offset expectRoom(WidgetTester tester, Duo duo, String where) {
+    final room = duo.padding.deflateRect(Offset.zero & duo.size);
+    var (left, top) = (double.infinity, double.infinity);
+    for (final type in [Text, IconButton, CsCircleButton, CsButton]) {
+      for (final element in find.byType(type).hitTestable().evaluate()) {
+        // A row that scrolls sideways runs to the edge of the screen.
+        if (element.findAncestorWidgetOfExactType<CsEdgeRow>() != null ||
+            element.findAncestorWidgetOfExactType<CsFadeEnd>() != null) {
+          continue;
+        }
+        final box = element.renderObject! as RenderBox;
+        final rect = box.localToGlobal(Offset.zero) & box.size;
+        expect(
+          rect.left >= room.left - 0.1 && rect.right <= room.right + 0.1,
+          isTrue,
+          reason: '$where: ${element.widget} at $rect, outside $room',
+        );
+        left = math.min(left, rect.left);
+        top = math.min(top, rect.top);
+      }
+    }
+    return Offset(left - room.left, top - room.top);
   }
 
   testWidgets('closed: the tabs and the page buttons are in the strip', (
@@ -338,29 +367,121 @@ void main() {
     await closeTestApp(tester);
   });
 
+  for (final duo in [
+    Duo.closedInCase,
+    Duo.closedInCaseOnSide,
+    Duo.closedShifted,
+  ]) {
+    testWidgets('${duo.name}: the strip stays and no page is under the case', (
+      tester,
+    ) async {
+      // The page keeps the margin it has without a case.
+      final bare = duo.size.width > duo.size.height
+          ? Duo.closedOnSide
+          : Duo.closed;
+      Future<void> clear(String where) async {
+        holdDuo(tester, bare);
+        await settle(tester, const Duration(milliseconds: 600));
+        final before = expectRoom(tester, bare, where);
+        holdDuo(tester, duo);
+        await settle(tester, const Duration(milliseconds: 600));
+        expect(tester.takeException(), isNull, reason: where);
+        final now = expectRoom(tester, duo, where);
+        expect(
+          now.dx,
+          moreOrLessEquals(before.dx, epsilon: 0.5),
+          reason: where,
+        );
+        expect(now.dy, greaterThanOrEqualTo(0), reason: where);
+      }
+
+      Future<void> tap(Finder finder) async {
+        await tester.ensureVisible(finder.first);
+        await settle(tester, const Duration(milliseconds: 300));
+        await tester.tap(finder.hitTestable().first);
+        await settle(tester);
+      }
+
+      Finder keyed(String start) =>
+          find.byWidgetPredicate((w) => w.key.toString().contains("'$start"));
+
+      FakeVideoPlatform.install();
+      // The test font is wider than any of ours.
+      await tester.runAsync(loadAppFonts);
+      await pumpTestApp(tester);
+      holdDuo(tester, duo);
+      await settle(tester, const Duration(milliseconds: 300));
+      await clear('Welcome');
+      await tap(find.byKey(const Key('welcome.demo')));
+      expect(strip.tabs, ['Cameras', 'History', 'Settings']);
+      expect(find.byKey(const Key('tabs.rail')), findsNothing);
+      await clear('Cameras');
+
+      CsToastController.global.show(
+        CsToastMessage('A long line that takes all the room it can get'),
+      );
+      await settle(tester, const Duration(milliseconds: 600));
+      expect(find.textContaining('A long line'), findsOneWidget);
+      await clear('A toast');
+      await settle(tester, const Duration(seconds: 6));
+
+      await tap(keyed('camera.'));
+      expect(find.byType(CameraView), findsOneWidget);
+      expect(strip.leading, 'Back');
+      await clear('Live view');
+      await tap(find.byKey(const Key('live.fullscreen')));
+      expect(SideStrip.instance.debugShown, {'hidden': true});
+      await clear('Live view, full screen');
+      await tester.tap(
+        find.byKey(const Key('live.fullscreen')).hitTestable().last,
+      );
+      await settle(tester);
+      tapStrip('Back');
+      await settle(tester);
+
+      await tapTab('History');
+      await settle(tester);
+      await clear('History');
+      await tap(keyed('clip.'));
+      await clear('A clip');
+      await tap(find.byKey(const Key('clip.fullscreen')));
+      await tester.tap(find.byKey(const Key('clip.play')).hitTestable().last);
+      await settle(tester);
+      await clear('A clip, full screen');
+      await tester.tap(
+        find.byKey(const Key('clip.exitFullscreen')).hitTestable(),
+      );
+      await settle(tester);
+      await tap(find.byKey(const Key('clip.trim')));
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await clear('A sheet');
+      await tester.tapAt(Offset(duo.size.width / 2, 20));
+      await settle(tester);
+      tapStrip('Back');
+      await settle(tester);
+      await tap(keyed('event.'));
+      await clear('An event');
+      tapStrip('Back');
+      await settle(tester);
+
+      await tapTab('Settings');
+      await settle(tester);
+      await clear('Settings');
+      for (final page in ['Appearance', 'App lock', 'Hub', 'Alerts']) {
+        await tap(find.text(page));
+        await clear(page);
+        tapStrip('Back');
+        await settle(tester);
+      }
+      await closeTestApp(tester);
+    });
+  }
+
   testWidgets('any other iPhone on its side: nothing beside its camera', (
     tester,
   ) async {
     const duo = Duo.phoneOnSide;
-    final room = duo.padding.deflateRect(Offset.zero & duo.size);
-    void clear(String where) {
-      for (final type in [Text, IconButton, CsCircleButton, CsButton]) {
-        for (final element in find.byType(type).hitTestable().evaluate()) {
-          // A row that scrolls sideways runs to the edge of the screen.
-          if (element.findAncestorWidgetOfExactType<CsEdgeRow>() != null ||
-              element.findAncestorWidgetOfExactType<CsFadeEnd>() != null) {
-            continue;
-          }
-          final box = element.renderObject! as RenderBox;
-          final rect = box.localToGlobal(Offset.zero) & box.size;
-          expect(
-            rect.left >= room.left - 0.1 && rect.right <= room.right + 0.1,
-            isTrue,
-            reason: '$where: ${element.widget} at $rect, outside $room',
-          );
-        }
-      }
-    }
+    void clear(String where) => expectRoom(tester, duo, where);
 
     FakeVideoPlatform.install();
     // The test font is wider than any of ours.

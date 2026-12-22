@@ -79,3 +79,21 @@ release does this.
   `didInitializeImplicitFlutterEngine`, the arrangement reported there as
   working on the phone, so there is no workaround in the Runner. This can't be
   proven without the hardware.
+
+## Amendment 2026-12-22: a case over the left edge
+
+iOS has a setting for cases that cover the closed phone's left edge ("Shift
+Left Edge"). Apple documents it for people only: not how an app is told, nor by
+how many points, and the Simulator hasn't got it.
+
+- **Every way iOS could say it ends as safe area.** A narrower window or a
+  deeper safe area needs nothing. A region iOS 27.1 calls occluded along a
+  whole side, which Flutter doesn't read, becomes safe area in
+  `SideStrip.swift` (`CoveredSides`): the deeper of the two, never their sum.
+- **The page moves, its background doesn't.** Pages keep their margin from the
+  covered edge, and their colour goes on under the case.
+- **Only a thin edge counts** (40 points at most), so nothing else iOS may call
+  occluded moves the app.
+- Not seen on a real iPhone Duo with the setting on. The Simulator is told of a
+  covered edge (`CASE_EDGE` in `app/tool/duo_strip/run.sh`), 12 points wide by
+  guess.

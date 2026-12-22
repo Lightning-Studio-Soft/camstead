@@ -613,17 +613,29 @@ Simulator. The sizes are in `test/helpers/duo.dart`.
   the column in `CsLayout.area`, as rows size their value by `MediaQuery`.
   `showCsSheet(scrollable: true)` leaves room above a long sheet there, to tap
   it away: iOS takes a pull from the top edge for its notifications.
+- **A case over the left edge** (iOS's "Shift Left Edge", Settings → Display &
+  Brightness, the closed phone only; turning it on restarts the phone). Apple
+  doesn't say how an app is told or how wide the edge is, and the Simulator
+  hasn't the setting, so each way is covered: a narrower window and a deeper
+  safe area reach Flutter by themselves, and `CoveredSides`
+  (`ios/Runner/SideStrip.swift`) makes safe area of a region iOS calls
+  occluded along a whole side. It owns the root controller's
+  `additionalSafeAreaInsets`: set them nowhere else. Pages need nothing: the
+  strip stays (its side is iOS's word, not the insets') and `CsLayout.inset`
+  and `SafeArea` keep clear.
 - **The camera at the side of other iPhones:** `CsLayout.inset` keeps clear of
   it. A `SafeArea` around a page padded with it takes `left: false, right:
   false`, or the side is counted twice. A `ListView` inside a page that
   scrolls sideways takes `padding: EdgeInsets.zero`, for the same reason. A
   row that runs to the screen's edge goes in `CsEdgeRow`.
 - **Tests:** `holdDuo(tester, Duo.closedOnSide)`, then `strip`, `tapStrip` and
-  `tapTab` (`test/helpers/duo.dart`). Goldens: `duo_*.png`, one sheet a screen
+  `tapTab` (`test/helpers/duo.dart`). A case: `Duo.closedInCase`,
+  `closedInCaseOnSide` and `closedShifted`. Goldens: `duo_*.png`, one sheet a screen
   in six postures, from `test/goldens/duo_golden_test.dart` (what iOS draws is a sketch there).
 - **Real pictures:** `app/tool/duo_strip/run.sh` on a Mac with Xcode 27.1.
   `XCUIDevice.orientation` alone doesn't turn the app, so its `main.dart` asks
   iOS for landscape.
+  `CASE_EDGE=12` covers the left edge as a case does.
 
 ## Desktop: platforms and windows
 
