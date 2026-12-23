@@ -247,7 +247,8 @@ Resources:
       DefaultRouteSettings:
         ThrottlingBurstLimit: 100
         ThrottlingRateLimit: 50
-        DetailedMetricsEnabled: !If [IsProd, true, false]
+        # Six paid CloudWatch metrics for every route in use, and nothing reads them.
+        DetailedMetricsEnabled: false
       RouteSettings:
         "POST /v1/auth/email/start":
           ThrottlingBurstLimit: 20
