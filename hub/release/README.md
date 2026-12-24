@@ -216,6 +216,10 @@ SIGN_METADATA=<main checkout>/private/microsoft/artifact-signing/windows_signing
 - **"not signed in to Azure":** on the PC, `az login --tenant <the signing
   account's tenant>`. While it is signed in, anything running as that user can
   use the account: `az logout` when done if wanted.
+  **Signed in, and it still says so over SSH:** Azure's token for signing lasts
+  about an hour, and Windows renews it only in the desktop session. In a window
+  there, run `az account get-access-token --scope
+  https://codesigning.azure.net/.default`, then sign over SSH within the hour.
 - **Signing failed after the build, or came later:** the same command with
   `PACK_ONLY=1` (and `RELEASE_REF`). It stops when the PC's last build was
   another commit.
