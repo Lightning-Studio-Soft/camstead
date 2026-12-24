@@ -221,8 +221,8 @@ SIGN_METADATA=<main checkout>/private/microsoft/artifact-signing/windows_signing
   another commit.
 - **SmartScreen** may still warn about a new signature until enough people
   have run it. The warning then names Lightning Studio LLC.
-- **The `release` workflow doesn't sign with this yet**: its Windows downloads
-  are unsigned (`docs/RELEASING.md`).
+- **The release workflow signs with the same script**, as an app of its own that
+  Azure lets in from GitHub (`docs/RELEASING.md` "Windows signing").
 
 ## Hosting
 

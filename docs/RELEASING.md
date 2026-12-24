@@ -86,21 +86,38 @@ files listed in [`SECRETS.md`](SECRETS.md) and never prints a value.
 | Environment | Used by | Secrets |
 |---|---|---|
 | `dev` | dev cloud deploy, dev builds | `AWS_DEPLOY_ROLE_ARN`, `APP_ENV_JSON` (the dev cloud's dart-defines), `GOOGLE_SERVICES_JSON`, `ANDROID_DEBUG_KEYSTORE_BASE64` |
-| `release` | prod builds (signing) | `APP_ENV_JSON`, `GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST`, `ANDROID_KEYSTORE_*`, `ANDROID_KEY_*`, `IOS_DIST_P12`, `IOS_DIST_P12_PASSWORD`, `IOS_PROFILES_TGZ`, `MACOS_CERT_P12`, `MACOS_CERT_PASSWORD`, `APPLE_SIGN_IDENTITY` (and `ASC_KEY_*` for notarization); optional `WINDOWS_CERT_PFX_BASE64`, `WINDOWS_CERT_PASSWORD` |
+| `release` | prod builds (signing) | `APP_ENV_JSON`, `GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST`, `ANDROID_KEYSTORE_*`, `ANDROID_KEY_*`, `IOS_DIST_P12`, `IOS_DIST_P12_PASSWORD`, `IOS_PROFILES_TGZ`, `MACOS_CERT_P12`, `MACOS_CERT_PASSWORD`, `APPLE_SIGN_IDENTITY` (and `ASC_KEY_*` for notarization), `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `WINDOWS_SIGNING_JSON` ("Windows signing" below) |
 | `prod` | prod cloud deploy, downloads, stores | `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`, `SITE_DISTRIBUTION_ID`, `PLAY_SERVICE_ACCOUNT_JSON`, `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` |
 
 The Mac downloads are signed with Lightning Studio LLC's Developer ID and
 notarized. A build without that certificate (a fork's) is signed ad hoc, and
 macOS refuses it when it's downloaded in a browser.
 
+## Windows signing
+
 The Windows downloads are signed as Lightning Studio LLC with Microsoft's
-Artifact Signing, by hand on the Windows PC (`hub/release/README.md` "Signing
-for Windows"). **The release workflow doesn't do it yet**: what it publishes
-for Windows is unsigned. After a release made by it, build the Windows files
-by hand from the release's commit with `SIGN_METADATA`, then replace them, their
-lines in `SHA256SUMS` and `release.json` (and `downloads/app/latest/`) on
-mycamstead.com and in the GitHub release, and refresh those paths in CloudFront
-(the files are cached for a year).
+Artifact Signing, by `build.yml`'s `windows-package` job in a prod build, or by
+hand on the Windows PC (`hub/release/README.md` "Signing for Windows"; how each
+file is checked is there too). A dev build's files are unsigned.
+
+- **No key or password.** The job shows Azure GitHub's own token for the run,
+  and Azure lets in this repository's `release` environment, so only runs on
+  `main`. It is the only job in `build.yml` with `id-token: write`, and it
+  compiles nothing.
+- **In Azure** (set up 2026-12-24): an app registration, "camstead release
+  signing", with one federated credential whose subject is
+  `repo:Lightning-Studio-Soft@<owner id>/camstead@<repository id>:environment:release`
+  (the ids: `gh api repos/Lightning-Studio-Soft/camstead/actions/oidc/customization/sub`),
+  and one role, "Artifact Signing Certificate Profile Signer", on the one
+  certificate profile. To stop it signing, delete that credential.
+- **With none of the three secrets** (a fork) the files are unsigned and the run
+  warns; with only some of them the job fails.
+- **To try it without a release:** Actions → **build** → Run workflow on `main`,
+  channel `prod`. It builds and signs, and publishes nothing.
+- **To replace published files by hand**, change their lines in `SHA256SUMS` and
+  `release.json` (and `downloads/app/latest/`) too, on mycamstead.com and in the
+  GitHub release, and refresh those paths in CloudFront (the files are cached
+  for a year).
 
 ## AWS access
 

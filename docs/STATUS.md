@@ -54,7 +54,8 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   1.0.7's files on mycamstead.com and in the GitHub release were replaced that
   day by the same build, signed. Checked on a Windows PC: a silent install, 27
   signatures, the uninstall. Not checked: what SmartScreen says after a browser
-  download. The release workflow still makes unsigned Windows files.
+  download. The release workflow signs them too (`RELEASING.md` "Windows
+  signing"), tried on GitHub but not yet in a release.
 - **Container images** `camstead-hub` and `camstead-helper` 1.0.7 (and
   `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-16,
   built by the `images` workflow (arm64 on GitHub's ARM runner), public

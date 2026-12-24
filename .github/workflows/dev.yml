@@ -104,6 +104,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.hub == 'true' || needs.changes.outputs.app == 'true'
     uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+      id-token: write # build.yml's windows-package signs with it
     with:
       ref: ${{ github.sha }}
       channel: dev

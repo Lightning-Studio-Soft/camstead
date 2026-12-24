@@ -1,7 +1,8 @@
 name: build
 
 # Builds every Camstead download from one commit; called by dev.yml (every
-# merge to main, the dev channel) and release.yml (the prod channel). It
+# merge to main, the dev channel) and release.yml (the prod channel), or
+# started by hand on main to try a build (Actions -> build -> Run workflow). It
 # publishes nothing: the callers do. Its artifacts:
 #   bundle        the downloads (hub archives, desktop apps, the APK),
 #                 SHA256SUMS, release.json (desktop updates, contracts/updates.md)
@@ -14,6 +15,10 @@ name: build
 # Firebase's client files and the signing keys. Signing is optional: without
 # a key, macOS and Windows builds are ad hoc or unsigned and the APK carries
 # the debug key (tools/setup_github_repo.sh lists every secret).
+#
+# The Windows files are signed in a job of their own, `windows-package`: the
+# only one with `id-token: write`, which is what Azure lets in, and it compiles
+# nothing. So a caller has to grant its `build` job that permission too.
 on:
   workflow_call:
     inputs:
@@ -37,6 +42,33 @@ on:
         default: true
       apple_windows:
         description: Also build on macOS and Windows runners (10x and 2x minutes on a private repository)
+        type: boolean
+        default: true
+      stores:
+        description: Also build the Play bundle and the App Store .ipa
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: prod signs like a release
+        type: choice
+        options: [prod, dev]
+        default: prod
+      build:
+        description: Build number (pubspec's after the +)
+        type: string
+        required: true
+      hub:
+        description: The hub's downloads
+        type: boolean
+        default: true
+      app:
+        description: The desktop apps and the APK
+        type: boolean
+        default: true
+      apple_windows:
+        description: Also build on macOS and Windows runners
         type: boolean
         default: true
       stores:
@@ -176,31 +208,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\hub-win\windows-x86_64" | Out-Null
           Copy-Item "target\x86_64-pc-windows-msvc\release\camstead-hub.exe" "$env:RUNNER_TEMP\hub-win\windows-x86_64\camstead-hub.exe"
-      - name: Authenticode signing (when the secret is set)
-        env:
-          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
-          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
-        run: |
-          if (-not $env:WINDOWS_CERT_PFX_BASE64) { Write-Host "No Windows signing secret: unsigned."; exit 0 }
-          $pfx = "$env:RUNNER_TEMP\win-cert.pfx"
-          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64))
-          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
-          & $signtool.FullName sign /f $pfx /p $env:WINDOWS_CERT_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 "$env:RUNNER_TEMP\hub-win\windows-x86_64\camstead-hub.exe"
-          if ($LASTEXITCODE -ne 0) { throw "signtool failed ($LASTEXITCODE)" }
-      - name: Remove the certificate
-        if: always()
-        run: Remove-Item -Force -ErrorAction SilentlyContinue "$env:RUNNER_TEMP\win-cert.pfx"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: hub-staged-windows
+          name: windows-unsigned-hub
           path: ${{ runner.temp }}/hub-win/windows-x86_64
           if-no-files-found: error
           retention-days: 3
 
   hub-package:
     name: hub archives
-    needs: [meta, hub-linux, hub-macos, hub-windows]
-    if: ${{ !cancelled() && inputs.hub && needs.hub-linux.result == 'success' && (needs.hub-macos.result == 'success' || !inputs.apple_windows) && (needs.hub-windows.result == 'success' || !inputs.apple_windows) }}
+    needs: [meta, hub-linux, hub-macos, windows-package]
+    if: ${{ !cancelled() && inputs.hub && needs.hub-linux.result == 'success' && (needs.hub-macos.result == 'success' || !inputs.apple_windows) && (needs.windows-package.result == 'success' || !inputs.apple_windows) }}
     runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -312,7 +330,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ needs.meta.outputs.flutter_version }}
           channel: stable
@@ -357,7 +375,7 @@ jobs:
           retention-days: 3
 
   desktop-windows:
-    name: desktop app (windows installer)
+    name: desktop app (windows)
     needs: meta
     if: inputs.app && inputs.apple_windows
     runs-on: ${{ github.event_name == 'pull_request' && 'windows-latest' || vars.RUNNER_WINDOWS || 'windows-latest' }}
@@ -370,7 +388,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
-      - name: NASM and a portable Inno Setup 7.1.0 (checksum checked)
+      - name: NASM (checksum checked)
         run: |
           if ($env:RUNNER_ENVIRONMENT -eq "github-hosted") {
             choco install nasm -y --no-progress
@@ -389,15 +407,7 @@ jobs:
             }
             [IO.File]::AppendAllText($env:GITHUB_PATH, "$Nasm`n")
           }
-          $Inno = "$env:RUNNER_TEMP\innosetup"
-          $Setup = "$env:RUNNER_TEMP\innosetup-7.1.0-x64.exe"
-          Invoke-WebRequest -UseBasicParsing "https://github.com/jrsoftware/issrc/releases/download/is-7_1_0/innosetup-7.1.0-x64.exe" -OutFile $Setup
-          $Got = (Get-FileHash -Algorithm SHA256 $Setup).Hash.ToLower()
-          if ($Got -ne "0362a383ed217d4c4239b5933866dd96d3eb2102737da92f80f6057a4b40df2f") { throw "Inno Setup sha256 mismatch: $Got" }
-          $P = Start-Process -FilePath $Setup -Wait -PassThru -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/CURRENTUSER","/PORTABLE=1","/NOICONS","/TASKS=`"`"","/DIR=`"$Inno`"")
-          Remove-Item $Setup
-          if ($P.ExitCode -ne 0 -or -not (Test-Path "$Inno\ISCC.exe")) { throw "Inno Setup install failed ($($P.ExitCode))" }
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ needs.meta.outputs.flutter_version }}
           channel: stable
@@ -405,13 +415,11 @@ jobs:
       - name: Toolchain (hub/rust-toolchain.toml)
         working-directory: hub
         run: rustup show active-toolchain || rustup toolchain install
-      - name: Hub library, Flutter build and the installer
+      - name: Hub library and Flutter build
         env:
           VERSION: ${{ needs.meta.outputs.version }}
           BUILD: ${{ inputs.build }}
           APP_ENV_JSON: ${{ secrets.APP_ENV_JSON }}
-          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
-          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
           $ErrorActionPreference = "Stop"
           $env:CARGO_INCREMENTAL = "0"
@@ -433,30 +441,126 @@ jobs:
           flutter build windows --release --dart-define-from-file=env\release.json --build-name=$env:VERSION --build-number=$env:BUILD
           if ($LASTEXITCODE -ne 0) { throw "flutter build windows failed" }
           Pop-Location
-
-          $RepoRoot = (Get-Location).Path
-          $Release = "$RepoRoot\app\build\windows\x64\runner\Release"
-          $Out = "$env:RUNNER_TEMP\win-out"
-          New-Item -ItemType Directory -Force $Out | Out-Null
-          $SignArgs = @()
-          if ($env:WINDOWS_CERT_PFX_BASE64) {
-            $pfx = "$env:RUNNER_TEMP\win-cert.pfx"
-            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64))
-            $Signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
-            $Sign = @("sign", "/f", $pfx, "/p", $env:WINDOWS_CERT_PASSWORD, "/fd", "sha256", "/tr", "http://timestamp.digicert.com", "/td", "sha256")
-            $Files = Get-ChildItem -Recurse $Release -Include *.exe, *.dll | Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne "Valid" }
-            foreach ($f in $Files) {
-              & $Signtool.FullName @Sign $f.FullName
-              if ($LASTEXITCODE -ne 0) { throw "signtool failed on $($f.Name)" }
-            }
-            $SignArgs = @("/DSign", "/Scamstead=`$q$($Signtool.FullName)`$q $($Sign -join ' ') `$f")
-          }
-          & "$env:RUNNER_TEMP\innosetup\ISCC.exe" /Qp "/DAppVersion=$env:VERSION" "/DAppBuild=$env:BUILD" "/DSourceDir=$Release" "/DRepoRoot=$RepoRoot" "/DOutputDir=$Out" @SignArgs "app\release\camstead.iss"
-          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
-      - name: Remove the certificate and the dart-defines
+      - name: Remove the dart-defines
         if: always()
-        run: Remove-Item -Force -ErrorAction SilentlyContinue "$env:RUNNER_TEMP\win-cert.pfx", "app\env\release.json"
+        run: Remove-Item -Force -ErrorAction SilentlyContinue "app\env\release.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-unsigned-app
+          path: app/build/windows/x64/runner/Release
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  # The hub's exe and the desktop app's installer, signed as Lightning Studio
+  # LLC with Microsoft's Artifact Signing for a release (hub/release/README.md
+  # "Signing for Windows"); a dev build's stay unsigned. Azure lets in this
+  # repository's `release` environment only (docs/RELEASING.md "Windows
+  # signing"), and there is no key or password. Nothing is compiled here, so no
+  # dependency's build script runs where the signature is. Always GitHub's own
+  # runner: signing in to Azure on the Windows PC would replace its user's.
+  windows-package:
+    name: windows files (signed for a release)
+    needs: [meta, hub-windows, desktop-windows]
+    if: ${{ !cancelled() && inputs.apple_windows && (inputs.hub || inputs.app) && (needs.hub-windows.result == 'success' || !inputs.hub) && (needs.desktop-windows.result == 'success' || !inputs.app) }}
+    runs-on: windows-latest
+    environment: ${{ inputs.channel == 'prod' && 'release' || '' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - if: inputs.hub
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-unsigned-hub
+          path: ${{ runner.temp }}/hub-win
+      - if: inputs.app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-unsigned-app
+          path: ${{ runner.temp }}/app-win
+      - name: Can this run sign?
+        id: signing
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          WINDOWS_SIGNING_JSON: ${{ secrets.WINDOWS_SIGNING_JSON }}
+        run: |
+          $Missing = @("AZURE_CLIENT_ID", "AZURE_TENANT_ID", "WINDOWS_SIGNING_JSON" | Where-Object { -not [Environment]::GetEnvironmentVariable($_) })
+          $Ready = $env:CHANNEL -eq "prod" -and $Missing.Count -eq 0
+          if ($env:CHANNEL -eq "prod" -and $Missing.Count -eq 3) { Write-Host "::warning::No Windows signing secrets: the Windows files are unsigned." }
+          elseif ($env:CHANNEL -eq "prod" -and -not $Ready) { throw "the release environment has no $($Missing -join ', ')" }
+          "ready=$("$Ready".ToLower())" >> $env:GITHUB_OUTPUT
+          if (-not $Ready) { exit 0 }
+          [IO.File]::WriteAllText("$PWD\hub\release\windows_signing.json", $env:WINDOWS_SIGNING_JSON)
+          # SignTool's library for Artifact Signing, where sign_windows.ps1 looks for it.
+          $Zip = "$env:RUNNER_TEMP\signing-client.zip"
+          Invoke-WebRequest -UseBasicParsing "https://api.nuget.org/v3-flatcontainer/microsoft.artifactsigning.client/1.0.151/microsoft.artifactsigning.client.1.0.151.nupkg" -OutFile $Zip
+          $Got = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLower()
+          if ($Got -ne "35375a4bc4e1102da729fc3d8d9925f774c3baae6b8b7ff6398d948ca9ab0d8a") { throw "Microsoft.ArtifactSigning.Client sha256 mismatch: $Got" }
+          Expand-Archive -Path $Zip -DestinationPath "$env:RUNNER_TEMP\signing-client"
+          $Dir = "$env:LOCALAPPDATA\Microsoft\MicrosoftArtifactSigningClientTools"
+          New-Item -ItemType Directory -Force $Dir | Out-Null
+          Copy-Item -Recurse -Force "$env:RUNNER_TEMP\signing-client\bin\x64\*" $Dir
+      - name: A portable Inno Setup 7.1.0 (checksum checked)
+        if: inputs.app
+        run: |
+          $Inno = "$env:RUNNER_TEMP\innosetup"
+          $Setup = "$env:RUNNER_TEMP\innosetup-7.1.0-x64.exe"
+          Invoke-WebRequest -UseBasicParsing "https://github.com/jrsoftware/issrc/releases/download/is-7_1_0/innosetup-7.1.0-x64.exe" -OutFile $Setup
+          $Got = (Get-FileHash -Algorithm SHA256 $Setup).Hash.ToLower()
+          if ($Got -ne "0362a383ed217d4c4239b5933866dd96d3eb2102737da92f80f6057a4b40df2f") { throw "Inno Setup sha256 mismatch: $Got" }
+          $P = Start-Process -FilePath $Setup -Wait -PassThru -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/CURRENTUSER","/PORTABLE=1","/NOICONS","/TASKS=`"`"","/DIR=`"$Inno`"")
+          Remove-Item $Setup
+          if ($P.ExitCode -ne 0 -or -not (Test-Path "$Inno\ISCC.exe")) { throw "Inno Setup install failed ($($P.ExitCode))" }
+      # Right before signing: GitHub's token for Azure lasts minutes. Who signs
+      # has a role on the certificate profile and no subscription.
+      - name: Sign in to Azure
+        if: steps.signing.outputs.ready == 'true'
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: The hub's exe
+        if: inputs.hub && steps.signing.outputs.ready == 'true'
+        shell: powershell
+        run: |
+          hub\release\sign_windows.ps1 -Path "$env:RUNNER_TEMP\hub-win\camstead-hub.exe"
+          if ($LASTEXITCODE -ne 0) { throw "the hub is not signed" }
+      - name: The app's installer (app/release/windows_pack.ps1)
+        if: inputs.app
+        shell: powershell
+        env:
+          SIGN: ${{ steps.signing.outputs.ready }}
+          VERSION: ${{ needs.meta.outputs.version }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          app\release\windows_pack.ps1 -SourceDir "$env:RUNNER_TEMP\app-win" -RepoRoot "$PWD" -Out "$env:RUNNER_TEMP\win-out" `
+            -Iscc "$env:RUNNER_TEMP\innosetup\ISCC.exe" -Version $env:VERSION -Build $env:BUILD `
+            -ArtifactSigning:($env:SIGN -eq "true") -Signer hub\release\sign_windows.ps1
+      - name: Sign out of Azure
+        if: always() && steps.signing.outputs.ready == 'true'
+        run: az logout; exit 0
+      - if: inputs.hub
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hub-staged-windows
+          path: ${{ runner.temp }}/hub-win
+          if-no-files-found: error
+          retention-days: 3
+      - if: inputs.app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-desktop-windows
           path: ${{ runner.temp }}/win-out/*-setup.exe
@@ -486,7 +590,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         if: runner.environment == 'github-hosted'
         with:
           flutter-version: ${{ needs.meta.outputs.flutter_version }}
@@ -591,7 +695,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ needs.meta.outputs.flutter_version }}
           channel: stable
@@ -723,7 +827,7 @@ jobs:
 
   assemble:
     name: bundle (SHA256SUMS, release.json)
-    needs: [meta, hub-package, desktop-linux, desktop-macos, desktop-windows, android]
+    needs: [meta, hub-package, desktop-linux, desktop-macos, desktop-windows, windows-package, android]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
     runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
     steps:

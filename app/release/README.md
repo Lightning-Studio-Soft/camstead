@@ -139,12 +139,13 @@ launch with a home of its own): `docs/qa/2026-10-27-mac-signing/check.sh`
    statically) with `C:\Users\<user>\camstead-hub-release`'s Rust;
 3. `flutter build windows --release` with the desktop clients' Flutter,
    pub cache and NASM in `…\camstead-app-release` (`setup.ps1`);
-4. with `SIGN_METADATA`, copies the app to `release\stage` and signs every
+4. with `SIGN_METADATA`, copies the app to `release\out-stage` and signs every
    program in it (with `SIGN_THUMBPRINT`, the exe and the unsigned DLLs in
    place);
 5. compiles `camstead.iss` with ISCC into
    `release\out\camstead-<v>-windows-x86_64-setup.exe` (signed, with its
-   uninstaller, when step 4 signed).
+   uninstaller, when step 4 signed). Steps 4 and 5 are `windows_pack.ps1`, which
+   the release workflow runs too.
 
 **The installer** (`camstead.iss`), per user, no administrator
 (`PrivilegesRequired=lowest`, manifest `asInvoker`):

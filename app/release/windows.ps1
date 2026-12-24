@@ -13,11 +13,10 @@
 # - Inno Setup 7.1.0 in <Root>\innosetup: -InstallInno installs it there,
 #   portable and for this user only (no uninstaller, no Start menu, no
 #   registry), from jrsoftware's GitHub release checked by sha256.
-# -ArtifactSigning  signs every program of the app (a copy, never Flutter's
-#                  build folder), the uninstaller and the installer as Lightning
-#                  Studio LLC with Microsoft's Artifact Signing
-#                  (sign_windows.ps1 beside this script), tried before the
-#                  build. Owner only.
+# -ArtifactSigning  signs every program of the app, the uninstaller and the
+#                  installer as Lightning Studio LLC with Microsoft's Artifact
+#                  Signing (windows_pack.ps1 and sign_windows.ps1 beside this
+#                  script), tried before the build. Owner only.
 # -PackOnly        builds nothing: packs what is built there already from
 #                  -Commit (signing failed after the build, or came later).
 # -SignThumbprint  signs camstead.exe, every DLL beside it that has no valid
@@ -147,31 +146,10 @@ if (-not $PackOnly) {
     Flutter @("build", "windows", "--release", "--dart-define-from-file=env\release.json", "--build-name=$Version", "--build-number=$Build")
   } finally { Pop-Location }
 }
-foreach ($f in @("camstead.exe", "camstead_embed.dll", "flutter_windows.dll")) {
-  if (-not (Test-Path "$Release\$f")) { throw "no $f in $Release" }
-}
 
-# ------------------------------------------------------------------ signing
-$SignArgs = @()
-$SourceDir = $Release
-$Stage = "$Rel\stage"
-if ($ArtifactSigning) {
-  # A copy, never Flutter's build folder. A program is told by its first
-  # bytes ("MZ"), whatever its name.
-  if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
-  Copy-Item -Recurse $Release $Stage
-  $SourceDir = $Stage
-  $Programs = @(Get-ChildItem $Stage -File -Recurse | Where-Object {
-      $Bytes = [IO.File]::OpenRead($_.FullName)
-      try { $Bytes.ReadByte() -eq 0x4D -and $Bytes.ReadByte() -eq 0x5A } finally { $Bytes.Dispose() }
-    } | ForEach-Object { $_.FullName })
-  Write-Host "== signing $($Programs.Count) programs of the app"
-  & $Signer -Path $Programs
-  if ($LASTEXITCODE -ne 0) { throw "the app is not signed: once that works, run it again with PACK_ONLY=1" }
-  # ISCC has the uninstaller, then the installer signed by this ($q is its
-  # quotation mark, $f the file, quoted).
-  $SignArgs = @("/DSign", "/Scamstead=powershell.exe -NoProfile -ExecutionPolicy Bypass -File `$q$Signer`$q -Path `$f")
-} elseif ($SignThumbprint) {
+# ------------------------------------------------- signing and the installer
+$SignCommand = ""
+if ($SignThumbprint) {
   $Signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
   if (-not $Signtool) { throw "signtool.exe not found (Windows SDK)" }
   $Sign = @("sign", "/sha1", $SignThumbprint, "/fd", "sha256", "/tr", "http://timestamp.digicert.com", "/td", "sha256")
@@ -180,28 +158,7 @@ if ($ArtifactSigning) {
     & $Signtool.FullName @Sign $f.FullName
     if ($LASTEXITCODE -ne 0) { throw "signtool failed on $($f.Name) ($LASTEXITCODE)" }
   }
-  # ISCC's sign tool, for the installer and its uninstaller ($f: the file).
-  $SignArgs = @("/DSign", "/Scamstead=`$q$($Signtool.FullName)`$q $($Sign -join ' ') `$f")
+  $SignCommand = "`$q$($Signtool.FullName)`$q $($Sign -join ' ') `$f"
 }
-
-# ---------------------------------------------------------------- installer
-New-Item -ItemType Directory -Force $Out | Out-Null
-$Name = "camstead-$Version-windows-x86_64-setup.exe"
-if (Test-Path "$Out\$Name") { Remove-Item -Force "$Out\$Name" }
-Write-Host "== ISCC camstead.iss"
-$ErrorActionPreference = "Continue"
-& "$Inno\ISCC.exe" /Qp "/DAppVersion=$Version" "/DAppBuild=$Build" "/DSourceDir=$SourceDir" "/DRepoRoot=$Src" "/DOutputDir=$Out" @SignArgs "$Rel\camstead.iss" 2>&1 | ForEach-Object { "$_" }
-$Code = $LASTEXITCODE
-$ErrorActionPreference = "Stop"
-if ($Code -ne 0 -or -not (Test-Path "$Out\$Name")) { throw "ISCC failed ($Code)" }
-$Setup = Get-Item "$Out\$Name"
-$AppSignature = (Get-AuthenticodeSignature "$SourceDir\camstead.exe").Status
-$SetupSignature = (Get-AuthenticodeSignature $Setup.FullName).Status
-if ($ArtifactSigning) {
-  if ($SetupSignature -ne "Valid") { throw "the installer is not signed: $SetupSignature" }
-  Remove-Item -Recurse -Force $Stage
-}
-Write-Host ("== {0} ({1:n1} MB)" -f $Setup.FullName, ($Setup.Length / 1MB))
-Write-Host "camstead.exe signature: $AppSignature"
-Write-Host "installer signature: $SetupSignature"
-Write-Host "sha256: $((Get-FileHash -Algorithm SHA256 $Setup.FullName).Hash.ToLower())  $Name"
+& "$PSScriptRoot\windows_pack.ps1" -SourceDir $Release -RepoRoot $Src -Out $Out -Iscc "$Inno\ISCC.exe" -Version $Version -Build $Build `
+  -ArtifactSigning:$ArtifactSigning -Signer $Signer -SignCommand $SignCommand

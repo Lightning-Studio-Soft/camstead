@@ -183,7 +183,7 @@ windows() {
     scp -q -o BatchMode=yes "$tarball" "$PC:$PC_DIR/release/src.tar" 2>&1 | quiet
     rm -f "$tarball"
   fi
-  scp -q -o BatchMode=yes "$HERE/windows.ps1" "$HERE/camstead.iss" "$ROOT/hub/release/sign_windows.ps1" "$PC:$PC_DIR/release/" 2>&1 | quiet
+  scp -q -o BatchMode=yes "$HERE/windows.ps1" "$HERE/windows_pack.ps1" "$HERE/camstead.iss" "$ROOT/hub/release/sign_windows.ps1" "$PC:$PC_DIR/release/" 2>&1 | quiet
   if [ -n "${SIGN_METADATA:-}" ]; then
     flags+=" -ArtifactSigning"
     scp -q -o BatchMode=yes "$SIGN_METADATA" "$PC:$PC_DIR/release/windows_signing.json" 2>&1 | quiet
