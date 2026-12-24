@@ -91,8 +91,16 @@ files listed in [`SECRETS.md`](SECRETS.md) and never prints a value.
 
 The Mac downloads are signed with Lightning Studio LLC's Developer ID and
 notarized. A build without that certificate (a fork's) is signed ad hoc, and
-macOS refuses it when it's downloaded in a browser. There's no Windows
-certificate yet, so the Windows downloads are unsigned.
+macOS refuses it when it's downloaded in a browser.
+
+The Windows downloads are signed as Lightning Studio LLC with Microsoft's
+Artifact Signing, by hand on the Windows PC (`hub/release/README.md` "Signing
+for Windows"). **The release workflow doesn't do it yet**: what it publishes
+for Windows is unsigned. After a release made by it, build the Windows files
+by hand from the release's commit with `SIGN_METADATA`, then replace them, their
+lines in `SHA256SUMS` and `release.json` (and `downloads/app/latest/`) on
+mycamstead.com and in the GitHub release, and refresh those paths in CloudFront
+(the files are cached for a year).
 
 ## AWS access
 

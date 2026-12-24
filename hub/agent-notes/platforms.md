@@ -179,7 +179,7 @@ built from `git archive HEAD`, so commit first. Details:
 | The Docker images, saved (amd64 from `hub/Dockerfile`; arm64 from the arm64 binary, after `linux`) | `hub/release/release.sh image` |
 | macOS arm64 and x86_64 on a Mac (`~/dev/camstead-hub-release`, its own Rust; never `~/dev/camstead`) | `hub/release/release.sh macos`; signed and notarized: `SIGN_IDENTITY=… NOTARY_PROFILE=camstead-notary MAC_SESSION=gui`, the identity in the login keychain (`SIGN_KEYCHAIN`; `hub/release/README.md` → "Signing on a Mac") |
 | A given commit's sources (with this checkout's scripts) | `RELEASE_REF=<commit>` for every step |
-| Windows x86_64 on a Windows PC (`%USERPROFILE%\camstead-hub-release`; needs Rust 1.98.1 there: `windows.ps1 -InstallRust`) | `hub/release/release.sh windows` |
+| Windows x86_64 on a Windows PC (`%USERPROFILE%\camstead-hub-release`; needs Rust 1.98.1 there: `windows.ps1 -InstallRust`) | `hub/release/release.sh windows`; signed: `SIGN_METADATA=<file>` (`hub/release/README.md` "Signing for Windows") |
 | `SHA256SUMS` and `release.json`; pack again after a README change | `hub/release/release.sh sums`; `release.sh package` |
 
 Output: `hub/release/out/<version>/` and caches in `hub/release/work/`

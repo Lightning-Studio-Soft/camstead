@@ -244,7 +244,8 @@ and uploading are done by hand at a release. Details: `app/release/README.md`.
    administrator, so it runs `camstead.exe --remove-firewall-rules`
    (2026-12-05; it was an elevated `netsh`): Windows asks once (UAC),
    naming Camstead, or not at all when already elevated. It keeps the user's data. Unsigned until there's a code-signing certificate (`SIGN_THUMBPRINT` then signs the exe, the
-   DLLs, the installer and the uninstaller); until then SmartScreen warns.
+   DLLs, the installer and the uninstaller); until then SmartScreen warns. (Signed since
+   2026-12-24, with Microsoft's Artifact Signing: `hub/release/README.md` "Signing for Windows".)
 3. **Linux: an AppImage first** (`…-linux-x86_64.AppImage`; Flatpak
    later), built in an **Ubuntu 22.04** container, not the hub's Debian
    bookworm: what the AppImage carries must run on glibc 2.35, and

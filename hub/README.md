@@ -151,8 +151,9 @@ terminal in that folder. It runs while the window is open.
 - **Mac:** click **Allow** if macOS asks about incoming connections. If the
   firewall is on, allow `camstead-hub` in *System Settings → Network → Firewall
   → Options*.
-- **Windows:** the download isn't signed yet, so SmartScreen may stop it:
-  choose **More info**, then **Run anyway**.
+- **Windows:** the download is signed by Lightning Studio LLC. SmartScreen may
+  still stop it while the signature is new: choose **More info**, check the
+  publisher's name, then **Run anyway**.
 - **Windows:** phones reach the hub only when your home network is set to
   **Private**: *Settings → Network & internet → your network → Network profile
   type*. Allow **Private networks** when Windows asks, or run this as
