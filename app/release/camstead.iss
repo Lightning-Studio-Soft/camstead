@@ -53,7 +53,9 @@ AppPublisherURL=https://mycamstead.com/
 AppSupportURL=https://mycamstead.com/support
 AppUpdatesURL=https://mycamstead.com/download
 AppCopyright=Copyright (C) 2026 Lightning Studio LLC
-VersionInfoVersion={#AppVersion}.{#AppBuild}
+; Windows keeps each part of a version in 16 bits, and a dev build's number is
+; above 100000 (dev.yml): wrapped, as the compiler does in camstead.exe.
+VersionInfoVersion={#AppVersion}.{#Int(AppBuild) % 65536}
 VersionInfoCompany=Lightning Studio LLC
 VersionInfoProductName=Camstead
 VersionInfoDescription=Camstead setup
