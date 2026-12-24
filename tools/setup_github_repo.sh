@@ -11,7 +11,7 @@
 # Environments (each deployable from main only):
 #   dev      every merge to main: the dev cloud (AWS role), dev builds
 #   release  signing for prod builds (Android upload key, iOS distribution,
-#            macOS Developer ID once exported)
+#            macOS Developer ID once exported, Windows' Artifact Signing)
 #   prod     the prod cloud, mycamstead.com's downloads, Play and TestFlight;
 #            the owner as required reviewer once the repository is public
 #            (GitHub Free allows reviewers on public repositories only)
@@ -264,6 +264,16 @@ if [ -n "${APPLE_SIGN_IDENTITY:-}" ] && have "$P/apple/developer-id/developer-id
   printf '%s' "$APPLE_SIGN_IDENTITY" | set_secret release APPLE_SIGN_IDENTITY
 else
   echo "  skip: macOS Developer ID (export it to private/apple/developer-id/, then APPLE_SIGN_IDENTITY=… $0 --sync-secrets)"
+fi
+
+# Windows signing (docs/RELEASING.md "Windows signing"): the Artifact Signing
+# account's metadata and the app Azure lets the release environment in as,
+# {"clientId": "…", "tenantId": "…"}. No password or key among them.
+W=$P/microsoft/artifact-signing
+if have "$W/windows_signing.json" "$W/github-app.json"; then
+  jq -c . "$W/windows_signing.json" | set_secret release WINDOWS_SIGNING_JSON
+  jq -r .clientId "$W/github-app.json" | set_secret release AZURE_CLIENT_ID
+  jq -r .tenantId "$W/github-app.json" | set_secret release AZURE_TENANT_ID
 fi
 
 echo "Done. Names per environment:"

@@ -49,7 +49,13 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 - **Countries:** 147. Not mainland China or the EU for now, France also for its
   encryption filing.
 - **Signing:** the Mac downloads are signed by Lightning Studio LLC and
-  notarized. The Windows installer is not signed (SmartScreen warns).
+  notarized. The Windows installer, every program in it and the Windows hub are
+  signed by Lightning Studio LLC since 2026-12-24 (Microsoft's Artifact Signing):
+  1.0.7's files on mycamstead.com and in the GitHub release were replaced that
+  day by the same build, signed. Checked on a Windows PC: a silent install, 27
+  signatures, the uninstall. Not checked: what SmartScreen says after a browser
+  download. The release workflow signs them too (`RELEASING.md` "Windows
+  signing"), tried on GitHub but not yet in a release.
 - **Container images** `camstead-hub` and `camstead-helper` 1.0.7 (and
   `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-16,
   built by the `images` workflow (arm64 on GitHub's ARM runner), public

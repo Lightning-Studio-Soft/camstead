@@ -25,6 +25,10 @@
 #                          (Camstead's signing keychain: signing over SSH)
 #   MAC_SESSION=gui        macOS: signs in the owner's logged-in session (a Terminal window there),
 #                          where the login keychain is unlocked; default ssh (hub/release/README.md)
+#   SIGN_METADATA=<file>   Windows: signs the app's exe and DLLs, the installer and its uninstaller
+#                          with Microsoft's Artifact Signing; the file names the account and
+#                          profile (hub/release/README.md "Signing for Windows")
+#   PACK_ONLY=1            Windows: signs and packs what the PC built from that commit already
 #   SIGN_THUMBPRINT=<sha1> Windows: signs the app's exe and DLLs, the installer and its uninstaller
 #   INSTALL_INNO=1         Windows: installs Inno Setup 7.1.0 into the PC's PC_DIR\innosetup (portable)
 #   MAC, MAC_DIR, PC, PC_DIR, HUB_RELEASE_PC_DIR: where the Mac and PC builds run
@@ -157,24 +161,33 @@ macos() {
   ls -l "$OUT/$dmg"
 }
 
-# Owner only: SIGN_THUMBPRINT signs; INSTALL_INNO=1 lets windows.ps1
+# Owner only: SIGN_METADATA or SIGN_THUMBPRINT signs; INSTALL_INNO=1 lets windows.ps1
 # install Inno Setup into PC_DIR\innosetup (nowhere else).
 windows() {
   [ -n "$PC" ] && [ -n "$PC_DIR" ] && [ -n "$HUB_RELEASE_PC_DIR" ] || {
     log "set PC=user@windows-host, PC_DIR=C:/path/to/camstead-app-release, and HUB_RELEASE_PC_DIR=C:/path/to/camstead-hub-release"
     exit 2
   }
+  [ -z "${SIGN_METADATA:-}" ] || [ -f "$SIGN_METADATA" ] || { log "no SIGN_METADATA $SIGN_METADATA"; exit 2; }
   ensure_src
-  log "shipping ${COMMIT:0:12} to $PC:$PC_DIR"
   local flags=" -Version $VERSION -Build $BUILD -HubRoot $HUB_RELEASE_PC_DIR"
   [ "${INSTALL_INNO:-}" = 1 ] && flags+=" -InstallInno"
   [ -n "${SIGN_THUMBPRINT:-}" ] && flags+=" -SignThumbprint ${SIGN_THUMBPRINT//[^0-9A-Fa-f]/}"
-  local tarball=$WORK/windows-src.tar
-  tar -C "$WORK/src" -cf "$tarball" .
   "${SSH[@]}" "$PC" "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force '$PC_DIR/release' | Out-Null\"" 2>&1 | quiet
-  scp -q -o BatchMode=yes "$tarball" "$PC:$PC_DIR/release/src.tar" 2>&1 | quiet
-  scp -q -o BatchMode=yes "$HERE/windows.ps1" "$HERE/camstead.iss" "$PC:$PC_DIR/release/" 2>&1 | quiet
-  rm -f "$tarball"
+  if [ "${PACK_ONLY:-}" = 1 ]; then
+    flags+=" -PackOnly -Commit $COMMIT"
+  else
+    log "shipping ${COMMIT:0:12} to $PC:$PC_DIR"
+    local tarball=$WORK/windows-src.tar
+    tar -C "$WORK/src" -cf "$tarball" .
+    scp -q -o BatchMode=yes "$tarball" "$PC:$PC_DIR/release/src.tar" 2>&1 | quiet
+    rm -f "$tarball"
+  fi
+  scp -q -o BatchMode=yes "$HERE/windows.ps1" "$HERE/windows_pack.ps1" "$HERE/camstead.iss" "$ROOT/hub/release/sign_windows.ps1" "$PC:$PC_DIR/release/" 2>&1 | quiet
+  if [ -n "${SIGN_METADATA:-}" ]; then
+    flags+=" -ArtifactSigning"
+    scp -q -o BatchMode=yes "$SIGN_METADATA" "$PC:$PC_DIR/release/windows_signing.json" 2>&1 | quiet
+  fi
   "${SSH[@]}" "$PC" "powershell -NoProfile -ExecutionPolicy Bypass -File $PC_DIR/release/windows.ps1 -Root $PC_DIR$flags" 2>&1 | quiet
   local exe=camstead-$VERSION-windows-x86_64-setup.exe
   scp -q -o BatchMode=yes "$PC:$PC_DIR/release/out/$exe" "$OUT/$exe" 2>&1 | quiet

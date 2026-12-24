@@ -24,6 +24,9 @@
 #                         (Camstead's signing keychain: signing over SSH)
 #   MAC_SESSION=gui       macOS: signs in the owner's logged-in session (a Terminal window
 #                         there), where the login keychain is unlocked; default ssh
+#   SIGN_METADATA=<file>  Windows: signs with Microsoft's Artifact Signing; the file names
+#                         the account and profile (README.md here, "Signing for Windows")
+#   PACK_ONLY=1           Windows: signs and packs what the PC built from that commit already
 #   INSTALL_RUST=1, SIGN_THUMBPRINT=<sha1>: Windows (README.md here)
 #   MAC, MAC_DIR, PC, PC_DIR: where the Mac and PC builds run
 set -euo pipefail
@@ -172,19 +175,29 @@ macos() {
 }
 
 # Owner only: INSTALL_RUST=1 lets windows.ps1 install Rust 1.98.1 into
-# PC_DIR (nowhere else); SIGN_THUMBPRINT signs the exe.
+# PC_DIR (nowhere else); SIGN_METADATA or SIGN_THUMBPRINT signs the exe.
 windows() {
   [ -n "$PC" ] && [ -n "$PC_DIR" ] || { log "set PC=user@windows-host and PC_DIR=C:/path/to/camstead-hub-release"; exit 2; }
+  [ -z "${SIGN_METADATA:-}" ] || [ -f "$SIGN_METADATA" ] || { log "no SIGN_METADATA $SIGN_METADATA"; exit 2; }
   ensure_src
-  log "shipping ${COMMIT:0:12} to $PC:$PC_DIR"
   local flags=""
   [ "${INSTALL_RUST:-}" = 1 ] && flags+=" -InstallRust"
   [ -n "${SIGN_THUMBPRINT:-}" ] && flags+=" -SignThumbprint ${SIGN_THUMBPRINT//[^0-9A-Fa-f]/}"
-  local tarball=$WORK/src.tar
-  tar -C "$WORK/src" -cf "$tarball" .
   "${SSH[@]}" "$PC" "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force '$PC_DIR' | Out-Null\"" 2>&1 | quiet
-  scp -q -o BatchMode=yes "$tarball" "$HERE/windows.ps1" "$PC:$PC_DIR/" 2>&1 | quiet
-  rm -f "$tarball"
+  if [ "${PACK_ONLY:-}" = 1 ]; then
+    flags+=" -PackOnly -Commit $COMMIT"
+  else
+    log "shipping ${COMMIT:0:12} to $PC:$PC_DIR"
+    local tarball=$WORK/src.tar
+    tar -C "$WORK/src" -cf "$tarball" .
+    scp -q -o BatchMode=yes "$tarball" "$PC:$PC_DIR/" 2>&1 | quiet
+    rm -f "$tarball"
+  fi
+  scp -q -o BatchMode=yes "$HERE/windows.ps1" "$HERE/sign_windows.ps1" "$PC:$PC_DIR/" 2>&1 | quiet
+  if [ -n "${SIGN_METADATA:-}" ]; then
+    flags+=" -ArtifactSigning"
+    scp -q -o BatchMode=yes "$SIGN_METADATA" "$PC:$PC_DIR/windows_signing.json" 2>&1 | quiet
+  fi
   "${SSH[@]}" "$PC" "powershell -NoProfile -ExecutionPolicy Bypass -File $PC_DIR/windows.ps1 -Root $PC_DIR$flags" 2>&1 | quiet
   mkdir -p "$STAGE/windows-x86_64"
   scp -q -o BatchMode=yes "$PC:$PC_DIR/bin/camstead-hub.exe" "$STAGE/windows-x86_64/camstead-hub.exe" 2>&1 | quiet

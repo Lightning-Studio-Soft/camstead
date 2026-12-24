@@ -171,6 +171,9 @@ jobs:
   build:
     needs: prepare
     uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+      id-token: write # build.yml's windows-package signs with it
     with:
       ref: ${{ needs.prepare.outputs.sha }}
       channel: prod

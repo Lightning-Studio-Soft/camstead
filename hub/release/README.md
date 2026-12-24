@@ -27,6 +27,8 @@ nothing else. Every build is `CARGO_INCREMENTAL=0`.
 | `MAC_SESSION=gui` | macos | builds over SSH, then signs and notarizes in a signed-in session ("Signing on a Mac"); default `ssh` |
 | `SIGN_KEYCHAIN=<path>`, `NOTARY_KEYCHAIN=<path>` | macos | the one keychain codesign (notarytool) uses; both default to the Mac's login keychain |
 | `MAC`, `MAC_DIR`, `MAC_GUI_TIMEOUT` | macos | `<user>@<mac-host>`, `dev/camstead-hub-release`, 7200 s |
+| `SIGN_METADATA=<file>` | windows | signs `camstead-hub.exe` with Microsoft's Artifact Signing ("Signing for Windows" below) |
+| `PACK_ONLY=1` | windows | builds nothing: signs and packs what the PC built from that commit already |
 | `INSTALL_RUST=1`, `SIGN_THUMBPRINT=<sha1>`, `PC`, `PC_DIR` | windows | "Windows" below |
 
 ## What comes out
@@ -181,9 +183,50 @@ hub/release/release.sh windows` lets `windows.ps1 -InstallRust` put Rust
 1.98.1 in that folder alone; after that `release.sh windows` needs no flag;
 without the toolchain the script stops and says so. The link prints LNK4217
 warnings for `opusic-sys` (its C objects import the CRT's stdio while it's
-linked statically): harmless, the exe runs. `SIGN_THUMBPRINT=<sha1>` signs the
-exe with signtool (there was no code-signing certificate on 2026-10-25).
+linked statically): harmless, the exe runs. `SIGN_METADATA=<file>` signs the
+exe (next section); `SIGN_THUMBPRINT=<sha1>` signs it with a certificate in the
+PC's own store instead (a fork's; we have none).
 `windows.ps1` runs in Windows PowerShell 5.1.
+
+## Signing for Windows
+
+The hub's exe and the desktop app (`app/release/desktop.sh windows`) are signed
+as "Lightning Studio LLC" with Microsoft's Artifact Signing, since 2026-12-24.
+There is no key or password: Microsoft keeps the key and signs for whoever ran
+`az login` on the PC and has the role "Artifact Signing Certificate Profile
+Signer" on the account.
+
+```sh
+SIGN_METADATA=<main checkout>/private/microsoft/artifact-signing/windows_signing.json \
+  PC=<user>@<windows-host> PC_DIR=C:/Users/<user>/camstead-hub-release \
+  hub/release/release.sh windows sums
+```
+
+- **The metadata file** names the account, as SignTool's library reads it:
+  `Endpoint`, `CodeSigningAccountName`, `CertificateProfileName`, and
+  `ExcludeCredentials` with every sign-in but the Azure CLI's. It holds no
+  secret; it stays in `private/` because it is one maintainer's account.
+- **The PC needs** SignTool of Windows SDK 22621 or newer, the x64 .NET 8
+  runtime, the Azure CLI and Microsoft's client library
+  (`winget install -e --id Microsoft.Azure.ArtifactSigningClientTools`).
+- **`sign_windows.ps1`** signs a scratch file before the build, so a missing
+  sign-in stops it at once. Then it signs and checks each file: valid, our
+  name, a timestamp (the certificates last three days; the timestamp keeps the
+  signature good). A file with a valid signature stays as it is.
+- **"not signed in to Azure":** on the PC, `az login --tenant <the signing
+  account's tenant>`. While it is signed in, anything running as that user can
+  use the account: `az logout` when done if wanted.
+  **Signed in, and it still says so over SSH:** Azure's token for signing lasts
+  about an hour, and Windows renews it only in the desktop session. In a window
+  there, run `az account get-access-token --scope
+  https://codesigning.azure.net/.default`, then sign over SSH within the hour.
+- **Signing failed after the build, or came later:** the same command with
+  `PACK_ONLY=1` (and `RELEASE_REF`). It stops when the PC's last build was
+  another commit.
+- **SmartScreen** may still warn about a new signature until enough people
+  have run it. The warning then names Lightning Studio LLC.
+- **The release workflow signs with the same script**, as an app of its own that
+  Azure lets in from GitHub (`docs/RELEASING.md` "Windows signing").
 
 ## Hosting
 

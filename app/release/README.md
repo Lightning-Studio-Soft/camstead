@@ -31,6 +31,8 @@ REGISTRY_AUTH_FILE=$A/auth.json app/release/desktop.sh linux`.
 | `NOTARY_PROFILE=<notarytool profile>` | macos | with `SIGN_IDENTITY`: notarizes and staples the app, then the DMG |
 | `SIGN_KEYCHAIN=<path>`, `NOTARY_KEYCHAIN=<path>` | macos | the one keychain codesign (notarytool) uses; both default to the Mac's login keychain |
 | `MAC_SESSION=gui` | macos | builds over SSH, then signs, notarizes and makes the DMG in a signed-in session, where the login keychain is unlocked (a Terminal window there; `hub/release/README.md` → "Signing on a Mac"); default `ssh` |
+| `SIGN_METADATA=<file>` | windows | signs every exe and DLL of the app, the installer and its uninstaller as Lightning Studio LLC with Microsoft's Artifact Signing (`hub/release/README.md` → "Signing for Windows") |
+| `PACK_ONLY=1` | windows | builds nothing: signs and packs what the PC built from that commit already |
 | `SIGN_THUMBPRINT=<sha1>` | windows | signs `camstead.exe` and every unsigned DLL beside it, the installer and its uninstaller (signtool, SHA-256, RFC 3161 timestamp). Needs the publisher's certificate |
 | `INSTALL_INNO=1` | windows | lets `windows.ps1` install Inno Setup 7.1.0 into `PC_DIR\innosetup` (once) |
 | `MAC`, `MAC_DIR` | macos | `<user>@<mac-host>`, `dev/camstead-desktop-release` (never `~/dev/camstead`) |
@@ -137,10 +139,13 @@ launch with a home of its own): `docs/qa/2026-10-27-mac-signing/check.sh`
    statically) with `C:\Users\<user>\camstead-hub-release`'s Rust;
 3. `flutter build windows --release` with the desktop clients' Flutter,
    pub cache and NASM in `…\camstead-app-release` (`setup.ps1`);
-4. with `SIGN_THUMBPRINT`, signs the exe and the unsigned DLLs;
+4. with `SIGN_METADATA`, copies the app to `release\out-stage` and signs every
+   program in it (with `SIGN_THUMBPRINT`, the exe and the unsigned DLLs in
+   place);
 5. compiles `camstead.iss` with ISCC into
    `release\out\camstead-<v>-windows-x86_64-setup.exe` (signed, with its
-   uninstaller, when there is a thumbprint).
+   uninstaller, when step 4 signed). Steps 4 and 5 are `windows_pack.ps1`, which
+   the release workflow runs too.
 
 **The installer** (`camstead.iss`), per user, no administrator
 (`PrivilegesRequired=lowest`, manifest `asInvoker`):
@@ -164,8 +169,10 @@ launch with a home of its own): `docs/qa/2026-10-27-mac-signing/check.sh`
   uninstaller is already elevated; declined, it says where to delete them.
   It keeps the user's data.
 
-Unsigned, SmartScreen says "Windows protected your PC" (More info → Run
-anyway) until a code-signing certificate exists and builds reputation.
+Signed since 2026-12-24 (1.0.7's installer was signed and replaced that day,
+the same build). An unsigned build gets SmartScreen's "Windows protected your
+PC" (More info → Run anyway); a signed one may too, until the signature has
+built reputation.
 Check an installer from the command line (install, files, shortcut and
 its app id, registry, uninstall, clean): `docs/qa/2026-10-27-desktop-release/windows/install_check.ps1`.
 
