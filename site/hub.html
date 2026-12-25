@@ -73,7 +73,7 @@
       </ul>
 
       <h2 id="mac">A Mac</h2>
-      <p class="download"><a href="https://mycamstead.com/downloads/hub/1.0.7/camstead-hub-1.0.7-macos-arm64.tar.gz">Download for Apple silicon</a> · <a href="https://mycamstead.com/downloads/hub/1.0.7/camstead-hub-1.0.7-macos-x86_64.tar.gz">Intel</a> · <a href="https://mycamstead.com/downloads/hub/1.0.7/SHA256SUMS">Checksums</a></p>
+      <p class="download"><a href="https://mycamstead.com/downloads/hub/1.0.8/camstead-hub-1.0.8-macos-arm64.tar.gz">Download for Apple silicon</a> · <a href="https://mycamstead.com/downloads/hub/1.0.8/camstead-hub-1.0.8-macos-x86_64.tar.gz">Intel</a> · <a href="https://mycamstead.com/downloads/hub/1.0.8/SHA256SUMS">Checksums</a></p>
       <ol>
         <li>Unpack the download.</li>
         <li>Open Terminal in that folder.</li>
@@ -93,7 +93,7 @@
       </ul>
 
       <h2 id="windows">A Windows PC</h2>
-      <p class="download"><a href="https://mycamstead.com/downloads/hub/1.0.7/camstead-hub-1.0.7-windows-x86_64.zip">Download for Windows</a> · <a href="https://mycamstead.com/downloads/hub/1.0.7/SHA256SUMS">Checksums</a></p>
+      <p class="download"><a href="https://mycamstead.com/downloads/hub/1.0.8/camstead-hub-1.0.8-windows-x86_64.zip">Download for Windows</a> · <a href="https://mycamstead.com/downloads/hub/1.0.8/SHA256SUMS">Checksums</a></p>
       <ol>
         <li>Unzip the download.</li>
         <li>Right-click in that folder and choose <strong>Open in Terminal</strong>.</li>
@@ -111,7 +111,7 @@
       <pre><code>New-NetFirewallRule -DisplayName "Camstead hub" -Direction Inbound -Program "C:\full\path\camstead-hub.exe" -Profile Private -Action Allow</code></pre>
 
       <h2 id="linux">Linux (64-bit, including Raspberry Pi OS)</h2>
-      <p class="download"><a href="https://mycamstead.com/downloads/hub/1.0.7/camstead-hub-1.0.7-linux-x86_64.tar.gz">Download for x86_64</a> · <a href="https://mycamstead.com/downloads/hub/1.0.7/camstead-hub-1.0.7-linux-arm64.tar.gz">ARM64</a> · <a href="https://mycamstead.com/downloads/hub/1.0.7/SHA256SUMS">Checksums</a></p>
+      <p class="download"><a href="https://mycamstead.com/downloads/hub/1.0.8/camstead-hub-1.0.8-linux-x86_64.tar.gz">Download for x86_64</a> · <a href="https://mycamstead.com/downloads/hub/1.0.8/camstead-hub-1.0.8-linux-arm64.tar.gz">ARM64</a> · <a href="https://mycamstead.com/downloads/hub/1.0.8/SHA256SUMS">Checksums</a></p>
 
       <p>You need a 64-bit system from about 2022 or later: Raspberry Pi OS 12 (Bookworm), Debian 12, Ubuntu 22.04, or
         newer. Not sure? Run this:</p>
@@ -153,9 +153,9 @@ docker compose up -d</code></pre>
           <pre><code>ssh pi@raspberrypi.local</code></pre>
         </li>
         <li>Download the hub and unpack it. On a Raspberry Pi:
-          <pre><code>curl -O https://mycamstead.com/downloads/hub/1.0.7/camstead-hub-1.0.7-linux-arm64.tar.gz
-tar xzf camstead-hub-1.0.7-linux-arm64.tar.gz
-cd camstead-hub-1.0.7-linux-arm64</code></pre>
+          <pre><code>curl -O https://mycamstead.com/downloads/hub/1.0.8/camstead-hub-1.0.8-linux-arm64.tar.gz
+tar xzf camstead-hub-1.0.8-linux-arm64.tar.gz
+cd camstead-hub-1.0.8-linux-arm64</code></pre>
           On most PCs, use <code>x86_64</code> in place of <code>arm64</code>.
         </li>
         <li>Install it, with a user of its own:

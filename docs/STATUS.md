@@ -11,6 +11,7 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
+| 1.0.8 (39) | 2026-12-25 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.8 (tag `6148f51`), the first release made start to finish on GitHub's machines. On Google Play's internal track; its TestFlight upload is still to come. Not sent for review at either store. The production cloud runs its code |
 | 1.0.7 (38) | 2026-12-20 | The phone app only: build 37 plus #19 (an alert opened once, never an old link), #20 (a quick link away from home, even after the phone slept) and #21 (an event's alert picture at once, a spinner wherever the app waits). In review at the App Store, in 37's place (released by hand after approval), and at Google Play (live by itself when approved) |
 | 1.0.7 (37) | 2026-12-18 | The phone app only: build 36 plus the doorbell fixes (#7 to #16). On Google Play since 2026-12-18. Not on the App Store: build 38 took its place in App Review. Play's "Sign in details" give its reviewers the review account |
 | 1.0.7 (36) | 2026-12-16 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.7 (tag `5b02bd1`; the downloads' `release.json` and the images name `ed6a20f`, the same code before the history's authors were rewritten on 2026-12-17), the day the repository went public. Not in the stores: Google Play rejected it (its reviewer had no account to sign in with) and it left App Review for build 37. The production cloud runs its code |
@@ -32,6 +33,11 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   how the app uses location. The policy now has a "Location" paragraph, and
   it went back for review the same day. Play approved it, and 1.0.6 has been
   live on Google Play since 2026-12-16.
+- **1.0.8 adds** Matter cameras that no longer stall when a socket stops
+  reporting its data (#28), room for a case over the iPhone Duo's left edge
+  (#24) and signed Windows files from the release itself (#26, #27). The
+  computers and the hub also get what the phones had in 1.0.7 (37 and 38).
+  Not checked: installing it on a real phone or computer.
 - **1.0.7 adds** quick settings on the camera page, Cloud AI by scenes, "Tune
   this camera", Cloud AI Max and "My Camstead" on the home screen. On
   2026-12-16 it replaced 1.0.6 in App Review (the same version, renamed) and
@@ -54,10 +60,12 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   1.0.7's files on mycamstead.com and in the GitHub release were replaced that
   day by the same build, signed. Checked on a Windows PC: a silent install, 27
   signatures, the uninstall. Not checked: what SmartScreen says after a browser
-  download. The release workflow signs them too (`RELEASING.md` "Windows
-  signing"), tried on GitHub but not yet in a release.
-- **Container images** `camstead-hub` and `camstead-helper` 1.0.7 (and
-  `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-16,
+  download. The release workflow signs them itself since 1.0.8 (`RELEASING.md`
+  "Windows signing"): a Windows PC reports its installer and hub as validly
+  signed.
+- **Container images** `camstead-hub` and `camstead-helper` 1.0.8 (and
+  `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-25 (1.0.7
+  since 2026-12-16),
   built by the `images` workflow (arm64 on GitHub's ARM runner), public
   (`docker pull` needs no login) and linked to this repository. 1.0.1 to
   1.0.6 had none.
