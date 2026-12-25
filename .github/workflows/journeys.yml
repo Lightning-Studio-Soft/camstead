@@ -35,6 +35,10 @@ jobs:
         run: |
           nix develop .#desktop -c bash -c 'cd app && fvm install --skip-pub-get < /dev/null'
           nix develop .#rust -c cloud/tools/setup.sh
+      # Where the dev shell's OpenGL looks for its drivers, as on NixOS: Mesa's
+      # software renderer, from the flake's own nixpkgs.
+      - name: Mesa's drivers
+        run: sudo ln -s "$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#mesa | head -1)" /run/opengl-driver
       - name: make journeys
         run: make -C app journeys JOBS=2 FLUTTER="$HOME/fvm/versions/$(jq -r .flutter app/.fvmrc)/bin/flutter"
       - name: What failed
@@ -44,6 +48,7 @@ jobs:
           name: journeys
           path: |
             app/build/journeys-build.log
+            app/build/journeys-list.log
             app/build/journeys/*/result.txt
             app/build/journeys/*/app.log
             app/build/journeys/*/hub.log

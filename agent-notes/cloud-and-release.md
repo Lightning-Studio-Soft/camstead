@@ -142,7 +142,9 @@ minute each).
 ## Self-hosted runners
 
 **None now** (the repository is public). `make journeys`, the one job that
-needed the NixOS runner, runs on GitHub's (`journeys.yml`, through Nix).
+needed the NixOS runner, runs on GitHub's (`journeys.yml`, through Nix). There the
+Nix-built app needs Mesa's drivers at `/run/opengl-driver`: without them it
+listed no journeys (2026-12-24); with them, 40 of 40 passed in 51 minutes.
 
 The workflows can run on self-hosted machines while the repository is
 private (a private repository's free minutes run out). Every `runs-on` reads a repository

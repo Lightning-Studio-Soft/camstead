@@ -176,6 +176,10 @@ while read -r id how; do
   if [ "$how" = alone ]; then alone+=("$id"); else any+=("$id"); fi
 done <<< "$all"
 total=$((${#any[@]} + ${#alone[@]}))
+if [ -z "$all" ]; then
+  tail -20 "$APP/build/journeys-list.log" >&2
+  die "the app did not list its journeys (above: build/journeys-list.log)"
+fi
 [ $total -gt 0 ] || die "no journey matches ONLY='$ONLY'"
 say "$total journeys, $JOBS at once"
 began=$SECONDS

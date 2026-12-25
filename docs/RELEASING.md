@@ -23,7 +23,7 @@ public; in a private copy, start `dev.yml` by hand for them.
 build: the whole app, with its real wiring, against a real hub process and
 the local cloud, one tap at a time, and sweeps that open every page and tap
 every control (`docs/qa/USER_FLOWS.md`: which flows it covers and which it
-doesn't). It runs headless on Linux in about 15 minutes. The
+doesn't). It runs headless on Linux in about 15 minutes (50 on GitHub). The
 release workflow runs it first (`journeys.yml`, on GitHub's own runner) and
 builds nothing if it fails. To run it alone: Actions → **journeys** → Run
 workflow. For a build made by hand, run it yourself and paste its summary line
