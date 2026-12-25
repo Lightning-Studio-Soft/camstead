@@ -1,7 +1,7 @@
 # Home Assistant add-on manifest: Home Assistant builds hub/Dockerfile from
 # this folder. Keep `version` equal to the hub crate's (a test checks it).
 name: Camstead hub
-version: "1.0.8"
+version: "1.0.9"
 slug: camstead_hub
 description: Your cameras on your phone, with no cloud account. Live video, events and Home/Away from your own home.
 url: https://github.com/Lightning-Studio-Soft/camstead
