@@ -657,7 +657,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-ai"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "libc",
  "serde",
@@ -671,7 +671,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-alerts"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
@@ -686,7 +686,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-arlo"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -719,7 +719,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-blink"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -750,7 +750,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-blueiris"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -775,7 +775,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-bridge"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -803,7 +803,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-bubble"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -823,7 +823,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-clipseal"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
@@ -833,7 +833,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-cloudkeys"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aes 0.9.3",
  "async-trait",
@@ -869,7 +869,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-core"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "bytes",
@@ -891,7 +891,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-creality"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -913,7 +913,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-dahua"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -935,7 +935,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-doorbird"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -959,7 +959,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-driver-kit"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "base64 0.23.1",
  "camstead-driver-sdk",
@@ -972,7 +972,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-driver-sdk"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -985,7 +985,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-driver-types"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "serde",
  "serde_json",
@@ -994,7 +994,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-dvrip"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1014,7 +1014,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-embed"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "anyhow",
  "axum-server",
@@ -1070,7 +1070,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-eufy"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
@@ -1098,7 +1098,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-extdriver"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -1114,7 +1114,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-flussonic"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1139,7 +1139,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-frigate"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1165,7 +1165,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-ftps"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "bytes",
@@ -1189,7 +1189,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-gopro"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1211,7 +1211,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-hikvision"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -1237,7 +1237,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-homeassistant"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1264,7 +1264,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-homekit"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
@@ -1295,7 +1295,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-hub"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -1392,7 +1392,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-ivideon"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1419,7 +1419,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-kasa"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -1441,7 +1441,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-matter"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-channel",
  "async-executor",
@@ -1477,7 +1477,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-media"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "bytes",
@@ -1499,11 +1499,11 @@ dependencies = [
 
 [[package]]
 name = "camstead-mpegts"
-version = "1.0.7"
+version = "1.0.8"
 
 [[package]]
 name = "camstead-mqtt"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -1521,7 +1521,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-nest"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1557,7 +1557,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-onvif"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
@@ -1582,7 +1582,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-picture"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "camstead-core",
  "camstead-media",
@@ -1595,7 +1595,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-presets"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "camstead-core",
  "camstead-udp",
@@ -1609,7 +1609,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-reolink"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aes 0.9.3",
  "async-trait",
@@ -1637,7 +1637,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-reolink-ble"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aes 0.9.3",
  "base64 0.23.1",
@@ -1655,7 +1655,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-ring"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1687,7 +1687,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-roborock"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aes 0.9.3",
  "async-trait",
@@ -1716,7 +1716,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-rtsp"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
@@ -1738,7 +1738,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-rtsps"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "bytes",
  "camstead-rtsps",
@@ -1758,7 +1758,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-simplisafe"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1787,7 +1787,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-sound"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "camstead-media",
  "hex",
@@ -1798,7 +1798,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-store"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
@@ -1813,7 +1813,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-synology"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1839,7 +1839,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-tapo"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aes 0.9.3",
  "async-trait",
@@ -1882,7 +1882,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-tutk"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aes 0.9.3",
  "async-trait",
@@ -1902,7 +1902,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-tuya"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
@@ -1938,7 +1938,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-udp"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "tokio",
  "windows-sys 0.61.2",
@@ -1946,7 +1946,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-unifi"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -1975,7 +1975,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-verkada"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aes 0.9.3",
  "async-trait",
@@ -2003,7 +2003,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-vivint"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -2034,7 +2034,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-wyze"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -2067,7 +2067,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-xiaomi"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
@@ -2096,7 +2096,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-xprotect"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
