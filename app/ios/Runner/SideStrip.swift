@@ -106,7 +106,6 @@ private final class SideStripHost: NSObject {
   private let line: SideStripLine
   private weak var window: UIWindow?
   private var bars: SideStripBars?
-  private var covered: CoveredSides?
   private var spoken: NSKeyValueObservation?
   private var state: [String: Any] = [:]
   private var edge = UIVerticalBarEdge.unspecified
@@ -145,7 +144,9 @@ private final class SideStripHost: NSObject {
   func attach(to window: UIWindow) {
     self.window = window
     line.open()
-    covered = window.rootViewController.map { CoveredSides(of: $0) }
+    #if targetEnvironment(simulator)
+      narrowAsInCase(window)
+    #endif
     // Held open or not: the Dart side never locks the open screen's
     // orientation.
     window.addInteraction(
@@ -165,6 +166,24 @@ private final class SideStripHost: NSObject {
     ) { [weak self] _ in MainActor.assumeIsolated { self?.bars?.closeMenus() } }
     readEdge()
   }
+
+  #if targetEnvironment(simulator)
+    /// The Simulator hasn't iOS's "Shift Left Edge" (a case over the closed
+    /// phone's left edge): tool/duo_strip/run.sh asks for the screen it makes,
+    /// so many points narrower and moved off that edge. Upright only.
+    private func narrowAsInCase(_ window: UIWindow) {
+      let asked = ProcessInfo.processInfo.environment["CASE_EDGE"]
+      guard let edge = asked.flatMap(Double.init) else { return }
+      // iOS gives the window its size again while the app starts.
+      Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak window] _ in
+        MainActor.assumeIsolated {
+          guard let window, let screen = window.windowScene?.screen.bounds else { return }
+          let wanted = CGRect(x: edge, y: 0, width: screen.width - edge, height: screen.height)
+          if window.frame != wanted { window.frame = wanted }
+        }
+      }
+    }
+  #endif
 
   private func readEdge() {
     guard let window else { return }
@@ -207,92 +226,6 @@ private final class SideStripHost: NSObject {
       [weak bars] _, _ in MainActor.assumeIsolated { bars?.takePlaceForVoiceOver() }
     }
     return bars
-  }
-}
-
-/// What covers a whole side of the screen, given to the app as safe area: a
-/// case over the closed iPhone Duo's left edge, with iOS's "Shift Left Edge"
-/// on. Apple doesn't say how an app is told. A narrower window or a deeper
-/// safe area reaches Flutter by itself; a region iOS calls occluded is only
-/// told to a view that asks, so this one does.
-///
-/// An empty view as large as the controller's: UIKit runs `updateConstraints`
-/// again when the regions read in it change.
-@available(iOS 27.1, *)
-private final class CoveredSides: UIView {
-  /// A side covered deeper than this is not a case's edge: the strip and the
-  /// home indicator are in the safe area already.
-  private static let deepest: CGFloat = 40
-
-  private weak var controller: UIViewController?
-
-  init(of controller: UIViewController) {
-    self.controller = controller
-    super.init(frame: controller.view.bounds)
-    autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    isUserInteractionEnabled = false
-    controller.view.insertSubview(self, at: 0)
-    setNeedsUpdateConstraints()
-  }
-
-  @available(*, unavailable)
-  required init?(coder: NSCoder) { fatalError() }
-
-  override class var requiresConstraintBasedLayout: Bool { true }
-
-  override var bounds: CGRect {
-    didSet { if bounds.size != oldValue.size { setNeedsUpdateConstraints() } }
-  }
-
-  override func didMoveToWindow() {
-    super.didMoveToWindow()
-    setNeedsUpdateConstraints()
-  }
-
-  override func safeAreaInsetsDidChange() {
-    super.safeAreaInsetsDidChange()
-    setNeedsUpdateConstraints()
-  }
-
-  override func updateConstraints() {
-    super.updateConstraints()
-    var sides = UIEdgeInsets.zero
-    for region in reservedRegions(kind: .occlusion).map(\.frame) + simulatedCase {
-      let part = region.intersection(bounds)
-      // Along the side, not a camera's corner of it.
-      if part.height >= bounds.height * 0.8, part.width <= Self.deepest {
-        if part.minX < 1 { sides.left = max(sides.left, part.maxX) }
-        if part.maxX > bounds.width - 1 { sides.right = max(sides.right, bounds.width - part.minX) }
-      } else if part.width >= bounds.width * 0.8, part.height <= Self.deepest {
-        if part.minY < 1 { sides.top = max(sides.top, part.maxY) }
-        if part.maxY > bounds.height - 1 {
-          sides.bottom = max(sides.bottom, bounds.height - part.minY)
-        }
-      }
-    }
-    // The deeper of the two, never their sum. The window's own safe area
-    // doesn't have what is added here.
-    guard let controller, let safe = window?.safeAreaInsets else { return }
-    let more = UIEdgeInsets(
-      top: max(0, sides.top - safe.top), left: max(0, sides.left - safe.left),
-      bottom: max(0, sides.bottom - safe.bottom), right: max(0, sides.right - safe.right))
-    if controller.additionalSafeAreaInsets != more { controller.additionalSafeAreaInsets = more }
-  }
-
-  /// The Simulator hasn't the setting: tool/duo_strip/run.sh asks for a case
-  /// over the left edge (up, on its side), so many points wide.
-  private var simulatedCase: [CGRect] {
-    #if targetEnvironment(simulator)
-      let asked = ProcessInfo.processInfo.environment["CASE_EDGE"]
-      guard let edge = asked.flatMap(Double.init) else { return [] }
-      let upright = bounds.height > bounds.width
-      return [
-        CGRect(
-          x: 0, y: 0, width: upright ? edge : bounds.width, height: upright ? bounds.height : edge)
-      ]
-    #else
-      return []
-    #endif
   }
 }
 

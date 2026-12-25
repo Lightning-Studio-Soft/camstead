@@ -13,25 +13,10 @@ enum Duo {
   closed(Size(466, 678), EdgeInsets.only(right: 84, bottom: 34)),
   closedOnSide(Size(678, 466), EdgeInsets.only(right: 84, bottom: 34)),
 
-  /// A case over its left edge, with iOS's "Shift Left Edge" on: the edge as
-  /// an inset beside the strip's. Apple says neither how an app is told nor
-  /// how wide it is: [caseEdge] is assumed.
-  closedInCase(
-    Size(466, 678),
-    EdgeInsets.only(left: caseEdge, right: 84, bottom: 34),
-  ),
-
-  /// The same on its side, that edge up.
-  closedInCaseOnSide(
-    Size(678, 466),
-    EdgeInsets.only(top: caseEdge, right: 84, bottom: 34),
-  ),
-
-  /// The same as a narrower window, if that is what iOS does.
-  closedShifted(
-    Size(466 - caseEdge, 678),
-    EdgeInsets.only(right: 84, bottom: 34),
-  ),
+  /// A case over its left edge, with iOS's "Shift Left Edge" on, as the
+  /// owner's iPhone Duo has it (iOS 27.4, 2026-12-22): a screen 5 points
+  /// narrower and nothing said about the edge.
+  closedShifted(Size(461, 678), EdgeInsets.only(right: 84, bottom: 34)),
 
   /// Turned the other way, the camera on the left.
   closedOnOtherSide(Size(678, 466), EdgeInsets.only(left: 84, bottom: 34)),
@@ -46,7 +31,9 @@ enum Duo {
 
   Duo(this.size, this.padding);
 
-  static const double caseEdge = 12;
+  /// How far that case still comes over the narrower screen, about: on the
+  /// owner's phone it touches what stands 8 points in.
+  static const double caseReach = 8;
 
   final Size size;
   final EdgeInsets padding;

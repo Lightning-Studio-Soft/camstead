@@ -648,7 +648,10 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
             SliverPadding(
               padding: CsLayout.inset(
                 context,
-                const EdgeInsets.symmetric(horizontal: CsSpace.s12),
+                EdgeInsets.only(
+                  left: SideStripScope.leftMargin(context, CsSpace.s12),
+                  right: CsSpace.s12,
+                ),
               ),
               sliver: SliverToBoxAdapter(child: stage),
             ),
@@ -893,7 +896,11 @@ class _TopBar extends StatelessWidget {
         builder: (context, buttons) => Row(
           children: [
             ?buttons.leading,
-            SizedBox(width: buttons.inStrip ? CsSpace.s12 : CsSpace.s4),
+            SizedBox(
+              width: buttons.inStrip
+                  ? SideStripScope.leftMargin(context, CsSpace.s16) - CsSpace.s4
+                  : CsSpace.s4,
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -978,12 +985,19 @@ class _VideoStage extends StatelessWidget {
     final view = state.view;
     final reduce = CsMotion.reduce(context);
     final aspect = stream?.aspectRatio ?? 16 / 9;
-    // On the full screen the video runs under the iPhone Duo's camera and a
-    // phone's cut-out; its buttons and badges don't.
+    // On the full screen the video runs under the iPhone Duo's camera, a
+    // case over its edge and a phone's cut-out; its buttons and badges don't.
+    final safe = MediaQuery.viewPaddingOf(context);
     final clear = fullscreen
         ? LiveLayout.clearOfCamera(
             MediaQuery.sizeOf(context),
-            MediaQuery.viewPaddingOf(context),
+            safe.copyWith(
+              left: math.max(
+                safe.left,
+                // The cross's own margin is s4.
+                SideStripScope.leftMargin(context, CsSpace.s4) - CsSpace.s4,
+              ),
+            ),
             aspect,
           )
         : EdgeInsets.zero;

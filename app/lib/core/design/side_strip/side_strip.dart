@@ -940,6 +940,7 @@ class SideStripScope extends InheritedWidget {
     required this.active,
     required super.child,
     this.room = EdgeInsets.zero,
+    this.inCase = false,
     super.key,
   });
 
@@ -948,6 +949,9 @@ class SideStripScope extends InheritedWidget {
   /// The strip's width, on its side of the page.
   final EdgeInsets room;
 
+  /// A case comes over the screen's left edge (iOS's "Shift Left Edge").
+  final bool inCase;
+
   /// Whether a bar at [context] gives its buttons to the strip: there is
   /// one, and [context] is a page beside it (not a list beside its open page,
   /// whose buttons stay over the list, nor a sheet).
@@ -955,9 +959,20 @@ class SideStripScope extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<SideStripScope>()?.active ??
       false;
 
+  /// The left margin of what stands [margin] from the screen's edge, nearer
+  /// than a page's own [CsSpace.screen]: that much when a case comes over
+  /// the edge ([inCase]), else [margin]. For text, buttons and frames; a
+  /// background or a full-screen video goes on under the case.
+  static double leftMargin(BuildContext context, double margin) {
+    final scope = context.dependOnInheritedWidgetOfExactType<SideStripScope>();
+    return scope?.inCase ?? false ? math.max(margin, CsSpace.screen) : margin;
+  }
+
   @override
   bool updateShouldNotify(SideStripScope oldWidget) =>
-      active != oldWidget.active || room != oldWidget.room;
+      active != oldWidget.active ||
+      room != oldWidget.room ||
+      inCase != oldWidget.inCase;
 }
 
 /// [child] (the whole app) beside the strip: no page, sheet or dialog of
@@ -985,6 +1000,19 @@ class _SideStripFrameState extends State<SideStripFrame> {
   /// Narrower than this is a rounded corner or a notch, not the strip: iOS
   /// names the side a moment before it moves the safe area there.
   static const _narrowest = 40.0;
+
+  /// iOS's "Shift Left Edge" (a case over the closed Duo's left edge) makes
+  /// the screen 461 points wide instead of 466, both 678 high, and says
+  /// nothing else (ADR 0122). By shape, so that a larger Display Zoom reads
+  /// the same.
+  static const double _shiftedShape = 463.5 / 678;
+
+  /// Only upright: on its side it hasn't been measured.
+  bool _shifted(Size screen, double strip) =>
+      _strip.edge == SideStripEdge.right &&
+      strip >= _narrowest &&
+      !_strip.unfolded &&
+      screen.width < screen.height * _shiftedShape;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -1019,6 +1047,7 @@ class _SideStripFrameState extends State<SideStripFrame> {
               ),
               child: SideStripScope(
                 active: active,
+                inCase: _shifted(media.size, inset),
                 room: EdgeInsets.only(
                   left: left ? width : 0,
                   right: left ? 0 : width,

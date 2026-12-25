@@ -98,10 +98,10 @@ void main() {
     });
   }
 
-  // A case over the left edge, darkened here, with "Shift Left Edge" on.
+  // A case over the left edge, darkened here, with iOS's "Shift Left Edge" on.
   if (!skipOffLinux('duo case')) {
     testWidgets('duo case', (tester) async {
-      const duo = Duo.closedInCase;
+      const duo = Duo.closedShifted;
       await start(tester, duo);
       final pictures = [await picture(tester, duo)];
       Future<void> next(
@@ -124,11 +124,6 @@ void main() {
       tapStrip('Back');
       await settle(tester);
       await next('lagoon_night', () => tapTab('Settings'), text: 2);
-      tester.platformDispatcher.textScaleFactorTestValue = 1;
-      holdDuo(tester, Duo.closedInCaseOnSide);
-      await GetIt.I<ThemeCubit>().selectTheme('sunrise');
-      await settle(tester);
-      pictures.add(await picture(tester, Duo.closedInCaseOnSide));
       final all = await tester.runAsync(() => _tile(pictures));
       await expectLater(all, matchesGoldenFile('goldens/linux/duo_case.png'));
       await closeTestApp(tester);
@@ -249,13 +244,9 @@ Future<ui.Image> _picture(WidgetTester tester, Duo duo) async {
   if (duo.strip && SideStrip.instance.debugShown?['hidden'] == null) {
     _sketch(canvas, duo);
   }
-  if (duo.name.startsWith('closedInCase')) {
-    final upright = duo.size.height > duo.size.width;
+  if (duo == Duo.closedShifted) {
     canvas.drawRect(
-      Offset.zero &
-          (upright
-              ? Size(Duo.caseEdge, duo.size.height)
-              : Size(duo.size.width, Duo.caseEdge)),
+      Offset.zero & Size(Duo.caseReach, duo.size.height),
       Paint()..color = Colors.black87,
     );
   }
