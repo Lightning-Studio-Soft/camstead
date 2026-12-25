@@ -55,6 +55,12 @@ runs:
         security import "$RUNNER_TEMP/cert.p12" -k "$kc" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
         security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kc_pw" "$kc" > /dev/null
         rm -f "$RUNNER_TEMP/cert.p12"
+        # codesign finds an identity only in a keychain of the user's search
+        # list, even with --keychain ("no identity found" otherwise): this one
+        # goes in front of the runner's own.
+        others=()
+        while IFS= read -r k; do others+=("$k"); done < <(security list-keychains -d user | sed 's/^ *"//; s/"$//')
+        security list-keychains -d user -s "$kc" ${others[@]+"${others[@]}"}
         {
           echo "SIGN_KEYCHAIN=$kc"
           echo "NOTARY_KEYCHAIN=$kc"

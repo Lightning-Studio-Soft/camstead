@@ -1,0 +1,52 @@
+name: journeys
+
+# The whole app against a real hub and the local cloud, headless
+# (`make journeys` in app/, docs/qa/USER_FLOWS.md). release.yml runs it before
+# anything is built; by hand: Actions → journeys → Run workflow.
+# On GitHub's own runner: Nix brings Xvfb, GTK, the JDK for DynamoDB Local,
+# mediamtx and the rest (the flake's dev shells, as deploy-cloud.yml does).
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  journeys:
+    name: make journeys
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free runner disk (preinstalled SDKs this job doesn't use)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            hub
+            cloud
+          shared-key: journeys
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Flutter (app/.fvmrc) and DynamoDB Local
+        run: |
+          nix develop .#desktop -c bash -c 'cd app && fvm install --skip-pub-get < /dev/null'
+          nix develop .#rust -c cloud/tools/setup.sh
+      - name: make journeys
+        run: make -C app journeys JOBS=2 FLUTTER="$HOME/fvm/versions/$(jq -r .flutter app/.fvmrc)/bin/flutter"
+      - name: What failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: journeys
+          path: |
+            app/build/journeys-build.log
+            app/build/journeys/*/result.txt
+            app/build/journeys/*/app.log
+            app/build/journeys/*/hub.log
+            app/build/journeys/*/failure.png
+            app/build/journeys/shared/*.log
+          retention-days: 14
