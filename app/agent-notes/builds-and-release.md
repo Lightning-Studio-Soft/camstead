@@ -168,7 +168,10 @@ remote access, push and the account (`CLOUD_URL`), with the dev menu off.
     profiles (`docs/SECRETS.md`), through
     `tool/ios_release.sh` on a Mac:
     - "Camstead App Store" (carries Time Sensitive Notifications since
-      2026-12-17: an export with an older copy fails on that entitlement);
+      2026-12-17: an export with an older copy fails on that entitlement).
+      GitHub has its own copy of the three: after making one again, store
+      `IOS_PROFILES_TGZ` again (`tools/setup_github_repo.sh`), or the
+      release's iOS job fails the same way (2026-12-25);
     - "Camstead Notification Service App Store";
     - "Camstead Matter App Store" (`camstead-matter-app-store.mobileprovision`,
       installed by `tool/mac_signing_keychain.sh`).
@@ -234,8 +237,9 @@ remote access, push and the account (`CLOUD_URL`), with the dev menu off.
   session.
 - **iPhone builds need Xcode 27.1 or newer** (2026-12-13): `SideStrip.swift`
   (the iPhone Duo, ADR 0122) uses `verticalBarEdge` and `UIHingeInteraction`
-  from the iOS 27.1 SDK. `build.yml`'s iOS job needs it on whichever runner
-  it takes.
+  from the iOS 27.1 SDK. `build.yml`'s iOS job takes GitHub's `xcode-27`
+  Mac (macOS 27, Xcode 27.1 by default) for it: `macos-latest` still has
+  Xcode 26 (2026-12-25).
 - **The Mac App Store updates Xcode by itself** (2026-10-18, 27.0 → 27.1
   mid-build): SDK headers vanish while it installs (`simd/vector_make.h`
   not found), then `CoreSimulator is out of date` until an administrator

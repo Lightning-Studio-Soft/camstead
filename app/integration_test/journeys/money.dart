@@ -350,6 +350,8 @@ Future<void> _recordNotLinked(Walk w) async {
   final camera = await _openCameraPlan(w);
   await w.tap('cloudRecording.save');
   final account = await w.world.signIn(email);
+  // Once each: a tapped sheet still shows while it closes.
+  final tapped = <String>{};
   await w.until('the camera recorded, or a way to get there', () async {
     // The "Link this hub?" sheet (HubLinkCubit) links on its one button.
     for (final k in [
@@ -357,7 +359,7 @@ Future<void> _recordNotLinked(Walk w) async {
       'cloudRecording.link',
       'homes.hubLink.link',
     ]) {
-      if (w.shows(k)) await w.tap(k);
+      if (w.shows(k) && tapped.add(k)) await w.tap(k);
     }
     final toast = w.toasts.lastOrNull;
     final go = toast?.actionLabel;

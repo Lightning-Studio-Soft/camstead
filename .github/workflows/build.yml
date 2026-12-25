@@ -689,7 +689,9 @@ jobs:
     name: iOS (App Store .ipa)
     needs: meta
     if: inputs.stores
-    runs-on: ${{ github.event_name == 'pull_request' && 'macos-latest' || vars.RUNNER_MACOS || 'macos-latest' }}
+    # The iPhone Duo's screens need the iOS 27.1 SDK (app/agent-notes/
+    # builds-and-release.md); macos-latest still has Xcode 26 (2026-12-25).
+    runs-on: xcode-27
     environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -700,9 +702,13 @@ jobs:
           flutter-version: ${{ needs.meta.outputs.flutter_version }}
           channel: stable
           cache: true
-      - name: Rust's iOS targets
+      - name: The iOS SDK and Rust's iOS targets
         working-directory: hub
         run: |
+          # Said here, not half an hour into the archive.
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iOS SDK $sdk ($(xcodebuild -version | tr '\n' ' '))"
+          [ "$(printf '27.1\n%s\n' "$sdk" | sort -V | head -1)" = 27.1 ] || { echo "::error::the iPhone app needs the iOS 27.1 SDK or newer, this Mac has $sdk"; exit 1; }
           rustup show active-toolchain || rustup toolchain install
           rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
       - name: Distribution certificate, App Store profiles and Firebase's iOS file
