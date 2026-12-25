@@ -742,6 +742,8 @@ Resources:
               Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${SesIdentityDomain}
       Events:
         LinkTicket: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/homes/link-tickets } }
+        MemberTicket: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/homes/member-tickets } }
+        MemberAdd: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/homes/members } }
         Link: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/homes/link } }
         LinkUpdate: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: /v1/homes/link } }
         Unlink: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: /v1/homes/link } }

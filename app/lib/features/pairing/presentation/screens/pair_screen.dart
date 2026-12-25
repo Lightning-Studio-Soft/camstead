@@ -7,6 +7,7 @@ import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/i18n/labels.dart';
 import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/router/routes.dart';
+import 'package:camstead/features/homes/presentation/screens/first_sign_in_screen.dart';
 import 'package:camstead/features/hub_setup/hub_setup_paths.dart';
 import 'package:camstead/features/pairing/data/pairing_repository.dart';
 import 'package:camstead/features/pairing/domain/pair_link.dart';
@@ -381,6 +382,7 @@ class _Paired extends StatefulWidget {
 
 class _PairedState extends State<_Paired> with SingleTickerProviderStateMixin {
   bool _offering = false;
+  bool _opening = false;
 
   late final AnimationController _check = AnimationController(
     vsync: this,
@@ -391,6 +393,26 @@ class _PairedState extends State<_Paired> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _check.forward();
+  }
+
+  /// The first time, on the way: whether to sign in, and for an owner who
+  /// is, the hub's link (ADR 0126).
+  Future<void> _open() async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    try {
+      if (!await offerSignIn(context, paired: true) || !mounted) return;
+      await offerHubLink(context);
+      if (!mounted) return;
+      // An owner sets up away access first (ADR 0014).
+      context.go(
+        GetIt.I<HubSessions>().activeHub?.role == HubRole.owner
+            ? AppRoutes.awaySetup
+            : AppRoutes.cameras,
+      );
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
   }
 
   @override
@@ -435,12 +457,8 @@ class _PairedState extends State<_Paired> with SingleTickerProviderStateMixin {
           variant: _offering
               ? CsButtonVariant.secondary
               : CsButtonVariant.primary,
-          // An owner sets up away access first (ADR 0014).
-          onPressed: () => context.go(
-            GetIt.I<HubSessions>().activeHub?.role == HubRole.owner
-                ? AppRoutes.awaySetup
-                : AppRoutes.cameras,
-          ),
+          loading: _opening,
+          onPressed: () => unawaited(_open()),
         ),
       ],
     );

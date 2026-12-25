@@ -68,7 +68,11 @@ String activityTitle(AppLocalizations l, AuditEntry e, {bool phone = false}) {
     AuditAction.groupDeleted => l.settingsActivityGroupDeleted(s),
     AuditAction.accountLinked => l.settingsActivityAccountLinked,
     AuditAction.accountUnlinked => l.settingsActivityAccountUnlinked,
-    AuditAction.rejoined => l.settingsActivityRejoined,
+    // Before ADR 0126 only owners could, and the detail always said so.
+    AuditAction.rejoined =>
+      e.detail == null || e.detail == 'owner'
+          ? l.settingsActivityRejoined
+          : l.settingsActivityRejoinedMember,
     AuditAction.restored => l.settingsActivityRestored,
     AuditAction.joinApproved => l.settingsActivityJoinApproved(s),
     AuditAction.emailSaved => l.emailActivitySaved,

@@ -26,6 +26,9 @@ class LocalPrefs {
   /// App lock was offered once, after setting Camstead up.
   static const kLockOffered = 'lock.offered';
 
+  /// Signing in was offered once, when setting Camstead up (ADR 0126).
+  static const kSignInOffered = 'account.offered';
+
   /// The terms version this device agreed to, and when (ISO, UTC): kept
   /// with no account and posted at the next sign-in
   /// (contracts/accounts.md "Accepting the terms").

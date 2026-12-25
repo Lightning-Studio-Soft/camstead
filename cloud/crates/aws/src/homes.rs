@@ -6,6 +6,8 @@
 //! |---|---|---|
 //! | `HUB#<hubId>` | `OWNER` | the link (`doc`, `account`) |
 //! | `ACCT#<account>` | `HOME#<hubId>` | the link again, to list an account's homes |
+//! | `HUB#<hubId>` | `MEMBER#<account>` | an account that belongs to the hub (`doc`) |
+//! | `ACCT#<account>` | `MEMBER#<hubId>` | the member again, to list an account's homes |
 //! | `LINKJTI#<jti>` | `JTI` | a spent link ticket, `ttl` |
 //! | `CLAIM#<hash>` | `CLAIM` | the claim (`doc`, `account`) |
 //! | `ACCT#<account>` | `CLAIM#<hash>` | the claim again |
@@ -29,7 +31,8 @@ use aws_sdk_dynamodb::types::{
     AttributeValue, Delete, DeleteRequest, Put, TransactWriteItem, Update, WriteRequest,
 };
 use camstead_homes::store::{
-    BackupRecord, Claim, HistoryPurge, HistoryRecord, HomeStore, JoinRecord, Link, SettingsRecord,
+    BackupRecord, Claim, HistoryPurge, HistoryRecord, HomeStore, JoinRecord, Link, Member,
+    SettingsRecord,
 };
 use camstead_platform::error::ApiError;
 use serde::Serialize;
@@ -283,6 +286,57 @@ impl HomeStore for DdbHomes {
         )
         .await?;
         Ok(Some(old))
+    }
+
+    async fn put_member(&self, member: &Member) -> Result<(), ApiError> {
+        let d = doc(member)?;
+        let tx = vec![
+            put_item(self.put(item(
+                hub_pk(&member.hub_id),
+                format!("MEMBER#{}", member.account_id),
+                vec![("doc", d.clone())],
+            ))?),
+            put_item(self.put(item(
+                acct_pk(&member.account_id),
+                format!("MEMBER#{}", member.hub_id),
+                vec![("doc", d)],
+            ))?),
+        ];
+        self.transact(tx, "put member").await?;
+        Ok(())
+    }
+
+    async fn member(&self, hub_id: &str, account_id: &str) -> Result<Option<Member>, ApiError> {
+        self.get(hub_pk(hub_id), &format!("MEMBER#{account_id}"))
+            .await?
+            .as_ref()
+            .map(read)
+            .transpose()
+    }
+
+    async fn members_of(&self, hub_id: &str) -> Result<Vec<Member>, ApiError> {
+        self.query_prefix(hub_pk(hub_id), "MEMBER#")
+            .await?
+            .iter()
+            .map(read)
+            .collect()
+    }
+
+    async fn memberships_of(&self, account_id: &str) -> Result<Vec<Member>, ApiError> {
+        self.query_prefix(acct_pk(account_id), "MEMBER#")
+            .await?
+            .iter()
+            .map(read)
+            .collect()
+    }
+
+    async fn delete_member(&self, hub_id: &str, account_id: &str) -> Result<(), ApiError> {
+        let tx = vec![
+            delete_item(self.delete(hub_pk(hub_id), format!("MEMBER#{account_id}"))?),
+            delete_item(self.delete(acct_pk(account_id), format!("MEMBER#{hub_id}"))?),
+        ];
+        self.transact(tx, "delete member").await?;
+        Ok(())
     }
 
     async fn spend(&self, jti: &str, expires_at: i64, now: i64) -> Result<bool, ApiError> {

@@ -42,7 +42,7 @@ class AccountLink extends Equatable {
   List<Object?> get props => [linked, email, linkedAt, available];
 }
 
-/// `PUT /v1/hub/account`: a link ticket from the cloud.
+/// `PUT /v1/hub/account` and `PUT /v1/me/account`: a ticket from the cloud.
 class LinkAccountRequest extends Equatable {
   const LinkAccountRequest({required this.ticket});
 
@@ -58,6 +58,28 @@ class LinkAccountRequest extends Equatable {
 
   @override
   List<Object?> get props => [ticket];
+}
+
+/// `GET /v1/me/account` (contracts/homes.md §1a, ADR 0126): whose phone
+/// this is, so the person can come back on a new one.
+class MyAccount extends Equatable {
+  const MyAccount({required this.linked, this.accountId});
+
+  factory MyAccount.fromJson(Json j) => MyAccount(
+    linked: j['linked'] == true,
+    accountId: j['accountId'] as String?,
+  );
+
+  /// The hub has an owner account; without one it takes nobody's.
+  final bool linked;
+
+  /// The account this phone gave the hub.
+  final String? accountId;
+
+  Json toJson() => {'linked': linked, 'accountId': ?accountId};
+
+  @override
+  List<Object?> get props => [linked, accountId];
 }
 
 /// `POST /v1/rejoin` (no auth, from the home network).

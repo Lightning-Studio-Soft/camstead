@@ -17,7 +17,7 @@ import '../onboarding/setup_guide_cubit_test.dart' show RealHome;
 import 'homes_fakes.dart';
 
 /// A hub's home in the account, as the cloud lists it once linked.
-Home homeOf(String hubId) => Home(
+Home homeOf(String hubId, {bool owner = true}) => Home(
   hubId: hubId,
   name: 'Home',
   publicKey: 'k',
@@ -25,6 +25,7 @@ Home homeOf(String hubId) => Home(
   lanAddresses: const [],
   linkedAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
+  owner: owner,
 );
 
 void main() {
@@ -62,6 +63,19 @@ void main() {
       expect(
         await checked(RealHome(role: HubRole.member)),
         HubLinkStatus.owned,
+      );
+    });
+
+    test('a home this account is only a member of isn’t its', () async {
+      homes.homeList = Ok([homeOf(hub.hubId, owner: false)]);
+      hub.accountState = const AccountLink(
+        linked: true,
+        email: 'k***@example.com',
+      );
+      expect(await checked(), HubLinkStatus.otherAccount);
+      expect(
+        await checked(RealHome(role: HubRole.member)),
+        HubLinkStatus.notHubOwner,
       );
     });
 

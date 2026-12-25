@@ -180,7 +180,10 @@ Each is a folder in `lib/features/` ("Top level and core/").
   owner, Take over after a reset), join requests, encrypted Backup with the
   account's recovery code and Restore on a fresh hub, Alert history,
   settings sync. CloudHomesRepository over `CloudApi` (the account's dio,
-  shared with the account feature), RejoinRepository, RecoveryCodes,
+  shared with the account feature), RejoinRepository, HubAccountSync (each
+  hub hears whose phone this is, so anyone of the home can rejoin, ADR
+  0126), FirstSignInScreen (the first run's "Want to sign in?"),
+  RecoveryCodes,
   homes_crypto.dart; PlusGate is the one seam for "Needs Plus").
 - **cloud_recording** (ADR 0029, contracts/recording.md: Settings → Cloud
   recording (owner, with `CLOUD_URL`): the overview, the plan builder

@@ -8926,6 +8926,12 @@ abstract class AppLocalizations {
   /// **'Owner rejoined'**
   String get homesNoticeRejoined;
 
+  /// No description provided for @homesNoticeMemberRejoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on a new phone'**
+  String get homesNoticeMemberRejoined;
+
   /// No description provided for @homesNoticeOther.
   ///
   /// In en, this message translates to:
@@ -8979,6 +8985,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re back as owner'**
   String get homesRejoined;
+
+  /// No description provided for @homesRejoinedMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re back'**
+  String get homesRejoinedMember;
+
+  /// No description provided for @homesEmptyHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner for an invite.'**
+  String get homesEmptyHelper;
+
+  /// No description provided for @homesScanInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan invite'**
+  String get homesScanInvite;
+
+  /// No description provided for @homesFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to sign in?'**
+  String get homesFirstTitle;
+
+  /// No description provided for @homesFirstHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Finds homes you already have.'**
+  String get homesFirstHelper;
+
+  /// No description provided for @homesFirstHelperPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Gets you back on a new phone.'**
+  String get homesFirstHelperPaired;
+
+  /// No description provided for @homesFirstNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get homesFirstNotNow;
 
   /// No description provided for @homesRequests.
   ///
@@ -14805,6 +14853,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rejoined as owner'**
   String get settingsActivityRejoined;
+
+  /// No description provided for @settingsActivityRejoinedMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoined by signing in'**
+  String get settingsActivityRejoinedMember;
 
   /// No description provided for @settingsActivityRestored.
   ///

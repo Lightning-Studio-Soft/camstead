@@ -178,8 +178,7 @@ void main() {
       tester,
       'the clip player',
       () =>
-          player.controller.value.isPlaying ||
-          player.controller.value.hasError,
+          player.controller.value.isPlaying || player.controller.value.hasError,
       timeout: const Duration(seconds: 30),
     );
     final from = _now();
@@ -203,9 +202,8 @@ void main() {
     for (final name in _files.split(',').where((n) => n.isNotEmpty)) {
       final file = File('${dir.path}/$name');
       final http = HttpClient();
-      final res = await (await http.getUrl(
-        Uri.parse('$_filesUrl/$name'),
-      )).close();
+      final res = await (await http.getUrl(Uri.parse('$_filesUrl/$name')))
+          .close();
       await res.pipe(file.openWrite());
       http.close();
       final player = VideoPlayerController.file(file);

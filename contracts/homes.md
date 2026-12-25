@@ -67,10 +67,13 @@ claims `iss`, `aud: "camstead-link"`, `sub` (account id), `iat`, `exp`
 The hub pins `issuer` and `keys`. `email` is masked (`logging::mask_email`).
 
 ### `PUT /v1/homes/link` (hub-signed) `LinkUpdate` → `200 LinkResponse`
-`{ "name", "certFingerprint", "lanAddresses" }` (`link_update.json`). The
-hub sends it once a day and when its name or addresses change; the answer
-refreshes its pinned keys (the account service rotates them). `404
-not_linked` means the account unlinked it: the hub forgets the link.
+`{ "name", "certFingerprint", "lanAddresses", "members" }`
+(`link_update.json`). The hub sends it once a day, when its name or
+addresses change, and when the last phone of a member account is removed;
+the answer refreshes its pinned keys (the account service rotates them).
+`members` are the accounts the hub knows (§1a): the cloud forgets any other
+of this hub's. Left out (an older hub): none is forgotten. `404 not_linked`
+means the account unlinked it: the hub forgets the link.
 
 ### `DELETE /v1/homes/link` (hub-signed) → `204`
 The owner unlinked the hub on the hub. What unlinking leaves in the cloud
@@ -83,22 +86,61 @@ is the same from either side:
   the plan's own 90 days: a lost hub is unlinked before its backup goes
   onto a new one. Linking the hub to the same account again keeps it.
 - Its alert history runs out by itself (§6).
+- Its members (§1a) are forgotten, on the hub too.
 
 ### `GET /v1/me/homes` (signed in) → `HomeList`
 ```json
 { "homes": [ { "hubId": "0192…", "name": "Home", "publicKey": "…", "certFingerprint": "…",
-  "lanAddresses": ["192.168.1.76:8443"], "linkedAt": "…", "updatedAt": "…" } ] }
+  "lanAddresses": ["192.168.1.76:8443"], "linkedAt": "…", "updatedAt": "…", "owner": true } ] }
 ```
-(`home_list.json`). The hubs linked to this account, newest first.
+(`home_list.json`, `home_list_member.json`). The hubs linked to this account (`owner: true`), then
+those it's a member of (§1a, `owner: false`; `linkedAt`: since when), each
+newest first. Without `owner`, from an older cloud: true.
 
 ### `DELETE /v1/me/homes/{hubId}` (signed in) → `204`
 Unlinks from the account side (a lost hub). The hub learns it at its next
 `PUT /v1/homes/link`; until then it still accepts rejoin tokens, but the
-cloud no longer issues any. Its claims and its backup: as above.
+cloud no longer issues any. Its claims, backup and members: as above. For
+a home the account is only a member of (§1a), it leaves this list and
+nothing else changes: its phones stay paired.
 
-## 2. Rejoining as owner from the home network
+## 1a. The other people of a home (ADR 0126)
 
-After a reinstall, a phone signed in to the owner account lists its homes
+Someone who isn't the owner can come back on a new phone too (§2), once the
+hub knows whose phone theirs is. The app does this by itself, signed in and
+paired, for every hub that's linked (§1):
+
+```
+app ──GET /v1/me/account──▶ hub                          linked, and not this account yet
+app ──POST /v1/homes/member-tickets {hubId}──▶ cloud     (signed in)  → ticket
+app ──PUT /v1/me/account {ticket}──▶ hub                 (any paired phone, for itself)
+hub ──POST /v1/homes/members {ticket}──▶ cloud           (hub-signed) → account
+```
+
+### `POST /v1/homes/member-tickets` (signed in) `{ "hubId" }` → `201 LinkTicket`
+(`member_ticket_request.json`). As a link ticket (§1), with header `typ:
+member+jwt`, `aud: "camstead-member"` and `hub`, the one hub that may use it.
+A guest account gets `403 forbidden`.
+
+### `POST /v1/homes/members` (hub-signed) `{ "ticket" }` → `200 HomeMember`
+`{ "accountId": "01k…" }` (`home_member_request.json`, `home_member.json`).
+The account becomes a member of the hub. `400 invalid_token` for a ticket
+that is used, expired or another hub's; `409 not_linked` when the hub has no
+owner account. The owner account's own ticket answers the same and stores
+nothing. At most 32 members a hub and 32 homes an account
+(`400 bad_request`).
+
+A hub linked to another account than before forgets which account each phone
+gave: the apps say so again, and the account it was linked to is then one of
+the others.
+
+The cloud stores the hub, the account and the date: no role, cameras or
+phone.
+
+## 2. Rejoining from the home network
+
+After a reinstall or on a new phone, a phone signed in to the owner account,
+or to a member's (§1a), lists its homes
 (`GET /v1/me/homes`), finds the hub on the home network (it probes
 `lanAddresses` with the pinned `certFingerprint`), asks the cloud for a
 token and gives it to the hub.
@@ -106,7 +148,8 @@ token and gives it to the hub.
 ### `POST /v1/me/homes/{hubId}/rejoin` (signed in) `{ "publicKey" }` → `201 RejoinToken`
 `publicKey` is the phone's new Ed25519 pairing key (`rejoin_token_request.json`).
 Answer `{ "token": "<JWT>", "expiresAt": "…" }` (`rejoin_token.json`).
-`404` when the account doesn't own the hub. 10 tokens per account an hour.
+`404` when the account neither owns the hub nor is a member of it. 10 tokens
+per account an hour.
 
 The token (`rejoin_vector.json` has one, with its public key):
 - header `{ "alg": "EdDSA", "typ": "rejoin+jwt", "kid": "…" }`;
@@ -127,14 +170,17 @@ The token (`rejoin_vector.json` has one, with its public key):
 2. 10 attempts a minute (`429 rate_limited`).
 3. The hub is linked (`409 not_linked`).
 4. The token: EdDSA with a pinned key (`kid`), `typ` `rejoin+jwt`, `iss`
-   the pinned issuer, `aud` this hub, `sub` the linked account, `iat - 60
-   ≤ now < exp + 60` on the hub's clock, `exp - iat ≤ 600`, `dpk` equal to
-   `publicKey`, and `jti` never used (kept until it expires). Any failure:
-   `401 rejoin_refused`.
-5. The phone pairs as **owner**; whoever was owner becomes admin (one
-   owner per hub).
-6. Activity log: `rejoined` (detail `owner`) by the new device, and
-   `roleChanged` (`admin`) for the previous owner. Every other owner and
+   the pinned issuer, `aud` this hub, `sub` the linked account or one a
+   paired phone has (§1a), `iat - 60 ≤ now < exp + 60` on the hub's clock,
+   `exp - iat ≤ 600`, `dpk` equal to `publicKey`, and `jti` never used (kept
+   until it expires). Any failure: `401 rejoin_refused`.
+5. **The linked account:** the phone pairs as **owner**; whoever was owner
+   becomes admin (one owner per hub). **Another account:** the phone gets
+   what that account's phone has now: role, cameras, guest access and
+   permissions. Of several, the one seen last. An owner's comes back as an
+   admin. The old phone stays until someone removes it.
+6. Activity log: `rejoined` (detail the role) by the new device, and
+   `roleChanged` (`admin`) for a previous owner. Every other owner and
    admin with push gets a notice (`push.md` → Notices).
 
 The answer is the same as pairing's (`hub-api.md`).
@@ -367,6 +413,8 @@ entries). Entries a hub uploads later, linked to another account, stay.
 | `PUT /v1/hub/account` `{ "ticket" }` → `AccountLink` | owner | Links (§1) through the hub's Camstead cloud (`--hosted-cloud-url`), whatever its away-access choice. `400 invalid_ticket`, `409 locked` (`--no-cloud`), `502 cloud_unreachable`. Activity: `accountLinked` (masked email). |
 | `DELETE /v1/hub/account` → `204` | owner | Unlinks (the cloud is told when it answers; the hub forgets the keys at once). Activity: `accountUnlinked`. |
 | `POST /v1/rejoin` → `PairResponse` | anyone, at home | §2. |
+| `GET /v1/me/account` → `MyAccount` | any paired phone | §1a. `{ "linked": true, "accountId": "01k…" }` (`my_account.json`): whether the hub has an owner account, and the account this phone gave (left out: none). An older hub: `404`. |
+| `PUT /v1/me/account` `{ "ticket" }` → `MyAccount` | any paired phone, for itself | §1a. `400 invalid_ticket`, `409 not_linked`, `409 locked` (`--no-cloud`), `502 cloud_unreachable`. |
 | `POST /v1/cameras` with `"takeOver": true` | owner, admin | Adds a camera another home claims, after a factory reset: `409 not_reset` unless the camera accepted its factory login (ADR 0028). Activity: `cameraAdded` (detail `takeOver`). |
 | `POST /v1/cameras` → `409 claimed` | | Another home claims the camera: `error.claim = { "ask": "<JWT>" }` (`error_claimed.json`). Nothing is added. |
 | `POST /v1/join-requests/{id}/approve` `{ "role": "viewer" }` → `204` | owner, admin | §3. `role` is `viewer` (default) or `member`. `404`, `409 not_linked`, `502 cloud_unreachable`. Activity: `joinApproved` (the role), with the camera as subject. |

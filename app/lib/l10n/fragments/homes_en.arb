@@ -1,6 +1,7 @@
 {
   "homesNoticeChannel": "Hub notices",
   "homesNoticeRejoined": "Owner rejoined",
+  "homesNoticeMemberRejoined": "Back on a new phone",
   "homesNoticeOther": "Hub notice",
   "homesTitle": "Your homes",
   "homesOnPhone": "On this device",
@@ -10,6 +11,13 @@
   "homesEmpty": "No linked homes yet.",
   "homesFailed": "Couldn't load your homes.",
   "homesRejoined": "You're back as owner",
+  "homesRejoinedMember": "You're back",
+  "homesEmptyHelper": "Ask the owner for an invite.",
+  "homesScanInvite": "Scan invite",
+  "homesFirstTitle": "Want to sign in?",
+  "homesFirstHelper": "Optional. Finds homes you already have.",
+  "homesFirstHelperPaired": "Optional. Gets you back on a new phone.",
+  "homesFirstNotNow": "Not now",
   "homesRequests": "Requests",
   "homesRequestsWaiting": "{count, plural, =1{1 waiting} other{{count} waiting}}",
   "@homesRequestsWaiting": {

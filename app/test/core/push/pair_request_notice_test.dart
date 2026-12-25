@@ -51,6 +51,18 @@ void main() {
       at: at,
     );
     expect(PushDelivery.noticePayload(rejoin), isNull);
+    // Someone else of the home, by signing in (ADR 0126).
+    final member = PushNotice(
+      hubId: hub,
+      notice: PushNotice.memberRejoined,
+      deviceName: 'x',
+      at: at,
+    );
+    expect(PushDelivery.noticePayload(member), isNull);
+    expect(
+      PushDelivery.noticeTitle(AppLocalizationsEn(), member),
+      'Back on a new phone',
+    );
   });
 
   test('stale, or for another hub: nothing', () async {

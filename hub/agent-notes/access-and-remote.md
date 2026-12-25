@@ -189,6 +189,14 @@ From `hub/`:
   new owner and the demotion are one transaction (`Store::rejoin_owner`);
   the notice goes through `AppState::notices` (a `PushClient` with no
   pictures or history).
+- **Everyone else** (ADR 0126): `devices.account_id` is whose phone it is,
+  given by the phone (`PUT /v1/me/account`, a member ticket the cloud reads).
+  A rejoin token from such an account copies that phone's role, scope, guest
+  hours and permissions (`Store::device_of_account`: the one seen last), and
+  an owner's comes back as admin: only the linked account makes an owner. The
+  daily `PUT /v1/homes/link` sends every account (`members`) and the cloud
+  forgets the rest, so `Homes::members` is held around both calls: a list read
+  before an account came would have it forgotten. Tests: `tests/homes.rs`.
 
 ## Claims
 

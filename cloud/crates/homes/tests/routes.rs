@@ -436,6 +436,177 @@ async fn relinking_moves_the_hub_and_unlinking_from_the_account_is_404_not_linke
     assert_eq!(up.body["error"]["code"], "not_linked");
 }
 
+// ---- §1a the other people of a home ---------------------------------------------
+
+async fn joins(h: &H, hub: &Hub, token: &str) -> Answer {
+    let t = h
+        .me(
+            "POST",
+            "/v1/homes/member-tickets",
+            token,
+            Some(json!({ "hubId": hub.id })),
+        )
+        .await;
+    assert_eq!(t.status, StatusCode::CREATED, "{}", t.body);
+    let body = json!({ "ticket": t.body["ticket"] });
+    h.hub(hub, "POST", "/v1/homes/members", Some(body)).await
+}
+
+async fn home_ids(h: &H, token: &str) -> Vec<(String, bool)> {
+    h.me("GET", "/v1/me/homes", token, None).await.body["homes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| {
+            (
+                x["hubId"].as_str().unwrap().to_string(),
+                x["owner"].as_bool().unwrap(),
+            )
+        })
+        .collect()
+}
+
+async fn rejoins(h: &H, hub: &Hub, token: &str) -> StatusCode {
+    let body = json!({ "publicKey": Keypair::generate().public_key_b64() });
+    let path = format!("/v1/me/homes/{}/rejoin", hub.id);
+    h.me("POST", &path, token, Some(body)).await.status
+}
+
+#[tokio::test]
+async fn a_member_sees_the_home_and_gets_rejoin_tokens() {
+    let h = H::new();
+    let (a, ta) = h.account("sam@example.com");
+    let (b, tb) = h.account("ana@example.com");
+    let (hub, own) = (Hub::new(), Hub::new());
+    // Nobody belongs to a hub without an owner account.
+    h.hub_keys
+        .register_or_check(&hub.id, &hub.key.public_key_b64(), 0)
+        .await
+        .unwrap();
+    let early = joins(&h, &hub, &tb).await;
+    assert_eq!(early.status, StatusCode::CONFLICT);
+    assert_eq!(early.body["error"]["code"], "not_linked");
+
+    h.link(&hub, &ta).await;
+    h.link(&own, &tb).await;
+    assert_eq!(rejoins(&h, &hub, &tb).await, StatusCode::NOT_FOUND);
+    let ans = joins(&h, &hub, &tb).await;
+    assert_eq!(ans.status, StatusCode::OK, "{}", ans.body);
+    assert_eq!(ans.body, json!({ "accountId": b }));
+    assert_eq!(joins(&h, &hub, &tb).await.status, StatusCode::OK, "again");
+    // Its own home first, then the one it belongs to.
+    assert_eq!(
+        home_ids(&h, &tb).await,
+        [(own.id.clone(), true), (hub.id.clone(), false)]
+    );
+    assert_eq!(rejoins(&h, &hub, &tb).await, StatusCode::CREATED);
+    // The owner's own phones aren't members.
+    let mine = joins(&h, &hub, &ta).await;
+    assert_eq!(mine.body, json!({ "accountId": a }));
+    assert_eq!(home_ids(&h, &ta).await, [(hub.id.clone(), true)]);
+    assert_eq!(h.store.members_of(&hub.id).await.unwrap().len(), 1);
+
+    // Leaving the list isn't unlinking the owner's hub.
+    let path = format!("/v1/me/homes/{}", hub.id);
+    let left = h.me("DELETE", &path, &tb, None).await;
+    assert_eq!(left.status, StatusCode::NO_CONTENT);
+    assert_eq!(home_ids(&h, &tb).await, [(own.id.clone(), true)]);
+    assert_eq!(home_ids(&h, &ta).await, [(hub.id.clone(), true)]);
+    assert_eq!(rejoins(&h, &hub, &tb).await, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_member_ticket_is_for_one_hub_once() {
+    let h = H::new();
+    let (_, ta) = h.account("sam@example.com");
+    let (_, tb) = h.account("ana@example.com");
+    let (hub, other) = (Hub::new(), Hub::new());
+    h.link(&hub, &ta).await;
+    h.link(&other, &ta).await;
+    let t = h
+        .me(
+            "POST",
+            "/v1/homes/member-tickets",
+            &tb,
+            Some(json!({ "hubId": hub.id })),
+        )
+        .await;
+    let body = json!({ "ticket": t.body["ticket"] });
+    let stolen = h
+        .hub(&other, "POST", "/v1/homes/members", Some(body.clone()))
+        .await;
+    assert_eq!(stolen.body["error"]["code"], "invalid_token");
+    let first = h
+        .hub(&hub, "POST", "/v1/homes/members", Some(body.clone()))
+        .await;
+    assert_eq!(first.status, StatusCode::OK);
+    let twice = h.hub(&hub, "POST", "/v1/homes/members", Some(body)).await;
+    assert_eq!(twice.body["error"]["code"], "invalid_token");
+    // A link ticket makes nobody a member, a member's links nothing.
+    let link = json!({ "ticket": h.ticket(&tb).await });
+    let wrong = h.hub(&hub, "POST", "/v1/homes/members", Some(link)).await;
+    assert_eq!(wrong.body["error"]["code"], "invalid_token");
+    let bad = h
+        .me(
+            "POST",
+            "/v1/homes/member-tickets",
+            &tb,
+            Some(json!({ "hubId": "x" })),
+        )
+        .await;
+    assert_eq!(bad.status, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn the_hub_and_unlinking_forget_members() {
+    let h = H::new();
+    let (_, ta) = h.account("sam@example.com");
+    let (_, tb) = h.account("ana@example.com");
+    let (c, tc) = h.account("kim@example.com");
+    let hub = Hub::new();
+    h.link(&hub, &ta).await;
+    joins(&h, &hub, &tb).await;
+    joins(&h, &hub, &tc).await;
+    let update = |members: Option<Vec<&str>>| {
+        let mut v = json!({ "name": "Home", "certFingerprint": FP, "lanAddresses": [] });
+        if let Some(m) = members {
+            v["members"] = json!(m);
+        }
+        Some(v)
+    };
+    // An older hub names nobody: nobody is forgotten.
+    h.hub(&hub, "PUT", "/v1/homes/link", update(None)).await;
+    assert_eq!(h.store.members_of(&hub.id).await.unwrap().len(), 2);
+    // An account the hub names but never brought here isn't added.
+    let known = Some(vec![c.as_str(), "someone-else"]);
+    h.hub(&hub, "PUT", "/v1/homes/link", update(known)).await;
+    let left = h.store.members_of(&hub.id).await.unwrap();
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0].account_id, c);
+    assert_eq!(rejoins(&h, &hub, &tb).await, StatusCode::NOT_FOUND);
+    // The owner unlinks: the rest go too.
+    h.hub(&hub, "DELETE", "/v1/homes/link", None).await;
+    assert!(h.store.members_of(&hub.id).await.unwrap().is_empty());
+    assert_eq!(home_ids(&h, &tc).await, []);
+}
+
+#[tokio::test]
+async fn deleting_an_account_forgets_its_homes_and_its_members() {
+    let h = H::new();
+    let (a, ta) = h.account("sam@example.com");
+    let (b, tb) = h.account("ana@example.com");
+    let (hub, lake) = (Hub::new(), Hub::new());
+    h.link(&hub, &ta).await;
+    h.link(&lake, &tb).await;
+    joins(&h, &hub, &tb).await;
+    joins(&h, &lake, &ta).await;
+    h.hooks().purge(&a).await.unwrap();
+    assert!(h.store.members_of(&hub.id).await.unwrap().is_empty());
+    assert!(h.store.members_of(&lake.id).await.unwrap().is_empty());
+    assert_eq!(home_ids(&h, &tb).await, [(lake.id.clone(), true)]);
+    assert!(h.store.memberships_of(&b).await.unwrap().is_empty());
+}
+
 // ---- §2 rejoin ----------------------------------------------------------------
 
 #[tokio::test]

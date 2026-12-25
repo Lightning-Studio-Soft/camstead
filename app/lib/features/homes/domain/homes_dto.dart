@@ -76,26 +76,82 @@ class LinkUpdate extends Equatable {
     required this.name,
     required this.certFingerprint,
     required this.lanAddresses,
+    this.members,
   });
 
   factory LinkUpdate.fromJson(Json j) => LinkUpdate(
     name: j['name'] as String,
     certFingerprint: j['certFingerprint'] as String,
     lanAddresses: asStrings(j['lanAddresses']),
+    members: j['members'] == null ? null : asStrings(j['members']),
   );
 
   final String name;
   final String certFingerprint;
   final List<String> lanAddresses;
 
+  /// The accounts the hub knows (§1a): the cloud forgets any other. Null
+  /// from an older hub.
+  final List<String>? members;
+
   Json toJson() => {
     'name': name,
     'certFingerprint': certFingerprint,
     'lanAddresses': lanAddresses,
+    'members': ?members,
   };
 
   @override
-  List<Object?> get props => [name, certFingerprint, lanAddresses];
+  List<Object?> get props => [name, certFingerprint, lanAddresses, members];
+}
+
+/// `POST /v1/homes/member-tickets` (ADR 0126): a ticket only [hubId] can
+/// use, saying whose phone hands it over.
+class MemberTicketRequest extends Equatable {
+  const MemberTicketRequest({required this.hubId});
+
+  factory MemberTicketRequest.fromJson(Json j) =>
+      MemberTicketRequest(hubId: j['hubId'] as String);
+
+  final String hubId;
+
+  Json toJson() => {'hubId': hubId};
+
+  @override
+  List<Object?> get props => [hubId];
+}
+
+/// Hub → cloud `POST /v1/homes/members`.
+class HomeMemberRequest extends Equatable {
+  const HomeMemberRequest({required this.ticket});
+
+  factory HomeMemberRequest.fromJson(Json j) =>
+      HomeMemberRequest(ticket: j['ticket'] as String);
+
+  final String ticket;
+
+  Json toJson() => {'ticket': ticket};
+
+  @override
+  String toString() => 'HomeMemberRequest(<redacted>)';
+
+  @override
+  List<Object?> get props => [ticket];
+}
+
+/// The account that became a member of the hub.
+class HomeMember extends Equatable {
+  const HomeMember({required this.accountId});
+
+  factory HomeMember.fromJson(Json j) =>
+      HomeMember(accountId: j['accountId'] as String);
+
+  final String accountId;
+
+  Json toJson() => {'accountId': accountId};
+
+  @override
+  List<Object?> get props => [accountId];
 }
 
 /// One of the account service's public keys (a JWK).
@@ -186,6 +242,7 @@ class Home extends Equatable {
     required this.lanAddresses,
     required this.linkedAt,
     required this.updatedAt,
+    this.owner = true,
   });
 
   factory Home.fromJson(Json j) => Home(
@@ -196,6 +253,8 @@ class Home extends Equatable {
     lanAddresses: asStrings(j['lanAddresses']),
     linkedAt: parseTime(j['linkedAt']),
     updatedAt: parseTime(j['updatedAt']),
+    // Left out by an older cloud, which lists the owner's only.
+    owner: j['owner'] != false,
   );
 
   final String hubId;
@@ -212,6 +271,10 @@ class Home extends Equatable {
   final DateTime linkedAt;
   final DateTime updatedAt;
 
+  /// Linked to this account. False: someone else's home this account is a
+  /// member of (ADR 0126).
+  final bool owner;
+
   Json toJson() => {
     'hubId': hubId,
     'name': name,
@@ -220,6 +283,7 @@ class Home extends Equatable {
     'lanAddresses': lanAddresses,
     'linkedAt': formatTime(linkedAt),
     'updatedAt': formatTime(updatedAt),
+    'owner': owner,
   };
 
   @override
@@ -231,6 +295,7 @@ class Home extends Equatable {
     lanAddresses,
     linkedAt,
     updatedAt,
+    owner,
   ];
 }
 

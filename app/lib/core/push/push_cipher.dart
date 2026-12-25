@@ -180,6 +180,10 @@ class PushNotice {
   /// `rejoined`: [deviceName] rejoined as owner from the home network.
   static const rejoined = 'rejoined';
 
+  /// `memberRejoined`: [deviceName] is someone of the home's new phone,
+  /// back by signing in (ADR 0126).
+  static const memberRejoined = 'memberRejoined';
+
   /// `automation`: an automation ran ([deviceName] is its name; ADR 0038).
   static const automation = 'automation';
 

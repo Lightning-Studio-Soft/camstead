@@ -79,7 +79,7 @@ class HubLinkState extends Equatable {
 
 /// Asks whose the hub is, and links it to the signed-in account when the
 /// person says so (contracts/homes.md §1). The cloud's word counts: the hub
-/// is this account's when `GET /v1/me/homes` lists it.
+/// is this account's when `GET /v1/me/homes` lists it as its owner's.
 class HubLinkCubit extends Cubit<HubLinkState> {
   HubLinkCubit({
     required HubRepository hub,
@@ -113,7 +113,8 @@ class HubLinkCubit extends Cubit<HubLinkState> {
           email: account.email,
         );
         return;
-      case Ok(:final value) when value.any((h) => h.hubId == _hub.hubId):
+      case Ok(:final value)
+          when value.any((h) => h.owner && h.hubId == _hub.hubId):
         _show(HubLinkStatus.owned, email: account.email);
         return;
       case Ok():

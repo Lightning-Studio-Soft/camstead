@@ -40,6 +40,10 @@ pub struct LinkUpdate {
     pub cert_fingerprint: String,
     #[serde(default)]
     pub lan_addresses: Vec<String>,
+    /// The accounts the hub knows (§1a): the cloud forgets its others.
+    /// `None`: an older hub, which has none to tell.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub members: Option<Vec<String>>,
 }
 
 /// What a linked hub pins: the issuer and keys of rejoin tokens.
@@ -55,7 +59,11 @@ pub struct LinkResponse {
     pub linked_at: Timestamp,
 }
 
-/// A hub linked to the signed-in account.
+fn yes() -> bool {
+    true
+}
+
+/// A hub linked to the signed-in account, or one it's a member of (§1a).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Home {
@@ -68,11 +76,37 @@ pub struct Home {
     pub linked_at: Timestamp,
     #[serde(with = "millis")]
     pub updated_at: Timestamp,
+    /// Linked to this account; false: a member of it.
+    #[serde(default = "yes")]
+    pub owner: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HomeList {
     pub homes: Vec<Home>,
+}
+
+// ---- §1a the other people of a home -------------------------------------------
+
+/// `POST /v1/homes/member-tickets`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MemberTicketRequest {
+    pub hub_id: String,
+}
+
+/// `POST /v1/homes/members` (hub-signed).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeMemberRequest {
+    pub ticket: String,
+}
+
+/// Whose ticket it was.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeMember {
+    pub account_id: String,
 }
 
 // ---- §2 rejoin --------------------------------------------------------------
@@ -365,11 +399,17 @@ mod tests {
     fn every_homes_fixture_round_trips() {
         check!(LinkTicket, "link_ticket.json");
         check!(LinkRequest, "link_request.json");
-        check!(LinkUpdate, "link_update.json");
+        let u = check!(LinkUpdate, "link_update.json");
+        assert_eq!(u.members.unwrap().len(), 1);
+        check!(MemberTicketRequest, "member_ticket_request.json");
+        check!(HomeMemberRequest, "home_member_request.json");
+        check!(HomeMember, "home_member.json");
         let r = check!(LinkResponse, "link_response.json");
         assert_eq!(r.keys.keys[0].kid, "k-2026-10");
         let homes = check!(HomeList, "home_list.json");
-        assert_eq!(homes.homes.len(), 1);
+        assert_eq!((homes.homes.len(), homes.homes[0].owner), (1, true));
+        let homes = check!(HomeList, "home_list_member.json");
+        assert!(!homes.homes[0].owner);
         check!(RejoinTokenRequest, "rejoin_token_request.json");
         check!(RejoinToken, "rejoin_token.json");
         let c = check!(ClaimRequest, "claim_request.json");

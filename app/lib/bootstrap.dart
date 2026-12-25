@@ -49,6 +49,7 @@ import 'package:camstead/features/cloud_recording/data/phone_hub_keys.dart';
 import 'package:camstead/features/doorbell/data/ring_pages.dart';
 import 'package:camstead/features/doorbell/data/ring_pictures.dart';
 import 'package:camstead/features/doorbell/presentation/cubit/ring_cubit.dart';
+import 'package:camstead/features/homes/data/hub_account_sync.dart';
 import 'package:camstead/features/homes/presentation/cubit/settings_sync_cubit.dart';
 import 'package:camstead/features/lock/presentation/cubit/app_lock_cubit.dart';
 import 'package:camstead/features/pairing/data/pending_pair_watcher.dart';
@@ -353,6 +354,9 @@ Future<Widget> prepareApp(
   // purchase, Ask to Buy) as soon as someone listens, so listen from launch.
   // Whatever changes the plan, the account's hubs are told to ask for it.
   if (env.accountsEnabled) getIt<HubPlanSync>().start();
+  // Each hub hears whose phone this is, so the person can come back on a
+  // new one by signing in (ADR 0126).
+  if (env.accountsEnabled) getIt<HubAccountSync>().start();
   return const CamsteadApp();
 }
 

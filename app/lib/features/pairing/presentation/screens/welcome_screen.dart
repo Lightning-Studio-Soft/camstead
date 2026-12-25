@@ -8,6 +8,7 @@ import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
 import 'package:camstead/features/homes/homes_paths.dart';
+import 'package:camstead/features/homes/presentation/screens/first_sign_in_screen.dart';
 import 'package:camstead/features/hub_setup/hub_setup_paths.dart';
 import 'package:camstead/features/onboarding/presentation/widgets/os_prompts.dart';
 import 'package:camstead/features/pairing/presentation/cubit/phone_setup_cubit.dart';
@@ -220,6 +221,7 @@ class _WelcomeViewState extends State<WelcomeView> {
 /// starts it and pairs ("This phone", ADR 0018; on a computer "This
 /// computer", ADR 0109, where a hub already running is offered instead);
 /// elsewhere it opens Set up a hub (ADR 0103). The line under it says which.
+/// The first time, it asks whether to sign in on the way (ADR 0126).
 class _GetStarted extends StatelessWidget {
   const _GetStarted({required this.thisDevice, required this.onDone});
 
@@ -265,6 +267,7 @@ class _GetStarted extends StatelessWidget {
       return column(
         onPressed: () async {
           if (!await agreeToTermsBeforeSetup() || !context.mounted) return;
+          if (!await offerSignIn(context) || !context.mounted) return;
           unawaited(context.push(HubSetupPaths.root));
         },
       );
@@ -292,6 +295,7 @@ class _GetStarted extends StatelessWidget {
         onPressed: () async {
           final cubit = context.read<PhoneSetupCubit>();
           if (!await agreeToTermsBeforeSetup() || !context.mounted) return;
+          if (!await offerSignIn(context) || !context.mounted) return;
           // A computer becomes the hub: say why before the system asks.
           if (computer && !await explainOsPrompt(context)) return;
           unawaited(cubit.setUp());

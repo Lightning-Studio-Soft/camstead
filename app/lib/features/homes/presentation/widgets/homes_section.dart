@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/design/design.dart';
 import 'package:camstead/core/i18n/labels.dart';
 import 'package:camstead/core/router/routes.dart';
@@ -150,7 +151,13 @@ class HomesListener extends StatelessWidget {
       listener: (context, s) {
         switch (s.effect) {
           case HomesEffect.rejoined:
-            CsToast.show(context, l.homesRejoined, kind: CsToastKind.success);
+            CsToast.show(
+              context,
+              s.rejoinedAs == HubRole.owner
+                  ? l.homesRejoined
+                  : l.homesRejoinedMember,
+              kind: CsToastKind.success,
+            );
             context.go(AppRoutes.cameras);
           case HomesEffect.failed:
             showFailure(context, s.effectFailure);

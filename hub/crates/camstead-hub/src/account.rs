@@ -9,6 +9,10 @@
 //! (`POST /v1/rejoin`). Linking is optional; a hub that's never linked
 //! works as before (rule 1). `--no-cloud` turns all of it off.
 //!
+//! The other people of a linked hub can come back too (ADR 0126): each
+//! signed-in phone says whose it is (`PUT /v1/me/account`), and that
+//! account's rejoin token gives the next phone what this one has.
+//!
 //! [`Homes`] is also the hub-signed client the other account features use
 //! (claims, backups, alert history): they all talk to the hub's Camstead
 //! cloud (`--hosted-cloud-url`), whatever its away-access choice.
@@ -24,7 +28,7 @@ use axum::http::StatusCode;
 use axum::http::request::Parts;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use camstead_core::api::{AccountLink, AuditAction, CloudMode, LinkAccountRequest, PairResponse, RejoinRequest, Role, Scope};
+use camstead_core::api::{AccountLink, AuditAction, CloudMode, LinkAccountRequest, MyAccount, PairResponse, RejoinRequest, Role, Scope};
 use camstead_core::clock::Clock;
 use camstead_store::{DeviceRecord, Store};
 use chrono::{DateTime, Utc};
@@ -132,6 +136,9 @@ pub struct Homes {
     /// The owner's plan may have changed: `cloud_plan::spawn` has everything
     /// that depends on it asked again.
     pub plan_moved: tokio::sync::Notify,
+    /// Held while the cloud is told of one account, or of all of them, so a
+    /// list made before an account came can't have it forgotten.
+    members: tokio::sync::Mutex<()>,
 }
 
 impl Homes {
@@ -151,6 +158,7 @@ impl Homes {
             home_networks,
             plan: Default::default(),
             plan_moved: tokio::sync::Notify::new(),
+            members: tokio::sync::Mutex::default(),
         })
     }
 
@@ -177,13 +185,23 @@ impl Homes {
         serde_json::from_str(&raw).ok()
     }
 
+    /// Another account's link than before forgets whose phones these are:
+    /// the apps say so again, and the account it was linked to becomes one of
+    /// the others (the cloud never kept it as a member).
     pub fn save_link(&self, link: &Link) -> anyhow::Result<()> {
+        let moved = self.link().is_some_and(|l| l.account_id != link.account_id);
         self.store.set_meta(LINK_KEY, &serde_json::to_string(link)?)?;
+        if moved {
+            self.store.forget_device_accounts()?;
+        }
         Ok(())
     }
 
+    /// Forgets everyone's accounts with it: without the link's keys nobody
+    /// can rejoin, and the cloud forgets them too.
     pub fn forget_link(&self) -> anyhow::Result<()> {
         self.store.delete_meta(LINK_KEY)?;
+        self.store.forget_device_accounts()?;
         Ok(())
     }
 
@@ -243,6 +261,8 @@ impl Homes {
 /// What the hub keeps of a rejoin token it accepted.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RejoinClaims {
+    /// The account: the linked one, or a paired phone's.
+    pub account: String,
     pub jti: String,
     pub exp: i64,
 }
@@ -252,9 +272,17 @@ fn decode_json(part: &str) -> Option<Value> {
 }
 
 /// Checks a rejoin token (`contracts/homes.md` §2) against the pinned link,
-/// at `now` (unix seconds, the hub's clock). The error names the check that
-/// failed, never the token.
-pub fn verify_rejoin(token: &str, link: &Link, hub_id: &str, public_key: &str, now: i64) -> Result<RejoinClaims, &'static str> {
+/// at `now` (unix seconds, the hub's clock), for the linked account or one
+/// `known` to the hub. The error names the check that failed, never the
+/// token.
+pub fn verify_rejoin(
+    token: &str,
+    link: &Link,
+    hub_id: &str,
+    public_key: &str,
+    now: i64,
+    known: impl Fn(&str) -> bool,
+) -> Result<RejoinClaims, &'static str> {
     let parts: Vec<&str> = token.trim().split('.').collect();
     let [h, p, sig] = parts[..] else {
         return Err("not a token");
@@ -290,9 +318,10 @@ pub fn verify_rejoin(token: &str, link: &Link, hub_id: &str, public_key: &str, n
     if !aud_ok {
         return Err("another hub's token");
     }
-    if claims["sub"] != link.account_id.as_str() {
-        return Err("another account's token");
-    }
+    let account = claims["sub"]
+        .as_str()
+        .filter(|a| !a.is_empty() && (*a == link.account_id || known(a)))
+        .ok_or("another account's token")?;
     let (Some(iat), Some(exp)) = (claims["iat"].as_i64(), claims["exp"].as_i64()) else {
         return Err("no lifetime");
     };
@@ -312,7 +341,11 @@ pub fn verify_rejoin(token: &str, link: &Link, hub_id: &str, public_key: &str, n
         .as_str()
         .filter(|j| !j.is_empty() && j.len() <= 128)
         .ok_or("no token id")?;
-    Ok(RejoinClaims { jti: jti.to_string(), exp })
+    Ok(RejoinClaims {
+        account: account.to_string(),
+        jti: jti.to_string(),
+        exp,
+    })
 }
 
 // ---------------------------------------------------------------- routes
@@ -416,6 +449,67 @@ pub async fn delete_account(State(s): State<AppState>, auth: Authed) -> ApiResul
     Ok(StatusCode::NO_CONTENT)
 }
 
+fn my_account(s: &AppState, device: &str) -> ApiResult<Json<MyAccount>> {
+    Ok(Json(MyAccount {
+        linked: s.homes.available() && s.homes.link().is_some(),
+        account_id: s.store.device_account(device)?,
+    }))
+}
+
+/// `GET /v1/me/account` (any paired phone): whose phone it is.
+pub async fn get_my_account(State(s): State<AppState>, auth: Authed) -> ApiResult<Json<MyAccount>> {
+    my_account(&s, &auth.0.id)
+}
+
+/// `PUT /v1/me/account` (any paired phone, for itself): its account, by a
+/// member ticket the cloud reads (`contracts/homes.md` §1a).
+pub async fn put_my_account(State(s): State<AppState>, auth: Authed, Body(req): Body<LinkAccountRequest>) -> ApiResult<Json<MyAccount>> {
+    let not_linked = || ApiError::conflict("not_linked", "the hub isn't linked to a Camstead account");
+    if !s.homes.available() {
+        return Err(ApiError::conflict("locked", "the hub runs with --no-cloud"));
+    }
+    let _held = s.homes.members.lock().await;
+    if s.homes.link().is_none() {
+        return Err(not_linked());
+    }
+    let body = json!({ "ticket": req.ticket.trim() });
+    let (status, answer) = s
+        .homes
+        .call(reqwest::Method::POST, "/v1/homes/members", Some(&body))
+        .await
+        .map_err(|e| {
+            warn!("a phone's account: {e}");
+            ApiError::cloud_unreachable()
+        })?;
+    match status {
+        200 => {}
+        409 => return Err(not_linked()),
+        400 | 403 => {
+            info!(status, "a phone's account refused by Camstead cloud");
+            return Err(ApiError::new(
+                StatusCode::BAD_REQUEST,
+                "invalid_ticket",
+                "the ticket is invalid, used or expired",
+            ));
+        }
+        _ => {
+            warn!(status, "a phone's account: Camstead cloud answered");
+            return Err(ApiError::cloud_unreachable());
+        }
+    }
+    let account = answer["accountId"].as_str().filter(|a| !a.is_empty()).ok_or_else(|| {
+        warn!("a phone's account: Camstead cloud's answer has none");
+        ApiError::cloud_unreachable()
+    })?;
+    // Unlinked while the cloud answered: it knows nobody's any more.
+    if s.homes.link().is_none() {
+        return Err(not_linked());
+    }
+    s.store.set_device_account(&auth.0.id, account)?;
+    info!(device = %auth.0.name, "the hub knows whose phone this is");
+    my_account(&s, &auth.0.id)
+}
+
 fn not_home() -> ApiError {
     ApiError::new(StatusCode::FORBIDDEN, "not_home", "rejoining works only from the home network")
 }
@@ -424,8 +518,9 @@ fn refused(why: &str) -> ApiError {
     ApiError::new(StatusCode::UNAUTHORIZED, "rejoin_refused", format!("rejoin refused: {why}"))
 }
 
-/// `POST /v1/rejoin` (no auth): rejoin as owner from the home network with
-/// a rejoin token from the linked account (`contracts/homes.md` §2).
+/// `POST /v1/rejoin` (no auth): rejoin from the home network with a rejoin
+/// token (`contracts/homes.md` §2). The linked account comes back as owner,
+/// any other the hub knows as what its phone is (ADR 0126).
 pub async fn rejoin(State(s): State<AppState>, peer: Peer, body: axum::body::Bytes) -> ApiResult<Json<PairResponse>> {
     // 1. From the home network, over HTTPS (never through a remote session).
     let lan = s.reach.interfaces().lan;
@@ -454,7 +549,9 @@ pub async fn rejoin(State(s): State<AppState>, peer: Peer, body: axum::body::Byt
     if URL_SAFE_NO_PAD.decode(public_key).map(|k| k.len()) != Ok(32) {
         return Err(ApiError::bad_request("publicKey is a 32-byte Ed25519 key, base64url"));
     }
-    let claims = verify_rejoin(&req.token, &link, &s.identity.hub_id, public_key, now.timestamp()).map_err(|why| {
+    let accounts = s.store.device_accounts()?;
+    let known = |a: &str| accounts.iter().any(|k| k == a);
+    let claims = verify_rejoin(&req.token, &link, &s.identity.hub_id, public_key, now.timestamp(), known).map_err(|why| {
         info!(why, "rejoin refused");
         refused(why)
     })?;
@@ -463,27 +560,51 @@ pub async fn rejoin(State(s): State<AppState>, peer: Peer, body: axum::body::Byt
         info!("rejoin refused: token already used");
         return Err(refused("token already used"));
     }
-    // 5. The phone pairs as owner; the previous owner becomes an admin.
+    // 5. What the phone becomes. The linked account: owner, and the previous
+    // owner an admin. Another: what its phone is, and never owner.
+    let owner = claims.account == link.account_id;
+    let old = match owner {
+        true => None,
+        // Removed since the token was checked: nobody's any more.
+        false => Some(
+            s.store
+                .device_of_account(&claims.account)?
+                .ok_or_else(|| refused("another account's token"))?,
+        ),
+    };
+    let role = match &old {
+        None => Role::Owner,
+        Some(d) if d.role == Role::Owner => Role::Admin,
+        Some(d) => d.role,
+    };
     let name: String = req.device_name.trim().chars().take(48).collect();
     let dev = DeviceRecord {
         id: camstead_core::ids::new_id(),
         name: if name.is_empty() { "Phone".into() } else { name },
         platform: req.platform,
-        role: Role::Owner,
+        role,
         public_key: Some(public_key.to_string()),
         push: None,
         paired_at: now,
         last_seen_at: Some(now),
-        scope: Scope::everything(),
-        guest: None,
+        scope: old.as_ref().map_or_else(Scope::everything, |d| d.scope.clone()),
+        guest: old.as_ref().and_then(|d| d.guest.clone()),
         notifications: Default::default(),
-        permissions: Default::default(),
-        camera_permissions: Default::default(),
+        permissions: old.as_ref().map(|d| d.permissions).unwrap_or_default(),
+        camera_permissions: old.as_ref().map(|d| d.camera_permissions.clone()).unwrap_or_default(),
     };
     let token = pairing::random_secret();
-    let demoted = s.store.rejoin_owner(&dev, &pairing::hash_secret(&token))?;
+    let hash = pairing::hash_secret(&token);
+    let demoted = if owner {
+        let demoted = s.store.rejoin_owner(&dev, &hash)?;
+        s.store.set_device_account(&dev.id, &claims.account)?;
+        demoted
+    } else {
+        s.store.insert_device_of(&dev, &hash, &claims.account)?;
+        Vec::new()
+    };
     // 6. The activity log, and every other owner and admin is told.
-    s.audit(Actor::Device(&dev), AuditAction::Rejoined, None, Some(Role::Owner.as_str()));
+    s.audit(Actor::Device(&dev), AuditAction::Rejoined, None, Some(role.as_str()));
     for id in &demoted {
         let name = s.store.device(id)?.map(|d| d.name).unwrap_or_default();
         s.audit(
@@ -493,7 +614,7 @@ pub async fn rejoin(State(s): State<AppState>, peer: Peer, body: axum::body::Byt
             Some(Role::Admin.as_str()),
         );
     }
-    info!(device = %dev.name, platform = dev.platform.as_str(), demoted = demoted.len(), "rejoined as owner from the home network");
+    info!(device = %dev.name, platform = dev.platform.as_str(), role = role.as_str(), demoted = demoted.len(), "rejoined from the home network");
     s.access_changed();
     s.enforce_access().await;
     for id in &demoted {
@@ -506,7 +627,11 @@ pub async fn rejoin(State(s): State<AppState>, peer: Peer, body: axum::body::Byt
         .filter(|d| d.id != dev.id && d.role.manages() && d.push.is_some())
         .collect();
     if !others.is_empty() {
-        let text = camstead_alerts::push::notice(&s.identity.hub_id, camstead_alerts::push::REJOINED, &dev.name, &now);
+        let what = match owner {
+            true => camstead_alerts::push::REJOINED,
+            false => camstead_alerts::push::MEMBER_REJOINED,
+        };
+        let text = camstead_alerts::push::notice(&s.identity.hub_id, what, &dev.name, &now);
         let notices = Arc::clone(&s.notices);
         tokio::spawn(async move {
             let sent = notices.notice(&others, &text).await;
@@ -516,25 +641,34 @@ pub async fn rejoin(State(s): State<AppState>, peer: Peer, body: axum::body::Byt
     Ok(Json(PairResponse {
         device_id: dev.id,
         token,
-        role: Role::Owner,
+        role,
         hub: s.hub(),
     }))
 }
 
 // ---------------------------------------------------------------- refresh
 
-/// Tells the cloud the hub's name and addresses, and takes its current keys
-/// (`PUT /v1/homes/link`). The account unlinked it (`404`): forget the link.
+/// Tells the cloud the hub's name, addresses and people's accounts, and
+/// takes its current keys (`PUT /v1/homes/link`). The account unlinked it
+/// (`404`): forget the link.
 pub async fn refresh(s: &AppState) {
     if s.homes.link().is_none() {
         return;
     }
-    let body = json!({
+    let held = s.homes.members.lock().await;
+    let mut body = json!({
         "name": s.hub_name(),
         "certFingerprint": s.identity.cert_fingerprint,
         "lanAddresses": s.reach.lan_addresses(),
     });
-    match s.homes.call(reqwest::Method::PUT, "/v1/homes/link", Some(&body)).await {
+    // Left out when it can't be read: the cloud forgets nobody then.
+    match s.store.device_accounts() {
+        Ok(accounts) => body["members"] = json!(accounts),
+        Err(e) => warn!("the phones' accounts: {e}"),
+    }
+    let answer = s.homes.call(reqwest::Method::PUT, "/v1/homes/link", Some(&body)).await;
+    drop(held);
+    match answer {
         Ok((200, answer)) => match Link::from_response(&answer, s.clock.now()) {
             Some(link) => {
                 if let Err(e) = s.homes.save_link(&link) {
@@ -608,37 +742,43 @@ mod tests {
             v["now"].as_i64().unwrap(),
         );
         let token = v["token"].as_str().unwrap();
-        let claims = verify_rejoin(token, &link, hub, pk, now).unwrap();
+        let claims = verify_rejoin(token, &link, hub, pk, now, |_| false).unwrap();
         assert_eq!(claims.jti, v["claims"]["jti"]);
         assert_eq!(claims.exp, v["claims"]["exp"].as_i64().unwrap());
 
         let exp = claims.exp;
-        assert_eq!(verify_rejoin(token, &link, hub, pk, exp + SKEW_SECS), Err("expired"));
+        assert_eq!(verify_rejoin(token, &link, hub, pk, exp + SKEW_SECS, |_| false), Err("expired"));
         assert!(
-            verify_rejoin(token, &link, hub, pk, exp + SKEW_SECS - 1).is_ok(),
+            verify_rejoin(token, &link, hub, pk, exp + SKEW_SECS - 1, |_| false).is_ok(),
             "the clocks may differ a minute"
         );
-        assert_eq!(verify_rejoin(token, &link, hub, pk, 1_791_820_800 - 61), Err("not valid yet"));
         assert_eq!(
-            verify_rejoin(token, &link, "0192a8f0-0000-7000-8000-000000000002", pk, now),
+            verify_rejoin(token, &link, hub, pk, 1_791_820_800 - 61, |_| false),
+            Err("not valid yet")
+        );
+        assert_eq!(
+            verify_rejoin(token, &link, "0192a8f0-0000-7000-8000-000000000002", pk, now, |_| false),
             Err("another hub's token")
         );
         assert_eq!(
-            verify_rejoin(token, &link, hub, "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8", now),
+            verify_rejoin(token, &link, hub, "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8", now, |_| false),
             Err("another phone's token")
         );
         let mut other = link.clone();
         other.account_id = "someone-else".into();
-        assert_eq!(verify_rejoin(token, &other, hub, pk, now), Err("another account's token"));
+        assert_eq!(
+            verify_rejoin(token, &other, hub, pk, now, |_| false),
+            Err("another account's token")
+        );
         other = link.clone();
         other.issuer = "https://elsewhere.example".into();
-        assert_eq!(verify_rejoin(token, &other, hub, pk, now), Err("another issuer's token"));
+        assert_eq!(verify_rejoin(token, &other, hub, pk, now, |_| false), Err("another issuer's token"));
         other = link.clone();
         other.keys[0].x = "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8".into();
-        assert_eq!(verify_rejoin(token, &other, hub, pk, now), Err("bad signature"));
+        assert_eq!(verify_rejoin(token, &other, hub, pk, now, |_| false), Err("bad signature"));
         other.keys[0].kid = "rotated".into();
         assert_eq!(
-            verify_rejoin(token, &other, hub, pk, now),
+            verify_rejoin(token, &other, hub, pk, now, |_| false),
             Err("signed with a key the hub didn't pin")
         );
         // Tampered claims break the signature.
@@ -646,8 +786,8 @@ mod tests {
         let mut claims: Value = decode_json(parts[1]).unwrap();
         claims["exp"] = json!(exp + 3600);
         let forged = format!("{}.{}.{}", parts[0], URL_SAFE_NO_PAD.encode(claims.to_string()), parts[2]);
-        assert_eq!(verify_rejoin(&forged, &link, hub, pk, now), Err("bad signature"));
-        assert_eq!(verify_rejoin("x.y", &link, hub, pk, now), Err("not a token"));
+        assert_eq!(verify_rejoin(&forged, &link, hub, pk, now, |_| false), Err("bad signature"));
+        assert_eq!(verify_rejoin("x.y", &link, hub, pk, now, |_| false), Err("not a token"));
     }
 
     #[test]

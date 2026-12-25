@@ -5,6 +5,7 @@ import 'package:camstead/core/api/dto/hub_homes_dto.dart';
 import 'package:camstead/core/design/design.dart';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
+import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/core/storage/secret_store.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/homes/data/rejoin_repository.dart';
@@ -26,6 +27,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fakes.dart';
@@ -158,6 +160,48 @@ void main() {
     expect(asked, 1);
     expect(find.text('Connect to home Wi-Fi'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('restore with no homes: says to ask, and scans an invite', (
+    tester,
+  ) async {
+    phoneView(tester);
+    final account = SeededAccount(AccountState(loaded: true, account: sam));
+    addTearDown(account.close);
+    homes.homeList = const Ok([]);
+    final cubit = HomesCubit(
+      homes: homes,
+      rejoin: (_) async => throw UnimplementedError(),
+      pairedIds: () => const [],
+    );
+    addTearDown(cubit.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider<AccountCubit>.value(value: account),
+              BlocProvider<HomesCubit>.value(value: cubit),
+            ],
+            child: const RestoreView(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.pair,
+          builder: (_, _) => const Scaffold(body: Text('pair')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(themedRouterApp(router));
+    await frames(tester);
+    expect(find.text('No linked homes yet.'), findsOneWidget);
+    expect(find.text('Ask the owner for an invite.'), findsOneWidget);
+    expect(find.text('Rejoin works on home Wi-Fi.'), findsNothing);
+    await tester.tap(find.byKey(const Key('restore.invite')));
+    await frames(tester);
+    expect(find.text('pair'), findsOneWidget);
   });
 
   testWidgets('Settings → Hub → Account links after a confirm', (tester) async {

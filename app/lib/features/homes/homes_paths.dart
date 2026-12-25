@@ -8,6 +8,16 @@ abstract final class HomesPaths {
   /// Sign in with an email code from Restore (pops true once signed in).
   static const restoreEmail = '/welcome/restore/email';
 
+  /// "Want to sign in?" while setting up (ADR 0126), before there's a hub
+  /// or right after pairing one: under Pair, which opens either way. Pops
+  /// true when setting up goes on.
+  static const firstSignIn = '/pair/sign-in';
+  static String firstSignInFor({required bool paired}) =>
+      paired ? '$firstSignIn?paired=1' : firstSignIn;
+
+  /// Sign in with an email code from there (pops true once signed in).
+  static const firstSignInEmail = '/pair/sign-in/email';
+
   /// Settings → Account → Requests (asking to join, and asked).
   static const requests = '/settings/account/requests';
 

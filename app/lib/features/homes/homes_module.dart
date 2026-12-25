@@ -13,7 +13,9 @@ import 'package:camstead/core/storage/secret_store.dart';
 import 'package:camstead/core/theme/theme_cubit.dart';
 import 'package:camstead/features/account/data/cloud_api.dart';
 import 'package:camstead/features/account/domain/account_repository.dart';
+import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/homes/data/cloud_homes_repository.dart';
+import 'package:camstead/features/homes/data/hub_account_sync.dart';
 import 'package:camstead/features/homes/data/plans_plus_gate.dart';
 import 'package:camstead/features/homes/data/recovery_codes.dart';
 import 'package:camstead/features/homes/data/rejoin_repository.dart';
@@ -75,6 +77,15 @@ void registerHomes(GetIt getIt) {
         homes: getIt<HomesRepository>(),
         clock: clock,
       ),
+    )
+    ..registerLazySingleton<HubAccountSync>(
+      () => HubAccountSync(
+        sessions: getIt<HubSessions>(),
+        account: getIt<AccountCubit>(),
+        homes: getIt<HomesRepository>(),
+        clock: clock,
+      ),
+      dispose: (s) => unawaited(s.dispose()),
     )
     ..registerFactory<HomesCubit>(
       () => HomesCubit(

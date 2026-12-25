@@ -4444,6 +4444,10 @@ class FakeHubRepository implements HubRepository {
   /// The hub's link to an account (homes.md §1): tests seed and read it.
   AccountLink accountState = const AccountLink(linked: false);
 
+  /// The account this phone gave, and the one a member ticket stands for.
+  String? myAccountId;
+  String ticketAccount = 'demo-account';
+
   /// Encrypted backup settings, and the key the phone last sent.
   BackupSettings backupState = const BackupSettings(enabled: false);
   String? backupKey;
@@ -4486,7 +4490,26 @@ class FakeHubRepository implements HubRepository {
     await _wait();
     if (_ownerOnly<void>() case final err?) return err;
     accountState = const AccountLink(linked: false);
+    myAccountId = null;
     return const Ok(null);
+  }
+
+  @override
+  Future<Result<MyAccount>> myAccount() async {
+    await _wait(0.5);
+    return Ok(MyAccount(linked: accountState.linked, accountId: myAccountId));
+  }
+
+  @override
+  Future<Result<MyAccount>> giveMyAccount(String ticket) async {
+    await _wait();
+    if (!accountState.linked) {
+      return const Err(
+        AppFailure(FailureKind.unknown, code: 'not_linked', status: 409),
+      );
+    }
+    myAccountId = ticketAccount;
+    return await myAccount();
   }
 
   @override

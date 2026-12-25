@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:camstead/core/design/design.dart';
+import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/account/presentation/screens/account_screen.dart';
 import 'package:camstead/features/homes/homes_paths.dart';
@@ -10,10 +11,11 @@ import 'package:camstead/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 
-/// Welcome → Restore (contracts/homes.md §2): after a reinstall, sign in to
-/// the account, then rejoin its homes as owner from the home network. A
-/// rejoined home opens.
+/// Welcome → Restore (contracts/homes.md §2): after a reinstall or on a new
+/// phone, sign in to the account, then rejoin its homes from the home
+/// network. A rejoined home opens; with none, the button scans an invite.
 class RestoreScreen extends StatelessWidget {
   const RestoreScreen({super.key});
 
@@ -48,6 +50,10 @@ class _RestoreViewState extends State<RestoreView> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    // Nobody gave the hub this account: the way in is an invite.
+    final none = context.select<HomesCubit, bool>(
+      (c) => c.state.homes?.isEmpty ?? false,
+    );
     return HomesListener(
       child: BlocConsumer<AccountCubit, AccountState>(
         listenWhen: (a, b) => a.signedIn != b.signedIn,
@@ -81,13 +87,26 @@ class _RestoreViewState extends State<RestoreView> {
                       const SizedBox(height: CsSpace.s4),
                       CsEntrance(
                         child: Text(
-                          l.homesRestoreAtHome,
+                          none ? l.homesEmptyHelper : l.homesRestoreAtHome,
                           style: context.cs.text.body.copyWith(
                             color: context.cs.colors.inkMuted,
                           ),
                         ),
                       ),
                       const CsEntrance(index: 1, child: HomesSection()),
+                      if (none) ...[
+                        const SizedBox(height: CsSpace.s24),
+                        CsEntrance(
+                          index: 2,
+                          child: CsButton(
+                            key: const Key('restore.invite'),
+                            label: l.homesScanInvite,
+                            icon: CsIconsBold.qrCode,
+                            onPressed: () =>
+                                unawaited(context.push(AppRoutes.pair)),
+                          ),
+                        ),
+                      ],
                     ],
                   )
                 : AccountSignInOptions(

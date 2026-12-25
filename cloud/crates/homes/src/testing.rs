@@ -9,7 +9,8 @@ use camstead_platform::ids::new_id;
 use chrono::{DateTime, Duration, Utc};
 
 use crate::store::{
-    BackupRecord, Claim, HistoryPurge, HistoryRecord, HomeStore, JoinRecord, Link, SettingsRecord,
+    BackupRecord, Claim, HistoryPurge, HistoryRecord, HomeStore, JoinRecord, Link, Member,
+    SettingsRecord,
 };
 
 fn t(s: &str) -> Timestamp {
@@ -32,12 +33,47 @@ pub fn link(hub: &str, account: &str, at: Timestamp) -> Link {
 /// Runs every scenario. Ids are fresh, so stores may be shared.
 pub async fn store_scenarios(store: &dyn HomeStore) {
     links(store).await;
+    members(store).await;
     spending(store).await;
     claims(store).await;
     joins(store).await;
     backups(store).await;
     settings(store).await;
     history(store).await;
+}
+
+async fn members(store: &dyn HomeStore) {
+    let (hub, other, a, b) = (new_id(), new_id(), new_id(), new_id());
+    let since = DateTime::from_timestamp(1_791_820_800, 0).unwrap();
+    let member = |hub: &str, account: &str| Member {
+        hub_id: hub.into(),
+        account_id: account.into(),
+        since,
+    };
+    assert!(store.member(&hub, &a).await.unwrap().is_none());
+    for m in [member(&hub, &a), member(&hub, &b), member(&other, &a)] {
+        store.put_member(&m).await.unwrap();
+        store.put_member(&m).await.unwrap();
+    }
+    assert_eq!(
+        store.member(&hub, &a).await.unwrap(),
+        Some(member(&hub, &a))
+    );
+    assert_eq!(store.members_of(&hub).await.unwrap().len(), 2);
+    assert_eq!(store.memberships_of(&a).await.unwrap().len(), 2);
+    // Members aren't owners.
+    assert!(store.links_of(&a).await.unwrap().is_empty());
+    store.delete_member(&hub, &a).await.unwrap();
+    store.delete_member(&hub, &a).await.unwrap();
+    assert!(store.member(&hub, &a).await.unwrap().is_none());
+    assert_eq!(
+        store.memberships_of(&a).await.unwrap(),
+        vec![member(&other, &a)]
+    );
+    assert_eq!(
+        store.members_of(&hub).await.unwrap(),
+        vec![member(&hub, &b)]
+    );
 }
 
 async fn links(store: &dyn HomeStore) {

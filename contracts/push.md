@@ -200,6 +200,9 @@ Some pushes aren't about a camera. When a phone rejoins a hub as owner
 - Relay message: `collapseKey` `notice-<hubId>`, `ttlSeconds` 3600.
 - The app shows its own words: "Owner rejoined" and the device name with
   the hub's name. A tap opens the app.
+- When someone other than the owner comes back on a new phone (`homes.md`
+  §1a), the same notice with `"notice": "memberRejoined"`, `"title": "Back
+  on a new phone"`. The app shows those words and the phone's name.
 - An automation's `push` step with no event to alert about (a mode change,
   a test; `hub-api.md` → Automations, ADR 0038) is a notice too, to owners,
   admins and members outside their quiet hours:

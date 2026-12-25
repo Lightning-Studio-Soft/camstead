@@ -23,6 +23,7 @@ import 'package:camstead/features/homes/presentation/cubit/join_requests_cubit.d
 import 'package:camstead/features/homes/presentation/cubit/settings_sync_cubit.dart';
 import 'package:camstead/features/homes/presentation/screens/alert_history_screen.dart';
 import 'package:camstead/features/homes/presentation/screens/backup_screen.dart';
+import 'package:camstead/features/homes/presentation/screens/first_sign_in_screen.dart';
 import 'package:camstead/features/homes/presentation/screens/join_requests_screen.dart';
 import 'package:camstead/features/homes/presentation/screens/restore_screen.dart';
 import 'package:camstead/features/homes/presentation/widgets/claim_sheet.dart';
@@ -293,6 +294,68 @@ void main() {
         ),
       ],
       const RestoreView(),
+    ),
+  );
+
+  // Nobody gave the hub this account (ADR 0126): the way in is an invite.
+  screenGolden(
+    'restore empty',
+    (spec, scale) => phone(
+      spec: spec,
+      scale: scale,
+      providers: [
+        BlocProvider<AccountCubit>(
+          create: (_) =>
+              SeededAccount(AccountState(loaded: true, account: sam)),
+        ),
+        BlocProvider<HomesCubit>(
+          create: (_) => _SeededHomes(const HomesState(homes: [])),
+        ),
+      ],
+      const RestoreView(),
+    ),
+  );
+
+  // The first run's question (ADR 0126), before a hub and after pairing.
+  for (final paired in [false, true]) {
+    screenGolden(
+      paired ? 'first sign in paired' : 'first sign in',
+      (spec, scale) => phone(
+        spec: spec,
+        scale: scale,
+        providers: [
+          BlocProvider<AccountCubit>(
+            create: (_) => SeededAccount(
+              const AccountState(
+                loaded: true,
+                appleAvailable: true,
+                googleAvailable: true,
+              ),
+            ),
+          ),
+          BlocProvider<HomesCubit>(
+            create: (_) => _SeededHomes(const HomesState()),
+          ),
+        ],
+        FirstSignInView(paired: paired),
+      ),
+    );
+  }
+  screenGolden(
+    'first sign in homes',
+    (spec, scale) => phone(
+      spec: spec,
+      scale: scale,
+      providers: [
+        BlocProvider<AccountCubit>(
+          create: (_) =>
+              SeededAccount(AccountState(loaded: true, account: sam)),
+        ),
+        BlocProvider<HomesCubit>(
+          create: (_) => _SeededHomes(HomesState(homes: [homes])),
+        ),
+      ],
+      const FirstSignInView(),
     ),
   );
 

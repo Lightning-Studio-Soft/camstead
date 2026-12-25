@@ -1,3 +1,4 @@
+import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
 import 'package:camstead/features/homes/data/rejoin_repository.dart';
@@ -20,6 +21,7 @@ class HomesState extends Equatable {
     this.effect,
     this.effectId = 0,
     this.effectFailure,
+    this.rejoinedAs,
   });
 
   final bool loading;
@@ -46,6 +48,15 @@ class HomesState extends Equatable {
   final int effectId;
   final AppFailure? effectFailure;
 
+  /// What this phone is on the home it just rejoined.
+  final HubRole? rejoinedAs;
+
+  /// The account's homes this phone isn't paired with.
+  List<Home> get elsewhere => [
+    for (final h in homes ?? const <Home>[])
+      if (!paired.contains(h.hubId)) h,
+  ];
+
   HomesState copyWith({
     bool? loading,
     List<Home>? homes,
@@ -56,6 +67,7 @@ class HomesState extends Equatable {
     int? incoming,
     HomesEffect? effect,
     AppFailure? effectFailure,
+    HubRole? rejoinedAs,
   }) => HomesState(
     loading: loading ?? this.loading,
     homes: homes ?? this.homes,
@@ -67,6 +79,7 @@ class HomesState extends Equatable {
     effect: effect,
     effectId: effect == null ? effectId : effectId + 1,
     effectFailure: effectFailure,
+    rejoinedAs: rejoinedAs ?? this.rejoinedAs,
   );
 
   @override
@@ -81,11 +94,12 @@ class HomesState extends Equatable {
     effect,
     effectId,
     effectFailure,
+    rejoinedAs,
   ];
 }
 
 /// The signed-in account's homes (contracts/homes.md §1–§2): which are on
-/// this phone, and rejoining the others as owner from the home network.
+/// this phone, and rejoining the others from the home network.
 class HomesCubit extends Cubit<HomesState> {
   HomesCubit({
     required HomesRepository homes,
@@ -117,7 +131,8 @@ class HomesCubit extends Cubit<HomesState> {
     );
   }
 
-  /// Rejoins [home] as owner. Away from home it says so (and the home can
+  /// Rejoins [home]: as owner with the account it's linked to, else as what
+  /// the person's phone there is (ADR 0126). Away from home it says so (and the home can
   /// be tried again); a refusal or another failure is an effect.
   Future<void> rejoin(Home home) async {
     if (state.rejoining != null) return;
@@ -130,12 +145,13 @@ class HomesCubit extends Cubit<HomesState> {
     final r = await _rejoin(home);
     if (isClosed) return;
     switch (r) {
-      case Ok():
+      case Ok(:final value):
         emit(
           state.copyWith(
             rejoining: () => null,
             paired: {...state.paired, home.hubId},
             effect: HomesEffect.rejoined,
+            rejoinedAs: value.role,
           ),
         );
       case Err(:final failure)
