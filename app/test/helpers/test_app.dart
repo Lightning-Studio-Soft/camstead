@@ -16,12 +16,30 @@ import 'package:camstead/features/cameras/data/camera_cache.dart';
 import 'package:camstead/features/live/data/demo_live_engine.dart';
 import 'package:camstead/features/live/live_module.dart';
 import 'package:camstead/features/pairing/presentation/widgets/scanner_view.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes.dart';
+
+/// The phone's plugins the app listens to from its start, saying nothing.
+/// Without them "no such plugin" comes back in real time: on a slow machine
+/// in the middle of a test, which then fails.
+void _quietPlugins() {
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  for (final name in const [
+    'dev.fluttercommunity.plus/connectivity_status',
+    'com.llfbandit.app_links/events',
+  ]) {
+    messenger.setMockStreamHandler(
+      EventChannel(name),
+      MockStreamHandler.inline(onListen: (_, _) {}),
+    );
+  }
+}
 
 /// Builds the real app (core + every module + router) on an in-memory
 /// database, memory secrets, the demo hub reading pictures from disk, an
@@ -35,6 +53,7 @@ Future<Widget> buildTestApp({
   AppDatabase? database,
   HubOpener? openHub,
 }) async {
+  _quietPlugins();
   CsToastController.global.reset();
   await GetIt.I.reset();
   // The terms were agreed to (a test about them passes its own value).
