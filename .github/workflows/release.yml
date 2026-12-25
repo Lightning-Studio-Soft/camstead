@@ -1,34 +1,31 @@
 name: release
 
 # A Camstead release, started by hand from main (Actions → release → Run
-# workflow). In order:
+# workflow). The version is the one main holds: its pull request came first
+# (tools/release_bump.sh, docs/RELEASING.md "Cutting a release"). In order:
 #   0. journeys: `make journeys` in app/ (docs/qa/USER_FLOWS.md): the whole
-#      app against a real hub and the local cloud; nothing is tagged, built
+#      app against a real hub and the local cloud; nothing is built, tagged
 #      or uploaded unless it passes;
-#   1. prepare: bumps the version (patch, minor or major) in hub/Cargo.toml,
-#      hub/config.yaml (the Home Assistant add-on) and app/pubspec.yaml (build
-#      number +1), commits that to main and tags it vX.Y.Z;
+#   1. prepare: reads the version and refuses one already tagged elsewhere;
 #   2. build: every download, the Play bundle and the App Store .ipa from
 #      that commit (build.yml, prod channel);
 #   3. cloud: deploys camstead-cloud-prod (deploy-cloud.yml);
-#   4. publish, each one optional: the GitHub Release with the downloads and
-#      SHA256SUMS; the hub's and the helper's images on GHCR (images.yml); the downloads on
-#      mycamstead.com (downloads/hub/<V>, downloads/app/<V>, and
-#      downloads/app/latest/release.json, which tells installed desktop apps
-#      an update is out); the Play internal track; TestFlight.
-# A dry run builds and checks everything from main as it is (no bump, no
-# tag) and publishes nothing: Play and App Store Connect only validate.
+#   4. tag: vX.Y.Z on that commit and, with the downloads, the GitHub Release
+#      (every download and SHA256SUMS);
+#   5. publish, each one optional: the hub's and the helper's images on GHCR
+#      (images.yml); the downloads on mycamstead.com (downloads/hub/<V>,
+#      downloads/app/<V>, and downloads/app/latest/release.json, which tells
+#      installed desktop apps an update is out); the Play internal track;
+#      TestFlight.
+# A dry run builds and checks everything and publishes nothing: no tag, and
+# Play and App Store Connect only validate.
 #
-# Secrets live in the `release` (signing) and `prod` (AWS, the stores)
-# environments, both main-only (tools/setup_github_repo.sh).
+# Secrets live in the `release` (signing) and `prod` (AWS, the stores, the
+# tag's deploy key) environments, both main-only; every `prod` job waits for
+# a maintainer's approval (tools/setup_github_repo.sh).
 on:
   workflow_dispatch:
     inputs:
-      bump:
-        description: Version bump
-        type: choice
-        options: [patch, minor, major]
-        default: patch
       deploy_cloud:
         description: Deploy the prod cloud
         type: boolean
@@ -42,7 +39,7 @@ on:
         type: boolean
         default: true
       dry_run:
-        description: Build and validate only (no bump, tag, deploy or upload)
+        description: Build and validate only (no tag, deploy or upload)
         type: boolean
         default: false
 
@@ -54,119 +51,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The release gate (docs/RELEASING.md "Before any build goes out"). It
-  # needs the self-hosted NixOS runner: the flake's shells bring Flutter,
-  # Xvfb, the JDK for DynamoDB Local, mediamtx, ffmpeg and rclone.
+  # The release gate (docs/RELEASING.md "Before any build goes out"), on
+  # GitHub's own runner: Nix brings Xvfb, the JDK for DynamoDB Local, GTK and
+  # the rest (the flake's dev shells, as the cloud's deploy does).
   journeys:
     name: journeys (make journeys)
     if: github.ref == 'refs/heads/main'
-    runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Only on the self-hosted NixOS runner
-        if: runner.environment != 'self-hosted'
-        run: |
-          echo "::error::make journeys needs the self-hosted NixOS runner (vars.RUNNER_LINUX); see docs/RELEASING.md"
-          exit 1
-      - name: DynamoDB Local
-        run: tools/ci/devshell.sh rust cloud/tools/setup.sh
-      - name: make journeys
-        run: app/tool/journeys.sh
-      - name: What failed
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: journeys
-          path: |
-            app/build/journeys/*/result.txt
-            app/build/journeys/*/app.log
-            app/build/journeys/*/hub.log
-            app/build/journeys/*/failure.png
-            app/build/journeys/shared/*.log
-          retention-days: 14
+    uses: ./.github/workflows/journeys.yml
 
   prepare:
-    name: version and tag
+    name: the version
     needs: journeys
     if: github.ref == 'refs/heads/main'
-    runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
-    permissions:
-      contents: write
+    runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.bump.outputs.version }}
-      build: ${{ steps.bump.outputs.build }}
-      tag: ${{ steps.bump.outputs.tag }}
-      sha: ${{ steps.push.outputs.sha }}
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ steps.version.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Dev shell (the self-hosted NixOS runner)
-        if: runner.environment == 'self-hosted' && runner.os == 'Linux'
-        run: tools/ci/devshell.sh --export rust
-      - name: Rust (for the lockfiles)
-        if: runner.environment == 'github-hosted'
-        working-directory: hub
-        run: rustup show active-toolchain || rustup toolchain install
-      - name: Bump
-        id: bump
+      - name: main's version, not released yet
+        id: version
         env:
-          BUMP: ${{ inputs.bump }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          old=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' hub/Cargo.toml)
-          pub=$(sed -n 's/^version: *\([^ ]*\).*/\1/p' app/pubspec.yaml)
-          [ "$old" = "${pub%%+*}" ] || { echo "::error::hub ($old) and app (${pub%%+*}) versions differ"; exit 1; }
-          old_build=${pub#*+}
-          if [ "$DRY_RUN" = true ]; then
-            version=$old; build=$old_build
-          else
-            IFS=. read -r major minor patch <<< "$old"
-            case "$BUMP" in
-              major) version="$((major + 1)).0.0" ;;
-              minor) version="$major.$((minor + 1)).0" ;;
-              patch) version="$major.$minor.$((patch + 1))" ;;
-            esac
-            build=$((old_build + 1))
-            git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null && { echo "::error::v$version already exists"; exit 1; }
-            # The workspace version, then each workspace's lockfile (hub's own
-            # crates, and the hub crates the cloud uses): nothing else may move.
-            sed -i "/^\[workspace.package\]/,/^\[/s/^version = \"$old\"$/version = \"$version\"/" hub/Cargo.toml
-            sed -i "s/^version: $old+$old_build\$/version: $version+$build/" app/pubspec.yaml
-            grep -qx "version: $version+$build" app/pubspec.yaml || { echo "::error::app/pubspec.yaml's version line wasn't bumped"; exit 1; }
-            sed -i "s/^version: \"$old\"\$/version: \"$version\"/" hub/config.yaml
-            grep -qx "version: \"$version\"" hub/config.yaml || { echo "::error::hub/config.yaml's version line wasn't bumped"; exit 1; }
-            (cd hub && cargo update --workspace --quiet)
-            (cd cloud && cargo update --workspace --quiet)
-            bad=$(git diff -U0 -- hub/Cargo.lock cloud/Cargo.lock | grep -E '^[-+][^-+]' | grep -vE "^[-+]version = \"($old|$version)\"$" || true)
-            [ -z "$bad" ] || { echo "::error::the lockfiles changed more than the version:"; echo "$bad"; exit 1; }
-            git diff --stat
+          out=$(tools/release_version.sh) || { echo "::error::the hub, its add-on and the app hold different versions"; exit 1; }
+          read -r version build <<< "$out"
+          sha=$(git rev-parse HEAD)
+          # A run started again on the same commit finds its own tag: fine.
+          tagged=$(git ls-remote origin "refs/tags/v$version^{}" | cut -f1)
+          if [ -n "$tagged" ] && [ "$tagged" != "$sha" ] && [ "$DRY_RUN" != true ]; then
+            echo "::error::v$version is out already (${tagged:0:8}): merge a new version first (tools/release_bump.sh)"; exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "build=$build" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
-          echo "Release $version ($build), was $old ($old_build)"
-      - name: Commit, tag and push
-        id: push
-        env:
-          VERSION: ${{ steps.bump.outputs.version }}
-          BUILD: ${{ steps.bump.outputs.build }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          set -euo pipefail
-          if [ "$DRY_RUN" = true ]; then
-            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-            echo "Dry run: building $(git rev-parse --short HEAD) as it is"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "chore(release): v$VERSION (build $BUILD)" -- hub/Cargo.toml hub/Cargo.lock hub/config.yaml cloud/Cargo.lock app/pubspec.yaml
-          git tag -a "v$VERSION" -m "Camstead $VERSION (build $BUILD)"
-          git push --atomic origin HEAD:refs/heads/main "refs/tags/v$VERSION"
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=$version"; echo "build=$build"; echo "tag=v$version"; echo "sha=$sha"
+          } >> "$GITHUB_OUTPUT"
+          echo "$([ "$DRY_RUN" = true ] && echo 'Dry run of' || echo 'Release') $version ($build) at ${sha:0:8}"
 
   build:
     needs: prepare
@@ -196,23 +118,54 @@ jobs:
       ref: ${{ needs.prepare.outputs.sha }}
     secrets: inherit
 
-  github-release:
-    name: GitHub Release
+  # The v* tags' ruleset lets in admins and the repository's one deploy key,
+  # not GitHub's own token (tools/setup_github_repo.sh): the key is in the
+  # `prod` environment, so a tag waits for a maintainer's approval too.
+  tag:
+    name: tag and GitHub Release
     needs: [prepare, build, cloud]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.cloud.result == 'success' || needs.cloud.result == 'skipped') && inputs.publish_downloads && !inputs.dry_run }}
-    runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.cloud.result == 'success' || needs.cloud.result == 'skipped') && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    environment: prod
     permissions:
       contents: write
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+      SHA: ${{ needs.prepare.outputs.sha }}
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - name: Tag
+        env:
+          KEY: ${{ secrets.RELEASE_TAG_KEY }}
+          BUILD: ${{ needs.prepare.outputs.build }}
+        run: |
+          set -euo pipefail
+          tagged=$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)
+          if [ "$tagged" = "$SHA" ]; then echo "$TAG is on ${SHA:0:8} already"; exit 0; fi
+          [ -z "$tagged" ] || { echo "::error::$TAG is on ${tagged:0:8}"; exit 1; }
+          [ -n "$KEY" ] || { echo "::error::no RELEASE_TAG_KEY in the prod environment (docs/RELEASING.md \"The tag's key\")"; exit 1; }
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/tag_key"
+          # GitHub's own host keys, from its API over HTTPS.
+          curl -fsS https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/tag_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            tag -a "$TAG" -m "Camstead ${TAG#v} (build $BUILD)" "$SHA"
+          git push "git@github.com:$GITHUB_REPOSITORY.git" "refs/tags/$TAG"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/tag_key"
+      - if: inputs.publish_downloads
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: bundle
           path: bundle
       - name: Create the release
+        if: inputs.publish_downloads
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.prepare.outputs.tag }}
-          BUILD: ${{ needs.prepare.outputs.build }}
         run: |
           set -euo pipefail
           prev=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
@@ -220,8 +173,8 @@ jobs:
             --title "Camstead ${TAG#v}" --generate-notes ${prev:+--notes-start-tag "$prev"}
 
   images:
-    needs: [prepare, build, cloud]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.cloud.result == 'success' || needs.cloud.result == 'skipped') && inputs.publish_downloads && !inputs.dry_run }}
+    needs: [prepare, tag]
+    if: ${{ !cancelled() && needs.tag.result == 'success' && inputs.publish_downloads }}
     uses: ./.github/workflows/images.yml
     permissions:
       contents: read
@@ -232,8 +185,8 @@ jobs:
 
   downloads:
     name: mycamstead.com downloads
-    needs: [prepare, build, cloud]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.cloud.result == 'success' || needs.cloud.result == 'skipped') && inputs.publish_downloads && !inputs.dry_run }}
+    needs: [prepare, tag]
+    if: ${{ !cancelled() && needs.tag.result == 'success' && inputs.publish_downloads }}
     runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
     environment: prod
     permissions:
@@ -308,8 +261,8 @@ jobs:
 
   play:
     name: Play internal track
-    needs: [prepare, build, cloud]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.cloud.result == 'success' || needs.cloud.result == 'skipped') && inputs.upload_stores }}
+    needs: [prepare, build, tag]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.tag.result == 'success' || inputs.dry_run) && inputs.upload_stores }}
     runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
     environment: prod
     steps:
@@ -337,8 +290,8 @@ jobs:
 
   testflight:
     name: TestFlight
-    needs: [prepare, build, cloud]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.cloud.result == 'success' || needs.cloud.result == 'skipped') && inputs.upload_stores }}
+    needs: [prepare, build, tag]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.tag.result == 'success' || inputs.dry_run) && inputs.upload_stores }}
     runs-on: ${{ vars.RUNNER_MACOS || 'macos-latest' }}
     environment: prod
     steps:

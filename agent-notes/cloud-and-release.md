@@ -21,9 +21,12 @@ private notes). Rule 9 in full:
 
 **GitHub Actions deploys:** every merge to main
 deploys `camstead-cloud-dev` and refreshes the `dev` pre-release
-(`dev.yml`); prod is a maintainer's `release.yml` dispatch (bump, tag, prod
-cloud, GitHub Release, GHCR, mycamstead.com downloads, Play internal,
-TestFlight): `docs/RELEASING.md`. Agents never start `release.yml` without
+(`dev.yml`); prod is a maintainer's `release.yml` dispatch, of the version a
+pull request put on main (`tools/release_bump.sh`): journeys, the builds,
+prod cloud, tag, GitHub Release, GHCR, mycamstead.com downloads, Play
+internal, TestFlight. Each step in the `prod` environment waits for a
+maintainer's approval on the run's page; an agent never gives it:
+`docs/RELEASING.md`. Agents never start `release.yml` without
 a maintainer's OK for that run. A `dry_run` is the exception: it publishes
 nothing, though it costs macOS minutes. The roles are
 `camstead-github-deploy-{dev,prod}` (`cloud/infra/github`, Terraform under
@@ -137,6 +140,11 @@ minute each).
   images 21 (the hub's container 18), app 19, cloud 13–16, site 1.
 
 ## Self-hosted runners
+
+**None now** (the repository is public). `make journeys`, the one job that
+needed the NixOS runner, runs on GitHub's (`journeys.yml`, through Nix). There the
+Nix-built app needs Mesa's drivers at `/run/opengl-driver`: without them it
+listed no journeys (2026-12-24); with them, 40 of 40 passed in 51 minutes.
 
 The workflows can run on self-hosted machines while the repository is
 private (a private repository's free minutes run out). Every `runs-on` reads a repository

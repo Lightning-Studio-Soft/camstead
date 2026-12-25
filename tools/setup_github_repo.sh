@@ -35,14 +35,15 @@ case "${1:-}" in
 esac
 
 ROOT=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
-# GitHub Actions' app as a bypass actor would let the release workflow push
-# its version commit to main and its v* tag past the rulesets below, but
-# GitHub refuses it on this organization's repositories (2026-12-16: "Actor
-# GitHub Actions integration must be part of the ruleset source or owner
-# organization"). Only admins bypass: on main only through a pull request
-# (every change lands as a squashed pull request, nobody pushes to main), on
-# v* tags always. Until that's solved (a deploy key or an app of our own), a
-# release's version change goes through a pull request and its tag by hand.
+# Who bypasses the rulesets below. On main, admins only, and only through a
+# pull request: every change lands as a squashed pull request, a release's
+# version change too (tools/release_bump.sh), and nobody pushes to main. On
+# v* tags, admins, and the repository's one deploy key, which only the release
+# workflow has (RELEASE_TAG_KEY in the `prod` environment, behind a
+# maintainer's approval; docs/RELEASING.md "The tag's key"). GitHub Actions'
+# own app can't be a bypass actor on this organization's repositories
+# (2026-12-16: "Actor GitHub Actions integration must be part of the ruleset
+# source or owner organization").
 
 for tool in gh jq; do command -v "$tool" > /dev/null || { echo "error: $tool not found (nix develop)" >&2; exit 1; }; done
 gh auth status > /dev/null 2>&1 || { echo "error: run 'gh auth login' first" >&2; exit 1; }
@@ -165,7 +166,8 @@ if [ "$MODE" != secrets ]; then
   ruleset release-tags "$(jq -n '{
     name: "release-tags", target: "tag", enforcement: "active",
     bypass_actors: [
-      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"}
+      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"},
+      {actor_id: null, actor_type: "DeployKey", bypass_mode: "always"}
     ],
     conditions: {ref_name: {include: ["refs/tags/v*"], exclude: []}},
     rules: [{type: "creation"}, {type: "update"}, {type: "deletion"}]}')"
@@ -255,6 +257,23 @@ if [ -n "${ASC_KEY_ID:-}" ] && [ -n "${ASC_ISSUER_ID:-}" ] && have "$P/apple/app
   done
 else
   echo "  skip: App Store Connect key (ASC_KEY_ID=… ASC_ISSUER_ID=… $0 --sync-secrets)"
+fi
+
+# The release tag's deploy key (docs/RELEASING.md "The tag's key"): the
+# private half for the `prod` environment, the public half on the repository.
+# It must stay the only deploy key with write access: the v* tags' ruleset
+# lets in deploy keys as a kind, not one by name.
+T=$P/github/release-tag
+if have "$T/id_ed25519" "$T/id_ed25519.pub"; then
+  pub=$(cut -d' ' -f1,2 "$T/id_ed25519.pub")
+  keys=$(gh api "repos/$REPO/keys" --jq '.[] | select(.read_only | not) | .key')
+  others=$(printf '%s\n' "$keys" | grep -vxF -e "$pub" -e '' || true)
+  if [ -n "$others" ]; then
+    echo "  skip: another deploy key can write to $REPO, and could make v* tags: remove it first" >&2
+  else
+    [ -n "$keys" ] || gh api -X POST "repos/$REPO/keys" -f title="release workflow: v* tags" -f key="$pub" -F read_only=false > /dev/null
+    set_secret prod RELEASE_TAG_KEY < "$T/id_ed25519"
+  fi
 fi
 
 # macOS Developer ID (the owner exports it: docs/RELEASING.md).
