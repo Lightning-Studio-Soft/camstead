@@ -224,6 +224,8 @@ const ADDED_COLUMNS: &[(&str, &str, &str)] = &[
     ("devices", "guest_json", "TEXT"),
     // NULL: every alert.
     ("devices", "notifications_json", "TEXT"),
+    // NULL: nobody's account (ADR 0126).
+    ("devices", "account_id", "TEXT"),
     // NULL: a console code (owner on a fresh hub, else a member who sees everything).
     ("pairing_codes", "role", "TEXT"),
     ("pairing_codes", "scope_json", "TEXT"),
@@ -1203,6 +1205,64 @@ impl Store {
 
     pub fn insert_device(&self, dev: &DeviceRecord, token_hash: &str) -> Result<()> {
         self.with(|c| insert_device_in(c, dev, token_hash))
+    }
+
+    /// Whose phone a device is (ADR 0126): the Camstead account it gave.
+    pub fn device_account(&self, id: &str) -> Result<Option<String>> {
+        self.with(|c| {
+            Ok(c.query_row("SELECT account_id FROM devices WHERE id = ?1", [id], |r| r.get(0))
+                .optional()?
+                .flatten())
+        })
+    }
+
+    pub fn set_device_account(&self, id: &str, account: &str) -> Result<bool> {
+        self.with(|c| Ok(c.execute("UPDATE devices SET account_id = ?2 WHERE id = ?1", params![id, account])? > 0))
+    }
+
+    /// Every account a paired device has, each once.
+    pub fn device_accounts(&self) -> Result<Vec<String>> {
+        self.with(|c| {
+            let mut stmt = c.prepare("SELECT DISTINCT account_id FROM devices WHERE account_id IS NOT NULL ORDER BY account_id")?;
+            let rows = stmt.query_map([], |r| r.get(0))?;
+            Ok(rows.collect::<rusqlite::Result<_>>()?)
+        })
+    }
+
+    /// The account's device seen last: what its next one gets.
+    pub fn device_of_account(&self, account: &str) -> Result<Option<DeviceRecord>> {
+        self.with(|c| {
+            let row = c
+                .query_row(
+                    &format!(
+                        "SELECT {} FROM devices WHERE account_id = ?1 ORDER BY COALESCE(last_seen_at, paired_at) DESC, id DESC LIMIT 1",
+                        Self::DEVICE_COLS
+                    ),
+                    [account],
+                    Self::device_from_row,
+                )
+                .optional()?;
+            row.map(Self::build_device).transpose()
+        })
+    }
+
+    /// The hub has no owner account any more: it knows nobody's.
+    pub fn forget_device_accounts(&self) -> Result<()> {
+        self.with(|c| {
+            c.execute("UPDATE devices SET account_id = NULL", [])?;
+            Ok(())
+        })
+    }
+
+    /// [`Store::insert_device`] for an account's phone, in one transaction.
+    pub fn insert_device_of(&self, dev: &DeviceRecord, token_hash: &str, account: &str) -> Result<()> {
+        self.with(|c| {
+            let tx = c.unchecked_transaction()?;
+            insert_device_in(&tx, dev, token_hash)?;
+            tx.execute("UPDATE devices SET account_id = ?2 WHERE id = ?1", params![dev.id, account])?;
+            tx.commit()?;
+            Ok(())
+        })
     }
 
     /// Change a device's role, scope, guest access and permissions, its

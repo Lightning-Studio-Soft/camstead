@@ -7,12 +7,15 @@ use async_trait::async_trait;
 use camstead_platform::error::ApiError;
 
 use crate::store::{
-    BackupRecord, Claim, HistoryPurge, HistoryRecord, HomeStore, JoinRecord, Link, SettingsRecord,
+    BackupRecord, Claim, HistoryPurge, HistoryRecord, HomeStore, JoinRecord, Link, Member,
+    SettingsRecord,
 };
 
 #[derive(Default)]
 struct Inner {
     links: HashMap<String, Link>,
+    /// (hub, account) → the member.
+    members: HashMap<(String, String), Member>,
     spent: HashMap<String, i64>,
     claims: HashMap<String, Claim>,
     joins: HashMap<String, JoinRecord>,
@@ -70,6 +73,40 @@ impl HomeStore for MemoryHomes {
 
     async fn delete_link(&self, hub_id: &str) -> Result<Option<Link>, ApiError> {
         Ok(self.inner()?.links.remove(hub_id))
+    }
+
+    async fn put_member(&self, member: &Member) -> Result<(), ApiError> {
+        self.inner()?.members.insert(
+            (member.hub_id.clone(), member.account_id.clone()),
+            member.clone(),
+        );
+        Ok(())
+    }
+
+    async fn member(&self, hub_id: &str, account_id: &str) -> Result<Option<Member>, ApiError> {
+        let key = (hub_id.to_string(), account_id.to_string());
+        Ok(self.inner()?.members.get(&key).cloned())
+    }
+
+    async fn members_of(&self, hub_id: &str) -> Result<Vec<Member>, ApiError> {
+        let inner = self.inner()?;
+        let of = inner.members.values().filter(|m| m.hub_id == hub_id);
+        Ok(of.cloned().collect())
+    }
+
+    async fn memberships_of(&self, account_id: &str) -> Result<Vec<Member>, ApiError> {
+        let inner = self.inner()?;
+        let of = inner
+            .members
+            .values()
+            .filter(|m| m.account_id == account_id);
+        Ok(of.cloned().collect())
+    }
+
+    async fn delete_member(&self, hub_id: &str, account_id: &str) -> Result<(), ApiError> {
+        let key = (hub_id.to_string(), account_id.to_string());
+        self.inner()?.members.remove(&key);
+        Ok(())
     }
 
     async fn spend(&self, jti: &str, expires_at: i64, now: i64) -> Result<bool, ApiError> {

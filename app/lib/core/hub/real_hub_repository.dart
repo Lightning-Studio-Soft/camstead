@@ -2900,6 +2900,21 @@ class RealHubRepository implements HubRepository {
       _call((c) => c.send('DELETE', '/v1/hub/account'));
 
   @override
+  Future<Result<MyAccount>> myAccount() =>
+      _call((c) => c.get('/v1/me/account', MyAccount.fromJson), retry: true);
+
+  /// The hub asks Camstead cloud before it answers.
+  @override
+  Future<Result<MyAccount>> giveMyAccount(String ticket) => _call(
+    (c) => c.put(
+      '/v1/me/account',
+      LinkAccountRequest(ticket: ticket).toJson(),
+      MyAccount.fromJson,
+      receiveTimeout: const Duration(seconds: 30),
+    ),
+  );
+
+  @override
   Future<Result<void>> approveJoin(String requestId, JoinApproval approval) =>
       _call(
         (c) => c.send(

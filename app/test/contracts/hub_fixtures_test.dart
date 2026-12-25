@@ -149,6 +149,7 @@ final Map<String, Json Function(Json)> roundTrips = {
   // contracts/homes.md §7.
   'AccountLink': (j) => AccountLink.fromJson(j).toJson(),
   'LinkAccountRequest': (j) => LinkAccountRequest.fromJson(j).toJson(),
+  'MyAccount': (j) => MyAccount.fromJson(j).toJson(),
   'RejoinRequest': (j) => RejoinRequest.fromJson(j).toJson(),
   'JoinApproval': (j) => JoinApproval.fromJson(j).toJson(),
   'BackupSettings': (j) => BackupSettings.fromJson(j).toJson(),

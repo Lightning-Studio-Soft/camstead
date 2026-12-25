@@ -31,6 +31,17 @@ Read before working on the optional account (sign-in, phones, delete), homes (re
     own Android channel.
 - **The restore pages live under `/welcome`** so the router lets them open
   with no hub; once a rejoin pairs one, the redirect moves to the grid.
+- **The first run's sign-in question lives under `/pair`** (`HomesPaths.
+  firstSignIn`): it opens before there's a hub and right after pairing one,
+  and `/welcome` would send a paired phone to the grid. `offerSignIn` asks
+  once (`LocalPrefs.kSignInOffered`); a journey or e2e that isn't about it
+  launches with the flag set (`support.dart`, `walk.dart`).
+- **`GET /v1/me/homes` lists other people's homes too** (ADR 0126,
+  `Home.owner: false`): "this hub is my account's" needs `owner`, or a member
+  is told they own the hub.
+- **`HubAccountSync` tells each hub whose phone this is**, by itself, for every
+  role. It keeps nothing on disk: the hub's answer says what it knows, and
+  unlinking the hub makes it forget.
 - **`ClaimState` is the claim sheet's cubit state**; the cloud's claim
   answer is `ClaimOutcome` (two `ClaimState`s in one test file don't
   compile).

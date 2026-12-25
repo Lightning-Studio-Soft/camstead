@@ -97,6 +97,7 @@ void main() {
           paired: {_home.hubId},
           effect: HomesEffect.rejoined,
           effectId: 1,
+          rejoinedAs: HubRole.owner,
         ),
       ],
     );

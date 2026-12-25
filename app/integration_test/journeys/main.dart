@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'comeback.dart';
 import 'fakes.dart';
 import 'history.dart';
 import 'journey.dart';
@@ -25,6 +26,7 @@ final List<Journey> journeys = [
   ...historyJourneys,
   ...sweepJourneys,
   ...termsJourneys,
+  ...comebackJourneys,
 ];
 
 void main() {

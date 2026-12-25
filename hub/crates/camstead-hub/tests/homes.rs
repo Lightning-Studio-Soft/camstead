@@ -229,8 +229,12 @@ async fn fake_cloud(
     if !c.signed(&headers, &body) {
         return reply(401, json!({ "error": { "code": "bad_signature", "message": "" } }));
     }
+    // A link ticket here is `link:<account>`, any other is ACCOUNT's.
     let link = || {
-        json!({ "accountId": ACCOUNT, "email": "o***@example.com", "issuer": ISSUER,
+        let last = c.calls("POST", "/v1/homes/link").pop();
+        let ticket = last.map(|(_, b)| b["ticket"].as_str().unwrap_or_default().to_string());
+        let account = ticket.as_deref().and_then(|t| t.strip_prefix("link:")).unwrap_or(ACCOUNT);
+        json!({ "accountId": account, "email": "o***@example.com", "issuer": ISSUER,
                 "keys": c.jwks.clone(), "linkedAt": "2026-10-12T16:00:00.000Z" })
     };
     match (method.as_str(), path.as_str()) {
@@ -243,6 +247,11 @@ async fn fake_cloud(
             s => reply(s, json!({ "error": { "code": "not_linked", "message": "" } })),
         },
         ("DELETE", "/v1/homes/link") => reply(204, Value::Null),
+        // A member ticket here is `member:<account>`.
+        ("POST", "/v1/homes/members") => match json_body["ticket"].as_str().and_then(|t| t.strip_prefix("member:")) {
+            Some(account) => reply(200, json!({ "accountId": account })),
+            None => reply(400, json!({ "error": { "code": "invalid_token", "message": "" } })),
+        },
         ("GET", "/v1/homes/plan") => match c.plan.lock().unwrap().clone() {
             Some(plan) => reply(200, plan),
             None => reply(404, json!({ "error": { "code": "not_found", "message": "" } })),
@@ -833,6 +842,177 @@ async fn rejoin_only_from_home_with_a_good_token_once() {
     }
     let (status, _) = rejoin(good(), Some(HOME_PHONE), false).await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+}
+
+const ANA: &str = "0192d3a4-0000-7000-8000-000000000b02";
+const KIM: &str = "0192d3a4-0000-7000-8000-000000000c03";
+
+impl Hub {
+    async fn device_id(&self, token: &str) -> String {
+        let me = self.call(Method::GET, "/v1/devices/current", Some(token), None).await.1;
+        me["id"].as_str().unwrap().to_string()
+    }
+
+    async fn give_account(&self, token: &str, ticket: &str) -> (StatusCode, Value) {
+        let body = json!({ "ticket": ticket });
+        self.call(Method::PUT, "/v1/me/account", Some(token), Some(body)).await
+    }
+
+    /// `account`'s new phone, at home, with a good token.
+    async fn comes_back(&self, account: &str, name: &str, jti: &str) -> (StatusCode, Value) {
+        let dpk = device_key();
+        let mut c = claims(&self.state.identity.hub_id, self.clock.now(), &dpk, jti);
+        c["sub"] = json!(account);
+        self.send(Call {
+            method: Method::POST,
+            path: "/v1/rejoin",
+            token: None,
+            body: Some(json!({ "token": self.token(&c), "deviceName": name, "platform": "ios", "publicKey": dpk })),
+            from: Some(HOME_PHONE),
+            tunnel: false,
+        })
+        .await
+    }
+}
+
+/// Everyone in a home comes back by signing in (ADR 0126): with what their
+/// phone has, never as owner, until their last phone is removed.
+#[tokio::test]
+async fn a_member_comes_back_with_what_their_phone_had() {
+    let h = hub().await;
+    let owner = h.pair("Owner phone").await;
+    let ana = h.pair("Ana's phone").await;
+
+    // Nobody's account without an owner account, and a phone says only whose
+    // it is itself.
+    let none = h.call(Method::GET, "/v1/me/account", Some(&ana), None).await.1;
+    assert_eq!(none, json!({ "linked": false }));
+    let (status, err) = h.give_account(&ana, &format!("member:{ANA}")).await;
+    assert_eq!((status, err["error"]["code"].as_str()), (StatusCode::CONFLICT, Some("not_linked")));
+    assert_eq!(h.call(Method::GET, "/v1/me/account", None, None).await.0, StatusCode::UNAUTHORIZED);
+    h.link(&owner).await;
+    assert_eq!(h.comes_back(ANA, "Early", "e1").await.0, StatusCode::UNAUTHORIZED);
+    let (status, err) = h.give_account(&ana, "junk").await;
+    assert_eq!(
+        (status, err["error"]["code"].as_str()),
+        (StatusCode::BAD_REQUEST, Some("invalid_ticket"))
+    );
+    let (status, mine) = h.give_account(&ana, &format!("member:{ANA}")).await;
+    assert_eq!((status, mine), (StatusCode::OK, json!({ "linked": true, "accountId": ANA })));
+
+    // A viewer without history now, whatever the phone paired as.
+    let ana_id = h.device_id(&ana).await;
+    let access = json!({ "role": "viewer", "permissions": { "live": true, "history": false } });
+    let path = format!("/v1/devices/{ana_id}");
+    let (status, _) = h.call(Method::PATCH, &path, Some(&owner), Some(access)).await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, back) = h.comes_back(ANA, "Ana's new phone", "a1").await;
+    assert_eq!(status, StatusCode::OK, "{back}");
+    assert_eq!(back["role"], "viewer");
+    let new = back["token"].as_str().unwrap().to_string();
+    let old_me = h.call(Method::GET, "/v1/devices/current", Some(&ana), None).await.1;
+    let new_me = h.call(Method::GET, "/v1/devices/current", Some(&new), None).await.1;
+    for k in ["role", "scope", "guest", "permissions", "cameraPermissions"] {
+        assert_eq!(new_me[k], old_me[k], "{k}");
+    }
+    assert_eq!(new_me["permissions"]["history"], false);
+    let still = h.call(Method::GET, "/v1/devices/current", Some(&owner), None).await.1;
+    assert_eq!(still["role"], "owner", "nobody was demoted");
+    let entries = h.audit(&owner).await;
+    let rejoined = entries.iter().find(|e| e["action"] == "rejoined").unwrap();
+    assert_eq!(
+        (rejoined["actor"].as_str(), rejoined["detail"].as_str()),
+        (Some("Ana's new phone"), Some("viewer"))
+    );
+    // The People list doesn't say whose account a phone has.
+    let list = h.call(Method::GET, "/v1/devices", Some(&owner), None).await.1;
+    assert!(!list.to_string().contains(ANA));
+
+    // The old phone goes: the new one still says whose it is.
+    let before = h.cloud.calls("PUT", "/v1/homes/link").len();
+    let (status, _) = h.call(Method::DELETE, &path, Some(&owner), None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert_eq!(h.comes_back(ANA, "Ana's tablet", "a2").await.1["role"], "viewer");
+    assert_eq!(h.cloud.calls("PUT", "/v1/homes/link").len(), before);
+    // All of them: the account is nobody's, and the cloud hears it.
+    let list = h.call(Method::GET, "/v1/devices", Some(&owner), None).await.1;
+    for d in list["devices"].as_array().unwrap() {
+        if d["name"].as_str().unwrap().starts_with("Ana") {
+            let path = format!("/v1/devices/{}", d["id"].as_str().unwrap());
+            h.call(Method::DELETE, &path, Some(&owner), None).await;
+        }
+    }
+    let (status, err) = h.comes_back(ANA, "Again", "a3").await;
+    assert_eq!(
+        (status, err["error"]["code"].as_str()),
+        (StatusCode::UNAUTHORIZED, Some("rejoin_refused"))
+    );
+    eventually("the cloud is told", || {
+        let calls = h.cloud.calls("PUT", "/v1/homes/link");
+        calls.len() > before && calls.last().unwrap().1["members"] == json!([])
+    })
+    .await;
+}
+
+/// Only the linked account's phone comes back as owner; unlinking forgets
+/// everyone.
+#[tokio::test]
+async fn another_accounts_owner_comes_back_as_admin_and_unlinking_forgets_all() {
+    let h = hub().await;
+    let owner = h.pair("Owner phone").await;
+    let kim = h.pair("Kim's phone").await;
+    h.link(&owner).await;
+    assert_eq!(h.give_account(&kim, &format!("member:{KIM}")).await.0, StatusCode::OK);
+    let kim_id = h.device_id(&kim).await;
+    let path = format!("/v1/devices/{kim_id}");
+    let (status, _) = h.call(Method::PATCH, &path, Some(&owner), Some(json!({ "role": "owner" }))).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, back) = h.comes_back(KIM, "Kim's new phone", "k1").await;
+    assert_eq!((status, back["role"].as_str()), (StatusCode::OK, Some("admin")), "{back}");
+    let me = h.call(Method::GET, "/v1/devices/current", Some(&kim), None).await.1;
+    assert_eq!(me["role"], "owner");
+
+    // The linked account is still the owner's way back.
+    let (_, first) = h.comes_back(ACCOUNT, "Owner's new phone", "o1").await;
+    assert_eq!(first["role"], "owner");
+    let boss = first["token"].as_str().unwrap().to_string();
+    let mine = h.call(Method::GET, "/v1/me/account", Some(&boss), None).await.1;
+    assert_eq!(mine["accountId"], ACCOUNT);
+
+    let (status, _) = h.call(Method::DELETE, "/v1/hub/account", Some(&boss), None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let after = h.call(Method::GET, "/v1/me/account", Some(&kim), None).await.1;
+    assert_eq!(after, json!({ "linked": false }));
+}
+
+/// The hub moves to another account: everyone's phone says whose it is
+/// again, the last account's too, which is one of the others now.
+#[tokio::test]
+async fn a_hub_moved_to_another_account_asks_whose_phones_these_are_again() {
+    let h = hub().await;
+    let owner = h.pair("Owner phone").await;
+    let ana = h.pair("Ana's phone").await;
+    h.link(&owner).await;
+    assert_eq!(h.give_account(&owner, &format!("member:{ACCOUNT}")).await.0, StatusCode::OK);
+    assert_eq!(h.give_account(&ana, &format!("member:{ANA}")).await.0, StatusCode::OK);
+    // The same account again changes nothing.
+    h.link(&owner).await;
+    let theirs = h.call(Method::GET, "/v1/me/account", Some(&ana), None).await.1;
+    assert_eq!(theirs["accountId"], ANA);
+
+    let ticket = json!({ "ticket": format!("link:{KIM}") });
+    let (status, _) = h.call(Method::PUT, "/v1/hub/account", Some(&owner), Some(ticket)).await;
+    assert_eq!(status, StatusCode::OK);
+    for phone in [&owner, &ana] {
+        let mine = h.call(Method::GET, "/v1/me/account", Some(phone), None).await.1;
+        assert_eq!(mine, json!({ "linked": true }));
+    }
+    assert_eq!(h.comes_back(ACCOUNT, "Too soon", "m1").await.0, StatusCode::UNAUTHORIZED);
+    // Said again: back, but never as owner by the old link.
+    assert_eq!(h.give_account(&owner, &format!("member:{ACCOUNT}")).await.0, StatusCode::OK);
+    let (status, back) = h.comes_back(ACCOUNT, "New phone", "m2").await;
+    assert_eq!((status, back["role"].as_str()), (StatusCode::OK, Some("admin")), "{back}");
 }
 
 /// Access requests (ADR 0107): owners and admins with push hear "Wants to

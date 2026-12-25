@@ -4,6 +4,7 @@
 //! | `typ` | `aud` | Lasts | For |
 //! |---|---|---|---|
 //! | `link+jwt` | `camstead-link` | 10 min, once | the app → its hub → `POST /v1/homes/link` |
+//! | `member+jwt` | `camstead-member` | 10 min, once | the app → its hub → `POST /v1/homes/members` |
 //! | `rejoin+jwt` | `camstead-hub:<hubId>` | 5 min | the hub checks it with the keys it pinned |
 //! | `ask+jwt` | `camstead-ask` | 1 h | "Ask to join" a claimed camera |
 
@@ -15,6 +16,9 @@ use serde::{Deserialize, Serialize};
 pub const LINK_TYP: &str = "link+jwt";
 pub const LINK_AUD: &str = "camstead-link";
 pub const LINK_TTL_SECS: i64 = 600;
+
+pub const MEMBER_TYP: &str = "member+jwt";
+pub const MEMBER_AUD: &str = "camstead-member";
 
 pub const REJOIN_TYP: &str = "rejoin+jwt";
 pub const REJOIN_TTL_SECS: i64 = 300;
@@ -45,10 +49,23 @@ pub struct LinkClaims {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MemberClaims {
+    pub iss: String,
+    pub aud: String,
+    /// The account.
+    pub sub: String,
+    pub iat: i64,
+    pub exp: i64,
+    pub jti: String,
+    /// The one hub that may use it.
+    pub hub: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RejoinClaims {
     pub iss: String,
     pub aud: String,
-    /// The owner account.
+    /// The owner account, or a member's.
     pub sub: String,
     pub iat: i64,
     pub exp: i64,
@@ -90,6 +107,38 @@ pub fn read_link_ticket(keys: &KeySet, ticket: &str, now: i64) -> Result<LinkCla
     keys.verify::<LinkClaims>(ticket, LINK_TYP, LINK_AUD, now)
         .ok()
         .filter(|c| c.exp >= now)
+        .ok_or_else(|| ApiError::with_message(ErrorCode::InvalidToken, "Invalid or expired ticket"))
+}
+
+pub fn member_ticket(
+    keys: &KeySet,
+    account: &str,
+    hub_id: &str,
+    now: i64,
+) -> Result<(String, i64), ApiError> {
+    let exp = now + LINK_TTL_SECS;
+    let claims = MemberClaims {
+        iss: keys.settings().issuer.clone(),
+        aud: MEMBER_AUD.into(),
+        sub: account.into(),
+        iat: now,
+        exp,
+        jti: new_jti(),
+        hub: hub_id.into(),
+    };
+    Ok((keys.sign(MEMBER_TYP, &claims)?, exp))
+}
+
+/// A member ticket's claims, or `400 invalid_token` (another hub's too).
+pub fn read_member_ticket(
+    keys: &KeySet,
+    ticket: &str,
+    hub_id: &str,
+    now: i64,
+) -> Result<MemberClaims, ApiError> {
+    keys.verify::<MemberClaims>(ticket, MEMBER_TYP, MEMBER_AUD, now)
+        .ok()
+        .filter(|c| c.exp >= now && c.hub == hub_id)
         .ok_or_else(|| ApiError::with_message(ErrorCode::InvalidToken, "Invalid or expired ticket"))
 }
 
@@ -169,6 +218,15 @@ mod tests {
         // One kind never passes as another.
         assert!(read_link_ticket(&keys, &ask, NOW).is_err());
         assert!(read_ask_ticket(&keys, &ticket, NOW).is_err());
+        let (member, exp) = member_ticket(&keys, "acct", "hub-1", NOW).unwrap();
+        assert_eq!(exp, NOW + 600);
+        let c = read_member_ticket(&keys, &member, "hub-1", NOW).unwrap();
+        assert_eq!((c.sub.as_str(), c.hub.as_str()), ("acct", "hub-1"));
+        assert!(read_member_ticket(&keys, &member, "hub-2", NOW).is_err());
+        assert!(read_member_ticket(&keys, &member, "hub-1", NOW + 601).is_err());
+        // A member's ticket never links the hub, nor the other way round.
+        assert!(read_link_ticket(&keys, &member, NOW).is_err());
+        assert!(read_member_ticket(&keys, &ticket, "hub-1", NOW).is_err());
         // An access token isn't a ticket.
         let access = keys
             .sign(

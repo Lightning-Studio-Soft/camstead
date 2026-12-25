@@ -3,7 +3,9 @@
 //!
 //! - §1 [`link`]: a hub linked to its owner's account (ticket from the app,
 //!   hub-signed link, the keys the hub pins), `GET /v1/me/homes`.
-//! - §2 [`link`]: rejoin tokens for a new phone of the owner account.
+//! - §1a [`link`]: the other accounts of a home (ADR 0126).
+//! - §2 [`link`]: rejoin tokens for a new phone of the owner account or a
+//!   member's.
 //! - §3 [`claims`]: cameras claimed by a salted hash, "Ask to join" and
 //!   taking over after a factory reset.
 //! - §4 [`backup`]: sealed hub backups (Plus), restorable 90 days after the
@@ -83,6 +85,10 @@ pub struct HomesLimits {
     pub hub_setup_emails_per_ip_hour: u32,
     /// Linked hubs an account may hold at once.
     pub max_hubs_per_account: usize,
+    /// Accounts that may belong to a hub, and hubs an account may belong to
+    /// without owning them (§1a).
+    pub max_members_per_hub: usize,
+    pub max_memberships_per_account: usize,
     /// Camera claims taken over after a factory reset (§3), per account and
     /// per hub, a day and in 30 days, and of one camera in 30 days.
     pub take_overs_per_day: u32,
@@ -113,6 +119,8 @@ impl Default for HomesLimits {
             hub_setup_emails_per_day: 3,
             hub_setup_emails_per_ip_hour: 20,
             max_hubs_per_account: 16,
+            max_members_per_hub: 32,
+            max_memberships_per_account: 32,
             take_overs_per_day: 16,
             take_overs_per_month: 32,
             take_overs_per_camera_month: 3,
@@ -154,6 +162,11 @@ pub fn router(state: Arc<HomesState>) -> Router<HomesState> {
         .delete("/v1/homes/link", link::unlink)
         .get("/v1/me/homes", link::homes)
         .delete("/v1/me/homes/{hubId}", link::forget)
+        // §1a
+        .post("/v1/homes/member-tickets", link::create_member_ticket)
+        .limit(4 * 1024)
+        .post("/v1/homes/members", link::add_member)
+        .limit(4 * 1024)
         // §2
         .post("/v1/me/homes/{hubId}/rejoin", link::rejoin_token)
         .limit(4 * 1024)

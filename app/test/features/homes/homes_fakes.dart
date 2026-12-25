@@ -69,6 +69,12 @@ class FakeHomesRepository implements HomesRepository {
   }
 
   @override
+  Future<Result<LinkTicket>> memberTicket(String hubId) async {
+    calls.add('memberTicket $hubId');
+    return ticket;
+  }
+
+  @override
   Future<Result<List<Home>>> homes() async {
     calls.add('homes');
     return homeList;

@@ -448,6 +448,11 @@ question on a device (unit tests only).
 - **Hub backup, settings sync, camera claims**
   ([ADR 0028](decisions/0028-restore-and-claims.md),
   [contract](../contracts/homes.md)). Placeholder serials are never claimed.
+- **Everyone in a home comes back by signing in**, not only its owner, as what
+  their phone was, and new people are asked once whether to sign in
+  ([ADR 0126](decisions/0126-everyone-comes-back-by-signing-in.md),
+  2026-12-24, not released). Tested against a real hub and the local cloud, not
+  on phones. It needs the cloud deployed first, then an updated hub and app.
 - **Deletion:** a backup goes 90 days after its plan ends or its hub is unlinked;
   deleting an account deletes its links, claims, backups, settings and Away
   alert channels at once and its alert history within the hour. Hub keys and

@@ -65,6 +65,14 @@ void main() {
     expect(last().data, {'publicKey': 'pk'});
   });
 
+  test('a member ticket names the one hub it is for', () async {
+    cloud.handler = (o) => (201, homesFixture('link_ticket.json'));
+    expect((await repo.memberTicket('hub-1')).isOk, isTrue);
+    expect(last().method, 'POST');
+    expect(last().path, '/v1/homes/member-tickets');
+    expect(last().data, {'hubId': 'hub-1'});
+  });
+
   test('asks to join, lists, denies and removes requests', () async {
     cloud.handler = (o) => switch (o.path) {
       '/v1/me/join-requests' when o.method == 'GET' => (

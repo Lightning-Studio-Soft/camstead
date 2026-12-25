@@ -64,6 +64,8 @@ pub fn alert(hub_id: &str, camera_name: &str, ev: &Event, picture: Option<&Pictu
 
 /// What a notice says happened (`push.md` → Notices).
 pub const REJOINED: &str = "rejoined";
+/// Someone other than the owner came back on a new phone (ADR 0126).
+pub const MEMBER_REJOINED: &str = "memberRejoined";
 /// An automation's `push` step with no event to alert about (a mode
 /// change, a test; ADR 0038): `deviceName` is the rule's name.
 pub const AUTOMATION: &str = "automation";
@@ -75,12 +77,13 @@ pub const PAIR_REQUEST: &str = "pairRequest";
 pub const TEST: &str = "test";
 
 /// A notice to a hub's owners and admins (`push.md` → Notices), not about a
-/// camera: someone `rejoined` as owner, asks to join (`pairRequest`), or an
-/// `automation` ran. `body` is the device's (or the rule's) name; the
+/// camera: someone `rejoined` as owner or came back (`memberRejoined`), asks
+/// to join (`pairRequest`), or an `automation` ran. `body` is the device's (or the rule's) name; the
 /// phone writes its own words.
 pub fn notice(hub_id: &str, notice: &str, device_name: &str, at: &chrono::DateTime<chrono::Utc>) -> String {
     let title = match notice {
         REJOINED => "Owner rejoined",
+        MEMBER_REJOINED => "Back on a new phone",
         PAIR_REQUEST => "Wants to join",
         TEST => "Test alert",
         AUTOMATION => device_name,

@@ -149,11 +149,16 @@ states:
 - Every hub-signed route uses `hub_auth::verify` except `POST
   /v1/homes/link`, which checks the signature with the body's `publicKey`
   first and then registers it (trust on first use, like the rendezvous'
-  hello; another key → `401 bad_signature`). Link, rejoin and ask tokens
-  are EdDSA JWTs from the auth `KeySet` (`typ` `link+jwt` / `rejoin+jwt` /
-  `ask+jwt`), so a linked hub pins `/.well-known/jwks.json`'s keys. `PUT
+  hello; another key → `401 bad_signature`). Link, member, rejoin and ask
+  tokens are EdDSA JWTs from the auth `KeySet` (`typ` `link+jwt` /
+  `member+jwt` / `rejoin+jwt` / `ask+jwt`), so a linked hub pins `/.well-known/jwks.json`'s keys. `PUT
   /v1/homes/link` on an unlinked hub is `404` with code `not_linked` (as
   the contract words it); backups and history answer `409 not_linked`.
+- Members (ADR 0126) are which accounts belong to a hub, never what they may
+  do: the hub says so again with every `PUT /v1/homes/link` (`members`), and
+  the store drops the others. Without the field (an older hub) nobody is
+  dropped. Unlinking a hub, moving it to another account or deleting an
+  account forgets them.
 - Plans: backups need `hubBackup`, settings `settingsSync`, history
   `alertHistoryDays` > 0, each with `Entitlements::is_paid()`. A backup's
   `restorableUntil` is null while paid (or on `hold`), then 90 × 86,400 s

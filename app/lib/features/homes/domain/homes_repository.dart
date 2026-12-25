@@ -9,7 +9,12 @@ abstract interface class HomesRepository {
   /// A single-use ticket the hub links itself with (`PUT /v1/hub/account`).
   Future<Result<LinkTicket>> linkTicket();
 
-  /// The hubs linked to this account, newest first.
+  /// A single-use ticket that tells [hubId], and no other hub, whose phone
+  /// this is (`PUT /v1/me/account`; ADR 0126).
+  Future<Result<LinkTicket>> memberTicket(String hubId);
+
+  /// The hubs linked to this account ([Home.owner]), then those it's a
+  /// member of, each newest first.
   Future<Result<List<Home>>> homes();
 
   /// Unlinks a hub from the account side (a lost hub).

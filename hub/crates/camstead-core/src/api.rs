@@ -1461,7 +1461,20 @@ pub struct AccountLink {
     pub available: bool,
 }
 
-/// `PUT /v1/hub/account`: a link ticket from `POST /v1/homes/link-tickets`.
+/// `GET /v1/me/account` (any paired phone): whose phone the caller is
+/// (`contracts/homes.md` §1a, ADR 0126).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MyAccount {
+    /// The hub has an owner account; without one it takes nobody's.
+    pub linked: bool,
+    /// The account this phone gave.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_id: Option<String>,
+}
+
+/// `PUT /v1/hub/account`: a link ticket from `POST /v1/homes/link-tickets`;
+/// `PUT /v1/me/account`: a member ticket from `POST /v1/homes/member-tickets`.
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct LinkAccountRequest {
     pub ticket: String,
@@ -1473,7 +1486,7 @@ impl fmt::Debug for LinkAccountRequest {
     }
 }
 
-/// `POST /v1/rejoin`: rejoin as owner from the home network with a token
+/// `POST /v1/rejoin`: rejoin from the home network with a token
 /// from Camstead cloud (`contracts/homes.md` §2).
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

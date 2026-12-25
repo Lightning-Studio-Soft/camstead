@@ -37,6 +37,7 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/hub/backup/now", post(backup::backup_now))
         .route("/v1/hub/restore", post(backup::restore))
         .route("/v1/hub/history", get(history::get_history))
+        .route("/v1/me/account", get(account::get_my_account).put(account::put_my_account))
         .route("/v1/rejoin", post(account::rejoin))
         .route("/v1/join-requests/{id}/approve", post(claims::approve_join))
         .route("/v1/alerts/cloud", get(get_cloud_alerts).put(put_cloud_alerts))

@@ -158,6 +158,7 @@ fn every_hub_fixture_round_trips() {
             "RelayIceRequest" => round_trip::<RelayIceRequest>(file, &raw),
             "AccountLink" => round_trip::<AccountLink>(file, &raw),
             "LinkAccountRequest" => round_trip::<LinkAccountRequest>(file, &raw),
+            "MyAccount" => round_trip::<MyAccount>(file, &raw),
             "RejoinRequest" => round_trip::<RejoinRequest>(file, &raw),
             "JoinApproval" => round_trip::<JoinApproval>(file, &raw),
             "BackupSettings" => round_trip::<BackupSettings>(file, &raw),

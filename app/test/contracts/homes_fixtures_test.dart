@@ -21,6 +21,11 @@ final Map<String, Json Function(Json)> homesRoundTrips = {
   'link_update.json': (j) => LinkUpdate.fromJson(j).toJson(),
   'link_response.json': (j) => LinkResponse.fromJson(j).toJson(),
   'home_list.json': (j) => HomeList.fromJson(j).toJson(),
+  // §1a, the other people of a home (ADR 0126).
+  'home_list_member.json': (j) => HomeList.fromJson(j).toJson(),
+  'member_ticket_request.json': (j) => MemberTicketRequest.fromJson(j).toJson(),
+  'home_member_request.json': (j) => HomeMemberRequest.fromJson(j).toJson(),
+  'home_member.json': (j) => HomeMember.fromJson(j).toJson(),
   'rejoin_token_request.json': (j) => RejoinTokenRequest.fromJson(j).toJson(),
   'rejoin_token.json': (j) => RejoinToken.fromJson(j).toJson(),
   'claim_request.json': (j) => ClaimRequest.fromJson(j).toJson(),
@@ -87,6 +92,13 @@ void main() {
   test('unknown states from a newer cloud read safely', () {
     expect(ClaimOutcome.fromWire('future'), ClaimOutcome.unclaimed);
     expect(JoinState.fromWire('future'), JoinState.expired);
+  });
+
+  test('whose home it is, also from an older cloud', () {
+    final member = homesFixture('home_list_member.json');
+    expect(HomeList.fromJson(member).homes.single.owner, isFalse);
+    final old = asJson((member['homes'] as List).single)..remove('owner');
+    expect(Home.fromJson(old).owner, isTrue);
   });
 
   test('tokens and tickets never print', () {

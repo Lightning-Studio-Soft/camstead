@@ -72,10 +72,11 @@ class Walk {
   /// Starts the app as a phone would: an iPhone 17 Pro's size. [terms] is
   /// the terms version this device agreed to (this build's unless said;
   /// null: none), so the agreement stays out of journeys about something
-  /// else.
+  /// else. [offerSignIn]: a first run, which asks whether to sign in.
   Future<void> launch({
     bool freeMonth = false,
     String? terms = kTermsVersion,
+    bool offerSignIn = false,
   }) async {
     PlatformCaps.debugOverride(caps);
     tester.view.devicePixelRatio = 1;
@@ -95,6 +96,10 @@ class Walk {
     await (await SharedPreferences.getInstance()).setBool(
       LocalPrefs.kLockOffered,
       true,
+    );
+    await (await SharedPreferences.getInstance()).setBool(
+      LocalPrefs.kSignInOffered,
+      !offerSignIn,
     );
     final prefs = await SharedPreferences.getInstance();
     if (terms == null) {

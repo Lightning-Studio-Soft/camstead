@@ -658,8 +658,15 @@ impl AppState {
         let Some(device) = self.store.device(id)? else {
             return Ok(false);
         };
+        let account = self.store.device_account(id)?;
         if !self.store.delete_device(id)? {
             return Ok(false);
+        }
+        // Its account's last phone: the cloud forgets the account too.
+        if let Some(a) = account
+            && !self.store.device_accounts()?.contains(&a)
+        {
+            crate::account::changed(self);
         }
         self.access.guests.lock().expect("poisoned").remove(id);
         self.audit(

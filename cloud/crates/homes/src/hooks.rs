@@ -38,6 +38,13 @@ impl AccountHooks for HomesHooks {
             .iter()
             .map(|l| l.home())
             .collect();
+        let member_of: Vec<_> = self
+            .store
+            .memberships_of(user_id)
+            .await?
+            .into_iter()
+            .map(|m| json!({ "hubId": m.hub_id, "since": m.since }))
+            .collect();
         let cameras: Vec<_> = self
             .store
             .claims_of(user_id)
@@ -58,6 +65,7 @@ impl AccountHooks for HomesHooks {
             "homes".into(),
             json!({
                 "homes": homes,
+                "memberOf": member_of,
                 "claimedCameras": cameras,
                 "backups": backups,
                 "joinRequests": joins,
@@ -90,7 +98,11 @@ impl AccountHooks for HomesHooks {
             for channel in self.channels.of_hub(&l.hub_id).await? {
                 self.channels.delete(&channel).await?;
             }
+            crate::link::forget_members(self.store.as_ref(), &l.hub_id).await?;
             self.store.delete_link(&l.hub_id).await?;
+        }
+        for m in self.store.memberships_of(user_id).await? {
+            self.store.delete_member(&m.hub_id, user_id).await?;
         }
         for c in self.store.claims_of(user_id).await? {
             self.store.release_claim(&c.camera, user_id).await?;

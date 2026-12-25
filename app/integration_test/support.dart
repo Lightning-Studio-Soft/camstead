@@ -45,6 +45,7 @@ Future<void> launchApp(
   HubRepository Function()? openDemo,
   Sharer? sharer,
   bool offerLock = false,
+  bool offerSignIn = false,
   bool termsAgreed = true,
   SecretStore? secrets,
   HubKeyVault? hubKeyVault,
@@ -54,8 +55,12 @@ Future<void> launchApp(
   // its widgets keep their state (and the services they took from GetIt).
   await tester.pumpWidget(const SizedBox.shrink());
   await GetIt.I.reset();
-  // The once-only App lock offer would cover the cameras in every journey
-  // that isn't about it.
+  // Signing in and App lock are offered once, over every journey that isn't
+  // about them.
+  await (await SharedPreferences.getInstance()).setBool(
+    LocalPrefs.kSignInOffered,
+    !offerSignIn,
+  );
   if (!offerLock) {
     await (await SharedPreferences.getInstance()).setBool(
       LocalPrefs.kLockOffered,

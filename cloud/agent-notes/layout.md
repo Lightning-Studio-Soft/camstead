@@ -33,12 +33,13 @@ crates/        AWS-free (ADR 0026, tools/aws-free-paths): domain, platform,
                field: HubPlans; None in the helper = free limits)
   plans/       EntitlementSource + HubOwners (contracts/plans.md), memory
                versions, HubPlans (hub → owner → entitlements, cached 60 s)
-  homes/       contracts/homes.md: hub links + rejoin tokens, camera claims +
+  homes/       contracts/homes.md: hub links + members (ADR 0126) + rejoin
+               tokens, camera claims +
                join requests, sealed backups, settings sync, alert history,
                the hub setup email (hub_setup.rs, §8, ADR 0103);
                HomeStore (memory; testing.rs = scenarios every store passes),
                Accounts (owner emails), HomeMail (+ FakeHomeMail), tokens
-               (link/rejoin/ask JWTs from the auth KeySet), HomesHooks (purge)
+               (link/member/rejoin/ask JWTs from the auth KeySet), HomesHooks (purge)
   aws/         everything that only runs on AWS (ADR 0026). config
                (Tables, cached SSM, ssm_prefix), context::Shared, ddb helpers
                (+ `test-util`: isolated DynamoDB Local tables), lambda (HTTP API

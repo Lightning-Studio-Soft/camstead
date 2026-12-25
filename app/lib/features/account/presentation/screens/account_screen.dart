@@ -106,7 +106,8 @@ EdgeInsetsGeometry _padding(BuildContext context, {double top = CsSpace.s8}) =>
     );
 
 /// The ways to sign in (Apple, Google, an email code) under a headline:
-/// Settings → Account, and Welcome → Restore with its own words.
+/// Settings → Account, and Welcome → Restore and the first run's question
+/// with their own words.
 class AccountSignInOptions extends StatelessWidget {
   const AccountSignInOptions({
     required this.state,
@@ -114,6 +115,7 @@ class AccountSignInOptions extends StatelessWidget {
     this.helper,
     this.icon,
     this.emailRoute = AccountPaths.email,
+    this.footer,
     super.key,
   });
 
@@ -126,6 +128,9 @@ class AccountSignInOptions extends StatelessWidget {
 
   /// Where "Continue with email" goes (it pops true once signed in).
   final String emailRoute;
+
+  /// Under the buttons ("Not now" while setting up).
+  final Widget? footer;
 
   Future<void> _run(
     BuildContext context,
@@ -198,6 +203,10 @@ class AccountSignInOptions extends StatelessWidget {
                 : _buttons(context, cubit, busy),
           ),
         ),
+        if (footer != null) ...[
+          const SizedBox(height: CsSpace.s12),
+          CsEntrance(index: 2, child: footer!),
+        ],
       ],
     );
   }

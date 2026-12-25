@@ -783,6 +783,14 @@ abstract interface class HubRepository {
   Future<Result<AccountLink>> linkAccount(String ticket);
   Future<Result<void>> unlinkAccount();
 
+  /// Whose phone this is, as the hub knows it (any role; contracts/homes.md
+  /// §1a). `notFound` from an older hub.
+  Future<Result<MyAccount>> myAccount();
+
+  /// Tells the hub whose phone this is, with a member ticket from the
+  /// cloud: that account can rejoin as what this phone is (ADR 0126).
+  Future<Result<MyAccount>> giveMyAccount(String ticket);
+
   /// Approves a request to join (owners and admins): the hub makes an
   /// invite scoped to the claimed camera and leaves it, sealed, with the
   /// cloud (homes.md §3).

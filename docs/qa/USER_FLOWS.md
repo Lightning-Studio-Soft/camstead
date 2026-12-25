@@ -59,6 +59,8 @@ taps on what's already chosen. A new one fails the run.
 |---|---|---|---|---|
 | Pair a new hub by its link | H, first phone | Welcome, Pair hub, paste the link, Open cameras | Owner; "Away from home" asked once | J `setup-first-run` |
 | Pair by QR | H | Pair hub, scan | as above | I `real_hub_test.dart` |
+| Asked whether to sign in, once | first run, signed out | Get started, or Open cameras after pairing; Not now | setting up goes on; never asked again | J `first-run-sign-in`, W `first_sign_in_test.dart` |
+| Sign in when asked, as a new hub's owner | first run, H | pair, sign in, Link | the hub is linked, then "Away from home" | J `first-run-sign-in` |
 | Pair by `camstead://pair` from outside | H | open the link | Pair page filled, asks first | W |
 | Away from home: Camstead | H, owner | answer Camstead | helper on, Cameras | J (every `_home` journey) |
 | Away from home: off | H, owner | answer Off | home only, Cameras | J `setup-first-run` |
@@ -151,6 +153,8 @@ taps on what's already chosen. A new one fails the run.
 | Link the hub to the account | H, owner, signed in | Hub, Account, Link | linked; the cloud lists the home | J `hub-link-unlink` |
 | Unlink | H, linked | Hub, Account, Unlink | not listed | J `hub-link-unlink` |
 | Back up, restore on a new hub | H, linked | Hub, Backup; new hub, Restore | cameras back | I `restore_link_test.dart`, `restore_rejoin_test.dart` |
+| Someone of the home gets a new phone | H linked, a member signed in | new phone: Get started (or Restore), sign in, Rejoin | back as what they were; removed people aren't | J `member-new-phone` |
+| Restore with no homes | signed in, no home | Restore | "Ask the owner for an invite", Scan invite | W `homes_screens_test.dart` |
 | Move from Phone only to a hub | P to H | Move to a hub | cameras on the hub | I `phone_to_hub_test.dart` |
 | Hub email | H, owner | Settings, Email | sends | W |
 

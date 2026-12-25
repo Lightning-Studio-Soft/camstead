@@ -498,6 +498,7 @@ class PushDelivery {
   static String noticeTitle(AppLocalizations l, PushNotice notice) =>
       switch (notice.notice) {
         PushNotice.rejoined => l.homesNoticeRejoined,
+        PushNotice.memberRejoined => l.homesNoticeMemberRejoined,
         // Access requests (ADR 0107).
         PushNotice.pairRequest => l.pairRequestsNotice,
         // Automations (ADR 0038): the rule's name.

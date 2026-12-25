@@ -191,6 +191,7 @@
   "settingsActivityAccountLinked": "Linked the hub to an account",
   "settingsActivityAccountUnlinked": "Unlinked the hub",
   "settingsActivityRejoined": "Rejoined as owner",
+  "settingsActivityRejoinedMember": "Rejoined by signing in",
   "settingsActivityRestored": "Restored from a backup",
   "settingsActivityJoinApproved": "Let someone see {subject}",
   "@settingsActivityJoinApproved": {

@@ -5048,6 +5048,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homesNoticeRejoined => 'Owner rejoined';
 
   @override
+  String get homesNoticeMemberRejoined => 'Back on a new phone';
+
+  @override
   String get homesNoticeOther => 'Hub notice';
 
   @override
@@ -5073,6 +5076,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homesRejoined => 'You\'re back as owner';
+
+  @override
+  String get homesRejoinedMember => 'You\'re back';
+
+  @override
+  String get homesEmptyHelper => 'Ask the owner for an invite.';
+
+  @override
+  String get homesScanInvite => 'Scan invite';
+
+  @override
+  String get homesFirstTitle => 'Want to sign in?';
+
+  @override
+  String get homesFirstHelper => 'Optional. Finds homes you already have.';
+
+  @override
+  String get homesFirstHelperPaired =>
+      'Optional. Gets you back on a new phone.';
+
+  @override
+  String get homesFirstNotNow => 'Not now';
 
   @override
   String get homesRequests => 'Requests';
@@ -8360,6 +8385,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsActivityRejoined => 'Rejoined as owner';
+
+  @override
+  String get settingsActivityRejoinedMember => 'Rejoined by signing in';
 
   @override
   String get settingsActivityRestored => 'Restored from a backup';

@@ -218,7 +218,9 @@ home the phone asks and waits through the rendezvous (`signaling.md`).
 
 ### `POST /v1/rejoin` (no auth) `RejoinRequest` → `PairResponse`
 A phone signed in to the Camstead account the hub is linked to rejoins as
-**owner** after a reinstall, with a short-lived token from the cloud
+**owner** after a reinstall or on a new phone; one signed in to another
+person's account (`GET /v1/me/account`) as what that person's phone is. Both
+with a short-lived token from the cloud
 (`homes.md` §2; `fixtures/hub/rejoin_request.json`):
 ```json
 { "token": "<rejoin JWT>", "deviceName": "Pixel 9", "platform": "android", "publicKey": "base64url" }
@@ -228,11 +230,25 @@ A phone signed in to the Camstead account the hub is linked to rejoins as
   remote session or from a VPN address (`403 not_home`).
 - 10 tries a minute (`429`); `409 not_linked`; `401 rejoin_refused` when
   the token doesn't check out against the keys the hub pinned at linking
-  (signature, issuer, this hub, the linked account, its lifetime, this
+  (signature, issuer, this hub, an account it knows, its lifetime, this
   phone's `publicKey`), or was used before.
-- Whoever was owner becomes an admin. Activity log: `rejoined` (detail
-  `owner`) and `roleChanged`; every other owner and admin with push gets a
-  notice (`push.md` → Notices).
+- With the linked account, whoever was owner becomes an admin. Activity log:
+  `rejoined` (detail the role) and `roleChanged`; every other owner and
+  admin with push gets a notice (`push.md` → Notices).
+
+### `GET /v1/me/account` (any paired phone) → `MyAccount`
+### `PUT /v1/me/account` (any paired phone) `{ "ticket": "…" }` → `MyAccount`
+Whose phone this is (`homes.md` §1a, ADR 0126), so the person can come back
+on a new one with `POST /v1/rejoin`:
+```json
+{ "linked": true, "accountId": "01kb2m4d8e0f1g2h3j4k5m6n7p" }
+```
+(`fixtures/hub/my_account.json`, `my_account_none.json`,
+`my_account_request.json`). `linked`: the hub has an owner account; without
+one it takes nobody's (`409 not_linked`). `accountId`: the account this phone
+gave; left out when none. Only the phone itself reads or sets it; the
+People list doesn't show it. The app sends a ticket when `linked` and the id
+isn't its own account's.
 
 ## Hub
 

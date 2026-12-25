@@ -39,8 +39,28 @@ impl Link {
             lan_addresses: self.lan_addresses.clone(),
             linked_at: self.linked_at,
             updated_at: self.updated_at,
+            owner: true,
         }
     }
+
+    /// The same home, as one of its members sees it.
+    pub fn home_of(&self, member: &Member) -> Home {
+        Home {
+            linked_at: member.since,
+            owner: false,
+            ..self.home()
+        }
+    }
+}
+
+/// An account that belongs to a hub without owning it (§1a).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Member {
+    pub hub_id: String,
+    pub account_id: String,
+    #[serde(with = "millis")]
+    pub since: Timestamp,
 }
 
 /// A camera an account holds (§3), by its hash.
@@ -190,6 +210,15 @@ pub trait HomeStore: Send + Sync {
     async fn links_of(&self, account_id: &str) -> Result<Vec<Link>, ApiError>;
     /// Removes the link; returns what was there.
     async fn delete_link(&self, hub_id: &str) -> Result<Option<Link>, ApiError>;
+
+    // ---- members (§1a) ------------------------------------------------------
+
+    async fn put_member(&self, member: &Member) -> Result<(), ApiError>;
+    async fn member(&self, hub_id: &str, account_id: &str) -> Result<Option<Member>, ApiError>;
+    async fn members_of(&self, hub_id: &str) -> Result<Vec<Member>, ApiError>;
+    /// The hubs the account is a member of.
+    async fn memberships_of(&self, account_id: &str) -> Result<Vec<Member>, ApiError>;
+    async fn delete_member(&self, hub_id: &str, account_id: &str) -> Result<(), ApiError>;
 
     /// Marks a single-use token id as spent until `expires_at` (unix
     /// seconds); false if it already was.

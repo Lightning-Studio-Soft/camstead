@@ -90,7 +90,9 @@ void main() {
     await tapOn(tester, find.byKey(const Key('add.codeSubmit')));
     await waitFor(tester, find.byKey(const Key('add.channelsSubmit')));
     await shot(tester, 'app_04_vivint_account');
-    result("the account's cameras: a doorbell and two cameras, with their system");
+    result(
+      "the account's cameras: a doorbell and two cameras, with their system",
+    );
     await addAll(tester);
 
     // ---- a Vivint camera plays from the LAN: no question

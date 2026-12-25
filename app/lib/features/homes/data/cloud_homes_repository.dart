@@ -55,6 +55,15 @@ class CloudHomesRepository implements HomesRepository {
   );
 
   @override
+  Future<Result<LinkTicket>> memberTicket(String hubId) => _run(
+    () => _dio.post<dynamic>(
+      '/v1/homes/member-tickets',
+      data: MemberTicketRequest(hubId: hubId).toJson(),
+    ),
+    LinkTicket.fromJson,
+  );
+
+  @override
   Future<Result<List<Home>>> homes() => _run(
     () => _dio.get<dynamic>('/v1/me/homes'),
     (j) => HomeList.fromJson(j).homes,

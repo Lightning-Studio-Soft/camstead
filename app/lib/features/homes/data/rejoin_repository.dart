@@ -12,7 +12,8 @@ import 'package:camstead/features/homes/domain/homes_repository.dart';
 import 'package:camstead/features/pairing/data/pairing_repository.dart';
 import 'package:clock/clock.dart';
 
-/// Rejoins a home as its owner after a reinstall (contracts/homes.md §2):
+/// Rejoins a home after a reinstall or on a new phone (contracts/homes.md
+/// §2), as its owner or as what the person's phone there is (ADR 0126):
 ///
 /// 1. probes the home's `lanAddresses` with its pinned certificate — only
 ///    the home network counts, so nothing answering is `not_home`;
