@@ -51,8 +51,9 @@ view away on mobile data. The list is at the end of `docs/qa/USER_FLOWS.md`.
    everything on; turn one off to skip the prod cloud, the downloads (GitHub
    Release, GHCR, mycamstead.com) or the stores.
 3. **Dry run** first when the build changed a lot: it builds everything
-   from main as it is, Play and App Store Connect only validate, and nothing
-   is tagged, deployed or uploaded.
+   from main as it is, Play only validates, and nothing is tagged, deployed
+   or uploaded. For TestFlight it checks the key and that the build number is
+   free: Apple checks the `.ipa` itself only in the real upload.
 4. **Approve** each step that reaches people. Every job in the `prod`
    environment waits for it (the run's page → Review deployments): first the
    prod cloud, then the tag with the GitHub Release, then the downloads and
