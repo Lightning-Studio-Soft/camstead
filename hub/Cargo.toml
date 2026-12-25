@@ -298,5 +298,8 @@ opt-level = 3
 
 # nix 0.31.3 with two macOS-only socket items limited to macOS, so rs-matter
 # (which turns on nix's `net`) builds for iOS (hub/vendor/README.md).
+# async-io 2.6.0 with a fix for sockets that stop reporting their data, so
+# Matter cameras don't stall (hub/vendor/README.md).
 [patch.crates-io]
+async-io = { path = "vendor/async-io" }
 nix = { path = "vendor/nix" }

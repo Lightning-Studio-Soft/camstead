@@ -144,5 +144,6 @@ session sent, but its receive stayed stuck, which looks like rs-matter
 0.4.1's `TcpNetwork`/async-io receive on Windows. Once it missed a motion:
 the driver folded a start and an end that arrive in one read into one state,
 on any OS. The motion part was then fixed (each state a read passes through
-is reported); the stall has no known cause and didn't recur in the later
-runs ([the summary](../README.md)).
+is reported); the stall had no known cause and didn't recur in the later
+runs ([the summary](../README.md)). It was async-io, fixed on 2026-12-24
+(`hub/vendor/README.md`).

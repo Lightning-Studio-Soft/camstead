@@ -37,3 +37,26 @@ other than Apple's SDK, certified by the CSA.
 To update it, copy the new release from `~/.cargo/registry/src/*/nix-<version>`
 without `Cargo.toml.orig`, `.cargo_vcs_info.json` and `Cargo.lock`, then
 make the same changes, or drop the copy if upstream has fixed it.
+
+## `async-io` 2.6.0 (Apache-2.0 or MIT, `async-io/LICENSE-*`)
+
+Why it's patched: rs-matter waits for its sockets with `poll_readable` and
+`poll_writable`, and those could miss every event. The Matter session then
+had data waiting and never read it: no live view, no events, or a snapshot
+that timed out. Any system can hit it; Windows did in about 1 test run in 6
+with two cores (2026-12-24).
+
+- **Cause:** a poll notes the reactor's current tick and ignores an event
+  from that tick, which may be older than the poll. It noted a new tick on
+  every poll. A task that polls once the reactor is waiting again gets its
+  event in the tick it just noted, ignores it, notes the next, and so on.
+- **The patch:** `Source::poll_ready` (`src/reactor.rs`) keeps the first
+  poll's ticks until it reports an event, so it can ignore only one.
+  `Ready`, behind `readable()` and `writable()`, already did.
+- **Test:** `crates/camstead-matter/tests/async_io.rs` fails every time
+  without the patch, on any system.
+- **Upstream:** smol-rs/async-io issue 78 (open since 2022) and pull
+  request 79, not merged.
+
+To update it, do as for `nix`, or drop the copy once that test passes
+without it.

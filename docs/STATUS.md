@@ -117,7 +117,6 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   the add-on linter ([QA](qa/2026-10-08-ha-addon/README.md)).
 
 Known, not fixed:
-- Matter over TCP stalls on Windows; no cause yet.
 - The Windows firewall prompt names "Windows Command Processor", and the app
   doesn't say why first.
 - A Windows hub needs the home network set to Private.
