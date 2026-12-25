@@ -56,13 +56,22 @@ Uploading is a maintainer's (rule 9): only with their OK, never a `v*` tag.
 
 | Goal | Command |
 |---|---|
-| Store builds | Android: `cd app && fvm flutter build appbundle --release --dart-define-from-file=env/prod.json` (upload key); iOS, on a Mac: `app/tool/ios_release.sh prod <build>`. Uploading, with a maintainer's OK: `PLAY_KEY_FILE=<publisher key> app/tool/play_upload.sh <aab> internal` (`JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=…` when `/tmp` is full) |
+| Store builds | Android: `cd app && fvm flutter build appbundle --release --dart-define-from-file=env/prod.json` (upload key); iOS, on a Mac: `app/tool/ios_release.sh prod <build>`. Uploading, with a maintainer's OK: `PLAY_KEY_FILE=<publisher key> app/tool/play_upload.sh <aab> internal`; `ASC_KEY_FILE=<.p8> ASC_KEY_ID=<id> ASC_ISSUER_ID=<id> app/tool/testflight_upload.sh <ipa> <version> <build>`, from any computer (`JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=…` when `/tmp` is full) |
 | Desktop downloads (ADR 0109): the DMG, the installer, the AppImage, `SHA256SUMS`, `release.json` | `app/release/desktop.sh linux macos windows sums` (`app/release/README.md`); signing, notarizing and the upload to `downloads/app/` are a maintainer's |
 
 - **Export compliance is in `Info.plist`** (`ITSAppUsesNonExemptEncryption`
   false, the "standard encryption" answer since build 3), so a new
   TestFlight build goes to the internal group without waiting. Before
   1.0.0 (24) each build was set by API (`usesNonExemptEncryption` false).
+- **GitHub's Macs run short** (2026-12-25: a job queued for 5 hours, another
+  cancelled after 18 minutes with "The job was not acquired by Runner of type
+  hosted"; `macos-latest` too, but `xcode-27` most). Run the job again. The
+  TestFlight upload needs none since 1.0.8 (`app/tool/testflight_upload.sh`);
+  building the iPhone and Mac apps still does.
+- **App Store Connect's build upload API takes the file's MD5 only**: the
+  documented `SHA_256` gets a 409 on the commit, after every part was sent.
+  Commit again with the MD5: the parts are still there. It has no "validate"
+  either: Apple checks an `.ipa` once it's uploaded, so a dry run can't.
 - **Gradle's bundletool writes to `/tmp`, whatever `TMPDIR` says**: a
   release bundle failed with "No space left on device" while `/tmp` was
   99% full. Build with `JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=$PWD/build/tmp/java`
@@ -201,8 +210,7 @@ runner picks up jobs.
   `_work/_cache`, and its job-completed hook (`tools/runners/job-completed.sh`,
   `job-completed.ps1`) empties the checkout and the temp folder after every
   job. The iOS job puts back the Mac's keychain search list and removes only
-  the provisioning profiles it added; `altool` reads its key from
-  `./private_keys`.
+  the provisioning profiles it added.
 - **Runner updates:** macOS' and Windows' update themselves; the Linux
   one is registered with `--disableupdate` (its scripts' `#!/bin/bash`
   lines are patched to `#!/usr/bin/env bash`), so after a new

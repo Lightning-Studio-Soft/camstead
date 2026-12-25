@@ -29,7 +29,7 @@ DEFINES := --dart-define-from-file=env/$(ENV).json
 # First running emulator unless DEVICE is set.
 DEVICE ?= $(shell adb devices 2>/dev/null | awk '/^emulator-/{print $$1; exit}')
 
-.PHONY: help env l10n licenses gen themes demo-assets analyze format test goldens check native apk run e2e-android e2e-remote e2e-push screenshots journeys
+.PHONY: help env l10n licenses gen themes demo-assets analyze format test test-tools goldens check native apk run e2e-android e2e-remote e2e-push screenshots journeys
 
 help:
 	@echo "make check        l10n + codegen + analyze + tests (incl. goldens)"
@@ -77,7 +77,11 @@ test:
 goldens:
 	$(FLUTTER) test --tags golden --update-goldens
 
-check: env l10n gen analyze test
+# The scripts with tests of their own (no network, no keys).
+test-tools:
+	bash tool/testflight_upload_test.sh
+
+check: env l10n gen analyze test-tools test
 
 # The hub built into the app ("Phone only", ADR 0018). Phone builds need it;
 # desktop tests don't.
