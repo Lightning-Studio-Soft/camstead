@@ -72,6 +72,7 @@ hub/                      Rust workspace: the home hub, MPL-2.0 but for the Apac
   crates/camstead-homekit   HomeKit cameras (HAP on the LAN, ADR 0062): mDNS, pair-setup with the setup code, pair-verify, the encrypted session, SRTP streams into the frame source, motion and doorbell events, talk where it has a speaker; a fake HAP camera (feature `fake`)
   drivers/sample-python     a sample driver in Python, standard library only; Apache-2.0
   vendor/nix                nix 0.31.3 (MIT, its own LICENSE) with two macOS-only socket items limited to macOS, so rs-matter builds for iOS (vendor/README.md)
+  vendor/async-io           async-io 2.6.0 (Apache-2.0 or MIT, its own LICENSE files) with a fix for sockets that stop reporting their data, so Matter cameras don't stall (vendor/README.md)
   release/                  the hub's downloads, built not published: release.sh (Linux x86_64 and arm64 in a bookworm container, macOS on a Mac, Windows on a Windows PC, the Docker images), SHA256SUMS and release.json into release/out/<version>/ (gitignored; release/README.md)
 cloud/                    Rust workspace, AGPL-3.0-only (cloud/LICENSE): accounts, rendezvous, push relay, relay metering, purchases (commerce) — see cloud/AGENTS.md
   crates/homes              hub links and rejoin, camera claims, backups, settings sync, alert history (contracts/homes.md, ADR 0028)

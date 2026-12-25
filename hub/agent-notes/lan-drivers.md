@@ -541,6 +541,11 @@ QA, from `hub/`:
   with H.264 and Opus is ~4.2 KB). Commissioning's CASE goes over TCP
   first, so the session the hub keeps is a TCP one; rs-matter prefers TCP
   sessions when it picks one.
+- **A Matter session with data waiting that it never reads** (no live
+  view, no events, a snapshot that times out; mostly on Windows with few
+  cores) was async-io's `poll_readable` missing every event. Fixed in our
+  copy, `hub/vendor/async-io` (2026-12-24; `hub/vendor/README.md`). Keep the
+  copy until `camstead-matter`'s `tests/async_io.rs` passes without it.
 - **A camera ending its session doesn't hear `EndSession` after
   `RemoveFabric`**: removing the fabric drops every session on it, so the
   removal ends the WebRTC session first (`Live::stop_and_wait`).

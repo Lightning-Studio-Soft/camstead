@@ -27,7 +27,8 @@ The "Camstead" name and logo are trademarks of Lightning Studio LLC. They
 aren't licensed under any of these licences.
 
 Code by others keeps its own licence: hub/vendor/nix (MIT, in its
-LICENSE) and the ports and sources below.
+LICENSE), hub/vendor/async-io (Apache-2.0 or MIT, in its LICENSE files)
+and the ports and sources below.
 
 The full text of the MIT License and of the Apache License 2.0, which cover
 most of the projects named below, is in LICENSES/MIT.txt and
@@ -548,6 +549,11 @@ This product includes software developed by others:
 - hub/vendor/nix is nix 0.31.3 (https://github.com/nix-rust/nix), MIT License,
   Copyright (c) 2015 Carl Lerche + nix-rust Authors (hub/vendor/nix/LICENSE),
   with two socket items limited to macOS (hub/vendor/README.md).
+
+- hub/vendor/async-io is async-io 2.6.0 (https://github.com/smol-rs/async-io),
+  Apache License 2.0 or MIT License, by Stjepan Glavina and the smol-rs
+  contributors (hub/vendor/async-io/LICENSE-APACHE and LICENSE-MIT), with a
+  fix for sockets that stop reporting their data (hub/vendor/README.md).
 
 - AAC decoding uses Symphonia (https://github.com/pdeljanov/Symphonia;
   symphonia-codec-aac and the symphonia crates it needs, unmodified), Mozilla
