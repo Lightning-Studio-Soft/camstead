@@ -948,7 +948,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-alerts"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
@@ -1026,7 +1026,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-clipseal"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
@@ -1090,7 +1090,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-core"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "async-trait",
  "bytes",
@@ -1123,7 +1123,7 @@ dependencies = [
 
 [[package]]
 name = "camstead-driver-types"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "serde",
  "thiserror",
