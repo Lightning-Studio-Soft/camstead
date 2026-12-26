@@ -123,6 +123,7 @@ void main() {
         marker(HubSetupPaths.root),
         marker(AppRoutes.cameras),
         marker(HomesPaths.firstSignInEmail),
+        marker(HomesPaths.restore),
       ],
     );
     addTearDown(router.dispose);
@@ -182,6 +183,56 @@ void main() {
     await frames(tester);
     expect(find.text('Want to sign in?'), findsNothing);
     expect(opened, hasLength(2), reason: 'straight on');
+  });
+
+  testWidgets('the first page says Sign in, also once the question was asked', (
+    tester,
+  ) async {
+    Widget welcome() => BlocProvider(
+      create: (_) => PhoneSetupCubit(
+        phoneHub: GetIt.I<PhoneHub>(),
+        sessions: GetIt.I<HubSessions>(),
+        pair: (_) async => throw UnimplementedError(),
+      ),
+      child: const WelcomeView(),
+    );
+    final button = find.byKey(const Key('welcome.restore'));
+    Finder says(String label) =>
+        find.descendant(of: button, matching: find.text(label));
+
+    await register();
+    await GetIt.I<LocalPrefs>().setBool(LocalPrefs.kSignInOffered, value: true);
+    await open(tester, welcome());
+    expect(says('Sign in'), findsOneWidget);
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await frames(tester);
+    expect(opened, [HomesPaths.restore]);
+
+    // Signed in already: the same button opens the homes.
+    GoRouter.of(tester.element(find.text('at ${HomesPaths.restore}'))).pop();
+    await frames(tester);
+    account.push(AccountState(loaded: true, account: sam));
+    await frames(tester);
+    expect(says('Restore'), findsOneWidget);
+    expect(find.text('Sign in'), findsNothing);
+  });
+
+  testWidgets('a build without accounts has no Sign in', (tester) async {
+    await register(cloudUrl: '');
+    await open(
+      tester,
+      BlocProvider(
+        create: (_) => PhoneSetupCubit(
+          phoneHub: GetIt.I<PhoneHub>(),
+          sessions: GetIt.I<HubSessions>(),
+          pair: (_) async => throw UnimplementedError(),
+        ),
+        child: const WelcomeView(),
+      ),
+    );
+    expect(find.byKey(const Key('welcome.start')), findsOneWidget);
+    expect(find.byKey(const Key('welcome.restore')), findsNothing);
   });
 
   testWidgets('nothing to ask: no accounts in the build, or signed in', (

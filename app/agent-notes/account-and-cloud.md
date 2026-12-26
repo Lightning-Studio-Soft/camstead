@@ -29,6 +29,9 @@ Read before working on the optional account (sign-in, phones, delete), homes (re
   - Join invites are sealed to the push X25519 key (`PushCipher.openInvite`,
     HKDF info `camstead-join:<id>`); notices (`kind: notice`) show on their
     own Android channel.
+- **"Sign in" on the first page opens Restore** (`welcome.restore`; "Restore"
+  once signed in), whatever `kSignInOffered` says: someone back on a new phone
+  looks for that word there.
 - **The restore pages live under `/welcome`** so the router lets them open
   with no hub; once a rejoin pairs one, the redirect moves to the grid.
 - **The first run's sign-in question lives under `/pair`** (`HomesPaths.

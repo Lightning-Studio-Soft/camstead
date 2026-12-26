@@ -459,6 +459,8 @@ question on a device (unit tests only).
   ([ADR 0126](decisions/0126-everyone-comes-back-by-signing-in.md),
   in 1.0.9). Tested against a real hub and the local cloud, not on phones. The
   production cloud has it since 2026-12-26; it needs an updated hub and app.
+  In 1.0.9 the first page's way in is a small "Restore" link; the "Sign in"
+  button that replaces it (2026-12-26) isn't released yet.
 - **Deletion:** a backup goes 90 days after its plan ends or its hub is unlinked;
   deleting an account deletes its links, claims, backups, settings and Away
   alert channels at once and its alert history within the hour. Hub keys and

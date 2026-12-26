@@ -43,6 +43,10 @@ in. The wire is `contracts/homes.md` §1a and §2.
    - After pairing a hub as its owner, signed in, the app offers to link the
      hub to the account. Linking stays the owner's tap (ADR 0028), and nobody
      else's sign-in counts until it's done.
+   - The first page itself has "Sign in" too, a button under "Get started" that
+     is always there (amended 2026-12-26). As a small "Restore" link nobody
+     found it, and the question comes only after "Get started", once. Signed in
+     already, the button says "Restore".
 7. **An empty Restore says what to do:** ask the owner for an invite, with the
    button that scans it.
 
