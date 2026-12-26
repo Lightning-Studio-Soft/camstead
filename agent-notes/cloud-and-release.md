@@ -76,12 +76,14 @@ Uploading is a maintainer's (rule 9): only with their OK, never a `v*` tag.
   release bundle failed with "No space left on device" while `/tmp` was
   99% full. Build with `JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=$PWD/build/tmp/java`
   after `./gradlew --stop`.
-- **Play production goes through Play Console.** The publisher key can
-  upload a bundle and change internal testing, but an edit that touches
-  production fails to validate ("The caller does not have permission").
-  Put the build on internal by API, then in Play Console: Production,
-  Create new release, Add from library, the notes in `<en-US>` tags, Save,
-  Publishing overview, Send for review.
+- **Play production works by API** since 2026-12-26, when the publisher key
+  got the permission in Play Console (Users and permissions, for Camstead
+  only). Before that, an edit that touched production failed to validate
+  ("The caller does not have permission"), though setting the track was
+  accepted: only `:validate` tells. Put the build on internal first, then in
+  one edit set the production track to its version code with `releaseNotes`
+  (`en-US`, 500 characters at most), validate and commit; the commit sends it
+  for review. A maintainer's OK each time (rule 9).
 - **Play's "Sign in details" (App content) say Yes, with the review
   account.** The app has sign-in and paid plans, so "No" got a build
   rejected ("You didn't provide an active demo/guest account"). The entry

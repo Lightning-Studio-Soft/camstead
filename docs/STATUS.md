@@ -11,9 +11,10 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.9 (40) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.9 (tag `818c7c2`). On Google Play's internal track and TestFlight. Not sent for review at either store. The production cloud runs its code |
+| 1.0.10 (41) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.10 (tag `96057a1`). On Google Play's internal track and TestFlight. In review at the App Store since 2026-12-26, in 1.0.7's place (released by hand after approval), and sent to Google Play for review the same day (live by itself when approved). The production cloud runs its code |
+| 1.0.9 (40) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.9 (tag `818c7c2`). On Google Play's internal track and TestFlight. Not sent for review at either store |
 | 1.0.8 (39) | 2026-12-25 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.8 (tag `6148f51`), the first release made start to finish on GitHub's machines. On Google Play's internal track and TestFlight. Not sent for review at either store |
-| 1.0.7 (38) | 2026-12-20 | The phone app only: build 37 plus #19 (an alert opened once, never an old link), #20 (a quick link away from home, even after the phone slept) and #21 (an event's alert picture at once, a spinner wherever the app waits). In review at the App Store, in 37's place (released by hand after approval), and at Google Play (live by itself when approved) |
+| 1.0.7 (38) | 2026-12-20 | The phone app only: build 37 plus #19 (an alert opened once, never an old link), #20 (a quick link away from home, even after the phone slept) and #21 (an event's alert picture at once, a spinner wherever the app waits). On Google Play. Not on the App Store: 1.0.10 took its place in App Review |
 | 1.0.7 (37) | 2026-12-18 | The phone app only: build 36 plus the doorbell fixes (#7 to #16). On Google Play since 2026-12-18. Not on the App Store: build 38 took its place in App Review. Play's "Sign in details" give its reviewers the review account |
 | 1.0.7 (36) | 2026-12-16 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.7 (tag `5b02bd1`; the downloads' `release.json` and the images name `ed6a20f`, the same code before the history's authors were rewritten on 2026-12-17), the day the repository went public. Not in the stores: Google Play rejected it (its reviewer had no account to sign in with) and it left App Review for build 37. The production cloud runs its code |
 | 1.0.7 (35) | 2026-12-16 | On Google Play since 2026-12-16, with Cloud AI Max. Not on the App Store: build 36 took its place in App Review |
@@ -34,6 +35,9 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   how the app uses location. The policy now has a "Location" paragraph, and
   it went back for review the same day. Play approved it, and 1.0.6 has been
   live on Google Play since 2026-12-16.
+- **1.0.10 puts** a full-width "Sign in" button on the first page, for someone
+  coming back on a new phone (#39). 42 of 42 journeys passed. Not checked:
+  installing it on a real phone or computer.
 - **1.0.9 lets** everyone in a home come back on a new phone by signing in, and
   asks once at first run whether to sign in (#31). It also leaves room for a
   case on an iPhone Duo with "Shift Left Edge" on (#36). 42 of 42 journeys passed. Its
@@ -69,9 +73,9 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   download. The release workflow signs them itself since 1.0.8 (`RELEASING.md`
   "Windows signing"): a Windows PC reports its installer and hub as validly
   signed.
-- **Container images** `camstead-hub` and `camstead-helper` 1.0.9 (and
-  `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-26 (1.0.8
-  since 2026-12-25, 1.0.7 since 2026-12-16),
+- **Container images** `camstead-hub` and `camstead-helper` 1.0.10 (and
+  `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-26 (1.0.9
+  since the same day, 1.0.8 since 2026-12-25, 1.0.7 since 2026-12-16),
   built by the `images` workflow (arm64 on GitHub's ARM runner), public
   (`docker pull` needs no login) and linked to this repository. 1.0.1 to
   1.0.6 had none.
@@ -255,7 +259,7 @@ Open points that only real hardware answers:
   Signed out, with the likely reason and Try again
   ([ADR 0121](decisions/0121-hub-connection-status.md)). Screens show what the
   phone kept at once ([ADR 0120](decisions/0120-hub-read-cache.md)).
-- **Agreeing to the terms** (1.0.7: on Google Play since build 37, in review at the App Store; the terms and
+- **Agreeing to the terms** (1.0.7: on Google Play since build 37, in review at the App Store with 1.0.10; the terms and
   privacy policy of 2026-12-16 are live on mycamstead.com): the
   line above the sign-in buttons, "Before you start" before the first setup,
   and "We've updated our terms" at home; alerts, live view and the hub never
@@ -316,7 +320,7 @@ released; 1.0.6 doesn't have them.
   described still count in summaries and in Ask.
 - **Cloud AI Max** (2,000 descriptions and 200 questions a day, $24.99 a month
   or $249.99 a year) is on sale on Google Play since 2026-12-16 and in App
-  Review with 1.0.7, and not in Stripe yet
+  Review with 1.0.10, and not in Stripe yet
   ([how](../cloud/agent-notes/purchases.md)). Apps up to 1.0.6 show it as
   Cloud AI.
 - A sandbox purchase gets 20 descriptions a day.
@@ -390,7 +394,7 @@ Known: with a hub up to 1.0.5, Snooze under its alerts says "Couldn't snooze"
   video as soon as the helper's session is up, not after home's 5 s timeout;
   at home the LAN answers first as before (2026-12-17).
 - **Opened from any alert, launched or back in front, away from home** (ADR
-  0125, 2026-12-20, 1.0.7 build 38, in review): home and the helper are tried at once, a
+  0125, 2026-12-20, 1.0.7 build 38): home and the helper are tried at once, a
   session the hub ended while the phone slept is replaced before anything
   waits on it, and a session opens with its steps side by side. On an
   emulator, a ring tapped after the app slept 30 s shows video in 1.9 to
@@ -459,8 +463,8 @@ question on a device (unit tests only).
   ([ADR 0126](decisions/0126-everyone-comes-back-by-signing-in.md),
   in 1.0.9). Tested against a real hub and the local cloud, not on phones. The
   production cloud has it since 2026-12-26; it needs an updated hub and app.
-  In 1.0.9 the first page's way in is a small "Restore" link; the "Sign in"
-  button that replaces it (2026-12-26) isn't released yet.
+  In 1.0.9 the first page's way in is a small "Restore" link; since 1.0.10 it
+  is a "Sign in" button.
 - **Deletion:** a backup goes 90 days after its plan ends or its hub is unlinked;
   deleting an account deletes its links, claims, backups, settings and Away
   alert channels at once and its alert history within the hour. Hub keys and
