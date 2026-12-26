@@ -175,7 +175,7 @@ Each is a folder in `lib/features/` ("Top level and core/").
   StripePlanPurchases, a BrowserCheckout; `account-and-cloud.md` "Stripe
   Checkout on a computer").
 - **homes** (contracts/homes.md: the account's homes and Rejoin from the
-  home network (Welcome → Restore, Settings → Account), linking a hub
+  home network (Welcome → Sign in, Settings → Account), linking a hub
   (Settings → Hub → Account), "Belongs to another home" in Add camera (Ask
   owner, Take over after a reset), join requests, encrypted Backup with the
   account's recovery code and Restore on a fresh hub, Alert history,

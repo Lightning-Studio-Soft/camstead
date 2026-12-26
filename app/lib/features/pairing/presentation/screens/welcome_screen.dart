@@ -6,6 +6,7 @@ import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/phone_hub.dart';
 import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/router/routes.dart';
+import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/account/presentation/cubit/terms_cubit.dart';
 import 'package:camstead/features/homes/homes_paths.dart';
 import 'package:camstead/features/homes/presentation/screens/first_sign_in_screen.dart';
@@ -22,8 +23,9 @@ import 'package:go_router/go_router.dart';
 /// First launch: one short headline and one "Get started" that takes the
 /// shortest path for this device (2026-12-04): the hub inside the
 /// app on a phone (ADR 0018) or a computer (ADR 0109) that can run it, Set
-/// up a hub (ADR 0103) elsewhere. Links under it: "I have a hub" (pair),
-/// "Restore" and "Try demo", which runs the whole app on bundled pictures.
+/// up a hub (ADR 0103) elsewhere. "Sign in" under it, for someone who had a
+/// home before. Then the links: "I have a hub" (pair) and "Try demo", which
+/// runs the whole app on bundled pictures.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -171,6 +173,11 @@ class _WelcomeViewState extends State<WelcomeView> {
                         },
                       ),
                     ),
+                    if (GetIt.I.isRegistered<Env>() &&
+                        GetIt.I<Env>().accountsEnabled) ...[
+                      const SizedBox(height: CsSpace.s12),
+                      const CsEntrance(index: 7, child: _SignIn()),
+                    ],
                     const SizedBox(height: CsSpace.s8),
                     CsEntrance(
                       index: 9,
@@ -184,17 +191,6 @@ class _WelcomeViewState extends State<WelcomeView> {
                             onPressed: () =>
                                 unawaited(context.push(AppRoutes.pair)),
                           ),
-                          // After a reinstall: sign in, rejoin from home
-                          // (contracts/homes.md §2).
-                          if (GetIt.I.isRegistered<Env>() &&
-                              GetIt.I<Env>().accountsEnabled)
-                            CsButton.ghost(
-                              key: const Key('welcome.restore'),
-                              label: l.homesRestore,
-                              size: CsButtonSize.large,
-                              onPressed: () =>
-                                  unawaited(context.push(HomesPaths.restore)),
-                            ),
                           CsButton.ghost(
                             key: const Key('welcome.demo'),
                             label: l.pairingTryDemo,
@@ -212,6 +208,30 @@ class _WelcomeViewState extends State<WelcomeView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Sign in", on a new phone or after a reinstall: then rejoin a home from its
+/// network (contracts/homes.md §2). A button that says so, always here: as a
+/// small "Restore" link nobody found it (2026-12-26). Signed in already
+/// (a reinstall keeps it on an iPhone), "Restore" opens the homes.
+class _SignIn extends StatelessWidget {
+  const _SignIn();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    Widget button({required bool signedIn}) => CsButton.secondary(
+      key: const Key('welcome.restore'),
+      label: signedIn ? l.homesRestore : l.accountSignIn,
+      onPressed: () => unawaited(context.push(HomesPaths.restore)),
+    );
+    if (!GetIt.I.isRegistered<AccountCubit>()) return button(signedIn: false);
+    return BlocBuilder<AccountCubit, AccountState>(
+      bloc: GetIt.I<AccountCubit>(),
+      buildWhen: (a, b) => a.signedIn != b.signedIn,
+      builder: (context, s) => button(signedIn: s.signedIn),
     );
   }
 }

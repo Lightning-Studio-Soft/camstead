@@ -1,4 +1,5 @@
 import 'package:camstead/core/api/dto/hub_dto.dart';
+import 'package:camstead/core/env/env.dart';
 import 'package:camstead/core/hub/demo_hub.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/hub_keep_alive.dart';
@@ -6,6 +7,7 @@ import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
 import 'package:camstead/core/hub/phone_hub.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
+import 'package:camstead/core/theme/builtin_palettes.dart';
 import 'package:camstead/features/pairing/presentation/cubit/phone_setup_cubit.dart';
 import 'package:camstead/features/pairing/presentation/screens/welcome_screen.dart';
 import 'package:camstead/features/settings/presentation/cubit/cloud_alerts_cubit.dart';
@@ -18,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/app_fonts.dart';
 import '../helpers/fake_phone_hub.dart';
 import '../helpers/fakes.dart';
 import '../helpers/themed.dart';
@@ -96,24 +99,68 @@ void main() {
     ),
   );
 
-  // A 6.3-inch iPhone's room (402 × 874 pt less its 62 and 34 pt insets):
-  // everything down to "Try demo" shows at 1× text with no scrolling.
-  screenGolden(
-    'welcome phone only short phone',
-    (spec, scale) => phone(
-      spec: spec,
-      scale: scale,
-      size: const Size(402, 802),
-      BlocProvider(
-        create: (_) => PhoneSetupCubit(
-          phoneHub: GetIt.I<PhoneHub>(),
-          sessions: GetIt.I<HubSessions>(),
-          pair: (_) async => throw UnimplementedError(),
+  // A 6.3-inch iPhone's room (402 × 874 pt less its 62 and 34 pt insets), as
+  // the stores' app is, with accounts: everything down to "Try demo" shows
+  // at 1× text with no scrolling.
+  group('with accounts', () {
+    late Env before;
+    setUp(() async {
+      before = GetIt.I<Env>();
+      await GetIt.I.unregister<Env>();
+      GetIt.I.registerSingleton<Env>(
+        const Env(
+          name: 'test',
+          devMenu: true,
+          demoLiveEvents: false,
+          cloudUrl: 'https://api.example',
         ),
-        child: const WelcomeView(),
+      );
+    });
+    tearDown(() async {
+      await GetIt.I.unregister<Env>();
+      GetIt.I.registerSingleton<Env>(before);
+    });
+
+    BlocProvider<PhoneSetupCubit> welcome() => BlocProvider(
+      create: (_) => PhoneSetupCubit(
+        phoneHub: GetIt.I<PhoneHub>(),
+        sessions: GetIt.I<HubSessions>(),
+        pair: (_) async => throw UnimplementedError(),
       ),
-    ),
-  );
+      child: const WelcomeView(),
+    );
+
+    screenGolden(
+      'welcome phone only short phone',
+      (spec, scale) => phone(
+        spec: spec,
+        scale: scale,
+        size: const Size(402, 802),
+        welcome(),
+      ),
+    );
+
+    testWidgets('all of it shows without scrolling at 1x', (tester) async {
+      if (skipOffLinux('welcome without scrolling')) return;
+      await tester.runAsync(loadAppFonts);
+      tester.view
+        ..physicalSize = const Size(402, 802) * 3
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        phone(
+          spec: BuiltinPalettes.lagoon,
+          scale: 1,
+          size: const Size(402, 802),
+          welcome(),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+      expect(page.position.maxScrollExtent, 0);
+      expect(find.byKey(const Key('welcome.restore')), findsOneWidget);
+    });
+  });
 
   // A phone whose hub library doesn't load: Phone only off, and why.
   group('unsupported', () {
