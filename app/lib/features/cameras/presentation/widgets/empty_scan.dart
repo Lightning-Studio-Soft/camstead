@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/design/design.dart';
+import 'package:camstead/core/env/env.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
+import 'package:camstead/core/hub/phone_only.dart';
 import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/router/routes.dart';
+import 'package:camstead/features/account/account_routes.dart';
+import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/cameras/presentation/cubit/add_camera_cubit.dart';
 import 'package:camstead/features/cameras/presentation/screens/add_camera_screen.dart';
 import 'package:camstead/features/onboarding/presentation/widgets/os_prompts.dart';
@@ -134,6 +138,10 @@ class EmptyScanView extends StatelessWidget {
                         onPressed: () => unawaited(open(null)),
                       ),
               ),
+              if (_mayHaveAHome()) ...[
+                const SizedBox(height: CsSpace.s12),
+                const Center(child: _SignIn()),
+              ],
               // macOS refused Local Network: nothing can be found.
               if (PlatformCaps.current.isMacOS && !searching && found.isEmpty)
                 Center(
@@ -147,6 +155,38 @@ class EmptyScanView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Only this device's own hub, and it has no camera: someone back on a new
+/// phone who tapped "Get started" first. The first page and its "Sign in"
+/// don't come back once this hub is set up (ADR 0126).
+bool _mayHaveAHome() {
+  final g = GetIt.I;
+  return g.isRegistered<Env>() &&
+      g<Env>().accountsEnabled &&
+      g.isRegistered<AccountCubit>() &&
+      phoneOnlyActive();
+}
+
+/// "Sign in", or "Your homes" once signed in: Settings → Account, which lists
+/// the account's homes with Rejoin.
+class _SignIn extends StatelessWidget {
+  const _SignIn();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return BlocBuilder<AccountCubit, AccountState>(
+      bloc: GetIt.I<AccountCubit>(),
+      buildWhen: (a, b) => a.signedIn != b.signedIn,
+      builder: (context, s) => CsButton.secondary(
+        key: const Key('cameras.emptySignIn'),
+        label: s.signedIn ? l.homesTitle : l.accountSignIn,
+        expand: false,
+        onPressed: () => unawaited(context.push(AccountPaths.account)),
+      ),
     );
   }
 }

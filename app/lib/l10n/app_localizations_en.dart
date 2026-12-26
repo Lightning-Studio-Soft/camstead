@@ -5126,6 +5126,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homesRestoreAtHome => 'Rejoin works on home Wi-Fi.';
 
   @override
+  String homesSignedInAs(String who) {
+    return 'Signed in as $who';
+  }
+
+  @override
+  String get homesSwitchAccount => 'Switch account';
+
+  @override
   String get homesAccount => 'Account';
 
   @override

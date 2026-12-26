@@ -214,7 +214,7 @@ void main() {
     await frames(tester);
     account.push(AccountState(loaded: true, account: sam));
     await frames(tester);
-    expect(says('Restore'), findsOneWidget);
+    expect(says('Your homes'), findsOneWidget);
     expect(find.text('Sign in'), findsNothing);
   });
 

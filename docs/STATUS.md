@@ -464,7 +464,10 @@ question on a device (unit tests only).
   in 1.0.9). Tested against a real hub and the local cloud, not on phones. The
   production cloud has it since 2026-12-26; it needs an updated hub and app.
   In 1.0.9 the first page's way in is a small "Restore" link; since 1.0.10 it
-  is a "Sign in" button.
+  is a "Sign in" button. Not released yet (2026-12-26): "Sign in" on the empty
+  Cameras page too, for a phone where "Get started" was tapped first, "Your
+  homes" and "Switch account" for one that is signed in already, and the button
+  on screen at every text size.
 - **Deletion:** a backup goes 90 days after its plan ends or its hub is unlinked;
   deleting an account deletes its links, claims, backups, settings and Away
   alert channels at once and its alert history within the hour. Hub keys and

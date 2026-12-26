@@ -204,6 +204,39 @@ void main() {
     expect(find.text('pair'), findsOneWidget);
   });
 
+  // An iPhone stays signed in through a reinstall: it says as whom, and
+  // another account can sign in instead.
+  testWidgets('restore signed in: says who, and switches account', (
+    tester,
+  ) async {
+    phoneView(tester);
+    final account = SeededAccount(AccountState(loaded: true, account: sam));
+    addTearDown(account.close);
+    homes.homeList = const Ok([]);
+    final cubit = HomesCubit(
+      homes: homes,
+      rejoin: (_) async => throw UnimplementedError(),
+      pairedIds: () => const [],
+    );
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      themedApp(
+        const RestoreView(),
+        providers: [
+          BlocProvider<AccountCubit>.value(value: account),
+          BlocProvider<HomesCubit>.value(value: cubit),
+        ],
+      ),
+    );
+    await frames(tester);
+    expect(find.text('Signed in as sam@example.com'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('restore.switch')));
+    await frames(tester);
+    expect(account.state.signedIn, isFalse);
+    expect(find.byKey(const Key('restore.signIn')), findsOneWidget);
+    expect(find.byKey(const Key('restore.homes')), findsNothing);
+  });
+
   testWidgets('Settings → Hub → Account links after a confirm', (tester) async {
     phoneView(tester);
     final hub = _HomeHub();

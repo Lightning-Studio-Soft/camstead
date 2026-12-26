@@ -9064,6 +9064,18 @@ abstract class AppLocalizations {
   /// **'Rejoin works on home Wi-Fi.'**
   String get homesRestoreAtHome;
 
+  /// No description provided for @homesSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {who}'**
+  String homesSignedInAs(String who);
+
+  /// No description provided for @homesSwitchAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account'**
+  String get homesSwitchAccount;
+
   /// No description provided for @homesAccount.
   ///
   /// In en, this message translates to:

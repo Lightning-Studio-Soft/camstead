@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:camstead/core/design/design.dart';
 import 'package:camstead/core/router/routes.dart';
+import 'package:camstead/features/account/domain/account.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/account/presentation/screens/account_screen.dart';
 import 'package:camstead/features/homes/homes_paths.dart';
@@ -107,6 +108,11 @@ class _RestoreViewState extends State<RestoreView> {
                           ),
                         ),
                       ],
+                      const SizedBox(height: CsSpace.s24),
+                      CsEntrance(
+                        index: 3,
+                        child: _WhoseAccount(account: s.account!),
+                      ),
                     ],
                   )
                 : AccountSignInOptions(
@@ -120,6 +126,38 @@ class _RestoreViewState extends State<RestoreView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Who is signed in, and the way to another account: an iPhone stays signed in
+/// through a reinstall, so the homes may be someone else's, or nobody's.
+class _WhoseAccount extends StatelessWidget {
+  const _WhoseAccount({required this.account});
+
+  final Account account;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final who = account.email ?? account.displayName;
+    return Column(
+      children: [
+        if (who != null)
+          Text(
+            l.homesSignedInAs(who),
+            key: const Key('restore.account'),
+            style: context.cs.text.caption.copyWith(
+              color: context.cs.colors.inkMuted,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        CsButton.ghost(
+          key: const Key('restore.switch'),
+          label: l.homesSwitchAccount,
+          onPressed: () => unawaited(context.read<AccountCubit>().signOut()),
+        ),
+      ],
     );
   }
 }

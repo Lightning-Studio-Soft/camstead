@@ -8,6 +8,9 @@ import 'package:camstead/core/hub/paired_hub.dart';
 import 'package:camstead/core/hub/phone_hub.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/core/theme/builtin_palettes.dart';
+import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
+import 'package:camstead/features/cameras/presentation/cubit/add_camera_cubit.dart';
+import 'package:camstead/features/cameras/presentation/widgets/empty_scan.dart';
 import 'package:camstead/features/pairing/presentation/cubit/phone_setup_cubit.dart';
 import 'package:camstead/features/pairing/presentation/screens/welcome_screen.dart';
 import 'package:camstead/features/settings/presentation/cubit/cloud_alerts_cubit.dart';
@@ -20,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../features/account/account_fakes.dart';
 import '../helpers/app_fonts.dart';
 import '../helpers/fake_phone_hub.dart';
 import '../helpers/fakes.dart';
@@ -159,6 +163,91 @@ void main() {
       final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
       expect(page.position.maxScrollExtent, 0);
       expect(find.byKey(const Key('welcome.restore')), findsOneWidget);
+    });
+
+    // The room between the insets, from an iPhone SE and a zoomed display
+    // to a Pro Max: nobody has to scroll to find "Sign in".
+    testWidgets('Sign in shows without scrolling, whatever the text size', (
+      tester,
+    ) async {
+      if (skipOffLinux('welcome sign in on screen')) return;
+      await tester.runAsync(loadAppFonts);
+      addTearDown(tester.view.reset);
+      for (final size in const [
+        Size(320, 690),
+        Size(375, 647),
+        Size(375, 728),
+        Size(393, 759),
+        Size(402, 778),
+        Size(440, 860),
+      ]) {
+        for (final scale in const [1.0, 1.2, 1.3, 1.6, 2.0]) {
+          tester.view
+            ..physicalSize = size * 3
+            ..devicePixelRatio = 3;
+          await tester.pumpWidget(
+            KeyedSubtree(
+              key: ValueKey('$size $scale'),
+              child: phone(
+                spec: BuiltinPalettes.lagoon,
+                scale: scale,
+                size: size,
+                welcome(),
+              ),
+            ),
+          );
+          await tester.pump(const Duration(seconds: 2));
+          expect(
+            tester.getRect(find.byKey(const Key('welcome.restore'))).bottom,
+            lessThanOrEqualTo(size.height),
+            reason: '$size at ${scale}x',
+          );
+        }
+      }
+    });
+
+    group('and an account', () {
+      SeededAccount account({bool signedIn = false}) => SeededAccount(
+        AccountState(loaded: true, account: signedIn ? sam : null),
+      );
+      tearDown(() async {
+        await GetIt.I.unregister<AccountCubit>();
+      });
+
+      group('signed in', () {
+        setUp(
+          () =>
+              GetIt.I.registerSingleton<AccountCubit>(account(signedIn: true)),
+        );
+        screenGolden(
+          'welcome signed in',
+          (spec, scale) => phone(
+            spec: spec,
+            scale: scale,
+            size: const Size(402, 802),
+            welcome(),
+          ),
+        );
+      });
+
+      // "Get started" was tapped, then the app closed: this is what opens.
+      group('signed out', () {
+        setUp(() => GetIt.I.registerSingleton<AccountCubit>(account()));
+        screenGolden(
+          'cameras empty phone only',
+          (spec, scale) => phone(
+            spec: spec,
+            scale: scale,
+            Scaffold(
+              body: BlocProvider(
+                create: (_) => AddCameraCubit(fakeHub()),
+                child: const EmptyScanView(),
+              ),
+            ),
+          ),
+          pump: precacheThenPump(4),
+        );
+      });
     });
   });
 

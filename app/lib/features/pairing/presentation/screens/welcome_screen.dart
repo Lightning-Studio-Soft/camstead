@@ -48,10 +48,14 @@ class WelcomeView extends StatefulWidget {
 class _WelcomeViewState extends State<WelcomeView> {
   /// The art's most, as a share of the screen's height: smaller since Hub
   /// setup joined the buttons (2026-10-25), so "Try demo" still shows on a
-  /// 6.3-inch iPhone. Large text scrolls anyway, and its badges need the
-  /// room.
-  static double _artShare(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(16) / 16 > 1.3 ? 0.26 : 0.17;
+  /// 6.3-inch iPhone.
+  static const _artShare = 0.17;
+
+  /// Large text (iPhone's Text Size past the middle, or Display Zoom with it):
+  /// the art goes and what the app does moves under the buttons, so "Sign in"
+  /// still shows without scrolling (2026-12-26).
+  static bool _large(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(16) / 16 > 1.2;
 
   var _startingDemo = false;
 
@@ -70,6 +74,33 @@ class _WelcomeViewState extends State<WelcomeView> {
       (CsIconsFill.videoCamera, l.pairingFeatureLive),
       (CsIconsFill.bellRinging, l.pairingFeatureAlerts),
       (CsIconsFill.lockKey, l.pairingFeaturePrivate),
+    ];
+    final large = _large(context);
+    // After the buttons with large text, so they count on from them.
+    final featureRows = [
+      for (final (i, (icon, text)) in features.indexed)
+        CsEntrance(
+          index: (large ? 10 : 3) + i,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: CsSpace.s4),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: t.colors.surfaceRaised,
+                    borderRadius: t.radii.chipBr,
+                    boxShadow: t.shadowSoft,
+                  ),
+                  child: Icon(icon, size: 19, color: t.colors.primary),
+                ),
+                const SizedBox(width: CsSpace.s12),
+                Expanded(child: Text(text, style: t.text.body)),
+              ],
+            ),
+          ),
+        ),
     ];
     return Scaffold(
       body: SideStripWash(
@@ -96,18 +127,20 @@ class _WelcomeViewState extends State<WelcomeView> {
                   children: [
                     // At most a share of the height, so "Try demo" shows
                     // without scrolling on a 6.3-inch iPhone (2026-10-18).
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: box.maxHeight * _artShare(context),
-                        ),
-                        child: WelcomeArt(
-                          liveLabel: l.liveBadge,
-                          personLabel: l.kindPerson,
+                    if (!large) ...[
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: box.maxHeight * _artShare,
+                          ),
+                          child: WelcomeArt(
+                            liveLabel: l.liveBadge,
+                            personLabel: l.kindPerson,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: CsSpace.s16),
+                      const SizedBox(height: CsSpace.s16),
+                    ],
                     CsEntrance(
                       index: 1,
                       child: Text(
@@ -126,36 +159,10 @@ class _WelcomeViewState extends State<WelcomeView> {
                         textAlign: TextAlign.center,
                       ),
                     ),
-                    const SizedBox(height: CsSpace.s24),
-                    for (final (i, (icon, text)) in features.indexed)
-                      CsEntrance(
-                        index: 3 + i,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: CsSpace.s4,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: t.colors.surfaceRaised,
-                                  borderRadius: t.radii.chipBr,
-                                  boxShadow: t.shadowSoft,
-                                ),
-                                child: Icon(
-                                  icon,
-                                  size: 19,
-                                  color: t.colors.primary,
-                                ),
-                              ),
-                              const SizedBox(width: CsSpace.s12),
-                              Expanded(child: Text(text, style: t.text.body)),
-                            ],
-                          ),
-                        ),
-                      ),
+                    if (!large) ...[
+                      const SizedBox(height: CsSpace.s24),
+                      ...featureRows,
+                    ],
                     const SizedBox(height: CsSpace.s20),
                     // One way to start (2026-12-04): this device
                     // when it can be the hub, else Set up a hub.
@@ -201,6 +208,10 @@ class _WelcomeViewState extends State<WelcomeView> {
                         ],
                       ),
                     ),
+                    if (large) ...[
+                      const SizedBox(height: CsSpace.s16),
+                      ...featureRows,
+                    ],
                   ],
                 ),
               ),
@@ -215,7 +226,7 @@ class _WelcomeViewState extends State<WelcomeView> {
 /// "Sign in", on a new phone or after a reinstall: then rejoin a home from its
 /// network (contracts/homes.md §2). A button that says so, always here: as a
 /// small "Restore" link nobody found it (2026-12-26). Signed in already
-/// (a reinstall keeps it on an iPhone), "Restore" opens the homes.
+/// (a reinstall keeps it on an iPhone), "Your homes" opens them.
 class _SignIn extends StatelessWidget {
   const _SignIn();
 
@@ -224,7 +235,7 @@ class _SignIn extends StatelessWidget {
     final l = context.l10n;
     Widget button({required bool signedIn}) => CsButton.secondary(
       key: const Key('welcome.restore'),
-      label: signedIn ? l.homesRestore : l.accountSignIn,
+      label: signedIn ? l.homesTitle : l.accountSignIn,
       onPressed: () => unawaited(context.push(HomesPaths.restore)),
     );
     if (!GetIt.I.isRegistered<AccountCubit>()) return button(signedIn: false);

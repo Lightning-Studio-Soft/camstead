@@ -29,7 +29,12 @@ Read before working on the optional account (sign-in, phones, delete), homes (re
   - Join invites are sealed to the push X25519 key (`PushCipher.openInvite`,
     HKDF info `camstead-join:<id>`); notices (`kind: notice`) show on their
     own Android channel.
-- **"Sign in" on the first page opens Restore** (`welcome.restore`; "Restore"
+- **"Sign in" is on two pages.** The first page never comes back once "Get
+  started" set up this phone (updates keep it), so the empty Cameras page of a
+  phone-only home has it too (`cameras.emptySignIn`, to Settings → Account).
+  "They can't see it" can also mean the phone is signed in already: an iPhone
+  keeps `account.session` in its Keychain through a reinstall.
+- **"Sign in" on the first page opens Restore** (`welcome.restore`; "Your homes"
   once signed in), whatever `kSignInOffered` says: someone back on a new phone
   looks for that word there.
 - **The restore pages live under `/welcome`** so the router lets them open

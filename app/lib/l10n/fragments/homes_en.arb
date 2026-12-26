@@ -31,6 +31,15 @@
   "homesRestoreTitle": "Restore your homes",
   "homesRestoreHelper": "Sign in to find your hubs.",
   "homesRestoreAtHome": "Rejoin works on home Wi-Fi.",
+  "homesSignedInAs": "Signed in as {who}",
+  "@homesSignedInAs": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "homesSwitchAccount": "Switch account",
   "homesAccount": "Account",
   "homesNotLinked": "Not linked",
   "homesLinkTitle": "Link to your account?",

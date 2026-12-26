@@ -46,7 +46,14 @@ in. The wire is `contracts/homes.md` §1a and §2.
    - The first page itself has "Sign in" too, a button under "Get started" that
      is always there (amended 2026-12-26). As a small "Restore" link nobody
      found it, and the question comes only after "Get started", once. Signed in
-     already, the button says "Restore".
+     already, the button says "Your homes" ("Restore" in 1.0.10), and the page
+     says as whom, with "Switch account": an iPhone stays signed in through a
+     reinstall.
+   - The first page doesn't come back once "Get started" set up this phone,
+     and an update keeps that. So the empty Cameras page of a phone that is its
+     own hub has "Sign in" too, until it has a camera (2026-12-26).
+   - The first page shows "Sign in" without scrolling at every text size: with
+     large text the picture goes and the three lines move under the buttons.
 7. **An empty Restore says what to do:** ask the owner for an invite, with the
    button that scans it.
 
