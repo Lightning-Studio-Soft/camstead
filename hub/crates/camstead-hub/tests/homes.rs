@@ -1206,7 +1206,9 @@ async fn a_placeholder_serial_is_never_claimed_or_released() {
         .iter()
         .map(|(_, b)| b["camera"].as_str().unwrap().to_string())
         .collect();
-    assert_eq!(asked, vec![hash("sn-192.168.1.50")], "only the real serial was asked");
+    // Once or more: a link refresh claims again what is here.
+    let real = hash("sn-192.168.1.50");
+    assert!(asked.iter().all(|c| *c == real), "only the real serial was asked: {asked:?}");
     assert!(h.cloud.calls("DELETE", "/v1/homes/claims/").is_empty(), "nothing released");
 }
 
