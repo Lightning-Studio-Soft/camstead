@@ -178,6 +178,8 @@ pub fn router(state: Arc<HomesState>) -> Router<HomesState> {
         .limit(8 * 1024)
         .get("/v1/me/join-requests", claims::list)
         .post("/v1/me/join-requests/{id}/deny", claims::deny)
+        .post("/v1/me/join-requests/{id}/invite", claims::owner_invite)
+        .limit(16 * 1024)
         .delete("/v1/me/join-requests/{id}", claims::remove)
         .get("/v1/homes/join-requests/{id}", claims::hub_read)
         .post("/v1/homes/join-requests/{id}/invite", claims::hub_invite)

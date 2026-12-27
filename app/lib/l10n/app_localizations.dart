@@ -9004,6 +9004,72 @@ abstract class AppLocalizations {
   /// **'Scan invite'**
   String get homesScanInvite;
 
+  /// Signed in, but no hub knows this account. Under it, the homes found on this Wi-Fi, to ask their owner to join
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no home yet.'**
+  String get homesNone;
+
+  /// Header over the hubs found on the phone's own network
+  ///
+  /// In en, this message translates to:
+  /// **'On this Wi-Fi'**
+  String get homesNearby;
+
+  /// No description provided for @homesNearbyLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for your home'**
+  String get homesNearbyLooking;
+
+  /// No description provided for @homesNearbyNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No home found here'**
+  String get homesNearbyNothing;
+
+  /// No description provided for @homesNearbyNothingHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to home Wi-Fi, then retry.'**
+  String get homesNearbyNothingHelper;
+
+  /// Under a hub on this Wi-Fi that isn't linked to anyone's account, so there is nobody to ask
+  ///
+  /// In en, this message translates to:
+  /// **'Only an invite works here'**
+  String get homesNearbyClosed;
+
+  /// No description provided for @homesAskWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the owner'**
+  String get homesAskWaiting;
+
+  /// Settings, Account and Requests are the app's own words, in the order the owner taps them on their phone
+  ///
+  /// In en, this message translates to:
+  /// **'They approve in Settings, Account, Requests.'**
+  String get homesAskWaitingHelper;
+
+  /// No description provided for @homesAskJoining.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining {home}'**
+  String homesAskJoining(String home);
+
+  /// No description provided for @homesAskApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner said yes'**
+  String get homesAskApproved;
+
+  /// No description provided for @homesAskApprovedHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'The hub didn\'t answer. Try again.'**
+  String get homesAskApprovedHelper;
+
   /// No description provided for @homesFirstTitle.
   ///
   /// In en, this message translates to:

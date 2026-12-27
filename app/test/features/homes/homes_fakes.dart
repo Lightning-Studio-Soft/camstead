@@ -17,6 +17,11 @@ final List<Home> fixtureHomes = HomeList.fromJson(
 final JoinRequests fixtureRequests = JoinRequests.fromJson(
   homesFixture('join_requests.json'),
 );
+
+/// Requests about a whole home (§2a).
+final JoinRequests fixtureHomeRequests = JoinRequests.fromJson(
+  homesFixture('join_requests_home.json'),
+);
 final List<BackupMeta> fixtureBackups = BackupList.fromJson(
   homesFixture('backup_list.json'),
 ).backups;
@@ -114,6 +119,17 @@ class FakeHomesRepository implements HomesRepository {
   Future<Result<void>> denyJoin(String id) async {
     calls.add('deny $id');
     return denied;
+  }
+
+  /// What went to an asker, sealed, by request id.
+  final invites = <String, String>{};
+  Result<void> inviteAnswer = const Ok(null);
+
+  @override
+  Future<Result<void>> sendJoinInvite(String id, String sealed) async {
+    calls.add('invite $id');
+    if (inviteAnswer.isOk) invites[id] = sealed;
+    return inviteAnswer;
   }
 
   @override

@@ -839,6 +839,155 @@ async fn the_owner_denies_and_requests_expire() {
     assert_eq!(list.body["incoming"], json!([]));
 }
 
+const HOMES: &str = "/v1/me/join-requests?homes=1";
+
+/// Asks to join `hub`'s home, with the key of the phone that asks.
+async fn ask_home(h: &H, hub: &Hub, token: &str, key: &str) -> Answer {
+    let body = json!({ "hubId": hub.id, "publicKey": key, "deviceName": "Sam's Pixel" });
+    h.me("POST", "/v1/me/join-requests", token, Some(body))
+        .await
+}
+
+/// §2a: someone the hub doesn't know asks, and the owner's app answers with
+/// an invite only they can open.
+#[tokio::test]
+async fn asking_to_join_a_home_goes_to_its_owner_account() {
+    let h = H::new();
+    let (_, ta) = h.account("owner@example.com");
+    let (_, tb) = h.account("sam@example.com");
+    let hub = Hub::new();
+    // Nobody linked it: there's no one to ask.
+    assert_eq!(
+        ask_home(&h, &hub, &tb, X25519).await.status,
+        StatusCode::NOT_FOUND
+    );
+    h.link(&hub, &ta).await;
+
+    let made = ask_home(&h, &hub, &tb, X25519).await;
+    assert_eq!(made.status, StatusCode::CREATED, "{}", made.body);
+    assert_eq!(made.body["state"], "pending");
+    assert_eq!(made.body["home"], true);
+    assert_eq!(made.body["cameraName"], "Home");
+    let id = made.body["id"].as_str().unwrap().to_string();
+    // Set up again meanwhile: the same request, to the new key, one email.
+    let key = "NYBy1jZYgNGu6jKa35EhODhR7SGijjt16WXQ0s0WYlQ";
+    let again = ask_home(&h, &hub, &tb, key).await;
+    assert_eq!(again.body["id"], id.as_str());
+    let emails = h.mail.sent_to("owner@example.com");
+    assert_eq!(emails.len(), 1);
+    assert_eq!(emails[0].kind, "homeRequested");
+    assert_eq!(emails[0].subject, "Someone wants to join Home");
+    // Its own owner can't ask.
+    assert_eq!(
+        ask_home(&h, &hub, &ta, X25519).await.status,
+        StatusCode::CONFLICT
+    );
+
+    // The owner sees it with the key to seal to. An app that only knows
+    // cameras doesn't: its Approve couldn't work.
+    let list = h.me("GET", HOMES, &ta, None).await;
+    let incoming = &list.body["incoming"][0];
+    assert_eq!(incoming["id"], id.as_str());
+    assert_eq!(incoming["home"], true);
+    assert_eq!(incoming["hubId"], hub.id.as_str());
+    assert_eq!(incoming["from"], "s***@example.com");
+    assert_eq!(incoming["publicKey"], key);
+    let old = h.me("GET", "/v1/me/join-requests", &ta, None).await;
+    assert_eq!(old.body["incoming"], json!([]));
+    // It isn't a camera's: the hub has nothing to read or answer.
+    let by_hub = format!("/v1/homes/join-requests/{id}");
+    assert_eq!(
+        h.hub(&hub, "GET", &by_hub, None).await.status,
+        StatusCode::NOT_FOUND
+    );
+
+    let path = format!("/v1/me/join-requests/{id}/invite");
+    let invite = fixture("join_invite_vector.json")["invite"].clone();
+    let body = Some(json!({ "invite": invite }));
+    // Not the asker's to approve, and never something that isn't sealed.
+    assert_eq!(
+        h.me("POST", &path, &tb, body.clone()).await.status,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        h.me("POST", &path, &ta, Some(json!({ "invite": "c2hvcnQ" })))
+            .await
+            .status,
+        StatusCode::BAD_REQUEST
+    );
+    let up = h.me("POST", &path, &ta, body.clone()).await;
+    assert_eq!(up.status, StatusCode::NO_CONTENT, "{}", up.body);
+    let mine = h.me("GET", HOMES, &tb, None).await;
+    assert_eq!(mine.body["outgoing"][0]["state"], "approved");
+    assert_eq!(mine.body["outgoing"][0]["invite"], invite);
+    // Answered once.
+    assert_eq!(
+        h.me("POST", &path, &ta, body).await.status,
+        StatusCode::CONFLICT
+    );
+}
+
+#[tokio::test]
+async fn a_home_that_changed_accounts_cant_be_answered_by_the_old_one() {
+    let h = H::new();
+    let (_, ta) = h.account("owner@example.com");
+    let (_, tb) = h.account("sam@example.com");
+    let (_, tc) = h.account("next@example.com");
+    let hub = Hub::new();
+    h.link(&hub, &ta).await;
+    let made = ask_home(&h, &hub, &tb, X25519).await;
+    let id = made.body["id"].as_str().unwrap().to_string();
+    h.link(&hub, &tc).await;
+    let invite = fixture("join_invite_vector.json")["invite"].clone();
+    let path = format!("/v1/me/join-requests/{id}/invite");
+    assert_eq!(
+        h.me("POST", &path, &ta, Some(json!({ "invite": invite })))
+            .await
+            .status,
+        StatusCode::NOT_FOUND
+    );
+    // Asking again goes to the new owner.
+    let again = ask_home(&h, &hub, &tb, X25519).await;
+    assert_ne!(again.body["id"], id.as_str());
+    assert_eq!(h.mail.sent_to("next@example.com").len(), 1);
+}
+
+/// An owner who said no isn't emailed all day by the same person, nor asked
+/// by an account nobody can recognize.
+#[tokio::test]
+async fn asking_to_join_a_home_is_limited() {
+    let h = H::new();
+    let (a, ta) = h.account("owner@example.com");
+    let (b, _) = h.account("sam@example.com");
+    let hub = Hub::new();
+    h.link(&hub, &ta).await;
+    for _ in 0..3 {
+        let made = ask_home(&h, &hub, &h.token(&b), X25519).await;
+        assert_eq!(made.status, StatusCode::CREATED, "{}", made.body);
+        let id = made.body["id"].as_str().unwrap();
+        let deny = format!("/v1/me/join-requests/{id}/deny");
+        assert_eq!(
+            h.me("POST", &deny, &h.token(&a), None).await.status,
+            StatusCode::NO_CONTENT
+        );
+        h.clock.advance(Duration::hours(2));
+    }
+    let tb = h.token(&b);
+    let more = ask_home(&h, &hub, &tb, X25519).await;
+    assert_eq!(more.status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(h.mail.sent_to("owner@example.com").len(), 3);
+
+    let both = json!({ "ask": "x", "hubId": hub.id, "publicKey": X25519, "deviceName": "Sam" });
+    for bad in [
+        both,
+        json!({ "publicKey": X25519, "deviceName": "Sam" }),
+        json!({ "hubId": "no such/hub", "publicKey": X25519, "deviceName": "Sam" }),
+    ] {
+        let r = h.me("POST", "/v1/me/join-requests", &tb, Some(bad)).await;
+        assert_eq!(r.status, StatusCode::BAD_REQUEST, "{}", r.body);
+    }
+}
+
 #[tokio::test]
 async fn take_over_after_a_reset_moves_the_claim_and_emails_the_previous_owner() {
     let h = H::new();

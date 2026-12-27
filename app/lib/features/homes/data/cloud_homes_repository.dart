@@ -93,13 +93,24 @@ class CloudHomesRepository implements HomesRepository {
 
   @override
   Future<Result<JoinRequests>> joinRequests() => _run(
-    () => _dio.get<dynamic>('/v1/me/join-requests'),
+    () => _dio.get<dynamic>(
+      '/v1/me/join-requests',
+      // This app answers requests about a whole home too (§2a).
+      queryParameters: const {'homes': 1},
+    ),
     JoinRequests.fromJson,
   );
 
   @override
   Future<Result<void>> denyJoin(String id) =>
       _send('POST', '/v1/me/join-requests/${_e(id)}/deny');
+
+  @override
+  Future<Result<void>> sendJoinInvite(String id, String sealed) => _send(
+    'POST',
+    '/v1/me/join-requests/${_e(id)}/invite',
+    body: {'invite': sealed},
+  );
 
   @override
   Future<Result<void>> deleteJoin(String id) =>

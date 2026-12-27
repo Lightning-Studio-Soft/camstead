@@ -5087,6 +5087,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homesScanInvite => 'Scan invite';
 
   @override
+  String get homesNone => 'This account has no home yet.';
+
+  @override
+  String get homesNearby => 'On this Wi-Fi';
+
+  @override
+  String get homesNearbyLooking => 'Looking for your home';
+
+  @override
+  String get homesNearbyNothing => 'No home found here';
+
+  @override
+  String get homesNearbyNothingHelper => 'Connect to home Wi-Fi, then retry.';
+
+  @override
+  String get homesNearbyClosed => 'Only an invite works here';
+
+  @override
+  String get homesAskWaiting => 'Waiting for the owner';
+
+  @override
+  String get homesAskWaitingHelper =>
+      'They approve in Settings, Account, Requests.';
+
+  @override
+  String homesAskJoining(String home) {
+    return 'Joining $home';
+  }
+
+  @override
+  String get homesAskApproved => 'The owner said yes';
+
+  @override
+  String get homesAskApprovedHelper => 'The hub didn\'t answer. Try again.';
+
+  @override
   String get homesFirstTitle => 'Want to sign in?';
 
   @override

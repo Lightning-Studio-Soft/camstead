@@ -100,6 +100,41 @@ void main() {
     expect((last().method, last().path), ('DELETE', '/v1/me/join-requests/r1'));
   });
 
+  test('asks to join a home, reads such requests, sends the invite', () async {
+    cloud.handler = (o) => switch (o.method) {
+      'GET' => (200, homesFixture('join_requests_home.json')),
+      _ when o.path.endsWith('/invite') => (204, null),
+      _ => (
+        201,
+        (homesFixture('join_requests_home.json')['outgoing'] as List).first,
+      ),
+    };
+    final asked = await repo.askToJoin(
+      const JoinRequestCreate.home(
+        hubId: 'h1',
+        publicKey: 'x',
+        deviceName: 'Pixel',
+      ),
+    );
+    expect(asked.valueOrNull?.home, isTrue);
+    expect(last().data, {
+      'hubId': 'h1',
+      'publicKey': 'x',
+      'deviceName': 'Pixel',
+    });
+    expect(
+      (await repo.joinRequests()).valueOrNull?.incoming.single.home,
+      isTrue,
+    );
+    expect(last().queryParameters, {'homes': 1});
+    expect((await repo.sendJoinInvite('r1', 'sealed')).isOk, isTrue);
+    expect(
+      (last().method, last().path),
+      ('POST', '/v1/me/join-requests/r1/invite'),
+    );
+    expect(last().data, {'invite': 'sealed'});
+  });
+
   test('backups: the list, one with its sealed bytes', () async {
     cloud.handler = (o) => (
       200,

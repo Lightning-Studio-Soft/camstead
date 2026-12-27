@@ -5,6 +5,8 @@ import 'package:camstead/core/api/dto/hub_homes_dto.dart';
 import 'package:camstead/core/design/design.dart';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
+import 'package:camstead/core/hub/nearby_hubs.dart';
+import 'package:camstead/core/hub/paired_hub.dart';
 import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/core/storage/secret_store.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
@@ -12,6 +14,7 @@ import 'package:camstead/features/homes/data/rejoin_repository.dart';
 import 'package:camstead/features/homes/domain/homes_dto.dart';
 import 'package:camstead/features/homes/presentation/cubit/account_link_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/alert_history_cubit.dart';
+import 'package:camstead/features/homes/presentation/cubit/ask_home_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/backup_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/claim_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
@@ -30,6 +33,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../contracts/homes_fixtures_test.dart' show homesFixture;
 import '../../helpers/fakes.dart';
 import '../../helpers/themed.dart';
 import '../account/account_fakes.dart';
@@ -276,6 +280,9 @@ void main() {
       roleOn: (_) => HubRole.owner,
       openInvite: (_, _) async => null,
       pair: (_) async => const Err(AppFailure(FailureKind.unknown)),
+      accessOn: (_) async => null,
+      inviteOnHub: (_, _) async => null,
+      clock: testClock,
     );
     await cubit.load();
     await tester.pumpWidget(
@@ -301,6 +308,199 @@ void main() {
       findsOneWidget,
     );
     await cubit.close();
+  });
+
+  // §2a: the owner chooses what they see, as for an invite.
+  testWidgets('requests: someone asking to join the home gets an invite', (
+    tester,
+  ) async {
+    phoneView(tester);
+    homes.requests = Ok(fixtureHomeRequests);
+    final hub = _HomeHub();
+    final asked = <InviteRequest>[];
+    final cubit = JoinRequestsCubit(
+      homes: homes,
+      approveOnHub: (_, _, _) async => throw UnimplementedError(),
+      roleOn: (_) => HubRole.owner,
+      openInvite: (_, _) async => null,
+      pair: (_) async => const Err(AppFailure(FailureKind.unknown)),
+      accessOn: (_) async => (
+        cameras: (await hub.cameras()).valueOrNull!,
+        groups: const <Group>[],
+        roles: HubRole.owner.grantable,
+        timeZone: 'UTC',
+      ),
+      inviteOnHub: (_, request) async {
+        asked.add(request);
+        return Ok(PairingCode(uri: 'camstead://pair?v=1', expiresAt: testNow));
+      },
+      clock: testClock,
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    await tester.pumpWidget(
+      themedApp(
+        const JoinRequestsView(),
+        providers: [BlocProvider<JoinRequestsCubit>.value(value: cubit)],
+      ),
+    );
+    await frames(tester);
+    final r = fixtureHomeRequests.incoming.single;
+    // Who: their phone's name, and their address, masked.
+    expect(find.textContaining("Sam's Pixel"), findsOneWidget);
+    await tester.tap(find.byKey(Key('requests.in.${r.id}')));
+    await frames(tester);
+    expect(find.text('Approve s***@example.com?'), findsOneWidget);
+    final approve = find.byKey(const Key('pairRequests.approve'));
+    await tester.ensureVisible(approve);
+    await frames(tester, 3);
+    await tester.tap(approve);
+    // Real cryptography: give it a real turn.
+    await tester.runAsync(
+      () => cubit.stream.firstWhere((s) => s.effect != null),
+    );
+    await frames(tester);
+    expect(asked.single.role, HubRole.viewer, reason: 'the least by default');
+    expect(homes.invites.keys, [r.id]);
+    expect(find.text('Invite sent'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  group('restore with no homes, at home', () {
+    late List<NearbyHub> nearby;
+    late List<String> went;
+
+    Future<AskHomeCubit> open(WidgetTester tester) async {
+      phoneView(tester);
+      went = [];
+      homes
+        ..homeList = const Ok([])
+        ..requests = const Ok(JoinRequests());
+      final account = SeededAccount(AccountState(loaded: true, account: sam));
+      addTearDown(account.close);
+      final cubit = HomesCubit(
+        homes: homes,
+        rejoin: (_) async => throw UnimplementedError(),
+        pairedIds: () => const [],
+      );
+      addTearDown(cubit.close);
+      final ask = AskHomeCubit(
+        homes: homes,
+        find: (_) async => nearby,
+        pairedIds: () => const [],
+        publicKey: () async => 'key',
+        deviceName: () async => "Sam's Pixel",
+        openInvite: (_, _) async =>
+            homesFixture('join_invite_vector.json')['uri'] as String,
+        pair: (link) async => Ok(
+          PairedHub(
+            id: link.hubId,
+            name: 'Home',
+            addresses: const [],
+            fingerprint: link.fingerprint,
+            publicKey: '',
+            deviceId: 'd1',
+            role: HubRole.viewer,
+            pairedAt: testNow,
+          ),
+        ),
+      );
+      addTearDown(ask.close);
+      GoRoute marker(String path) => GoRoute(
+        path: path,
+        builder: (_, _) {
+          went.add(path);
+          return const Scaffold();
+        },
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider<AccountCubit>.value(value: account),
+                BlocProvider<HomesCubit>.value(value: cubit),
+                BlocProvider<AskHomeCubit>.value(value: ask),
+              ],
+              child: const RestoreView(),
+            ),
+          ),
+          marker(AppRoutes.pair),
+          marker(AppRoutes.cameras),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(themedRouterApp(router));
+      await frames(tester);
+      return ask;
+    }
+
+    testWidgets('one tap asks, the yes opens the cameras', (tester) async {
+      nearby = const [NearbyHub(id: 'h1', name: 'Home')];
+      homes.asked = Ok(fixtureHomeRequests.outgoing.first);
+      await open(tester);
+      expect(find.text('This account has no home yet.'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('askHome.ask.h1')));
+      await frames(tester);
+      expect(homes.lastAsk?.hubId, 'h1');
+      expect(find.text('Waiting for the owner'), findsOneWidget);
+      expect(
+        find.text('They approve in Settings, Account, Requests.'),
+        findsOneWidget,
+      );
+      final sent = fixtureHomeRequests.outgoing.first;
+      homes.requests = Ok(
+        JoinRequests(
+          outgoing: [
+            OutgoingJoinRequest(
+              id: sent.id,
+              state: JoinState.approved,
+              cameraName: sent.cameraName,
+              createdAt: sent.createdAt,
+              expiresAt: sent.expiresAt,
+              home: true,
+              invite: 'sealed',
+            ),
+          ],
+        ),
+      );
+      await tester.pump(AskHomeCubit.pollEvery);
+      await frames(tester);
+      expect(went, [AppRoutes.cameras]);
+      expect(find.text('Joined'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('away from home: says so, and an invite still works', (
+      tester,
+    ) async {
+      nearby = const [];
+      await open(tester);
+      expect(find.text('Looking for your home'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 20));
+      await frames(tester);
+      expect(find.text('No home found here'), findsOneWidget);
+      nearby = const [NearbyHub(id: 'h1', name: 'Home')];
+      await tester.tap(find.byKey(const Key('askHome.retry')));
+      await frames(tester);
+      expect(find.byKey(const Key('askHome.ask.h1')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('restore.invite')));
+      await frames(tester);
+      expect(went, [AppRoutes.pair]);
+    });
+
+    testWidgets("a hub nobody linked can't be asked", (tester) async {
+      nearby = const [NearbyHub(id: 'h1', name: 'Home')];
+      homes.asked = const Err(AppFailure(FailureKind.notFound));
+      await open(tester);
+      await tester.tap(find.byKey(const Key('askHome.ask.h1')));
+      await frames(tester);
+      expect(find.text('Only an invite works here'), findsOneWidget);
+      expect(find.byKey(const Key('askHome.ask.h1')), findsNothing);
+      expect(find.byKey(const Key('restore.invite')), findsOneWidget);
+    });
   });
 
   testWidgets('backup: the first time, the code shows before anything is on', (

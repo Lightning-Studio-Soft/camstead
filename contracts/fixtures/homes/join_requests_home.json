@@ -1,0 +1,35 @@
+{
+  "incoming": [
+    {
+      "id": "01k7a8m2x4q9r5t6v7w8y9z0jk",
+      "state": "pending",
+      "hubId": "0192a8f0-0000-7000-8000-000000000001",
+      "cameraName": "Home",
+      "from": "s***@example.com",
+      "deviceName": "Sam's Pixel",
+      "home": true,
+      "publicKey": "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8",
+      "createdAt": "2026-10-12T16:00:00.000Z",
+      "expiresAt": "2026-10-19T16:00:00.000Z"
+    }
+  ],
+  "outgoing": [
+    {
+      "id": "01k7a8m2x4q9r5t6v7w8y9z0mn",
+      "state": "pending",
+      "cameraName": "Lake house",
+      "home": true,
+      "createdAt": "2026-10-12T15:45:00.000Z",
+      "expiresAt": "2026-10-19T15:45:00.000Z",
+      "invite": null
+    },
+    {
+      "id": "01k7a8m2x4q9r5t6v7w8y9z0gh",
+      "state": "pending",
+      "cameraName": "Garage",
+      "createdAt": "2026-10-12T15:30:00.000Z",
+      "expiresAt": "2026-10-19T15:30:00.000Z",
+      "invite": null
+    }
+  ]
+}

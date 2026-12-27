@@ -30,6 +30,14 @@ class AccessDraft extends Equatable {
     this.lasts = GuestLasts.date,
   });
 
+  /// Where an answer to someone asking to join starts: the least one of
+  /// [roles] gives.
+  factory AccessDraft.least(List<HubRole> roles) => AccessDraft(
+    role: roles.contains(HubRole.viewer)
+        ? HubRole.viewer
+        : roles.firstOrNull ?? HubRole.viewer,
+  );
+
   /// A new guest's defaults: a day from now, any time.
   static GuestAccess freshGuest(DateTime now) =>
       GuestAccess(until: now.add(GuestLasts.day.span!).toUtc());
@@ -70,6 +78,18 @@ class AccessDraft extends Equatable {
 
   /// Owners and admins always have live view and history.
   bool get pickPermissions => !role.manages;
+
+  /// What an invite, or an approval, with this access asks the hub for.
+  InviteRequest invite({required List<Group> groups, int? expiresInMinutes}) =>
+      InviteRequest(
+        role: role,
+        scope: effectiveScope,
+        guest: role == HubRole.guest ? guest : null,
+        expiresInMinutes: expiresInMinutes,
+        permissions: effectivePermissions,
+        // Each camera's own (ADR 0046), for the cameras picked.
+        cameraPermissions: cameraPermissionsIn(groups),
+      );
 
   /// The scope the hub will apply.
   Scope get effectiveScope => role.manages ? Scope.everything : scope;

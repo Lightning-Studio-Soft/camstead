@@ -6,7 +6,9 @@ import 'package:camstead/features/account/domain/account.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/account/presentation/screens/account_screen.dart';
 import 'package:camstead/features/homes/homes_paths.dart';
+import 'package:camstead/features/homes/presentation/cubit/ask_home_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
+import 'package:camstead/features/homes/presentation/widgets/ask_home_section.dart';
 import 'package:camstead/features/homes/presentation/widgets/homes_section.dart';
 import 'package:camstead/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +18,8 @@ import 'package:go_router/go_router.dart';
 
 /// Welcome → Restore (contracts/homes.md §2): after a reinstall or on a new
 /// phone, sign in to the account, then rejoin its homes from the home
-/// network. A rejoined home opens; with none, the button scans an invite.
+/// network. A rejoined home opens; with none, it finds the home on this
+/// Wi-Fi and asks its owner (§2a), or scans an invite.
 class RestoreScreen extends StatelessWidget {
   const RestoreScreen({super.key});
 
@@ -26,7 +29,7 @@ class RestoreScreen extends StatelessWidget {
       BlocProvider.value(value: GetIt.I<AccountCubit>()),
       BlocProvider(create: (_) => GetIt.I<HomesCubit>()),
     ],
-    child: const RestoreView(),
+    child: const AskHomeScope(child: RestoreView()),
   );
 }
 
@@ -51,10 +54,12 @@ class _RestoreViewState extends State<RestoreView> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    // Nobody gave the hub this account: the way in is an invite.
+    // Nobody gave the hub this account: the way in is its owner's yes, or
+    // an invite.
     final none = context.select<HomesCubit, bool>(
       (c) => c.state.homes?.isEmpty ?? false,
     );
+    final ask = none && context.read<AskHomeCubit?>() != null;
     return HomesListener(
       child: BlocConsumer<AccountCubit, AccountState>(
         listenWhen: (a, b) => a.signedIn != b.signedIn,
@@ -88,25 +93,25 @@ class _RestoreViewState extends State<RestoreView> {
                       const SizedBox(height: CsSpace.s4),
                       CsEntrance(
                         child: Text(
-                          none ? l.homesEmptyHelper : l.homesRestoreAtHome,
+                          ask
+                              ? l.homesNone
+                              : none
+                              ? l.homesEmptyHelper
+                              : l.homesRestoreAtHome,
                           style: context.cs.text.body.copyWith(
                             color: context.cs.colors.inkMuted,
                           ),
                         ),
                       ),
-                      const CsEntrance(index: 1, child: HomesSection()),
+                      CsEntrance(
+                        index: 1,
+                        child: ask
+                            ? const AskHomeSection()
+                            : const HomesSection(),
+                      ),
                       if (none) ...[
-                        const SizedBox(height: CsSpace.s24),
-                        CsEntrance(
-                          index: 2,
-                          child: CsButton(
-                            key: const Key('restore.invite'),
-                            label: l.homesScanInvite,
-                            icon: CsIconsBold.qrCode,
-                            onPressed: () =>
-                                unawaited(context.push(AppRoutes.pair)),
-                          ),
-                        ),
+                        SizedBox(height: ask ? CsSpace.s12 : CsSpace.s24),
+                        CsEntrance(index: 2, child: _ScanInvite(second: ask)),
                       ],
                       const SizedBox(height: CsSpace.s24),
                       CsEntrance(
@@ -127,6 +132,35 @@ class _RestoreViewState extends State<RestoreView> {
         ),
       ),
     );
+  }
+}
+
+/// The other way in: the button there, or [second] to asking the owner.
+class _ScanInvite extends StatelessWidget {
+  const _ScanInvite({required this.second});
+
+  final bool second;
+
+  @override
+  Widget build(BuildContext context) {
+    const key = Key('restore.invite');
+    final label = context.l10n.homesScanInvite;
+    void scan() => unawaited(context.push(AppRoutes.pair));
+    return second
+        ? CsButton.ghost(
+            key: key,
+            label: label,
+            icon: CsIconsBold.qrCode,
+            expand: true,
+            size: CsButtonSize.large,
+            onPressed: scan,
+          )
+        : CsButton(
+            key: key,
+            label: label,
+            icon: CsIconsBold.qrCode,
+            onPressed: scan,
+          );
   }
 }
 

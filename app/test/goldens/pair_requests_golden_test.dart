@@ -2,6 +2,7 @@ import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/design/design.dart';
 import 'package:camstead/core/hub/demo_hub.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
+import 'package:camstead/core/i18n/labels.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/features/pairing/data/pairing_repository.dart';
 import 'package:camstead/features/pairing/domain/pair_link.dart';
@@ -50,6 +51,16 @@ String linkVpn() => '${link()}&x=100.101.102.103:8443';
 
 /// Access requests (ADR 0107): the asking phone waiting; the owner's
 /// Requests in People, the list, and the approve sheet.
+String _asked(BuildContext context, PairRequestInfo r) => joinDot([
+  timeAgo(
+    context.l10n,
+    r.requestedAt,
+    testNow,
+    Localizations.localeOf(context).toString(),
+  ),
+  if (r.away) context.l10n.pairRequestsAway,
+]);
+
 void main() {
   late LocalPrefs prefs;
   final cameras = DemoHub.cameras(testNow);
@@ -234,7 +245,7 @@ void main() {
             child: CsSheet(
               title: context.l10n.pairRequestsApproveTitle('Kid tablet'),
               child: PairApproveForm(
-                request: asking().first,
+                asked: _asked(context, asking().first),
                 draft: const AccessDraft(
                   role: HubRole.viewer,
                   scope: Scope(
@@ -331,7 +342,7 @@ void main() {
                             'Kid tablet',
                           ),
                           child: PairApproveForm(
-                            request: asking().first,
+                            asked: _asked(context, asking().first),
                             draft: const AccessDraft(
                               role: HubRole.viewer,
                               scope: Scope(

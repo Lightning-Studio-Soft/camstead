@@ -10,6 +10,19 @@ import 'package:equatable/equatable.dart';
 class LocalHub extends Equatable {
   const LocalHub({required this.id, required this.name});
 
+  /// A Camstead hub's answer to `GET /v1/hub` (contracts/hub-api.md, `Hub`):
+  /// its id and identity key. Null for anything else on the port.
+  static LocalHub? fromAnswer(Object? body) {
+    if (body case {'id': final String id, 'publicKey': final String _}) {
+      final name = switch (body['name']) {
+        final String n when n.trim().isNotEmpty => n.trim(),
+        _ => 'Home',
+      };
+      return LocalHub(id: id, name: name);
+    }
+    return null;
+  }
+
   final String id;
   final String name;
 
@@ -43,17 +56,8 @@ class LocalHubProbe {
     } on Object {
       return null;
     }
-    // A Camstead hub's answer (contracts/hub-api.md, `Hub`): its id and
-    // identity key; anything else on the port isn't one.
-    if (body case {'id': final String id, 'publicKey': final String _}) {
-      if (id == except) return null;
-      final name = switch (body['name']) {
-        final String n when n.isNotEmpty => n,
-        _ => 'Home',
-      };
-      return LocalHub(id: id, name: name);
-    }
-    return null;
+    final hub = LocalHub.fromAnswer(body);
+    return hub?.id == except ? null : hub;
   }
 
   static Future<Object?> _get(Uri uri) async {

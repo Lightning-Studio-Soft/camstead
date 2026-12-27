@@ -59,11 +59,7 @@ class PushCipher {
           type: KeyPairType.x25519,
         ),
       );
-      final key = await Hkdf(hmac: Hmac.sha256(), outputLength: 32).deriveKey(
-        secretKey: shared,
-        nonce: utf8.encode('camstead-push-v1'),
-        info: utf8.encode(info),
-      );
+      final key = await _sealingKey(shared, info);
       return await Chacha20.poly1305Aead().decrypt(
         SecretBox(
           bytes.sublist(44, bytes.length - 16),
@@ -77,6 +73,50 @@ class PushCipher {
       return null;
     }
   }
+
+  /// Seals a join request's invite to the asker's [publicKey], as [openInvite]
+  /// opens it (contracts/homes.md §2a). Null when the key isn't one.
+  static Future<String?> sealInvite(
+    String uri,
+    String requestId,
+    String publicKey,
+  ) async {
+    try {
+      final theirs = DeviceIdentity.unb64(publicKey);
+      if (theirs.length != 32) return null;
+      final x25519 = X25519();
+      // Used once, so the nonce can't repeat under its key.
+      final ephemeral = await x25519.newKeyPair();
+      final key = await _sealingKey(
+        await x25519.sharedSecretKey(
+          keyPair: ephemeral,
+          remotePublicKey: SimplePublicKey(theirs, type: KeyPairType.x25519),
+        ),
+        'camstead-join:$requestId',
+      );
+      final cipher = Chacha20.poly1305Aead();
+      final box = await cipher.encrypt(
+        utf8.encode(uri),
+        secretKey: key,
+        nonce: cipher.newNonce(),
+      );
+      return DeviceIdentity.b64([
+        ...(await ephemeral.extractPublicKey()).bytes,
+        ...box.nonce,
+        ...box.cipherText,
+        ...box.mac.bytes,
+      ]);
+    } on Object {
+      return null;
+    }
+  }
+
+  static Future<SecretKey> _sealingKey(SecretKey shared, String info) =>
+      Hkdf(hmac: Hmac.sha256(), outputLength: 32).deriveKey(
+        secretKey: shared,
+        nonce: utf8.encode('camstead-push-v1'),
+        info: utf8.encode(info),
+      );
 
   /// A push's plaintext from [hubId], or null.
   Future<Json?> _plaintext(String ciphertext, String hubId) async {

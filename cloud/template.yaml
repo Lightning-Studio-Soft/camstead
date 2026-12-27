@@ -755,6 +755,7 @@ Resources:
         JoinAsk: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /v1/me/join-requests } }
         JoinList: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /v1/me/join-requests } }
         JoinDeny: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/v1/me/join-requests/{id}/deny" } }
+        JoinOwnerInvite: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/v1/me/join-requests/{id}/invite" } }
         JoinRemove: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/v1/me/join-requests/{id}" } }
         JoinHubRead: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/v1/homes/join-requests/{id}" } }
         JoinHubInvite: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/v1/homes/join-requests/{id}/invite" } }

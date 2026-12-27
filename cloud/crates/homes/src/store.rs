@@ -77,12 +77,16 @@ pub struct Claim {
     pub claimed_at: Timestamp,
 }
 
-/// An "Ask to join" (§3).
+/// An "Ask to join": a claimed camera (§3), or a whole home (§2a).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JoinRecord {
     pub id: String,
+    /// The camera's hash; empty with `home`.
     pub camera: String,
+    /// The whole home `owner_hub`: both names are the home's then.
+    #[serde(default)]
+    pub home: bool,
     pub owner_account: String,
     pub owner_hub: String,
     pub owner_camera_name: String,

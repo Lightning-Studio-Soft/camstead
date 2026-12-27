@@ -9,8 +9,10 @@ import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/account/presentation/screens/account_screen.dart';
 import 'package:camstead/features/homes/homes_paths.dart';
+import 'package:camstead/features/homes/presentation/cubit/ask_home_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/hub_link_cubit.dart';
+import 'package:camstead/features/homes/presentation/widgets/ask_home_section.dart';
 import 'package:camstead/features/homes/presentation/widgets/homes_section.dart';
 import 'package:camstead/features/homes/presentation/widgets/hub_link_sheet.dart';
 import 'package:camstead/l10n/l10n.dart';
@@ -22,6 +24,10 @@ import 'package:go_router/go_router.dart';
 /// How long setting up waits for an answer before it goes on without one:
 /// nothing here is needed (rule 1).
 const _patience = Duration(seconds: 6);
+
+/// How long it looks for a home on this Wi-Fi before it goes on by itself
+/// (Continue is there all along): an iPhone asks first.
+const _lookPatience = Duration(seconds: 12);
 
 /// Once, while Camstead is being set up: asks whether to sign in, never
 /// needed (ADR 0126). Before there's a hub it finds the homes the account
@@ -85,7 +91,8 @@ Future<void> offerHubLink(BuildContext context) async {
 
 /// "Want to sign in?" while setting up ([offerSignIn]): the ways to sign
 /// in with "Not now" under them. Signed in before there's a hub, the
-/// account's homes show, to rejoin; with none, setting up goes on.
+/// account's homes show, to rejoin; with none, a home on this Wi-Fi to ask
+/// to join (contracts/homes.md §2a); with neither, setting up goes on.
 class FirstSignInScreen extends StatelessWidget {
   const FirstSignInScreen({this.paired = false, super.key});
 
@@ -98,7 +105,7 @@ class FirstSignInScreen extends StatelessWidget {
       BlocProvider.value(value: GetIt.I<AccountCubit>()),
       BlocProvider(create: (_) => GetIt.I<HomesCubit>()),
     ],
-    child: FirstSignInView(paired: paired),
+    child: AskHomeScope(child: FirstSignInView(paired: paired)),
   );
 }
 
@@ -111,12 +118,25 @@ class FirstSignInView extends StatelessWidget {
 
   void _goOn(BuildContext context) => context.pop(true);
 
-  /// Signed in: on to setting up, unless the account has homes to rejoin.
+  /// Signed in: on to setting up, unless the account has homes to rejoin,
+  /// or there's one here to ask to join.
   Future<void> _signedIn(BuildContext context) async {
     if (paired) return _goOn(context);
     final homes = context.read<HomesCubit>();
     await homes.load().timeout(_patience, onTimeout: () {});
-    if (context.mounted && homes.state.elsewhere.isEmpty) _goOn(context);
+    if (!context.mounted || homes.state.elsewhere.isNotEmpty) return;
+    final ask = context.read<AskHomeCubit?>();
+    if (ask != null && (homes.state.homes?.isEmpty ?? false)) {
+      // The section under Your homes starts it.
+      final s = await ask.stream
+          .firstWhere((s) => s.step != AskHomeStep.looking)
+          .timeout(_lookPatience, onTimeout: () => ask.state);
+      if (!context.mounted) return;
+      if (s.step != AskHomeStep.looking && s.step != AskHomeStep.nothing) {
+        return;
+      }
+    }
+    _goOn(context);
   }
 
   @override

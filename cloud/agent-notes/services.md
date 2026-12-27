@@ -159,6 +159,10 @@ states:
   the store drops the others. Without the field (an older hub) nobody is
   dropped. Unlinking a hub, moving it to another account or deleting an
   account forgets them.
+- Requests to join a whole home (ADR 0127) are join records with `home` set and
+  no camera. The owner's app answers them (`claims::owner_invite`), never a hub
+  (`for_hub` hides them), and `GET /v1/me/join-requests` lists them only with
+  `homes=1`.
 - Plans: backups need `hubBackup`, settings `settingsSync`, history
   `alertHistoryDays` > 0, each with `Entitlements::is_paid()`. A backup's
   `restorableUntil` is null while paid (or on `hold`), then 90 × 86,400 s

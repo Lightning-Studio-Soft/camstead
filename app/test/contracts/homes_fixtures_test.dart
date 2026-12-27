@@ -33,6 +33,10 @@ final Map<String, Json Function(Json)> homesRoundTrips = {
   'claim_result_elsewhere.json': (j) => ClaimResult.fromJson(j).toJson(),
   'join_request_create.json': (j) => JoinRequestCreate.fromJson(j).toJson(),
   'join_requests.json': (j) => JoinRequests.fromJson(j).toJson(),
+  // §2a, asking to join a whole home (ADR 0127).
+  'join_request_create_home.json': (j) =>
+      JoinRequestCreate.fromJson(j).toJson(),
+  'join_requests_home.json': (j) => JoinRequests.fromJson(j).toJson(),
   'join_request_hub.json': (j) => HubJoinRequest.fromJson(j).toJson(),
   'join_invite_upload.json': (j) => JoinInviteUpload.fromJson(j).toJson(),
   'backup_upload.json': (j) => BackupUpload.fromJson(j).toJson(),
@@ -80,6 +84,17 @@ void main() {
     expect(r.pendingIncoming, 1);
     expect(r.outgoing.first.state, JoinState.approved);
     expect(r.outgoing.last.invite, isNull);
+  });
+
+  test('a request about a whole home carries the key to seal to', () {
+    final r = JoinRequests.fromJson(homesFixture('join_requests_home.json'));
+    expect(r.incoming.single.home, isTrue);
+    expect(r.incoming.single.publicKey, isNotNull);
+    expect(r.outgoing.map((o) => o.home), [true, false]);
+    // Answered, it stays about the home.
+    final answered = r.incoming.single.withState(JoinState.approved);
+    expect(answered.home, isTrue);
+    expect(answered.publicKey, r.incoming.single.publicKey);
   });
 
   test('a backup after the plan ended says until when', () {

@@ -55,7 +55,8 @@ in. The wire is `contracts/homes.md` §1a and §2.
    - The first page shows "Sign in" without scrolling at every text size: with
      large text the picture goes and the three lines move under the buttons.
 7. **An empty Restore says what to do:** ask the owner for an invite, with the
-   button that scans it.
+   button that scans it. Since ADR 0127 it finds the home on the Wi-Fi and asks
+   its owner itself.
 
 ## Consequences
 
@@ -66,5 +67,5 @@ in. The wire is `contracts/homes.md` §1a and §2.
   keys it pinned then. Unlinking forgets everyone's accounts, on the hub and in
   the cloud.
 - People already in a home are covered once they open the new app, signed in,
-  with an updated hub. Until then a new phone needs an invite.
+  with an updated hub. Until then a new phone asks the owner (ADR 0127).
 - "Phone only" can't be rejoined: the home was the old phone.

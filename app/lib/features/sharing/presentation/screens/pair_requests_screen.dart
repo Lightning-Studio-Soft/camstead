@@ -36,12 +36,17 @@ class PairRequestsView extends StatelessWidget {
   Future<void> answer(BuildContext context, PairRequestInfo r) async {
     final cubit = context.read<PairRequestsCubit>();
     final s = cubit.state;
+    final l = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
     final answer = await showCsSheet<PairAnswer>(
       context,
       scrollable: true,
-      title: context.l10n.pairRequestsApproveTitle(r.deviceName),
+      title: l.pairRequestsApproveTitle(r.deviceName),
       builder: (_) => PairApproveForm(
-        request: r,
+        asked: joinDot([
+          timeAgo(l, r.requestedAt, cubit.now, locale),
+          if (r.away) l.pairRequestsAway,
+        ]),
         draft: cubit.draft,
         roles: cubit.roles,
         cameras: s.cameras,

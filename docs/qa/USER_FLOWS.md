@@ -154,7 +154,9 @@ taps on what's already chosen. A new one fails the run.
 | Unlink | H, linked | Hub, Account, Unlink | not listed | J `hub-link-unlink` |
 | Back up, restore on a new hub | H, linked | Hub, Backup; new hub, Restore | cameras back | I `restore_link_test.dart`, `restore_rejoin_test.dart` |
 | Someone of the home gets a new phone | H linked, a member signed in | new phone: Get started (or Restore), sign in, Rejoin | back as what they were; removed people aren't | J `member-new-phone` |
-| Restore with no homes | signed in, no home | Restore | "Ask the owner for an invite", Scan invite | W `homes_screens_test.dart` |
+| Ask to join: the hub doesn't know this account | H linked, new phone at home | Sign in (or Get started, sign in), Ask owner; closed and opened again | waits, then in by itself as what the owner chose; nothing found away from home | J `ask-to-join`, W `homes_screens_test.dart`, `first_sign_in_test.dart` |
+| Let someone in who asks | H linked, owner | Account, Requests, Approve | only their phone opens the invite; role and cameras as chosen | J `owner-lets-in` |
+| Ask to join: denied, taken back, a hub nobody linked | new phone at home | Ask owner | says so; Scan invite still works | W `ask_home_cubit_test.dart`, `homes_screens_test.dart` |
 | "Get started" tapped first on a new phone | phone only, no camera | Cameras, Sign in, Rejoin | the home opens | W `empty_scan_test.dart`, `homes_screens_test.dart` |
 | Move from Phone only to a hub | P to H | Move to a hub | cameras on the hub | I `phone_to_hub_test.dart` |
 | Hub email | H, owner | Settings, Email | sends | W |

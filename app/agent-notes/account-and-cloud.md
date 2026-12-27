@@ -37,6 +37,15 @@ Read before working on the optional account (sign-in, phones, delete), homes (re
 - **"Sign in" on the first page opens Restore** (`welcome.restore`; "Your homes"
   once signed in), whatever `kSignInOffered` says: someone back on a new phone
   looks for that word there.
+- **An empty list asks the home's owner** (`AskHomeSection`, ADR 0127): "They
+  signed in and see no homes" means their old phone never told the hub who they
+  are (`HubAccountSync`, from 1.0.9). `NearbyHubFinder` finds the hub on the
+  Wi-Fi without pinning, so what it finds is only a name to show. Pages get the
+  cubit from `AskHomeScope`: null in a home already, and in tests that don't
+  register it. Journeys never look at the real network (`Walk.nearby`,
+  `atHome`).
+- **An iPhone's first look at the network finds nothing**: it is what makes iOS
+  ask. The cubit looks `looks` times before it says so.
 - **The restore pages live under `/welcome`** so the router lets them open
   with no hub; once a rejoin pairs one, the redirect moves to the grid.
 - **The first run's sign-in question lives under `/pair`** (`HomesPaths.

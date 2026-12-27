@@ -24,10 +24,15 @@ abstract interface class HomesRepository {
   /// this phone's pairing key.
   Future<Result<RejoinToken>> rejoinToken(String hubId, String publicKey);
 
-  /// Asks the owner of a claimed camera to join (the hub's `409 claimed`).
+  /// Asks the owner of a claimed camera to join (the hub's `409 claimed`),
+  /// or the owner of a whole home (§2a; `404` when nobody linked its hub).
   Future<Result<OutgoingJoinRequest>> askToJoin(JoinRequestCreate request);
   Future<Result<JoinRequests>> joinRequests();
   Future<Result<void>> denyJoin(String id);
+
+  /// Approves a request to join a home: the invite the owner's hub made,
+  /// sealed to the asker (§2a).
+  Future<Result<void>> sendJoinInvite(String id, String sealed);
 
   /// Cancels (asker) or dismisses (owner) a request.
   Future<Result<void>> deleteJoin(String id);

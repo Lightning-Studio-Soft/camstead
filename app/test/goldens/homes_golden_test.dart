@@ -6,6 +6,7 @@ import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/demo_hub.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
+import 'package:camstead/core/hub/nearby_hubs.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/core/storage/secret_store.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
@@ -15,6 +16,7 @@ import 'package:camstead/features/homes/domain/homes_dto.dart';
 import 'package:camstead/features/homes/domain/plus_gate.dart';
 import 'package:camstead/features/homes/presentation/cubit/account_link_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/alert_history_cubit.dart';
+import 'package:camstead/features/homes/presentation/cubit/ask_home_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/backup_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/claim_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
@@ -92,9 +94,30 @@ class _SeededRequests extends JoinRequestsCubit {
         roleOn: (_) => HubRole.owner,
         openInvite: (_, _) async => null,
         pair: (_) async => throw UnimplementedError(),
+        accessOn: (_) async => null,
+        inviteOnHub: (_, _) async => null,
+        clock: testClock,
       ) {
     emit(s);
   }
+}
+
+class _SeededAsk extends AskHomeCubit {
+  _SeededAsk(AskHomeState s)
+    : super(
+        homes: FakeHomesRepository(),
+        find: (_) async => const [],
+        pairedIds: () => const [],
+        publicKey: () async => '',
+        deviceName: () async => '',
+        openInvite: (_, _) async => null,
+        pair: (_) async => throw UnimplementedError(),
+      ) {
+    emit(s);
+  }
+
+  @override
+  Future<void> start({int times = AskHomeCubit.looks}) async {}
 }
 
 class _SeededBackup extends BackupCubit {
@@ -316,6 +339,64 @@ void main() {
     ),
   );
 
+  // Nobody gave the hub this account, at home (ADR 0127): ask its owner.
+  for (final (name, state) in [
+    (
+      'restore ask',
+      const AskHomeState(
+        step: AskHomeStep.found,
+        hubs: [NearbyHub(id: 'h1', name: 'Home')],
+      ),
+    ),
+    (
+      'restore ask many',
+      const AskHomeState(
+        step: AskHomeStep.found,
+        hubs: [
+          NearbyHub(id: 'h1', name: 'Home'),
+          NearbyHub(id: 'h2', name: 'Workshop'),
+        ],
+        closed: {'h2'},
+      ),
+    ),
+    ('restore ask nothing', const AskHomeState(step: AskHomeStep.nothing)),
+    (
+      'restore ask waiting',
+      AskHomeState(
+        step: AskHomeStep.waiting,
+        request: fixtureHomeRequests.outgoing.first,
+      ),
+    ),
+    (
+      'restore ask approved',
+      AskHomeState(
+        step: AskHomeStep.approved,
+        request: fixtureHomeRequests.outgoing.first,
+      ),
+    ),
+  ]) {
+    screenGolden(
+      name,
+      (spec, scale) => phone(
+        spec: spec,
+        scale: scale,
+        providers: [
+          BlocProvider<AccountCubit>(
+            create: (_) =>
+                SeededAccount(AccountState(loaded: true, account: sam)),
+          ),
+          BlocProvider<HomesCubit>(
+            create: (_) => _SeededHomes(const HomesState(homes: [])),
+          ),
+          BlocProvider<AskHomeCubit>(create: (_) => _SeededAsk(state)),
+        ],
+        const RestoreView(),
+      ),
+      // Waiting spins: fixed frames, no settling.
+      pump: state.step == AskHomeStep.waiting ? precacheThenPump(4) : null,
+    );
+  }
+
   // The first run's question (ADR 0126), before a hub and after pairing.
   for (final paired in [false, true]) {
     screenGolden(
@@ -440,6 +521,24 @@ void main() {
         BlocProvider<JoinRequestsCubit>(
           create: (_) => _SeededRequests(
             JoinRequestsState(loading: false, requests: fixtureRequests),
+          ),
+        ),
+      ],
+      const JoinRequestsView(),
+    ),
+  );
+
+  // Someone asks to join the whole home (ADR 0127): the list, and the sheet
+  // an invite's access is chosen in.
+  screenGolden(
+    'join requests home',
+    (spec, scale) => phone(
+      spec: spec,
+      scale: scale,
+      providers: [
+        BlocProvider<JoinRequestsCubit>(
+          create: (_) => _SeededRequests(
+            JoinRequestsState(loading: false, requests: fixtureHomeRequests),
           ),
         ),
       ],
