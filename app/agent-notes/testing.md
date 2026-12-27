@@ -59,6 +59,14 @@ there (the real-hub journey only pans right and back).
   `TZ=America/New_York` (in the Makefile). Running `fvm flutter test`
   directly on a machine in another zone changes every golden with a time on
   it.
+- **`--total-shards` breaks three goldens** (`history_timeline`,
+  `cameras_settings`, `wide_cameras`; 2026-12-26): it splits the tests inside
+  a file, and these need what an earlier test of their file loaded. To run the
+  suite in parts, give each part whole files, in a checkout of its own: two
+  `flutter test` at once in one checkout share `build/unit_test_assets`.
+- **"ink_sparkle.frag does not contain appropriate runtime stage data …
+  Found stages: Vulkan"** in tests that tap: `build/unit_test_assets` is stale
+  after the app was built there (2026-12-26). Remove that folder and run again.
 - **`--update-goldens` on `test/store/store_shots_test.dart` rewrites every
   store screenshot** in `docs/qa/2026-10-13-store-listing/`, also the ones
   that didn't change (they come back with other bytes). Those are the store
