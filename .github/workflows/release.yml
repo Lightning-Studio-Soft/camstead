@@ -21,9 +21,11 @@ name: release
 # only validates, and for App Store Connect only the key and the build number
 # are checked.
 #
-# Secrets live in the `release` (signing) and `prod` (AWS, the stores, the
-# tag's deploy key) environments, both main-only; every `prod` job waits for
-# a maintainer's approval (tools/setup_github_repo.sh).
+# Starting it is the go-ahead: nothing waits for an approval. Only the owner's
+# account can start it or run a part of it again (`who`, and the same test on
+# every job that reaches people: a job run again on its own doesn't run `who`).
+# Secrets live in the `release` (signing) and `prod` (AWS, the stores)
+# environments, both main-only (tools/setup_github_repo.sh).
 on:
   workflow_dispatch:
     inputs:
@@ -52,11 +54,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  who:
+    name: only the owner releases
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          WHO: ${{ github.triggering_actor }}
+          REF: ${{ github.ref }}
+        run: |
+          [ "$WHO" = Ericky14 ] || { echo "::error::only Ericky14 can start a release, not $WHO (docs/RELEASING.md \"Who can release\")"; exit 1; }
+          [ "$REF" = refs/heads/main ] || { echo "::error::a release is made from main, not $REF"; exit 1; }
+
   # The release gate (docs/RELEASING.md "Before any build goes out"), on
   # GitHub's own runner: Nix brings Xvfb, the JDK for DynamoDB Local, GTK and
   # the rest (the flake's dev shells, as the cloud's deploy does).
   journeys:
     name: journeys (make journeys)
+    needs: who
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/journeys.yml
 
@@ -109,7 +124,7 @@ jobs:
 
   cloud:
     needs: [prepare, build]
-    if: inputs.deploy_cloud && !inputs.dry_run
+    if: github.triggering_actor == 'Ericky14' && inputs.deploy_cloud && !inputs.dry_run
     uses: ./.github/workflows/deploy-cloud.yml
     permissions:
       contents: read
@@ -119,13 +134,12 @@ jobs:
       ref: ${{ needs.prepare.outputs.sha }}
     secrets: inherit
 
-  # The v* tags' ruleset lets in admins and the repository's one deploy key,
-  # not GitHub's own token (tools/setup_github_repo.sh): the key is in the
-  # `prod` environment, so a tag waits for a maintainer's approval too.
+  # GitHub's own token for this run makes the tag. Once made, only an admin
+  # can move or delete it (the release-tags ruleset, tools/setup_github_repo.sh).
   tag:
     name: tag and GitHub Release
     needs: [prepare, build, cloud]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.cloud.result == 'success' || needs.cloud.result == 'skipped') && !inputs.dry_run }}
+    if: ${{ !cancelled() && github.triggering_actor == 'Ericky14' && needs.build.result == 'success' && (needs.cloud.result == 'success' || needs.cloud.result == 'skipped') && !inputs.dry_run }}
     runs-on: ubuntu-latest
     environment: prod
     permissions:
@@ -140,24 +154,16 @@ jobs:
           persist-credentials: false
       - name: Tag
         env:
-          KEY: ${{ secrets.RELEASE_TAG_KEY }}
+          GH_TOKEN: ${{ github.token }}
           BUILD: ${{ needs.prepare.outputs.build }}
         run: |
           set -euo pipefail
           tagged=$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)
           if [ "$tagged" = "$SHA" ]; then echo "$TAG is on ${SHA:0:8} already"; exit 0; fi
           [ -z "$tagged" ] || { echo "::error::$TAG is on ${tagged:0:8}"; exit 1; }
-          [ -n "$KEY" ] || { echo "::error::no RELEASE_TAG_KEY in the prod environment (docs/RELEASING.md \"The tag's key\")"; exit 1; }
-          umask 077
-          printf '%s\n' "$KEY" > "$RUNNER_TEMP/tag_key"
-          # GitHub's own host keys, from its API over HTTPS.
-          curl -fsS https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/known_hosts"
-          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/tag_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            tag -a "$TAG" -m "Camstead ${TAG#v} (build $BUILD)" "$SHA"
-          git push "git@github.com:$GITHUB_REPOSITORY.git" "refs/tags/$TAG"
-      - if: always()
-        run: rm -f "$RUNNER_TEMP/tag_key"
+          object=$(gh api "repos/$GITHUB_REPOSITORY/git/tags" -f tag="$TAG" -f message="Camstead ${TAG#v} (build $BUILD)" \
+            -f object="$SHA" -f type=commit --jq .sha)
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$object" --jq .ref
       - if: inputs.publish_downloads
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -175,7 +181,7 @@ jobs:
 
   images:
     needs: [prepare, tag]
-    if: ${{ !cancelled() && needs.tag.result == 'success' && inputs.publish_downloads }}
+    if: ${{ !cancelled() && github.triggering_actor == 'Ericky14' && needs.tag.result == 'success' && inputs.publish_downloads }}
     uses: ./.github/workflows/images.yml
     permissions:
       contents: read
@@ -187,7 +193,7 @@ jobs:
   downloads:
     name: mycamstead.com downloads
     needs: [prepare, tag]
-    if: ${{ !cancelled() && needs.tag.result == 'success' && inputs.publish_downloads }}
+    if: ${{ !cancelled() && github.triggering_actor == 'Ericky14' && needs.tag.result == 'success' && inputs.publish_downloads }}
     runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
     environment: prod
     permissions:
@@ -263,7 +269,7 @@ jobs:
   play:
     name: Play internal track
     needs: [prepare, build, tag]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.tag.result == 'success' || inputs.dry_run) && inputs.upload_stores }}
+    if: ${{ !cancelled() && github.triggering_actor == 'Ericky14' && needs.build.result == 'success' && (needs.tag.result == 'success' || inputs.dry_run) && inputs.upload_stores }}
     runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
     environment: prod
     steps:
@@ -292,7 +298,7 @@ jobs:
   testflight:
     name: TestFlight
     needs: [prepare, build, tag]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.tag.result == 'success' || inputs.dry_run) && inputs.upload_stores }}
+    if: ${{ !cancelled() && github.triggering_actor == 'Ericky14' && needs.build.result == 'success' && (needs.tag.result == 'success' || inputs.dry_run) && inputs.upload_stores }}
     # Through App Store Connect's API, so it waits for no Mac: GitHub had none
     # free for 1.0.8's upload, twice (2026-12-25).
     runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}

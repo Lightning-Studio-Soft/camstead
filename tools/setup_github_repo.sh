@@ -12,9 +12,9 @@
 #   dev      every merge to main: the dev cloud (AWS role), dev builds
 #   release  signing for prod builds (Android upload key, iOS distribution,
 #            macOS Developer ID once exported, Windows' Artifact Signing)
-#   prod     the prod cloud, mycamstead.com's downloads, Play and TestFlight;
-#            the owner as required reviewer once the repository is public
-#            (GitHub Free allows reviewers on public repositories only)
+#   prod     the prod cloud, mycamstead.com's downloads, Play and TestFlight.
+#            No approval: release.yml runs for the owner's account only
+#            (docs/RELEASING.md "Who can release")
 #
 # Env:
 #   GH_REPO        target (default: Lightning-Studio-Soft/camstead)
@@ -38,12 +38,11 @@ ROOT=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
 # Who bypasses the rulesets below. On main, admins only, and only through a
 # pull request: every change lands as a squashed pull request, a release's
 # version change too (tools/release_bump.sh), and nobody pushes to main. On
-# v* tags, admins, and the repository's one deploy key, which only the release
-# workflow has (RELEASE_TAG_KEY in the `prod` environment, behind a
-# maintainer's approval; docs/RELEASING.md "The tag's key"). GitHub Actions'
-# own app can't be a bypass actor on this organization's repositories
-# (2026-12-16: "Actor GitHub Actions integration must be part of the ruleset
-# source or owner organization").
+# v* tags, admins: nobody else moves or deletes one. Making one isn't
+# restricted, because the release workflow makes it with GitHub's own token,
+# and GitHub Actions' app can't be a bypass actor on this organization's
+# repositories (2026-12-16: "Actor GitHub Actions integration must be part of
+# the ruleset source or owner organization"). It takes write access.
 
 for tool in gh jq; do command -v "$tool" > /dev/null || { echo "error: $tool not found (nix develop)" >&2; exit 1; }; done
 gh auth status > /dev/null 2>&1 || { echo "error: run 'gh auth login' first" >&2; exit 1; }
@@ -81,13 +80,8 @@ fork_pr_approval() { # every outside contributor's pull request waits for a main
   echo "fork pull requests: every outside contributor needs approval"
 }
 
-environment() { # name, reviewers (true/false)
-  local name=$1 reviewers=$2 body
-  body='{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}'
-  if [ "$reviewers" = true ]; then
-    body+=",\"reviewers\":[{\"type\":\"User\",\"id\":$(gh api user --jq .id)}]"
-  fi
-  body+='}'
+environment() { # name
+  local name=$1 body='{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true},"reviewers":null}'
   if [ "$MODE" = dry-run ]; then
     echo "[dry-run] environment $name: $body; branch policy: main"
     return
@@ -96,7 +90,7 @@ environment() { # name, reviewers (true/false)
   if ! gh api "repos/$REPO/environments/$name/deployment-branch-policies" --jq '.branch_policies[].name' | grep -qx main; then
     gh api -X POST "repos/$REPO/environments/$name/deployment-branch-policies" -f name=main -f type=branch > /dev/null
   fi
-  echo "environment $name: main only$([ "$reviewers" = true ] && echo ', owner reviews')"
+  echo "environment $name: main only"
 }
 
 ruleset() { # name, payload
@@ -130,9 +124,9 @@ if [ "$MODE" != secrets ]; then
   run api -X PATCH "repos/$REPO" -F delete_branch_on_merge=true -F allow_auto_merge=true \
     -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
     -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY -F allow_update_branch=true
-  environment dev false
-  environment release false
-  environment prod "$public"
+  environment dev
+  environment release
+  environment prod
 
   # The merge queue runs ci.yml's jobs for what the queued change touches,
   # with the hub on Linux, macOS and Windows, on the exact commit that lands
@@ -166,11 +160,10 @@ if [ "$MODE" != secrets ]; then
   ruleset release-tags "$(jq -n '{
     name: "release-tags", target: "tag", enforcement: "active",
     bypass_actors: [
-      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"},
-      {actor_id: null, actor_type: "DeployKey", bypass_mode: "always"}
+      {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"}
     ],
     conditions: {ref_name: {include: ["refs/tags/v*"], exclude: []}},
-    rules: [{type: "creation"}, {type: "update"}, {type: "deletion"}]}')"
+    rules: [{type: "update"}, {type: "deletion"}]}')"
   [ "$MODE" = dry-run ] && echo "Run '$0 --apply' to apply, then '$0 --sync-secrets'."
   exit 0
 fi
@@ -257,23 +250,6 @@ if [ -n "${ASC_KEY_ID:-}" ] && [ -n "${ASC_ISSUER_ID:-}" ] && have "$P/apple/app
   done
 else
   echo "  skip: App Store Connect key (ASC_KEY_ID=… ASC_ISSUER_ID=… $0 --sync-secrets)"
-fi
-
-# The release tag's deploy key (docs/RELEASING.md "The tag's key"): the
-# private half for the `prod` environment, the public half on the repository.
-# It must stay the only deploy key with write access: the v* tags' ruleset
-# lets in deploy keys as a kind, not one by name.
-T=$P/github/release-tag
-if have "$T/id_ed25519" "$T/id_ed25519.pub"; then
-  pub=$(cut -d' ' -f1,2 "$T/id_ed25519.pub")
-  keys=$(gh api "repos/$REPO/keys" --jq '.[] | select(.read_only | not) | .key')
-  others=$(printf '%s\n' "$keys" | grep -vxF -e "$pub" -e '' || true)
-  if [ -n "$others" ]; then
-    echo "  skip: another deploy key can write to $REPO, and could make v* tags: remove it first" >&2
-  else
-    [ -n "$keys" ] || gh api -X POST "repos/$REPO/keys" -f title="release workflow: v* tags" -f key="$pub" -F read_only=false > /dev/null
-    set_secret prod RELEASE_TAG_KEY < "$T/id_ed25519"
-  fi
 fi
 
 # macOS Developer ID (the owner exports it: docs/RELEASING.md).
