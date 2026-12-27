@@ -11,7 +11,8 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.10 (41) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.10 (tag `96057a1`). On Google Play's internal track and TestFlight. In review at the App Store since 2026-12-26, in 1.0.7's place (released by hand after approval), and sent to Google Play for review the same day (live by itself when approved). The production cloud runs its code |
+| 1.0.11 (42) | 2026-12-27 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.11 (tag `34c4c97`). On Google Play's internal track and TestFlight. Not sent for review at either store. The production cloud runs its code |
+| 1.0.10 (41) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.10 (tag `96057a1`). On Google Play's internal track and TestFlight. In review at the App Store since 2026-12-26, in 1.0.7's place (released by hand after approval), and sent to Google Play for review the same day (live by itself when approved) |
 | 1.0.9 (40) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.9 (tag `818c7c2`). On Google Play's internal track and TestFlight. Not sent for review at either store |
 | 1.0.8 (39) | 2026-12-25 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.8 (tag `6148f51`), the first release made start to finish on GitHub's machines. On Google Play's internal track and TestFlight. Not sent for review at either store |
 | 1.0.7 (38) | 2026-12-20 | The phone app only: build 37 plus #19 (an alert opened once, never an old link), #20 (a quick link away from home, even after the phone slept) and #21 (an event's alert picture at once, a spinner wherever the app waits). On Google Play. Not on the App Store: 1.0.10 took its place in App Review |
@@ -35,6 +36,10 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   how the app uses location. The policy now has a "Location" paragraph, and
   it went back for review the same day. Play approved it, and 1.0.6 has been
   live on Google Play since 2026-12-16.
+- **1.0.11 lets** someone the hub doesn't know yet ask its owner to join, from
+  Restore on the home's Wi-Fi, and shows "Sign in" wherever the app opens (#42).
+  44 of 44 journeys passed. Not checked: asking on real phones, and installing it
+  on a real phone or computer.
 - **1.0.10 puts** a full-width "Sign in" button on the first page, for someone
   coming back on a new phone (#39). 42 of 42 journeys passed. Not checked:
   installing it on a real phone or computer.
@@ -73,9 +78,9 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   download. The release workflow signs them itself since 1.0.8 (`RELEASING.md`
   "Windows signing"): a Windows PC reports its installer and hub as validly
   signed.
-- **Container images** `camstead-hub` and `camstead-helper` 1.0.10 (and
-  `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-26 (1.0.9
-  since the same day, 1.0.8 since 2026-12-25, 1.0.7 since 2026-12-16),
+- **Container images** `camstead-hub` and `camstead-helper` 1.0.11 (and
+  `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-27 (1.0.10
+  and 1.0.9 since 2026-12-26, 1.0.8 since 2026-12-25, 1.0.7 since 2026-12-16),
   built by the `images` workflow (arm64 on GitHub's ARM runner), public
   (`docker pull` needs no login) and linked to this repository. 1.0.1 to
   1.0.6 had none.
@@ -464,13 +469,13 @@ question on a device (unit tests only).
   in 1.0.9). Tested against a real hub and the local cloud, not on phones. The
   production cloud has it since 2026-12-26; it needs an updated hub and app.
   In 1.0.9 the first page's way in is a small "Restore" link; since 1.0.10 it
-  is a "Sign in" button. Not released yet (2026-12-26): "Sign in" on the empty
+  is a "Sign in" button. Since 1.0.11: "Sign in" on the empty
   Cameras page too, for a phone where "Get started" was tapped first, "Your
   homes" and "Switch account" for one that is signed in already, and the button
   on screen at every text size.
 - **Someone the hub doesn't know asks its owner to join**, from the home's Wi-Fi
-  with one tap ([ADR 0127](decisions/0127-asking-to-join-a-home.md)). Not
-  released yet (2026-12-26). Tested against a real hub and the local cloud, not
+  with one tap ([ADR 0127](decisions/0127-asking-to-join-a-home.md), in 1.0.11).
+  Tested against a real hub and the local cloud, not
   on phones. It needs the production cloud and both people's apps updated, not
   the hub.
 - **Deletion:** a backup goes 90 days after its plan ends or its hub is unlinked;
