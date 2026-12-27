@@ -54,12 +54,25 @@ view away on mobile data. The list is at the end of `docs/qa/USER_FLOWS.md`.
    from main as it is, Play only validates, and nothing is tagged, deployed
    or uploaded. For TestFlight it checks the key and that the build number is
    free: Apple checks the `.ipa` itself only in the real upload.
-4. **Approve** each step that reaches people. Every job in the `prod`
-   environment waits for it (the run's page → Review deployments): first the
-   prod cloud, then the tag with the GitHub Release, then the downloads and
-   the stores.
+4. **Nothing asks again.** Once started, a run that passes its journeys and
+   builds deploys the prod cloud, tags, publishes the downloads and uploads to
+   the stores by itself. To stop it, cancel the run on its page.
 
-What it does, in order (a step that fails stops the ones after it):
+### Who can release
+
+Only the owner's account, `Ericky14`: `release.yml` and `images.yml` refuse to
+start, and to run a failed part again, for anyone else (`github.triggering_actor`).
+The `prod` environment takes runs of `main` only and has no approval step since
+2026-12-27. The name is in the workflows, so changing it takes a pull request.
+Before anyone else gets write access to the repository, require the owner's
+review for `.github/`: with it they could merge a change to that name.
+
+GitHub can't tell the owner from an agent that uses the owner's login. An agent
+starts a release only with a maintainer's OK for that run (AGENTS.md rule 9).
+
+### What it does
+
+In order (a step that fails stops the ones after it):
 
 1. **journeys**, then the version check.
 2. **build**: every download, the Play bundle and the App Store `.ipa`.
@@ -98,28 +111,18 @@ files listed in [`SECRETS.md`](SECRETS.md) and never prints a value.
 |---|---|---|
 | `dev` | dev cloud deploy, dev builds | `AWS_DEPLOY_ROLE_ARN`, `APP_ENV_JSON` (the dev cloud's dart-defines), `GOOGLE_SERVICES_JSON`, `ANDROID_DEBUG_KEYSTORE_BASE64` |
 | `release` | prod builds (signing) | `APP_ENV_JSON`, `GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST`, `ANDROID_KEYSTORE_*`, `ANDROID_KEY_*`, `IOS_DIST_P12`, `IOS_DIST_P12_PASSWORD`, `IOS_PROFILES_TGZ`, `MACOS_CERT_P12`, `MACOS_CERT_PASSWORD`, `APPLE_SIGN_IDENTITY` (and `ASC_KEY_*` for notarization), `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `WINDOWS_SIGNING_JSON` ("Windows signing" below) |
-| `prod` | prod cloud deploy, the release's tag, downloads, stores | `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`, `SITE_DISTRIBUTION_ID`, `PLAY_SERVICE_ACCOUNT_JSON`, `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `RELEASE_TAG_KEY` ("The tag's key" below) |
+| `prod` | prod cloud deploy, the release's tag, downloads, stores | `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`, `SITE_DISTRIBUTION_ID`, `PLAY_SERVICE_ACCOUNT_JSON`, `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` |
 
 The Mac downloads are signed with Lightning Studio LLC's Developer ID and
 notarized. A build without that certificate (a fork's) is signed ad hoc, and
 macOS refuses it when it's downloaded in a browser.
 
-## The tag's key
+## The release's tag
 
-`v*` tags can be made only by admins and by the repository's one deploy key.
-The release workflow has that key as `RELEASE_TAG_KEY`, in the `prod`
-environment: from `main` only, and after a maintainer's approval. It can't
-push to main, whose ruleset doesn't let it in. To make it, or make a new one:
-
-1. Delete the old key, if any: the repository's Settings → Deploy keys.
-2. `mkdir -p private/github/release-tag && ssh-keygen -t ed25519 -N '' -C 'camstead release tags' -f private/github/release-tag/id_ed25519`
-3. `tools/setup_github_repo.sh --sync-secrets` puts the public half on the
-   repository and the private half in `prod`.
-
-Add no other deploy key that can write: the ruleset lets in deploy keys as a
-kind. If the tag step fails, an admin can push the tag by hand
-(`git tag -a vX.Y.Z <commit> && git push <repository> vX.Y.Z`) and re-run the
-failed jobs.
+The workflow makes `vX.Y.Z` on the commit it built, with GitHub's own token. If
+that step fails, an admin can push the tag by hand (`git tag -a vX.Y.Z <commit>
+&& git push <repository> vX.Y.Z`) and re-run the failed jobs: a tag that is on
+the same commit is kept.
 
 ## Windows signing
 
@@ -180,12 +183,11 @@ three environments and, on a public repository, the rulesets:
   lands through the merge queue (squash), which checks it once more; no
   approving review is required (only people with write access can queue).
   Admins may bypass it, and only through a pull request.
-- **`v*` tags** can be made only by admins and the release workflow's deploy
-  key ("The tag's key").
+- **`v*` tags** can be moved or deleted only by admins. The release workflow
+  makes them, with GitHub's own token for that run.
 
-GitHub Free allows rulesets and required reviewers on public repositories
-only. Run `--apply` again after the repository goes public: that also makes
-the repository's owner a required reviewer of the `prod` environment.
+GitHub Free allows rulesets on public repositories only. Run `--apply` again
+after the repository goes public.
 
 Run it **right after going public, before any outside pull request**: it also
 sets the fork-PR approval to "all external contributors" (GitHub refuses that

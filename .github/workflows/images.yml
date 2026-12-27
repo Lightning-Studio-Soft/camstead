@@ -39,6 +39,8 @@ permissions:
 jobs:
   meta:
     name: version
+    # By hand too, only the owner publishes (docs/RELEASING.md "Who can release").
+    if: github.triggering_actor == 'Ericky14'
     runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX || 'ubuntu-latest' }}
     outputs:
       version: ${{ steps.v.outputs.version }}

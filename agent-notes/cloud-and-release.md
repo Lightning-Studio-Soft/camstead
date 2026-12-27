@@ -24,10 +24,11 @@ deploys `camstead-cloud-dev` and refreshes the `dev` pre-release
 (`dev.yml`); prod is a maintainer's `release.yml` dispatch, of the version a
 pull request put on main (`tools/release_bump.sh`): journeys, the builds,
 prod cloud, tag, GitHub Release, GHCR, mycamstead.com downloads, Play
-internal, TestFlight. Each step in the `prod` environment waits for a
-maintainer's approval on the run's page; an agent never gives it:
-`docs/RELEASING.md`. Agents never start `release.yml` without
-a maintainer's OK for that run. A `dry_run` is the exception: it publishes
+internal, TestFlight. Nothing waits for an approval since 2026-12-27:
+starting it is the go-ahead for all of it, and only the owner's account can
+(`docs/RELEASING.md` "Who can release"). So agents never start `release.yml`,
+or run its failed jobs again, without a maintainer's OK for that release. A
+`dry_run` is the exception: it publishes
 nothing, though it costs macOS minutes. The roles are
 `camstead-github-deploy-{dev,prod}` (`cloud/infra/github`, Terraform under
 this rule's exception); the secrets are GitHub environment secrets
