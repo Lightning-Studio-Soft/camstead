@@ -152,6 +152,7 @@ async fn joins(store: &dyn HomeStore) {
     let mut j = JoinRecord {
         id: new_id(),
         camera: new_id(),
+        home: false,
         owner_account: owner.clone(),
         owner_hub: new_id(),
         owner_camera_name: "Front Door".into(),

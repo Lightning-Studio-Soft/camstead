@@ -133,6 +133,34 @@ void main() {
       );
     });
 
+    test(
+      'what this app seals opens the same way, on that phone only',
+      () async {
+        final c = await cipher(v['deviceSeed'] as String);
+        final uri = v['uri'] as String;
+        final sealed = await PushCipher.sealInvite(
+          uri,
+          'r1',
+          await c.publicKey(),
+        );
+        expect(sealed, isNotNull);
+        expect(sealed, isNot(contains('camstead')));
+        expect(await c.openInvite(sealed!, 'r1'), uri);
+        expect(await c.openInvite(sealed, 'r2'), isNull);
+        final other = await cipher(DeviceIdentity.b64(List.filled(32, 9)));
+        expect(await other.openInvite(sealed, 'r1'), isNull);
+        // Sealed anew each time; never to something that isn't a key.
+        final again = await PushCipher.sealInvite(
+          uri,
+          'r1',
+          await c.publicKey(),
+        );
+        expect(again, isNot(sealed));
+        expect(await PushCipher.sealInvite(uri, 'r1', 'c2hvcnQ'), isNull);
+        expect(await PushCipher.sealInvite(uri, 'r1', '!!'), isNull);
+      },
+    );
+
     test('another request id or phone opens nothing', () async {
       final c = await cipher(v['deviceSeed'] as String);
       expect(await c.openInvite(v['invite'] as String, 'other'), isNull);

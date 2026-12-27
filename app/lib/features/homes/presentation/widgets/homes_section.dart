@@ -7,8 +7,10 @@ import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/features/homes/domain/homes_dto.dart';
 import 'package:camstead/features/homes/domain/plus_gate.dart';
 import 'package:camstead/features/homes/homes_paths.dart';
+import 'package:camstead/features/homes/presentation/cubit/ask_home_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/settings_sync_cubit.dart';
+import 'package:camstead/features/homes/presentation/widgets/ask_home_section.dart';
 import 'package:camstead/features/homes/presentation/widgets/plus.dart';
 import 'package:camstead/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +19,8 @@ import 'package:go_router/go_router.dart';
 
 /// "Your homes": the account's linked hubs, which are on this phone, and
 /// Rejoin for the others (it needs the home network; contracts/homes.md
-/// §2). Under a [HomesCubit].
+/// §2). With none, the homes on this Wi-Fi to ask to join, when the page has
+/// an [AskHomeCubit]. Under a [HomesCubit].
 class HomesSection extends StatelessWidget {
   const HomesSection({super.key});
 
@@ -35,9 +38,10 @@ class HomesSection extends StatelessWidget {
               CsFootnote(l.homesFailed)
             else if (homes == null)
               const CsGroup(children: [_RowSkeleton()])
-            else if (homes.isEmpty)
-              CsFootnote(l.homesEmpty)
-            else
+            else if (homes.isEmpty) ...[
+              CsFootnote(l.homesEmpty),
+              if (context.read<AskHomeCubit?>() != null) const AskHomeSection(),
+            ] else
               CsGroup(
                 children: [for (final h in homes) _HomeRow(home: h, state: s)],
               ),

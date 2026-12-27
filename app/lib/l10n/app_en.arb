@@ -3395,6 +3395,36 @@
   "homesRejoinedMember": "You're back",
   "homesEmptyHelper": "Ask the owner for an invite.",
   "homesScanInvite": "Scan invite",
+  "homesNone": "This account has no home yet.",
+  "@homesNone": {
+    "description": "Signed in, but no hub knows this account. Under it, the homes found on this Wi-Fi, to ask their owner to join"
+  },
+  "homesNearby": "On this Wi-Fi",
+  "@homesNearby": {
+    "description": "Header over the hubs found on the phone's own network"
+  },
+  "homesNearbyLooking": "Looking for your home",
+  "homesNearbyNothing": "No home found here",
+  "homesNearbyNothingHelper": "Connect to home Wi-Fi, then retry.",
+  "homesNearbyClosed": "Only an invite works here",
+  "@homesNearbyClosed": {
+    "description": "Under a hub on this Wi-Fi that isn't linked to anyone's account, so there is nobody to ask"
+  },
+  "homesAskWaiting": "Waiting for the owner",
+  "homesAskWaitingHelper": "They approve in Settings, Account, Requests.",
+  "@homesAskWaitingHelper": {
+    "description": "Settings, Account and Requests are the app's own words, in the order the owner taps them on their phone"
+  },
+  "homesAskJoining": "Joining {home}",
+  "@homesAskJoining": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      }
+    }
+  },
+  "homesAskApproved": "The owner said yes",
+  "homesAskApprovedHelper": "The hub didn't answer. Try again.",
   "homesFirstTitle": "Want to sign in?",
   "homesFirstHelper": "Optional. Finds homes you already have.",
   "homesFirstHelperPaired": "Optional. Gets you back on a new phone.",
@@ -3412,6 +3442,15 @@
   "homesRestoreTitle": "Restore your homes",
   "homesRestoreHelper": "Sign in to find your hubs.",
   "homesRestoreAtHome": "Rejoin works on home Wi-Fi.",
+  "homesSignedInAs": "Signed in as {who}",
+  "@homesSignedInAs": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "homesSwitchAccount": "Switch account",
   "homesAccount": "Account",
   "homesNotLinked": "Not linked",
   "homesLinkTitle": "Link to your account?",

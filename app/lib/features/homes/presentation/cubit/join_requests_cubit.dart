@@ -2,9 +2,12 @@ import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/api/dto/hub_homes_dto.dart';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
+import 'package:camstead/core/push/push_cipher.dart';
 import 'package:camstead/features/homes/domain/homes_dto.dart';
 import 'package:camstead/features/homes/domain/homes_repository.dart';
 import 'package:camstead/features/pairing/domain/pair_link.dart';
+import 'package:camstead/features/sharing/domain/access_draft.dart';
+import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -70,9 +73,28 @@ typedef ApproveOnHub = Future<Result<void>?> Function(
   JoinApproval approval,
 );
 
+/// What the hub with an id can give someone: its cameras, groups, the roles
+/// this phone may grant, and the time zone of guest hours.
+typedef HomeAccess = ({
+  List<Camera> cameras,
+  List<Group> groups,
+  List<HubRole> roles,
+  String timeZone,
+});
+
+/// Runs on the paired hub with an id: null when this phone isn't paired
+/// with it.
+typedef AccessOnHub = Future<HomeAccess?> Function(String hubId);
+typedef InviteOnHub = Future<Result<PairingCode>?> Function(
+  String hubId,
+  InviteRequest request,
+);
+
 /// Settings → Account → Requests (contracts/homes.md §3): people asking to
 /// join this account's homes (approve on the owner's hub, or deny), and
-/// this account's own requests (join once approved).
+/// this account's own requests (join once approved). Someone asking to join
+/// a whole home (§2a) gets what an invite gives: the hub makes it, and this
+/// app seals it to their phone.
 class JoinRequestsCubit extends Cubit<JoinRequestsState> {
   JoinRequestsCubit({
     required HomesRepository homes,
@@ -81,11 +103,17 @@ class JoinRequestsCubit extends Cubit<JoinRequestsState> {
     required Future<String?> Function(String sealed, String requestId)
     openInvite,
     required Future<Result<PairedHub>> Function(PairLink link) pair,
+    required AccessOnHub accessOn,
+    required InviteOnHub inviteOnHub,
+    required Clock clock,
   }) : _homes = homes,
        _approveOnHub = approveOnHub,
        _roleOn = roleOn,
        _openInvite = openInvite,
        _pair = pair,
+       _accessOn = accessOn,
+       _inviteOnHub = inviteOnHub,
+       _clock = clock,
        super(const JoinRequestsState());
 
   final HomesRepository _homes;
@@ -93,6 +121,14 @@ class JoinRequestsCubit extends Cubit<JoinRequestsState> {
   final HubRole? Function(String hubId) _roleOn;
   final Future<String?> Function(String sealed, String requestId) _openInvite;
   final Future<Result<PairedHub>> Function(PairLink link) _pair;
+  final AccessOnHub _accessOn;
+  final InviteOnHub _inviteOnHub;
+  final Clock _clock;
+
+  /// The invite waits as long as a hub lets it: the asker's phone may be off.
+  static const int inviteMinutes = 7 * 24 * 60;
+
+  DateTime get now => _clock.now();
 
   /// Whether this phone can approve on [hubId]: paired there as an owner
   /// or admin.
@@ -157,6 +193,60 @@ class JoinRequestsCubit extends Cubit<JoinRequestsState> {
         _setIncoming(request.id, JoinState.approved);
       case Err(:final failure):
         _failed(failure);
+    }
+  }
+
+  /// What someone may be given on [request]'s home, for the approve sheet.
+  /// Null when the hub can't be asked now (an effect says so).
+  Future<HomeAccess?> access(IncomingJoinRequest request) async {
+    if (state.busy != null) return null;
+    emit(state.copyWith(busy: () => request.id));
+    final access = await _accessOn(request.hubId);
+    if (isClosed) return null;
+    if (access == null) {
+      _failed(const AppFailure(FailureKind.offline));
+    } else {
+      emit(state.copyWith(busy: () => null));
+    }
+    return access;
+  }
+
+  /// Lets the asker of a whole home in (§2a) with [draft]'s role, cameras
+  /// and hours.
+  Future<void> approveHome(
+    IncomingJoinRequest request,
+    AccessDraft draft, {
+    List<Group> groups = const [],
+  }) async {
+    final key = request.publicKey;
+    if (state.busy != null || key == null || draft.problem(now) != null) {
+      return;
+    }
+    emit(state.copyWith(busy: () => request.id));
+    final made = await _inviteOnHub(
+      request.hubId,
+      draft.invite(groups: groups, expiresInMinutes: inviteMinutes),
+    );
+    if (isClosed) return;
+    switch (made) {
+      case null:
+        _failed(const AppFailure(FailureKind.notFound, code: 'not_paired'));
+        return;
+      case Err(:final failure):
+        _failed(failure);
+        return;
+      case Ok(:final value):
+        final sealed = await PushCipher.sealInvite(value.uri, request.id, key);
+        final r = sealed == null
+            ? const Err<void>(AppFailure(FailureKind.invalidLink))
+            : await _homes.sendJoinInvite(request.id, sealed);
+        if (isClosed) return;
+        switch (r) {
+          case Ok():
+            _setIncoming(request.id, JoinState.approved);
+          case Err(:final failure):
+            _failed(failure);
+        }
     }
   }
 

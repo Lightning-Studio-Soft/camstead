@@ -1,6 +1,5 @@
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/design/design.dart';
-import 'package:camstead/core/i18n/labels.dart';
 import 'package:camstead/features/sharing/domain/access_draft.dart';
 import 'package:camstead/features/sharing/presentation/widgets/access_editor.dart';
 import 'package:camstead/l10n/l10n.dart';
@@ -15,12 +14,13 @@ class PairAnswer {
   final AccessDraft? draft;
 }
 
-/// The approve sheet for an access request (ADR 0107): when it was asked
-/// (and whether from away), then what an invite gives (role, cameras, live
-/// view and history, guest hours), Approve and Deny. Pops a [PairAnswer].
+/// The approve sheet for an access request (ADR 0107), or someone asking to
+/// join through their account (ADR 0127): a line about who asked, then what
+/// an invite gives (role, cameras, live view and history, guest hours),
+/// Approve and Deny. Pops a [PairAnswer].
 class PairApproveForm extends StatefulWidget {
   const PairApproveForm({
-    required this.request,
+    required this.asked,
     required this.draft,
     required this.roles,
     required this.cameras,
@@ -30,7 +30,8 @@ class PairApproveForm extends StatefulWidget {
     super.key,
   });
 
-  final PairRequestInfo request;
+  /// When it was asked, and from where or by whom.
+  final String asked;
 
   /// Where the answer starts (a viewer of every camera).
   final AccessDraft draft;
@@ -51,8 +52,6 @@ class _PairApproveFormState extends State<PairApproveForm> {
   Widget build(BuildContext context) {
     final t = context.cs;
     final l = context.l10n;
-    final r = widget.request;
-    final locale = Localizations.localeOf(context).toString();
     final ready = _draft.problem(widget.now) == null;
     return Column(
       key: const Key('pairRequests.sheet'),
@@ -60,10 +59,7 @@ class _PairApproveFormState extends State<PairApproveForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          joinDot([
-            timeAgo(l, r.requestedAt, widget.now, locale),
-            if (r.away) l.pairRequestsAway,
-          ]),
+          widget.asked,
           style: t.text.body.copyWith(color: t.colors.inkMuted),
         ),
         AccessEditor(

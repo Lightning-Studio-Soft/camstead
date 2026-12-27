@@ -33,6 +33,8 @@ pub enum HomeEmail {
     TakenOver { camera_name: String },
     /// Someone asked to see the camera (§3).
     JoinRequested { camera_name: String },
+    /// Someone asked to join the home (§2a).
+    HomeRequested { home_name: String },
     /// The account asked for the hub setup link (§8). Nothing in it comes
     /// from the request.
     HubSetup,
@@ -43,6 +45,7 @@ impl HomeEmail {
         match self {
             HomeEmail::TakenOver { .. } => "takenOver",
             HomeEmail::JoinRequested { .. } => "joinRequested",
+            HomeEmail::HomeRequested { .. } => "homeRequested",
             HomeEmail::HubSetup => "hubSetup",
         }
     }
@@ -65,19 +68,25 @@ fn html_escape(s: &str) -> String {
 /// The email in `locale` (any tag; English for now).
 pub fn render(email: &HomeEmail, locale: &str) -> Rendered {
     let b = bundle();
+    // `{camera}` in the texts; the home's name for a home.
     let (prefix, camera) = match email {
         HomeEmail::TakenOver { camera_name } => ("takenOver", camera_name),
         HomeEmail::JoinRequested { camera_name } => ("join", camera_name),
+        HomeEmail::HomeRequested { home_name } => ("joinHome", home_name),
         HomeEmail::HubSetup => return render_hub_setup(locale),
     };
     let text_for = |camera: &str| {
         let mut p = BTreeMap::new();
         p.insert("camera".to_string(), camera.to_string());
+        p.insert("home".to_string(), camera.to_string());
         move |k: &str| b.text(locale, &format!("{prefix}.{k}"), &p)
     };
     let t = text_for(camera);
     let h = text_for(&html_escape(camera));
-    let last = if prefix == "join" { "expires" } else { "check" };
+    let last = match email {
+        HomeEmail::TakenOver { .. } => "check",
+        _ => "expires",
+    };
     Rendered {
         subject: t("subject"),
         text: format!(
@@ -245,6 +254,22 @@ mod tests {
         assert_eq!(r.subject, "Someone asked to join");
         assert!(r.text.contains("Someone asked to see Porch."));
         assert!(r.text.contains("7 days"));
+    }
+
+    /// contracts/homes.md §2a: the home's own name, and where to answer.
+    #[test]
+    fn a_request_to_join_a_home_says_where_to_answer() {
+        let r = render(
+            &HomeEmail::HomeRequested {
+                home_name: "Lake <House>".into(),
+            },
+            "en",
+        );
+        assert_eq!(r.subject, "Someone wants to join Lake <House>");
+        assert!(r.text.contains("Settings, Account, Requests"));
+        assert!(r.text.contains("Only approve people you know."));
+        assert!(r.html.contains("Lake &lt;House&gt;"));
+        assert!(!r.html.contains("<House>"));
     }
 
     /// contracts/homes.md §8, word for word.

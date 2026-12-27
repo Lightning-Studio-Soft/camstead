@@ -161,11 +161,15 @@ pub struct ClaimResult {
     pub ask: Option<String>,
 }
 
-/// `POST /v1/me/join-requests`.
+/// `POST /v1/me/join-requests`: about a camera another home claims (`ask`,
+/// §3), or a whole home (`hub_id`, §2a). One of the two.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JoinRequestCreate {
-    pub ask: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ask: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hub_id: Option<String>,
     /// The asker's X25519 key: the invite is sealed to it.
     pub public_key: String,
     pub device_name: String,
@@ -201,7 +205,12 @@ impl JoinState {
     }
 }
 
-/// A request to join a camera the signed-in account holds.
+fn is_false(b: &bool) -> bool {
+    !b
+}
+
+/// A request to join a camera the signed-in account holds, or (`home`) one
+/// of its homes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct IncomingJoinRequest {
@@ -209,11 +218,18 @@ pub struct IncomingJoinRequest {
     pub state: JoinState,
     /// The owner's hub with the camera.
     pub hub_id: String,
-    /// The owner's name for the camera.
+    /// The owner's name for the camera; with `home`, the home's.
     pub camera_name: String,
     /// The asker's masked email.
     pub from: String,
     pub device_name: String,
+    /// The whole home, not one camera (§2a).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub home: bool,
+    /// With `home`: the asker's X25519 key, which the owner's app seals the
+    /// invite to. (For a camera the owner's hub does, and reads it itself.)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_key: Option<String>,
     #[serde(with = "millis")]
     pub created_at: Timestamp,
     #[serde(with = "millis")]
@@ -226,8 +242,10 @@ pub struct IncomingJoinRequest {
 pub struct OutgoingJoinRequest {
     pub id: String,
     pub state: JoinState,
-    /// The asker's name for the camera.
+    /// The asker's name for the camera; with `home`, the home's.
     pub camera_name: String,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub home: bool,
     #[serde(with = "millis")]
     pub created_at: Timestamp,
     #[serde(with = "millis")]
@@ -256,7 +274,8 @@ pub struct HubJoinRequest {
     pub state: JoinState,
 }
 
-/// `POST /v1/homes/join-requests/{id}/invite` (hub-signed).
+/// `POST /v1/homes/join-requests/{id}/invite` (hub-signed), and
+/// `POST /v1/me/join-requests/{id}/invite` (the owner, for a home).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct JoinInviteUpload {
     pub invite: String,
@@ -420,6 +439,11 @@ mod tests {
         assert_eq!(r.state, ClaimState::Elsewhere);
         assert!(r.ask.is_some());
         check!(JoinRequestCreate, "join_request_create.json");
+        let home = check!(JoinRequestCreate, "join_request_create_home.json");
+        assert!(home.ask.is_none() && home.hub_id.is_some());
+        let j = check!(JoinRequests, "join_requests_home.json");
+        assert!(j.incoming[0].home && j.incoming[0].public_key.is_some());
+        assert!(j.outgoing[0].home && !j.outgoing[1].home);
         let j = check!(JoinRequests, "join_requests.json");
         assert_eq!(j.incoming[0].state, JoinState::Pending);
         assert_eq!(j.outgoing[0].state, JoinState::Approved);

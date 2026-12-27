@@ -3,12 +3,15 @@ import 'package:camstead/core/api/dto/hub_homes_dto.dart';
 import 'package:camstead/core/env/env.dart';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
+import 'package:camstead/core/hub/nearby_hubs.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
 import 'package:camstead/core/hub/phone_hub.dart';
 import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
+import 'package:camstead/features/homes/domain/homes_dto.dart';
 import 'package:camstead/features/homes/homes_paths.dart';
+import 'package:camstead/features/homes/presentation/cubit/ask_home_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/hub_link_cubit.dart';
 import 'package:camstead/features/homes/presentation/screens/first_sign_in_screen.dart';
@@ -214,7 +217,7 @@ void main() {
     await frames(tester);
     account.push(AccountState(loaded: true, account: sam));
     await frames(tester);
-    expect(says('Restore'), findsOneWidget);
+    expect(says('Your homes'), findsOneWidget);
     expect(find.text('Sign in'), findsNothing);
   });
 
@@ -257,6 +260,56 @@ void main() {
     await frames(tester);
     expect(answers, [true]);
     expect(homes.calls, contains('homes'));
+  });
+
+  // §2a: "Get started" on a new phone, at home, and the hub doesn't know
+  // this account.
+  testWidgets('signed in with no homes, one is here: ask to join it', (
+    tester,
+  ) async {
+    await register();
+    var nearby = const [NearbyHub(id: 'h1', name: 'Lake house')];
+    GetIt.I.registerFactory<AskHomeCubit>(
+      () => AskHomeCubit(
+        homes: homes,
+        find: (_) async => nearby,
+        pairedIds: () => const [],
+        publicKey: () async => 'key',
+        deviceName: () async => "Sam's Pixel",
+        openInvite: (_, _) async => null,
+        pair: (_) async => throw UnimplementedError(),
+      ),
+    );
+    homes
+      ..requests = const Ok(JoinRequests())
+      ..asked = Ok(fixtureHomeRequests.outgoing.first);
+    await open(tester, asker());
+    await go(tester);
+    account.push(AccountState(loaded: true, account: sam));
+    await frames(tester);
+    expect(answers, isEmpty, reason: 'it waits for the choice');
+    await tester.tap(find.byKey(const Key('askHome.ask.h1')));
+    await frames(tester);
+    expect(find.text('Waiting for the owner'), findsOneWidget);
+    // Their own hub after all: setting up goes on.
+    await tester.tap(find.byKey(const Key('firstSignIn.continue')));
+    await frames(tester);
+    expect(answers, [true]);
+
+    // Nothing here: it goes on by itself.
+    nearby = const [];
+    await GetIt.I<LocalPrefs>().setBool(
+      LocalPrefs.kSignInOffered,
+      value: false,
+    );
+    account.push(const AccountState(loaded: true));
+    await go(tester);
+    account.push(AccountState(loaded: true, account: sam));
+    await frames(tester);
+    expect(answers, [true], reason: 'still looking');
+    await tester.pump(const Duration(seconds: 15));
+    await frames(tester);
+    expect(answers, [true, true]);
   });
 
   testWidgets('no answer from the cloud never holds setting up', (

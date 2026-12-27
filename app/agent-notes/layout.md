@@ -183,6 +183,8 @@ Each is a folder in `lib/features/` ("Top level and core/").
   shared with the account feature), RejoinRepository, HubAccountSync (each
   hub hears whose phone this is, so anyone of the home can rejoin, ADR
   0126), FirstSignInScreen (the first run's "Want to sign in?"),
+  AskHomeCubit and AskHomeSection (asking the owner of a home on this Wi-Fi
+  to join, ADR 0127; `core/hub/nearby_hubs.dart` finds it),
   RecoveryCodes,
   homes_crypto.dart; PlusGate is the one seam for "Needs Plus").
 - **cloud_recording** (ADR 0029, contracts/recording.md: Settings → Cloud

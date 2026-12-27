@@ -1,17 +1,21 @@
-//! §3 camera claims and "Ask to join" (`contracts/homes.md`, ADR 0014 §5).
+//! §3 camera claims and "Ask to join" (`contracts/homes.md`, ADR 0014 §5),
+//! and asking to join a whole home (§2a, ADR 0127).
 //!
 //! A camera is known only by the salted hash its hub computes. The hub's
 //! account claims it when it's added; another account's hub gets
 //! `elsewhere` and an ask ticket, or, having proved a factory reset
 //! (`reset`, ADR 0028), takes the claim over and the previous owner is
 //! emailed. Approving a join request is the owner's hub's job: it reads the
-//! request, makes an invite and leaves it sealed to the asker's key.
+//! request, makes an invite and leaves it sealed to the asker's key. For a
+//! whole home the owner's app does it, signed in as the owner account.
 
+use camstead_domain::auth::UserKind;
 use camstead_domain::homes::{
     ClaimRequest, ClaimResult, ClaimState, HubJoinRequest, IncomingJoinRequest, JoinInviteUpload,
     JoinRequestCreate, JoinRequests, JoinState, OutgoingJoinRequest,
 };
 use camstead_platform::Response;
+use camstead_platform::auth::AuthCtx;
 use camstead_platform::body::{json, json_status};
 use camstead_platform::error::{ApiError, ErrorCode};
 use camstead_platform::ids::new_ulid;
@@ -22,7 +26,7 @@ use http::StatusCode;
 use crate::mail::HomeEmail;
 use crate::placeholders::is_placeholder;
 use crate::store::{Claim, JoinRecord};
-use crate::{C, HomesState, is_b64, name, tokens};
+use crate::{C, HomesState, is_b64, name, tokens, valid_hub_id};
 
 /// How long a join request (and the invite it may carry) lasts.
 pub const JOIN_DAYS: i64 = 7;
@@ -224,6 +228,7 @@ fn outgoing(j: &JoinRecord, now: chrono::DateTime<chrono::Utc>) -> OutgoingJoinR
         id: j.id.clone(),
         state: j.state_at(now),
         camera_name: j.asker_camera_name.clone(),
+        home: j.home,
         created_at: j.created_at,
         expires_at: j.expires_at,
         invite: j
@@ -233,17 +238,25 @@ fn outgoing(j: &JoinRecord, now: chrono::DateTime<chrono::Utc>) -> OutgoingJoinR
     }
 }
 
-/// `POST /v1/me/join-requests` (signed in): ask the camera's owner.
+/// `POST /v1/me/join-requests` (signed in): ask the camera's owner, or the
+/// home's.
 pub async fn ask(ctx: C) -> Result<Response, ApiError> {
     let st = &ctx.state;
     let me = st.account(&ctx)?;
     let now = st.now();
     let req: JoinRequestCreate = ctx.json()?;
-    let ask = tokens::read_ask_ticket(&st.keys, &req.ask, now.timestamp())?;
     if !is_b64(&req.public_key, 32) {
         return Err(ApiError::bad_request("Invalid publicKey"));
     }
     let device_name = name(&req.device_name, 64, "Phone")?;
+    let ticket = match (&req.ask, &req.hub_id) {
+        (Some(ask), None) => ask,
+        (None, Some(hub_id)) => {
+            return ask_home(&ctx, &me, hub_id, req.public_key.trim(), device_name).await;
+        }
+        _ => return Err(ApiError::bad_request("ask or hubId")),
+    };
+    let ask = tokens::read_ask_ticket(&st.keys, ticket, now.timestamp())?;
     // Released meanwhile: nothing to ask, it can just be added. A claim stored
     // under a placeholder's hash (before the rule) is no claim.
     let claim = st
@@ -283,6 +296,7 @@ pub async fn ask(ctx: C) -> Result<Response, ApiError> {
     let join = JoinRecord {
         id: new_ulid().to_ascii_lowercase(),
         camera: claim.camera.clone(),
+        home: false,
         owner_account: claim.account_id.clone(),
         owner_hub: claim.hub_id.clone(),
         owner_camera_name: claim.camera_name.clone(),
@@ -300,16 +314,125 @@ pub async fn ask(ctx: C) -> Result<Response, ApiError> {
     let email = HomeEmail::JoinRequested {
         camera_name: claim.camera_name.clone(),
     };
-    match st.accounts.email(&claim.account_id).await {
+    tell_owner(st, &claim.account_id, &email).await;
+    json_status(StatusCode::CREATED, &outgoing(&join, now))
+}
+
+async fn tell_owner(st: &HomesState, account: &str, email: &HomeEmail) {
+    match st.accounts.email(account).await {
         Ok(Some(to)) => {
-            if let Err(e) = st.mail.send(&to, &email, "en").await {
+            if let Err(e) = st.mail.send(&to, email, "en").await {
                 tracing::warn!(error = %e.message, "join request email not sent");
             }
         }
         Ok(None) => {}
         Err(e) => tracing::warn!(error = %e.message, "join request: no email lookup"),
     }
+}
+
+/// §2a: someone whose account the hub doesn't know (§1a) found it on the
+/// home network and asks its owner account to let them in.
+async fn ask_home(
+    ctx: &C,
+    me: &AuthCtx,
+    hub_id: &str,
+    public_key: &str,
+    device_name: String,
+) -> Result<Response, ApiError> {
+    let st = &ctx.state;
+    if me.kind == UserKind::Guest {
+        return Err(ApiError::forbidden());
+    }
+    if !valid_hub_id(hub_id) {
+        return Err(ApiError::bad_request("Invalid hubId"));
+    }
+    let now = st.now();
+    let secs = now.timestamp();
+    // Before looking the hub up: the answer says whether it's linked.
+    st.rate
+        .hit("join_ask_ip", ctx.source_ip(), 10, 3600, secs)
+        .await?;
+    st.rate
+        .hit("join_ask_user", &me.user_id, 10, 3600, secs)
+        .await?;
+    let link = st
+        .store
+        .link(hub_id)
+        .await?
+        .ok_or_else(ApiError::not_found)?;
+    if link.account_id == me.user_id {
+        return Err(ApiError::with_message(
+            ErrorCode::Conflict,
+            "This home is already yours",
+        ));
+    }
+    let mine = st.store.joins_of(&me.user_id).await?;
+    let pending: Vec<&JoinRecord> = mine
+        .iter()
+        .filter(|j| j.asker_account == me.user_id && j.state_at(now) == JoinState::Pending)
+        .collect();
+    // Asking twice is the same request, one email. From another phone (or
+    // the same one set up again), the invite goes to that one.
+    if let Some(same) = pending
+        .iter()
+        .find(|j| j.home && j.owner_hub == link.hub_id && j.owner_account == link.account_id)
+    {
+        let mut same = (*same).clone();
+        if same.public_key != public_key || same.device_name != device_name {
+            same.public_key = public_key.to_string();
+            same.device_name = device_name;
+            st.store.put_join(&same).await?;
+        }
+        return json_status(StatusCode::CREATED, &outgoing(&same, now));
+    }
+    if pending.len() >= st.limits.pending_joins {
+        return Err(ApiError::rate_limited(3600));
+    }
+    // An owner who said no isn't asked by the same person all day.
+    st.rate
+        .hit(
+            "join_ask_home",
+            &format!("{}:{}", me.user_id, link.hub_id),
+            3,
+            86_400,
+            secs,
+        )
+        .await?;
+    st.rate
+        .hit("join_ask_hub", &link.hub_id, 5, 3600, secs)
+        .await?;
+    let join = JoinRecord {
+        id: new_ulid().to_ascii_lowercase(),
+        camera: String::new(),
+        home: true,
+        owner_account: link.account_id.clone(),
+        owner_hub: link.hub_id.clone(),
+        owner_camera_name: link.name.clone(),
+        asker_account: me.user_id.clone(),
+        asker_camera_name: link.name.clone(),
+        public_key: public_key.to_string(),
+        device_name,
+        state: JoinState::Pending,
+        created_at: now,
+        expires_at: now + Duration::days(JOIN_DAYS),
+        invite: None,
+    };
+    st.store.put_join(&join).await?;
+    tracing::info!(join = %join.id, "request to join a home made");
+    let email = HomeEmail::HomeRequested {
+        home_name: link.name.clone(),
+    };
+    tell_owner(st, &link.account_id, &email).await;
     json_status(StatusCode::CREATED, &outgoing(&join, now))
+}
+
+/// `GET /v1/me/join-requests?homes=1`.
+#[derive(serde::Deserialize)]
+struct ListQuery {
+    /// The app knows requests about a whole home. An older one would offer
+    /// to approve them for one camera, which can't work.
+    #[serde(default)]
+    homes: u8,
 }
 
 /// `GET /v1/me/join-requests` (signed in): received and made, newest first.
@@ -317,6 +440,7 @@ pub async fn list(ctx: C) -> Result<Response, ApiError> {
     let st = &ctx.state;
     let me = st.account(&ctx)?;
     let now = st.now();
+    let homes = ctx.query::<ListQuery>()?.homes == 1;
     let mut all = st.store.joins_of(&me.user_id).await?;
     // A week after they expire, requests go.
     for j in all
@@ -325,7 +449,7 @@ pub async fn list(ctx: C) -> Result<Response, ApiError> {
     {
         st.store.delete_join(&j.id).await?;
     }
-    all.retain(|j| j.expires_at + Duration::days(JOIN_DAYS) > now);
+    all.retain(|j| j.expires_at + Duration::days(JOIN_DAYS) > now && (homes || !j.home));
     all.sort_by_key(|a| std::cmp::Reverse(a.created_at));
     let mut incoming = Vec::new();
     for j in all.iter().filter(|j| j.owner_account == me.user_id) {
@@ -336,6 +460,8 @@ pub async fn list(ctx: C) -> Result<Response, ApiError> {
             camera_name: j.owner_camera_name.clone(),
             from: st.masked_email(&j.asker_account).await?,
             device_name: j.device_name.clone(),
+            home: j.home,
+            public_key: j.home.then(|| j.public_key.clone()),
             created_at: j.created_at,
             expires_at: j.expires_at,
         });
@@ -385,13 +511,61 @@ pub async fn remove(ctx: C) -> Result<Response, ApiError> {
     no_content()
 }
 
+/// Push v1's sealing around a link, by size: only the asker can open it.
+fn sealed_invite(raw: String) -> Result<String, ApiError> {
+    let ok = raw.len() <= 8192
+        && camstead_platform::ed25519::decode_b64url(&raw)
+            .is_some_and(|b| b.len() >= 32 + 12 + 16 + 16);
+    if ok {
+        Ok(raw)
+    } else {
+        Err(ApiError::bad_request("Invalid invite"))
+    }
+}
+
+/// `POST /v1/me/join-requests/{id}/invite` (the owner, §2a): the invite
+/// their hub made for the home, sealed to the asker by their app.
+pub async fn owner_invite(ctx: C) -> Result<Response, ApiError> {
+    let st = &ctx.state;
+    let me = st.account(&ctx)?;
+    let now = st.now();
+    let mut join = st
+        .store
+        .join(ctx.param("id")?)
+        .await?
+        .filter(|j| j.home && j.owner_account == me.user_id)
+        .ok_or_else(ApiError::not_found)?;
+    // The hub may have been unlinked, or moved, since they asked.
+    let still = st
+        .store
+        .link(&join.owner_hub)
+        .await?
+        .is_some_and(|l| l.account_id == me.user_id);
+    if !still {
+        return Err(ApiError::not_found());
+    }
+    if join.state_at(now) != JoinState::Pending {
+        return Err(ApiError::with_message(
+            ErrorCode::Conflict,
+            "The request isn't pending",
+        ));
+    }
+    let req: JoinInviteUpload = ctx.json()?;
+    join.invite = Some(sealed_invite(req.invite)?);
+    join.state = JoinState::Approved;
+    st.store.put_join(&join).await?;
+    tracing::info!(join = %join.id, "request to join a home approved");
+    no_content()
+}
+
 /// The pending request `{id}`, if this hub (or its account) holds its
-/// camera; else `404`.
+/// camera; else `404`. One about a whole home is the owner's app's to answer.
 async fn for_hub(st: &HomesState, ctx: &C, hub_id: &str) -> Result<JoinRecord, ApiError> {
     let join = st
         .store
         .join(ctx.param("id")?)
         .await?
+        .filter(|j| !j.home)
         .ok_or_else(ApiError::not_found)?;
     let owner = st.store.link(hub_id).await?.map(|l| l.account_id);
     let ours = join.owner_hub == hub_id || owner.as_deref() == Some(join.owner_account.as_str());
@@ -422,14 +596,8 @@ pub async fn hub_invite(ctx: C) -> Result<Response, ApiError> {
     let hub_id = st.hub(&ctx).await?;
     let mut join = for_hub(st, &ctx, &hub_id).await?;
     let req: JoinInviteUpload = ctx.json()?;
-    let ok = req.invite.len() <= 8192
-        && camstead_platform::ed25519::decode_b64url(&req.invite)
-            .is_some_and(|b| b.len() >= 32 + 12 + 16 + 16);
-    if !ok {
-        return Err(ApiError::bad_request("Invalid invite"));
-    }
+    join.invite = Some(sealed_invite(req.invite)?);
     join.state = JoinState::Approved;
-    join.invite = Some(req.invite);
     st.store.put_join(&join).await?;
     tracing::info!(join = %join.id, hub = %hub_id, "join request approved");
     no_content()

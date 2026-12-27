@@ -13,6 +13,7 @@ import 'package:camstead/features/account/presentation/widgets/account_labels.da
 import 'package:camstead/features/account/presentation/widgets/terms_line.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/settings_sync_cubit.dart';
+import 'package:camstead/features/homes/presentation/widgets/ask_home_section.dart';
 import 'package:camstead/features/homes/presentation/widgets/homes_section.dart';
 import 'package:camstead/features/plans/domain/entitlements.dart';
 import 'package:camstead/features/plans/presentation/cubit/plans_cubit.dart';
@@ -35,7 +36,7 @@ class AccountScreen extends StatelessWidget {
       BlocProvider(create: (_) => GetIt.I<HomesCubit>()),
       BlocProvider.value(value: GetIt.I<SettingsSyncCubit>()),
     ],
-    child: const AccountView(homes: true),
+    child: const AskHomeScope(child: AccountView(homes: true)),
   );
 }
 

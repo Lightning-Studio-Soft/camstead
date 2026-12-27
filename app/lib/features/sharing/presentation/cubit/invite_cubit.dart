@@ -178,15 +178,7 @@ class InviteCubit extends Cubit<InviteState> {
     emit(state.copyWith(creating: true));
     final d = state.draft;
     final r = await _hub.createInvite(
-      InviteRequest(
-        role: d.role,
-        scope: d.effectiveScope,
-        guest: d.role == HubRole.guest ? d.guest : null,
-        expiresInMinutes: state.lastsMinutes,
-        permissions: d.effectivePermissions,
-        // Each camera's own (ADR 0046), for the cameras picked.
-        cameraPermissions: d.cameraPermissionsIn(state.groups),
-      ),
+      d.invite(groups: state.groups, expiresInMinutes: state.lastsMinutes),
     );
     if (isClosed) return;
     switch (r) {

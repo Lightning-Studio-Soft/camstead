@@ -4,6 +4,8 @@ import 'package:camstead/core/api/dto/hub_homes_dto.dart';
 import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
+import 'package:camstead/core/push/push_cipher.dart';
+import 'package:camstead/core/storage/secret_store.dart';
 import 'package:camstead/features/cameras/presentation/cubit/add_camera_cubit.dart';
 import 'package:camstead/features/homes/data/rejoin_repository.dart';
 import 'package:camstead/features/homes/domain/homes_dto.dart';
@@ -12,8 +14,10 @@ import 'package:camstead/features/homes/presentation/cubit/claim_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/join_requests_cubit.dart';
 import 'package:camstead/features/pairing/domain/pair_link.dart';
+import 'package:camstead/features/sharing/domain/access_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../contracts/homes_fixtures_test.dart' show homesFixture;
 import '../../helpers/fakes.dart';
 import 'homes_fakes.dart';
 
@@ -334,6 +338,7 @@ void main() {
     final incoming = fixtureRequests.incoming.single;
     final approved = fixtureRequests.outgoing.first;
     final approvals = <(String, String, HubRole)>[];
+    final invited = <(String, InviteRequest)>[];
     PairLink? paired;
 
     JoinRequestsCubit build({
@@ -356,10 +361,25 @@ void main() {
         paired = link;
         return Ok(_paired);
       },
+      accessOn: (hubId) async => paired_
+          ? (
+              cameras: const <Camera>[],
+              groups: const <Group>[],
+              roles: (role ?? HubRole.viewer).grantable,
+              timeZone: 'UTC',
+            )
+          : null,
+      inviteOnHub: (hubId, request) async {
+        if (!paired_) return null;
+        invited.add((hubId, request));
+        return Ok(PairingCode(uri: 'camstead://pair?v=1', expiresAt: testNow));
+      },
+      clock: testClock,
     );
 
     setUp(() {
       approvals.clear();
+      invited.clear();
       paired = null;
     });
 
@@ -401,6 +421,74 @@ void main() {
         expect(c.state.requests!.incoming.single.state, JoinState.pending);
       },
     );
+
+    // §2a: the hub makes an ordinary invite, sealed here to their phone.
+    group('someone asking to join the whole home', () {
+      final asked = fixtureHomeRequests.incoming.single;
+      final seed = JoinRequestsState(
+        loading: false,
+        requests: fixtureHomeRequests,
+      );
+      const draft = AccessDraft(role: HubRole.member);
+
+      Future<PushCipher> theirPhone() async {
+        final secrets = MemorySecretStore();
+        final v = homesFixture('join_invite_vector.json');
+        await secrets.write(PushCipher.seedKey, v['deviceSeed'] as String);
+        return PushCipher(secrets, clock: testClock);
+      }
+
+      blocTest<JoinRequestsCubit, JoinRequestsState>(
+        'approve: an invite with the access chosen, only their phone opens it',
+        build: build,
+        seed: () => seed,
+        act: (c) => c.approveHome(asked, draft),
+        verify: (c) async {
+          final (hubId, invite) = invited.single;
+          expect(hubId, asked.hubId);
+          expect(invite.role, HubRole.member);
+          expect(invite.scope.all, isTrue);
+          expect(invite.expiresInMinutes, 7 * 24 * 60);
+          expect(approvals, isEmpty, reason: 'not the camera route');
+          final sealed = homes.invites[asked.id]!;
+          expect(
+            await (await theirPhone()).openInvite(sealed, asked.id),
+            'camstead://pair?v=1',
+          );
+          expect(c.state.requests!.incoming.single.state, JoinState.approved);
+          expect(c.state.effect, JoinEffect.approved);
+        },
+      );
+
+      blocTest<JoinRequestsCubit, JoinRequestsState>(
+        'the cloud says no: it still waits for an answer',
+        build: build,
+        seed: () => seed,
+        setUp: () =>
+            homes.inviteAnswer = const Err(AppFailure(FailureKind.offline)),
+        act: (c) => c.approveHome(asked, draft),
+        verify: (c) {
+          expect(c.state.effect, JoinEffect.failed);
+          expect(c.state.busy, isNull);
+          expect(c.state.requests!.incoming.single.state, JoinState.pending);
+        },
+      );
+
+      blocTest<JoinRequestsCubit, JoinRequestsState>(
+        "on a hub this phone isn't paired with: nothing is made",
+        build: () => build(paired_: false),
+        seed: () => seed,
+        act: (c) async {
+          expect(await c.access(asked), isNull);
+          await c.approveHome(asked, draft);
+        },
+        verify: (c) {
+          expect(invited, isEmpty);
+          expect(homes.invites, isEmpty);
+          expect(c.state.effect, JoinEffect.failed);
+        },
+      );
+    });
 
     blocTest<JoinRequestsCubit, JoinRequestsState>(
       'deny goes to the cloud',

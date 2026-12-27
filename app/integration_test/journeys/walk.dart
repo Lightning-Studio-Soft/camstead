@@ -7,6 +7,7 @@ import 'package:camstead/core/design/cs_toast.dart';
 import 'package:camstead/core/di/core_module.dart';
 import 'package:camstead/core/env/env.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
+import 'package:camstead/core/hub/nearby_hubs.dart';
 import 'package:camstead/core/hub/phone_hub_key.dart';
 import 'package:camstead/core/legal/terms.dart';
 import 'package:camstead/core/links/links.dart';
@@ -56,6 +57,16 @@ class Walk {
 
   PlatformCaps caps = const PhoneCaps();
 
+  /// The hubs on "this Wi-Fi" (contracts/homes.md §2a): none unless a
+  /// journey says ([atHome]). Never this machine's real network.
+  NearbyHubFinder nearby = NearbyHubFinder(hosts: () async => const []);
+
+  /// This phone is on [hub]'s network.
+  void atHome(TestHub hub) => nearby = NearbyHubFinder(
+    ports: [hub.port],
+    hosts: () async => const ['127.0.0.1'],
+  );
+
   String? _step;
   DateTime _since = DateTime.now();
 
@@ -92,7 +103,9 @@ class Walk {
     Links.externalOpener = opened;
     await tester.pumpWidget(const SizedBox.shrink());
     await GetIt.I.reset();
-    GetIt.I.registerSingleton<AlertPermission>(permission);
+    GetIt.I
+      ..registerSingleton<AlertPermission>(permission)
+      ..registerSingleton<NearbyHubFinder>(nearby);
     await (await SharedPreferences.getInstance()).setBool(
       LocalPrefs.kLockOffered,
       true,

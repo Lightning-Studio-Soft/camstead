@@ -7,6 +7,8 @@ import 'package:camstead/core/i18n/labels.dart';
 import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/features/homes/domain/homes_dto.dart';
 import 'package:camstead/features/homes/presentation/cubit/join_requests_cubit.dart';
+import 'package:camstead/features/sharing/domain/access_draft.dart';
+import 'package:camstead/features/sharing/presentation/widgets/pair_approve_form.dart';
 import 'package:camstead/features/sharing/presentation/widgets/role_labels.dart';
 import 'package:camstead/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +42,9 @@ class JoinRequestsView extends StatelessWidget {
 
   Future<void> _answer(BuildContext context, IncomingJoinRequest r) async {
     final cubit = context.read<JoinRequestsCubit>();
+    if (r.home && cubit.canApprove(r.hubId)) {
+      return await _answerHome(context, r);
+    }
     final answer = await showCsSheet<(bool, HubRole)>(
       context,
       title: context.l10n.homesApproveTitle(r.from),
@@ -49,6 +54,37 @@ class JoinRequestsView extends StatelessWidget {
     if (answer == null) return;
     final (approve, role) = answer;
     await (approve ? cubit.approve(r, role: role) : cubit.deny(r));
+  }
+
+  /// Someone asks to join the whole home (§2a): what an invite gives.
+  Future<void> _answerHome(BuildContext context, IncomingJoinRequest r) async {
+    final cubit = context.read<JoinRequestsCubit>();
+    final l = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    final access = await cubit.access(r);
+    if (access == null || !context.mounted) return;
+    final answer = await showCsSheet<PairAnswer>(
+      context,
+      scrollable: true,
+      title: l.homesApproveTitle(r.from),
+      builder: (_) => PairApproveForm(
+        asked: joinDot([
+          r.deviceName,
+          timeAgo(l, r.createdAt, cubit.now, locale),
+        ]),
+        draft: AccessDraft.least(access.roles),
+        roles: access.roles,
+        cameras: access.cameras,
+        groups: access.groups,
+        now: cubit.now,
+        timeZone: access.timeZone,
+      ),
+    );
+    if (answer == null) return;
+    final draft = answer.draft;
+    await (answer.approve && draft != null
+        ? cubit.approveHome(r, draft, groups: access.groups)
+        : cubit.deny(r));
   }
 
   @override
@@ -116,7 +152,9 @@ class JoinRequestsView extends StatelessWidget {
                             for (final i in r.incoming)
                               CsRow(
                                 key: Key('requests.in.${i.id}'),
-                                icon: CsIconsFill.userPlus,
+                                icon: i.home
+                                    ? CsIconsFill.houseLine
+                                    : CsIconsFill.userPlus,
                                 title: i.cameraName,
                                 subtitle: joinDot([
                                   i.from,
@@ -146,7 +184,9 @@ class JoinRequestsView extends StatelessWidget {
                             for (final o in r.outgoing)
                               CsRow(
                                 key: Key('requests.out.${o.id}'),
-                                icon: CsIconsFill.videoCamera,
+                                icon: o.home
+                                    ? CsIconsFill.houseLine
+                                    : CsIconsFill.videoCamera,
                                 title: o.cameraName,
                                 subtitle: _state(l, o.state),
                                 showChevron: false,

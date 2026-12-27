@@ -406,35 +406,52 @@ class ClaimResult extends Equatable {
   List<Object?> get props => [state, ask];
 }
 
-/// `POST /v1/me/join-requests`.
+/// `POST /v1/me/join-requests`: about a camera another home claims, or
+/// ([JoinRequestCreate.home]) a whole home.
 class JoinRequestCreate extends Equatable {
   const JoinRequestCreate({
-    required this.ask,
+    required String this.ask,
     required this.publicKey,
     required this.deviceName,
-  });
+  }) : hubId = null;
 
-  factory JoinRequestCreate.fromJson(Json j) => JoinRequestCreate(
-    ask: j['ask'] as String,
-    publicKey: j['publicKey'] as String,
-    deviceName: j['deviceName'] as String,
-  );
+  /// §2a: the home whose hub is [hubId].
+  const JoinRequestCreate.home({
+    required String this.hubId,
+    required this.publicKey,
+    required this.deviceName,
+  }) : ask = null;
+
+  factory JoinRequestCreate.fromJson(Json j) => switch (j['hubId']) {
+    final String hubId => JoinRequestCreate.home(
+      hubId: hubId,
+      publicKey: j['publicKey'] as String,
+      deviceName: j['deviceName'] as String,
+    ),
+    _ => JoinRequestCreate(
+      ask: j['ask'] as String,
+      publicKey: j['publicKey'] as String,
+      deviceName: j['deviceName'] as String,
+    ),
+  };
 
   /// From the hub's `409 claimed`.
-  final String ask;
+  final String? ask;
+  final String? hubId;
 
-  /// This phone's X25519 push key: the owner's hub seals the invite to it.
+  /// This phone's X25519 push key: the invite is sealed to it.
   final String publicKey;
   final String deviceName;
 
   Json toJson() => {
-    'ask': ask,
+    'ask': ?ask,
+    'hubId': ?hubId,
     'publicKey': publicKey,
     'deviceName': deviceName,
   };
 
   @override
-  List<Object?> get props => [ask, publicKey, deviceName];
+  List<Object?> get props => [ask, hubId, publicKey, deviceName];
 }
 
 /// `pending` | `approved` | `denied` | `expired`.
@@ -459,6 +476,8 @@ class IncomingJoinRequest extends Equatable {
     required this.deviceName,
     required this.createdAt,
     required this.expiresAt,
+    this.home = false,
+    this.publicKey,
   });
 
   factory IncomingJoinRequest.fromJson(Json j) => IncomingJoinRequest(
@@ -470,6 +489,8 @@ class IncomingJoinRequest extends Equatable {
     deviceName: j['deviceName'] as String,
     createdAt: parseTime(j['createdAt']),
     expiresAt: parseTime(j['expiresAt']),
+    home: j['home'] == true,
+    publicKey: j['publicKey'] as String?,
   );
 
   final String id;
@@ -477,6 +498,8 @@ class IncomingJoinRequest extends Equatable {
 
   /// The owner's hub with the camera.
   final String hubId;
+
+  /// With [home], the home's name.
   final String cameraName;
 
   /// The asker's masked email.
@@ -484,6 +507,11 @@ class IncomingJoinRequest extends Equatable {
   final String deviceName;
   final DateTime createdAt;
   final DateTime expiresAt;
+
+  /// They ask to join the whole home (§2a): this app answers with an invite
+  /// from the hub, sealed to [publicKey].
+  final bool home;
+  final String? publicKey;
 
   IncomingJoinRequest withState(JoinState next) => IncomingJoinRequest(
     id: id,
@@ -494,6 +522,8 @@ class IncomingJoinRequest extends Equatable {
     deviceName: deviceName,
     createdAt: createdAt,
     expiresAt: expiresAt,
+    home: home,
+    publicKey: publicKey,
   );
 
   Json toJson() => {
@@ -503,6 +533,8 @@ class IncomingJoinRequest extends Equatable {
     'cameraName': cameraName,
     'from': from,
     'deviceName': deviceName,
+    if (home) 'home': true,
+    'publicKey': ?publicKey,
     'createdAt': formatTime(createdAt),
     'expiresAt': formatTime(expiresAt),
   };
@@ -517,6 +549,8 @@ class IncomingJoinRequest extends Equatable {
     deviceName,
     createdAt,
     expiresAt,
+    home,
+    publicKey,
   ];
 }
 
@@ -528,6 +562,7 @@ class OutgoingJoinRequest extends Equatable {
     required this.cameraName,
     required this.createdAt,
     required this.expiresAt,
+    this.home = false,
     this.invite,
   });
 
@@ -537,14 +572,20 @@ class OutgoingJoinRequest extends Equatable {
     cameraName: j['cameraName'] as String,
     createdAt: parseTime(j['createdAt']),
     expiresAt: parseTime(j['expiresAt']),
+    home: j['home'] == true,
     invite: j['invite'] as String?,
   );
 
   final String id;
   final JoinState state;
+
+  /// With [home], the home's name.
   final String cameraName;
   final DateTime createdAt;
   final DateTime expiresAt;
+
+  /// The whole home, not one camera (§2a).
+  final bool home;
 
   /// Once approved: the `camstead://pair` invite, sealed to this phone's
   /// push key (`info = camstead-join:<id>`).
@@ -554,6 +595,7 @@ class OutgoingJoinRequest extends Equatable {
     'id': id,
     'state': state.name,
     'cameraName': cameraName,
+    if (home) 'home': true,
     'createdAt': formatTime(createdAt),
     'expiresAt': formatTime(expiresAt),
     'invite': invite,
@@ -569,6 +611,7 @@ class OutgoingJoinRequest extends Equatable {
     cameraName,
     createdAt,
     expiresAt,
+    home,
     invite,
   ];
 }

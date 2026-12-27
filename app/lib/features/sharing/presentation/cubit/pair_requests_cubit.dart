@@ -110,11 +110,7 @@ class PairRequestsCubit extends Cubit<PairRequestsState> {
   DateTime get now => _clock.now();
 
   /// Where a new answer starts: the least a role gives.
-  AccessDraft get draft => AccessDraft(
-    role: roles.contains(HubRole.viewer)
-        ? HubRole.viewer
-        : roles.firstOrNull ?? HubRole.viewer,
-  );
+  AccessDraft get draft => AccessDraft.least(roles);
 
   Future<void> load() async {
     final requestsF = _hub.pairRequests();
@@ -173,14 +169,7 @@ class PairRequestsCubit extends Cubit<PairRequestsState> {
     emit(state.copyWith(busy: request.id));
     final r = await _hub.approvePairRequest(
       request.id,
-      InviteRequest(
-        role: draft.role,
-        scope: draft.effectiveScope,
-        guest: draft.role == HubRole.guest ? draft.guest : null,
-        permissions: draft.effectivePermissions,
-        // Each camera's own (ADR 0046), for the cameras picked.
-        cameraPermissions: draft.cameraPermissionsIn(state.groups),
-      ),
+      draft.invite(groups: state.groups),
     );
     _answered(request, r, PairRequestsEffect.approved);
   }

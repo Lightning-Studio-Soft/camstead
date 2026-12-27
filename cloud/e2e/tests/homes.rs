@@ -168,6 +168,50 @@ async fn a_linked_hub_is_listed_and_only_its_owner_gets_rejoin_tokens() {
     api.delete(&other).await;
 }
 
+/// §2a: the hub doesn't know this account, so it asks the home's owner.
+#[tokio::test]
+#[ignore = "e2e: needs a running cloud (make e2e)"]
+async fn someone_new_asks_to_join_a_home_and_the_owner_answers() {
+    let api = Api::from_env();
+    if api.is_prod() {
+        return;
+    }
+    let (owner, sam) = (api.account().await, api.account().await);
+    let hub = TestHub::new();
+    link(&api, &hub, &owner).await;
+    let x25519 = random32();
+    let ask = json!({ "hubId": hub.id, "publicKey": x25519, "deviceName": "Sam's phone" });
+    let (s, made) = api
+        .post("/v1/me/join-requests", Some(&sam.access), ask)
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{made}");
+    let id = made["id"].as_str().unwrap().to_string();
+    if api.is_local() {
+        let mail = home_mail(&api, &owner).await;
+        assert!(
+            mail.iter().any(|m| m["kind"] == "homeRequested"),
+            "{mail:?}"
+        );
+    }
+    let homes = "/v1/me/join-requests?homes=1";
+    let (_, list) = api.get(homes, &owner.access).await;
+    assert_eq!(list["incoming"][0]["id"], id.as_str(), "{list}");
+    assert_eq!(list["incoming"][0]["publicKey"], x25519.as_str());
+
+    let invite = b64url(&[9u8; 120]);
+    let path = format!("/v1/me/join-requests/{id}/invite");
+    let body = json!({ "invite": invite });
+    let (s, _) = api.post(&path, Some(&sam.access), body.clone()).await;
+    assert_eq!(s, StatusCode::NOT_FOUND, "only the owner answers");
+    let (s, v) = api.post(&path, Some(&owner.access), body).await;
+    assert_eq!(s, StatusCode::NO_CONTENT, "{v}");
+    let (_, mine) = api.get(homes, &sam.access).await;
+    assert_eq!(mine["outgoing"][0]["state"], "approved");
+    assert_eq!(mine["outgoing"][0]["invite"], invite.as_str());
+    api.delete(&owner).await;
+    api.delete(&sam).await;
+}
+
 #[tokio::test]
 #[ignore = "e2e: needs a running cloud (make e2e)"]
 async fn a_claimed_camera_asks_to_join_or_is_taken_over_after_a_reset() {

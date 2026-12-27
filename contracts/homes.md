@@ -185,6 +185,51 @@ The token (`rejoin_vector.json` has one, with its public key):
 
 The answer is the same as pairing's (`hub-api.md`).
 
+## 2a. Asking to join a home (ADR 0127)
+
+Someone signed in whose account the hub doesn't know: their old phone never
+gave it (§1a), or they were never in. On the home network the app finds the
+hub, and its owner account is asked through the cloud. The hub does nothing
+new: its owner's app makes an ordinary invite there and seals it.
+
+```
+app ──GET /v1/hub──▶ each address of this Wi-Fi's /24               (no token)
+app ──POST /v1/me/join-requests {hubId,…}──▶ cloud                  → the owner is emailed
+owner's app ──POST /v1/invites──▶ hub                               the access they chose
+owner's app ──POST /v1/me/join-requests/{id}/invite──▶ cloud        sealed to the asker's key
+app ──GET /v1/me/join-requests?homes=1──▶ cloud                     opens it, pairs with the link
+```
+
+- It looks on port 8443 (a hub, or a computer that is one) and 47443 (an old
+  phone that is the home's hub).
+- **What the app reads from the network is only a name to show.** It isn't
+  authenticated: the certificate is pinned from the invite, which the owner's
+  app sealed. The app sends the hubs it finds nothing but that `GET`.
+- `POST /v1/me/join-requests` `{ "hubId", "publicKey": "<X25519>", "deviceName" }`
+  (`join_request_create_home.json`; `ask` instead of `hubId` is §3's, and one
+  of the two is needed) → `201 OutgoingJoinRequest`, or:
+  - `404`: nobody linked the hub. Only an invite works.
+  - `409 conflict`: the home is this account's own.
+  - `403 forbidden`: a guest account.
+  - `429`: 5 requests are pending already (with §3's), or this account asked
+    for this home 3 times today, or 5 requests came for it in an hour.
+
+  Asking again while one is pending is the same request with this phone's key
+  and name, and no second email.
+- `GET /v1/me/join-requests?homes=1` (`join_requests_home.json`) lists these
+  too, with `"home": true` and the home's name as `cameraName`; the owner's
+  also have the asker's `publicKey`. Without `homes=1` they're left out: an
+  older app would offer to approve them for one camera.
+- `POST /v1/me/join-requests/{id}/invite` (the owner) `{ "invite": "<sealed>" }`
+  (`join_invite_upload.json`) → `204`: approved. The invite is the hub's
+  `camstead://pair` link sealed as in §3 (`info = "camstead-join:" + id`).
+  `404` when the request isn't this account's, is about a camera, or the hub
+  is no longer linked to it; `409 conflict` once it's answered.
+- Deny, delete, the 7 days and what's kept are §3's. The hub never reads these
+  (`GET /v1/homes/join-requests/{id}` is `404`).
+- Once in, the app gives the hub their account (§1a): on their next phone
+  signing in is enough.
+
 ## 3. Camera claims (ADR 0014 §5)
 
 A camera is identified by a salted hash the hub computes from its brand

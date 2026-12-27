@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:camstead/core/api/dto/hub_homes_dto.dart';
 import 'package:camstead/core/clock/app_clock.dart';
+import 'package:camstead/core/clock/local_time_zone.dart';
 import 'package:camstead/core/hub/device_identity.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/hub/hub_sessions.dart';
+import 'package:camstead/core/hub/nearby_hubs.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
 import 'package:camstead/core/hub/phone_only.dart';
 import 'package:camstead/core/logging/log.dart';
@@ -23,6 +25,7 @@ import 'package:camstead/features/homes/domain/homes_repository.dart';
 import 'package:camstead/features/homes/domain/plus_gate.dart';
 import 'package:camstead/features/homes/presentation/cubit/account_link_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/alert_history_cubit.dart';
+import 'package:camstead/features/homes/presentation/cubit/ask_home_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/backup_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/claim_cubit.dart';
 import 'package:camstead/features/homes/presentation/cubit/homes_cubit.dart';
@@ -61,6 +64,10 @@ void registerHomes(GetIt getIt) {
             : null,
       ),
     );
+  }
+  // Hubs on this device's own network (contracts/homes.md §2a).
+  if (!getIt.isRegistered<NearbyHubFinder>()) {
+    getIt.registerLazySingleton<NearbyHubFinder>(NearbyHubFinder.new);
   }
   if (!getIt.isRegistered<RecoveryCodes>()) {
     getIt.registerLazySingleton<RecoveryCodes>(
@@ -131,6 +138,23 @@ void registerHomes(GetIt getIt) {
             ?.role,
         openInvite: getIt<PushCipher>().openInvite,
         pair: getIt<PairingRepository>().pair,
+        accessOn: (hubId) => _accessOn(getIt, hubId),
+        inviteOnHub: (hubId, request) => getIt<HubSessions>().withHub(
+          hubId,
+          (hub) => hub.createInvite(request),
+        ),
+        clock: clock,
+      ),
+    )
+    ..registerFactory<AskHomeCubit>(
+      () => AskHomeCubit(
+        homes: getIt<HomesRepository>(),
+        find: (except) => getIt<NearbyHubFinder>().find(except: except),
+        pairedIds: () => getIt<HubSessions>().hubs.map((h) => h.id),
+        publicKey: getIt<PushCipher>().publicKey,
+        deviceName: getIt<DeviceIdentity>().name,
+        openInvite: getIt<PushCipher>().openInvite,
+        pair: getIt<PairingRepository>().pair,
       ),
     )
     ..registerFactoryParam<BackupCubit, HubRepository, void>(
@@ -160,6 +184,22 @@ void registerHomes(GetIt getIt) {
       dispose: (c) => unawaited(c.close()),
     );
 }
+
+/// What the hub [hubId] can give someone who asks to join its home: null
+/// when this phone isn't paired with it or it doesn't answer.
+Future<HomeAccess?> _accessOn(GetIt getIt, String hubId) =>
+    getIt<HubSessions>().withHub<HomeAccess?>(hubId, (hub) async {
+      final (cameras, groups) = await (hub.cameras(), hub.groups()).wait;
+      if (cameras.valueOrNull == null || groups.valueOrNull == null) {
+        return null;
+      }
+      return (
+        cameras: cameras.valueOrNull!,
+        groups: groups.valueOrNull!,
+        roles: hub.role.grantable,
+        timeZone: await getIt<LocalTimeZone>().name(),
+      );
+    });
 
 /// The fresh hub restarted as the restored one (contracts/homes.md §4):
 /// this phone's pairing moves to the restored identity (id, certificate,

@@ -1,5 +1,11 @@
 import 'package:camstead/core/api/dto/hub_dto.dart';
+import 'package:camstead/core/env/env.dart';
+import 'package:camstead/core/hub/hub_sessions.dart';
+import 'package:camstead/core/hub/paired_hub.dart';
+import 'package:camstead/core/hub/phone_hub.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
+import 'package:camstead/features/account/account_routes.dart';
+import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
 import 'package:camstead/features/cameras/presentation/cubit/add_camera_cubit.dart';
 import 'package:camstead/features/cameras/presentation/screens/add_camera_screen.dart';
 import 'package:camstead/features/cameras/presentation/widgets/empty_scan.dart';
@@ -10,8 +16,10 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/fake_phone_hub.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/themed.dart';
+import '../account/account_fakes.dart';
 
 /// The first run on a phone (v1 review, findings 5 and 6): the empty
 /// Cameras home scans in place, a found camera opens Add camera at its
@@ -69,6 +77,13 @@ void main() {
         },
       ),
       GoRoute(
+        path: AccountPaths.account,
+        builder: (_, state) {
+          opened.add(state.uri.toString());
+          return const Text('account');
+        },
+      ),
+      GoRoute(
         path: '/live-grid',
         builder: (_, state) {
           opened.add(state.uri.toString());
@@ -118,6 +133,88 @@ void main() {
     final pick = extras.single! as AddCameraPick;
     expect(pick.device, free.first);
     expect(pick.found, scan.state.devices);
+  });
+
+  // Someone back on a new phone who tapped "Get started" first: the first
+  // page and its "Sign in" don't come back, so it's here (ADR 0126).
+  group('a way back home on this phone', () {
+    late SeededAccount account;
+    final button = find.byKey(const Key('cameras.emptySignIn'));
+
+    Future<void> open(
+      WidgetTester tester, {
+      String cloudUrl = 'https://api.example',
+      String hubId = 'phone-hub',
+    }) async {
+      phoneSized(tester);
+      account = SeededAccount(const AccountState(loaded: true));
+      GetIt.I
+        ..unregister<PhoneHub>()
+        ..registerSingleton<PhoneHub>(FakePhoneHub()..hubId = 'phone-hub')
+        ..unregister<Env>()
+        ..registerSingleton<Env>(
+          Env(
+            name: 'test',
+            devMenu: true,
+            demoLiveEvents: false,
+            cloudUrl: cloudUrl,
+          ),
+        )
+        ..registerSingleton<AccountCubit>(account);
+      await GetIt.I<HubSessions>().addPaired(
+        PairedHub(
+          id: hubId,
+          name: 'Home',
+          addresses: const [],
+          fingerprint: fakeB64,
+          publicKey: fakeB64,
+          deviceId: 'd1',
+          role: HubRole.owner,
+          pairedAt: testNow,
+        ),
+        'token',
+      );
+      final scan = AddCameraCubit(fakeHub());
+      addTearDown(scan.close);
+      await tester.pumpWidget(
+        themedRouterApp(
+          router(BlocProvider.value(value: scan, child: const EmptyScanView())),
+        ),
+      );
+      await scan.discover();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Sign in opens the account, which lists the homes', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(
+        find.descendant(of: button, matching: find.text('Sign in')),
+        findsOneWidget,
+      );
+      account.push(AccountState(loaded: true, account: sam));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: button, matching: find.text('Your homes')),
+        findsOneWidget,
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(opened, [AccountPaths.account]);
+    });
+
+    testWidgets('not on a hub of its own', (tester) async {
+      await open(tester, hubId: 'hub-1');
+      expect(find.byKey(const Key('cameras.emptyAdd')), findsOneWidget);
+      expect(button, findsNothing);
+    });
+
+    testWidgets('not in a build without accounts', (tester) async {
+      await open(tester, cloudUrl: '');
+      expect(find.byKey(const Key('cameras.emptyAdd')), findsOneWidget);
+      expect(button, findsNothing);
+    });
   });
 
   // A pick from the empty home: Add camera starts at its password, and
