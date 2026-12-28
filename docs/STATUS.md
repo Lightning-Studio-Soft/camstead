@@ -11,7 +11,7 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.12 (43) | 2026-12-28 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.12 (tag `9e9e4df`), the first with no approval on the way (#44). On Google Play's internal track and TestFlight. In review at the App Store since 2026-12-28, in 1.0.10's place (released by hand after approval). Not sent for review at Google Play. The production cloud runs its code |
+| 1.0.12 (43) | 2026-12-28 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.12 (tag `9e9e4df`), the first with no approval on the way (#44). On Google Play's internal track and TestFlight. In review at the App Store since 2026-12-28, in 1.0.10's place (released by hand after approval). Sent to Google Play for review the same day (live by itself when approved). The production cloud runs its code |
 | 1.0.11 (42) | 2026-12-27 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.11 (tag `34c4c97`). On Google Play's internal track and TestFlight. Not sent for review at either store |
 | 1.0.10 (41) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.10 (tag `96057a1`). On Google Play's internal track and TestFlight. Not on the App Store: 1.0.12 took its place in App Review. On Google Play since 2026-12-26 |
 | 1.0.9 (40) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.9 (tag `818c7c2`). On Google Play's internal track and TestFlight. Not sent for review at either store |
