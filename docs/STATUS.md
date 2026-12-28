@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-20. What is true now, by area. Why it is so:
+Last updated: 2026-12-28. What is true now, by area. Why it is so:
 [`decisions/`](decisions/). What was run, and on what: [`qa/`](qa/). The exact
 behaviour: [`../contracts/`](../contracts/).
 
@@ -11,7 +11,8 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
-| 1.0.11 (42) | 2026-12-27 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.11 (tag `34c4c97`). On Google Play's internal track and TestFlight. Not sent for review at either store. The production cloud runs its code |
+| 1.0.12 (43) | 2026-12-28 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.12 (tag `9e9e4df`), the first with no approval on the way (#44). On Google Play's internal track and TestFlight. Not sent for review at either store. The production cloud runs its code |
+| 1.0.11 (42) | 2026-12-27 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.11 (tag `34c4c97`). On Google Play's internal track and TestFlight. Not sent for review at either store |
 | 1.0.10 (41) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.10 (tag `96057a1`). On Google Play's internal track and TestFlight. In review at the App Store since 2026-12-26, in 1.0.7's place (released by hand after approval), and sent to Google Play for review the same day (live by itself when approved) |
 | 1.0.9 (40) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.9 (tag `818c7c2`). On Google Play's internal track and TestFlight. Not sent for review at either store |
 | 1.0.8 (39) | 2026-12-25 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.8 (tag `6148f51`), the first release made start to finish on GitHub's machines. On Google Play's internal track and TestFlight. Not sent for review at either store |
@@ -36,6 +37,10 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   how the app uses location. The policy now has a "Location" paragraph, and
   it went back for review the same day. Play approved it, and 1.0.6 has been
   live on Google Play since 2026-12-16.
+- **1.0.12 fixes** an iPhone set up from a backup, stuck on Restore with its home
+  "On this device" and no way on (#46). 1.0.10, in App Review, still has it.
+  46 of 46 journeys passed. Not checked: a real iPhone set up from a backup, and
+  installing it on a real phone or computer.
 - **1.0.11 lets** someone the hub doesn't know yet ask its owner to join, from
   Restore on the home's Wi-Fi, and shows "Sign in" wherever the app opens (#42).
   44 of 44 journeys passed. Not checked: asking on real phones, and installing it
@@ -78,10 +83,10 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   download. The release workflow signs them itself since 1.0.8 (`RELEASING.md`
   "Windows signing"): a Windows PC reports its installer and hub as validly
   signed.
-- **Container images** `camstead-hub` and `camstead-helper` 1.0.11 (and
-  `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-27 (1.0.10
-  and 1.0.9 since 2026-12-26, 1.0.8 since 2026-12-25, 1.0.7 since 2026-12-16),
-  built by the `images` workflow (arm64 on GitHub's ARM runner), public
+- **Container images** `camstead-hub` and `camstead-helper` 1.0.12 (and
+  `latest`), linux/amd64 and linux/arm64, are on GHCR since 2026-12-28 (1.0.11
+  since 2026-12-27, 1.0.10 and 1.0.9 since 2026-12-26, 1.0.8 since 2026-12-25,
+  1.0.7 since 2026-12-16), built by the `images` workflow (arm64 on GitHub's ARM runner), public
   (`docker pull` needs no login) and linked to this repository. 1.0.1 to
   1.0.6 had none.
 - How a release is made, and the gates before it: [`RELEASING.md`](RELEASING.md).
@@ -473,8 +478,8 @@ question on a device (unit tests only).
   Cameras page too, for a phone where "Get started" was tapped first, "Your
   homes" and "Switch account" for one that is signed in already, and the button
   on screen at every text size.
-- **A new iPhone set up from a backup gets its home back by signing in** (merged
-  2026-12-28, not in a release yet). Up to 1.0.11 Restore says "On this device"
+- **A new iPhone set up from a backup gets its home back by signing in** (in
+  1.0.12). Up to 1.0.11 Restore says "On this device"
   for it with no way on, and doesn't find it to ask its owner; deleting the app
   and installing it again gets past that.
 - **Someone the hub doesn't know asks its owner to join**, from the home's Wi-Fi
