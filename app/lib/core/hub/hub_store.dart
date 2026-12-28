@@ -6,6 +6,7 @@ import 'package:camstead/core/db/app_database.dart';
 import 'package:camstead/core/db/daos/hubs_dao.dart';
 import 'package:camstead/core/hub/hub_address.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
+import 'package:camstead/core/logging/log.dart';
 import 'package:camstead/core/remote/ice_store.dart';
 import 'package:camstead/core/storage/secret_store.dart';
 import 'package:drift/drift.dart';
@@ -45,6 +46,17 @@ class HubStore implements IceStore {
   ];
 
   Future<String?> token(String hubId) => _secrets.read(tokenKey(hubId));
+
+  /// Whether this phone still has [hubId]'s token. Only a clear "no" counts:
+  /// a read that fails (a locked phone) doesn't mean it's lost.
+  Future<bool> hasToken(String hubId) async {
+    try {
+      return await token(hubId) != null;
+    } on Object catch (e) {
+      Log.w('hubs', "a hub's token can't be read now", e);
+      return true;
+    }
+  }
 
   Future<void> save(PairedHub hub, String token) async {
     await _secrets.write(tokenKey(hub.id), token);

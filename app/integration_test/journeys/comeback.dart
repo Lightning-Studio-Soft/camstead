@@ -1,5 +1,6 @@
 import 'package:camstead/core/api/dto/hub_dto.dart';
 import 'package:camstead/core/hub/device_identity.dart';
+import 'package:camstead/core/hub/hub_store.dart';
 import 'package:camstead/core/push/push_cipher.dart';
 import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/core/storage/secret_store.dart';
@@ -23,6 +24,8 @@ final List<Journey> comebackJourneys = [
     area: 'Account',
     minutes: 5,
   ),
+  const Journey('backup-owner', _backupOwner, area: 'Account'),
+  const Journey('backup-asks', _backupAsks, area: 'Account'),
   const Journey('ask-to-join', _askToJoin, area: 'Account'),
   const Journey('owner-lets-in', _ownerLetsIn, area: 'Account'),
 ];
@@ -35,6 +38,72 @@ Future<void> _newPhone(Walk w) async {
   await GetIt.I<SecretStore>().delete(DeviceIdentity.seedKey);
   await w.launch(offerSignIn: true);
   await w.see('welcome.start');
+}
+
+/// A new iPhone set up from the old one's backup: the app's list of homes
+/// came along, its keys and the account's session (the Keychain) didn't.
+Future<void> _fromBackup(Walk w, TestHub hub) async {
+  w.step('a new iPhone, from a backup');
+  final secrets = GetIt.I<SecretStore>();
+  await GetIt.I<AccountRepository>().signOut();
+  await secrets.delete(HubStore.tokenKey(await hub.id));
+  await secrets.delete(DeviceIdentity.seedKey);
+  await w.launch();
+  await w.see('welcome.start');
+}
+
+/// The owner on that phone: signing in lists their home to rejoin, never as
+/// here already with no way on (2026-12-28).
+Future<void> _backupOwner(Walk w) async {
+  final hub = await w.world.startHub();
+  await w.launch();
+  await w.pair(await hub.pairLink());
+  await w.answerAway('off');
+  final email = w.world.email();
+  await w.signIn(email);
+  await w.linkHub();
+
+  await _fromBackup(w, hub);
+  w.step('sign in, rejoin');
+  await w.tap('welcome.restore');
+  await w.codeSignIn(email);
+  await w.see('homes.home.${await hub.id}', seconds: 30);
+  await w.shot('homes');
+  await w.tap('homes.rejoin.${await hub.id}');
+  await w.until('the cameras', () => w.location == AppRoutes.cameras);
+  w.expectThat(
+    'the owner again',
+    holds: w.sessions.activeHub?.role == HubRole.owner,
+  );
+
+  w.step('opened again: still in');
+  await w.launch();
+  await w.until('the cameras', () => w.location == AppRoutes.cameras);
+}
+
+/// Someone who never signed in, on that phone: the hub doesn't know their
+/// account, and the home it had is found on this Wi-Fi to ask its owner.
+Future<void> _backupAsks(Walk w) async {
+  final hub = await w.world.startHub();
+  final owner = await hub.pairOwner();
+  await _link(w, hub, owner);
+  final invite = await hub.api.ok(
+    'POST',
+    '/v1/invites',
+    token: owner,
+    body: {'role': 'member'},
+  );
+  await w.launch();
+  await w.pair(invite['uri'] as String);
+  await w.until('the cameras', () => w.location == AppRoutes.cameras);
+
+  w.atHome(hub);
+  await _fromBackup(w, hub);
+  w.step('sign in, ask the owner');
+  await w.tap('welcome.restore');
+  await w.codeSignIn(w.world.email('member'));
+  await w.tap('askHome.ask.${await hub.id}');
+  await w.see('askHome.waiting');
 }
 
 /// Asked once on the way in, after pairing; Not now goes on. An owner who
