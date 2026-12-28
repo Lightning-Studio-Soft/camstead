@@ -66,7 +66,12 @@ Uploading is a maintainer's (rule 9): only with their OK, never a `v*` tag.
   1.0.0 (24) each build was set by API (`usesNonExemptEncryption` false).
 - **GitHub's Macs run short** (2026-12-25: a job queued for 5 hours, another
   cancelled after 18 minutes with "The job was not acquired by Runner of type
-  hosted"; `macos-latest` too, but `xcode-27` most). Run the job again. The
+  hosted"; `macos-latest` too, but `xcode-27` most; 2026-12-28: the Mac app four
+  times in a row). Run the job again, once the whole run is over
+  (`gh run rerun <run> --failed`). A cancelled Mac build doesn't stop
+  `assemble`: it uploads a `bundle` without the Mac files, and only the skipped
+  publish jobs keep it from going out. For 1.0.12 that artifact was deleted
+  before each rerun, which made a full one. The
   TestFlight upload needs none since 1.0.8 (`app/tool/testflight_upload.sh`);
   building the iPhone and Mac apps still does.
 - **App Store Connect's build upload API takes the file's MD5 only**: the
