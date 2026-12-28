@@ -569,15 +569,29 @@ impl Wire {
     }
 }
 
+/// A free port for both UDP and TCP. TCP's is picked first: Windows reserves
+/// whole blocks of TCP ports, and a free UDP port is often inside one.
+async fn same_port(ip: IpAddr) -> std::io::Result<(UdpSocket, TcpListener)> {
+    // Kept until the end, so the same port isn't picked twice.
+    let mut taken = Vec::new();
+    loop {
+        let listener = TcpListener::bind(SocketAddr::new(ip, 0)).await?;
+        match camstead_udp::bind(listener.local_addr()?).await {
+            Ok(sock) => return Ok((sock, listener)),
+            Err(e) if taken.len() >= 20 => return Err(e),
+            Err(_) => taken.push(listener),
+        }
+    }
+}
+
 /// One client's session: punch, ready, then commands and media.
 async fn session(ip: IpAddr, client: SocketAddr, config: Arc<CameraConfig>, counts: Arc<CameraCounts>) -> std::io::Result<()> {
     // The camera answers from another port (go2rtc: "a random high port").
-    let sock = Arc::new(camstead_udp::bind(SocketAddr::new(ip, 0)).await?);
-    let port = sock.local_addr()?.port();
-    let tcp = if config.tcp {
-        Some(TcpListener::bind(SocketAddr::new(ip, port)).await?)
+    let (sock, tcp) = if config.tcp {
+        let (sock, listener) = same_port(ip).await?;
+        (Arc::new(sock), Some(listener))
     } else {
-        None
+        (Arc::new(camstead_udp::bind(SocketAddr::new(ip, 0)).await?), None)
     };
     let punch = hello(cs2::PUNCH);
     let mut buf = vec![0u8; 2048];
