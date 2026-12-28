@@ -25,6 +25,19 @@ PairedHub hub(String id, String name) => PairedHub(
   pairedAt: testNow,
 );
 
+/// A secret store that fails to read one key, as a locked phone's does.
+class _Unreadable extends MemorySecretStore {
+  _Unreadable(this.key, Map<String, String> kept) {
+    values.addAll(kept);
+  }
+
+  final String key;
+
+  @override
+  Future<String?> read(String key) =>
+      key == this.key ? Future.error(StateError('locked')) : super.read(key);
+}
+
 void main() {
   late AppDatabase db;
   late MemorySecretStore secrets;
@@ -114,6 +127,49 @@ void main() {
     expect(thumbs.peekPreview('h2', 'e1'), isNull);
     expect(thumbs.previewOf('h2', 'e1'), isNull);
     expect(thumbs.peekPreview('h1', 'e1'), isNotNull);
+  });
+
+  group("a home whose key isn't here (a new iPhone set up from a backup)", () {
+    test("it isn't on this phone until it's rejoined", () async {
+      await sessions().addPaired(hub('h1', 'Home'), 't1');
+      secrets.values.remove(HubStore.tokenKey('h1'));
+
+      final s = sessions();
+      await s.load();
+      expect(s.hasHub, isFalse);
+      expect(s.hubs, isEmpty, reason: 'it would show as on this phone');
+
+      await s.addPaired(hub('h1', 'Home'), 't2', replaceOther: true);
+      expect(s.activeHub?.id, 'h1');
+      final again = sessions();
+      await again.load();
+      expect(again.hubs.single.id, 'h1');
+      expect(again.hasHub, isTrue);
+    });
+
+    test('another home that has its key opens', () async {
+      final s = sessions();
+      await s.addPaired(hub('h1', 'Home'), 't1');
+      await s.addPaired(hub('h2', 'Cabin'), 't2');
+      secrets.values.remove(HubStore.tokenKey('h2'));
+
+      final again = sessions();
+      await again.load();
+      expect(again.activeHub?.id, 'h1');
+      expect(again.hubs.map((h) => h.id), ['h1']);
+    });
+
+    test("a key that can't be read now isn't lost", () async {
+      final s = sessions();
+      await s.addPaired(hub('h1', 'Home'), 't1');
+      await s.addPaired(hub('h2', 'Cabin'), 't2');
+
+      secrets = _Unreadable(HubStore.tokenKey('h1'), secrets.values);
+      final again = sessions();
+      await again.load();
+      expect(again.activeHub?.id, 'h2');
+      expect(again.hubs.map((h) => h.id), ['h1', 'h2']);
+    });
   });
 
   group('a hub claiming an id this phone has (pairing links)', () {

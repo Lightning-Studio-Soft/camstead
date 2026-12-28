@@ -473,6 +473,10 @@ question on a device (unit tests only).
   Cameras page too, for a phone where "Get started" was tapped first, "Your
   homes" and "Switch account" for one that is signed in already, and the button
   on screen at every text size.
+- **A new iPhone set up from a backup gets its home back by signing in** (merged
+  2026-12-28, not in a release yet). Up to 1.0.11 Restore says "On this device"
+  for it with no way on, and doesn't find it to ask its owner; deleting the app
+  and installing it again gets past that.
 - **Someone the hub doesn't know asks its owner to join**, from the home's Wi-Fi
   with one tap ([ADR 0127](decisions/0127-asking-to-join-a-home.md), in 1.0.11).
   Tested against a real hub and the local cloud, not

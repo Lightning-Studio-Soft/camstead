@@ -46,6 +46,13 @@ Read before working on the optional account (sign-in, phones, delete), homes (re
   `atHome`).
 - **An iPhone's first look at the network finds nothing**: it is what makes iOS
   ask. The cubit looks `looks` times before it says so.
+- **A saved hub isn't a paired one without its key.** The list of hubs is in the
+  app's database, which an iPhone's backup carries to a new phone; the keys are
+  in the Keychain, which stays behind. `HubSessions.load` leaves a hub without
+  its key out of `hubs` (the row stays, and a rejoin replaces it). Until
+  2026-12-28 Restore said "On this device" for it with no way on, and Ask owner
+  skipped it. Anything that asks "is this home on this phone?" reads
+  `HubSessions.hubs`, never `HubStore.all`.
 - **The restore pages live under `/welcome`** so the router lets them open
   with no hub; once a rejoin pairs one, the redirect moves to the grid.
 - **The first run's sign-in question lives under `/pair`** (`HomesPaths.

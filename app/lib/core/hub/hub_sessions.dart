@@ -76,8 +76,17 @@ class HubSessions extends ChangeNotifier {
   HubRepository get require =>
       _active ?? (throw StateError('no active hub (router should redirect)'));
 
+  /// The hubs this phone can open. An iPhone's backup carries the list to a
+  /// new phone, but not the tokens (they're in the Keychain): a hub without
+  /// its token isn't on this phone, so signing in rejoins it or asks its owner
+  /// (contracts/homes.md §2, §2a). Its row stays until then.
   Future<void> load() async {
-    _hubs = await _store.all();
+    final rows = await _store.all();
+    final here = await Future.wait(rows.map((h) => _store.hasToken(h.id)));
+    _hubs = [
+      for (final (i, h) in rows.indexed)
+        if (here[i]) h,
+    ];
     if (_prefs.getBool(LocalPrefs.kDemoMode) ?? false) {
       await _activate(demo: true);
       return;

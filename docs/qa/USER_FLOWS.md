@@ -35,11 +35,11 @@ admin, member, viewer, guest); the hub offline; the cloud offline.
 
 ## Counts
 
-| | Flows | J | S only | I | W only | none or by hand |
+| | Flows | J | S only | I | W only | none, by hand or a hub test |
 |---|---|---|---|---|---|---|
-| All | 120 | 48 | 7 | 30 | 28 | 7 |
+| All | 131 | 56 | 7 | 30 | 29 | 9 |
 
-So **48 of 120 flows (40 %) have a journey**, 72 don't (7 of those are at
+So **56 of 131 flows (43 %) have a journey**, 75 don't (7 of those are at
 least opened and tapped by the sweeps; 30 have a script someone runs by
 hand). None is marked **known bug** now; one that is fails on purpose
 until its fix lands (`KnownBug` in the journey: the run calls it
@@ -154,6 +154,8 @@ taps on what's already chosen. A new one fails the run.
 | Unlink | H, linked | Hub, Account, Unlink | not listed | J `hub-link-unlink` |
 | Back up, restore on a new hub | H, linked | Hub, Backup; new hub, Restore | cameras back | I `restore_link_test.dart`, `restore_rejoin_test.dart` |
 | Someone of the home gets a new phone | H linked, a member signed in | new phone: Get started (or Restore), sign in, Rejoin | back as what they were; removed people aren't | J `member-new-phone` |
+| A new iPhone set up from a backup, the owner's | H linked; the list of homes came along, its keys and the sign-in didn't | Sign in, Rejoin; closed and opened again | the owner again, and the cameras | J `backup-owner`, W `hub_sessions_test.dart` |
+| A new iPhone set up from a backup, someone the hub doesn't know | the same, at home | Sign in, Ask owner | the home is found, and it waits for the owner | J `backup-asks` |
 | Ask to join: the hub doesn't know this account | H linked, new phone at home | Sign in (or Get started, sign in), Ask owner; closed and opened again | waits, then in by itself as what the owner chose; nothing found away from home | J `ask-to-join`, W `homes_screens_test.dart`, `first_sign_in_test.dart` |
 | Let someone in who asks | H linked, owner | Account, Requests, Approve | only their phone opens the invite; role and cameras as chosen | J `owner-lets-in` |
 | Ask to join: denied, taken back, a hub nobody linked | new phone at home | Ask owner | says so; Scan invite still works | W `ask_home_cubit_test.dart`, `homes_screens_test.dart` |
