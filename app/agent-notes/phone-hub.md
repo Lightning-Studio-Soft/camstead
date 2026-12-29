@@ -20,6 +20,12 @@ Read before working on Phone only, Use as hub, the desktop hub (a computer as th
 - **The phone hub uses 127.0.0.1:47443 and UDP 47555.** These are fixed so
   the app's pairing holds between launches. "Remove" in Settings → Hub
   erases it (cameras, passwords, clips).
+- **It can run beside a paired hub** (ADR 0018 §5): `addHome`
+  (`features/pairing/presentation/widgets/add_home.dart`), from Settings and
+  Switch home, offers Phone only on a phone that doesn't run one yet.
+  `HubSetupPaths.addsAnother` says whether a pairing adds a home. The phone
+  hub runs while the app is open whichever home shows, so ask
+  `phoneOnlyActive()` (the one showing), never `phone.hubId != null`.
 - In Phone only (`phoneOnlyActive()`) the hub is this phone: copy that
   names the hub gets a `…Phone` variant (`app/AGENTS.md` "Design system
   rules").

@@ -30,6 +30,7 @@ import 'package:camstead/features/cameras/presentation/widgets/camera_tile.dart'
 import 'package:camstead/features/cameras/presentation/widgets/empty_scan.dart';
 import 'package:camstead/features/cameras/presentation/widgets/home_status.dart';
 import 'package:camstead/features/cameras/presentation/widgets/mode_switch.dart';
+import 'package:camstead/features/cameras/presentation/widgets/switch_home_sheet.dart';
 import 'package:camstead/features/hub_setup/hub_setup_paths.dart';
 import 'package:camstead/features/live/presentation/screens/camera_view_screen.dart';
 import 'package:camstead/features/lock/presentation/widgets/lock_offer.dart';
@@ -911,7 +912,9 @@ class _Header extends StatelessWidget {
                   children: [
                     Expanded(
                       child: CsPressable(
-                        onTap: canSwitch ? () => _switchHub(context) : null,
+                        onTap: canSwitch
+                            ? () => unawaited(showSwitchHome(context))
+                            : null,
                         pressedScale: 0.98,
                         haptic: CsPressHaptic.selection,
                         child: Row(
@@ -992,49 +995,6 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Future<void> _switchHub(BuildContext context) async {
-    final sessions = GetIt.I<HubSessions>();
-    final l = context.l10n;
-    await showCsSheet<void>(
-      context,
-      title: l.camerasSwitchHub,
-      builder: (ctx) => CsGroup(
-        children: [
-          for (final h in sessions.hubs)
-            CsRow(
-              key: Key('hub.${h.id}'),
-              icon: CsIconsFill.houseLine,
-              title: h.name,
-              trailing: h.id == sessions.activeHub?.id && !sessions.isDemo
-                  ? Icon(CsIconsFill.checkCircle, color: ctx.cs.colors.primary)
-                  : null,
-              onTap: () {
-                Navigator.of(ctx).pop();
-                unawaited(sessions.switchTo(h.id));
-              },
-            ),
-          if (sessions.isDemo)
-            CsRow(
-              icon: CsIconsFill.sparkle,
-              title: l.commonDemo,
-              trailing: Icon(
-                CsIconsFill.checkCircle,
-                color: ctx.cs.colors.primary,
-              ),
-            ),
-          CsRow(
-            icon: CsIconsBold.plus,
-            title: l.camerasPairAnother,
-            onTap: () {
-              Navigator.of(ctx).pop();
-              unawaited(context.push(HubSetupPaths.pairOrGuide(sessions)));
-            },
-          ),
-        ],
       ),
     );
   }

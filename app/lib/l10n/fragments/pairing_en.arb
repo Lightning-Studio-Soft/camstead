@@ -19,6 +19,13 @@
   "pairingPhoneOnly": "Phone only",
   "pairingPhoneOnlyHelper": "No hub? This phone runs your cameras.",
   "pairingPhoneFailed": "Couldn't start on this phone",
+  "pairingAddHome": "Add another home",
+  "@pairingAddHome": { "description": "Settings' row, Switch home's last row and the title of the sheet they open, once a hub is paired: another hub, or Phone only" },
+  "pairingAddHomeHubHelper": "Scan the code it shows",
+  "pairingAddHomePhoneHelper": "Watch on their Wi-Fi, no hub needed",
+  "@pairingAddHomePhoneHelper": { "description": "Under Phone only in Add another home: 'their' is the cameras'" },
+  "pairingNameHome": "Name this home",
+  "pairingAddHomeAction": "Add home",
   "pairingMoveTitle": "Move your cameras?",
   "pairingMoveHelper": "{count, plural, =1{1 camera from this phone goes to {hub}.} other{{count} cameras from this phone go to {hub}.}}",
   "@pairingMoveHelper": {

@@ -123,7 +123,7 @@ void main() {
     expect(find.text('Auto'), findsOneWidget);
   });
 
-  testWidgets('The pair row says Add another hub once one is paired', (
+  testWidgets('The pair row says Add another home once a hub is paired', (
     tester,
   ) async {
     String title() =>
@@ -149,7 +149,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app(const SettingsScreen()));
     await frames(tester);
-    expect(title(), 'Add another hub');
+    expect(title(), 'Add another home');
   });
 
   testWidgets('Appearance changes apply at once and persist', (tester) async {

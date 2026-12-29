@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-28. What is true now, by area. Why it is so:
+Last updated: 2026-12-29. What is true now, by area. Why it is so:
 [`decisions/`](decisions/). What was run, and on what: [`qa/`](qa/). The exact
 behaviour: [`../contracts/`](../contracts/).
 
@@ -41,6 +41,9 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   the phone, not one (eero and Deco networks); an iPhone that finds nothing
   names its Local Network switch; a scanner refused the camera says so. Both
   open the phone's settings. Not checked on a real phone.
+- **On main, not released (homes):** a phone with a hub can add another home:
+  a second hub, or Phone only for a place with none, on iPhone and Android.
+  Switch home lists them. Not checked on a real phone.
 - **1.0.12 fixes** an iPhone set up from a backup, stuck on Restore with its home
   "On this device" and no way on (#46). 1.0.10 still has it, so 1.0.12 took its
   place in App Review on 2026-12-28. 46 of 46 journeys passed, and signing in
@@ -268,8 +271,9 @@ Open points that only real hardware answers:
 - **With no hub** ("Phone only") the phone talks to the cameras itself and
   records while the app is open
   ([ADR 0012](decisions/0012-easy-start-phone-only-mode.md),
-  [ADR 0033](decisions/0033-recording-without-a-hub.md)). Away live view needs a
-  hub ([ADR 0103](decisions/0103-hub-setup-and-email-link.md)).
+  [ADR 0033](decisions/0033-recording-without-a-hub.md)). It works beside a paired
+  hub, as another home on the same phone. Away live view needs a hub
+  ([ADR 0103](decisions/0103-hub-setup-and-email-link.md)).
 - **Says how the hub is reached:** At home, Away, VPN, Connecting, Can't reach,
   Signed out, with the likely reason and Try again
   ([ADR 0121](decisions/0121-hub-connection-status.md)). Screens show what the

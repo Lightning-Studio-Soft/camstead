@@ -88,6 +88,16 @@ Two things were checked on 2026-10-11:
    the phone, and the app names it with the hub's reason and offers Try
    again. The move is offered right after pairing and, while cameras
    are still on the phone, any time from the hub's settings (Move cameras, 2026-12-09).
+5. **Phone only beside a hub** (2026-12-29). A phone with a hub paired can
+   also run cameras itself: another place with no hub. Until then only
+   Welcome offered Phone only, which nobody with a hub sees again; Android
+   had it behind "No hub yet?" and an iPhone not at all. "Pair another hub"
+   is now **Add another home**, with *Pair a hub* and *Phone only*. Phone
+   only asks for a name first (every hub starts as "Home"), and Switch home
+   marks the one this phone runs. One phone runs one hub, so once it does the
+   choice is gone. Going back before a camera is added undoes it, as from
+   Welcome. A computer keeps "Use this computer" in Set up a hub: there it
+   becomes the home's hub (ADR 0109).
 
 ## Consequences
 
