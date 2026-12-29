@@ -73,7 +73,11 @@ Uploading is a maintainer's (rule 9): only with their OK, never a `v*` tag.
   publish jobs keep it from going out. For 1.0.12 that artifact was deleted
   before each rerun, which made a full one. The
   TestFlight upload needs none since 1.0.8 (`app/tool/testflight_upload.sh`);
-  building the iPhone and Mac apps still does.
+  building the iPhone and Mac apps still does. For 1.0.13's TestFlight build a
+  maintainer's Mac made the `.ipa` instead (2026-12-29, 15 minutes, Xcode 27.1):
+  a `git archive` of the commit in a fresh folder, then the commands of
+  `build.yml`'s iOS job, which need only our distribution certificate and
+  profiles (`camstead.keychain-db`), no development key as `ios_release.sh` does.
 - **App Store Connect's build upload API takes the file's MD5 only**: the
   documented `SHA_256` gets a 409 on the commit, after every part was sent.
   Commit again with the MD5: the parts are still there. It has no "validate"

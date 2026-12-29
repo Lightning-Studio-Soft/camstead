@@ -206,7 +206,8 @@ app ──GET /v1/me/join-requests?homes=1──▶ cloud                     op
 - It looks on port 8443 (a hub, or a computer that is one) and 47443 (an old
   phone that is the home's hub). A phone can't read its network's size, so
   every second look asks the rest of the /22 around it: eero and Deco routers
-  give a home that much. `POST /v1/rejoin` still wants the hub's own /24 (§2).
+  give a home that much. `POST /v1/rejoin` takes the hub's whole home network
+  too; a hub up to 1.0.12 takes its own /24s only (§2).
 - **What the app reads from the network is only a name to show.** It isn't
   authenticated: the certificate is pinned from the invite, which the owner's
   app sealed. The app sends the hubs it finds nothing but that `GET`.
