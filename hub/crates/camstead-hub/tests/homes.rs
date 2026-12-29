@@ -1125,13 +1125,10 @@ async fn an_access_request_is_pushed_and_a_rejoin_still_pairs_at_once() {
 #[tokio::test]
 async fn a_wider_home_network_can_be_given() {
     let h = hub().await;
-    assert!(!h.state.homes.is_home("192.168.7.9".parse().unwrap(), &[IpAddr::V4(HUB_LAN)]));
-    let wide = [camstead_hub::net::Cidr::parse("192.168.0.0/16").unwrap()];
-    assert!(camstead_hub::net::is_home(
-        "192.168.7.9".parse().unwrap(),
-        &[IpAddr::V4(HUB_LAN)],
-        &wide
-    ));
+    let hub = h.state.reach.interfaces();
+    assert!(!h.state.homes.is_home("192.168.7.9".parse().unwrap(), &hub));
+    let wide = [Cidr::parse("192.168.0.0/16").unwrap()];
+    assert!(camstead_hub::net::is_home("192.168.7.9".parse().unwrap(), &hub, &wide));
 }
 
 // ---------------------------------------------------------------- claims
