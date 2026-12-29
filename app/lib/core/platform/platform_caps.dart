@@ -179,6 +179,10 @@ class PlatformCaps {
   /// Elsewhere a link or a code is pasted or typed.
   bool get qrScanner => mobile || isMacOS;
 
+  /// The person can refuse the app the local network (an iPhone's Local
+  /// Network switch), and then no hub answers.
+  bool get asksLocalNetwork => isIOS;
+
   /// Home and Away by where the phone is: no geofences on a computer.
   bool get homeAway => mobile;
 

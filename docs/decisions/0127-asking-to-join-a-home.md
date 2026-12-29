@@ -54,6 +54,9 @@ Date: 2026-12-26. Status: accepted. Extends ADR 0126. The wire is
   the cloud can't send one, only the hub can.
 - An iPhone asks to use the local network the first time, so the app looks
   again a few times before it says nothing is there.
-- The app looks at one /24 per network, on the hub's port (8443) and an old
-  phone's that is the hub (47443). A hub elsewhere isn't found; its invite
-  works.
+- The app looks at the phone's /24, then at the rest of the /22 around it
+  (2026-12-28: eero and Deco routers use one), on the hub's port (8443) and an
+  old phone's that is the hub (47443). A hub elsewhere, behind a second router
+  say, isn't found; its invite works.
+- iOS doesn't tell the app that Local Network is off: the hub just never
+  answers. So an iPhone that finds nothing names the switch and opens its page.

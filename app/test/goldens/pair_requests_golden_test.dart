@@ -98,6 +98,36 @@ void main() {
     pump: precacheThenPump(8),
   );
 
+  // The person refused the app the camera.
+  group('refused', () {
+    void scanner(VoidCallback? onAllow) => GetIt.I
+      ..registerSingleton<ScannerBuilder>(
+        (context, onCode) => ScannerUnavailable(onAllow: onAllow),
+      );
+    setUp(() async {
+      await GetIt.I.unregister<ScannerBuilder>();
+      scanner(() {});
+    });
+    tearDown(() async {
+      await GetIt.I.unregister<ScannerBuilder>();
+      scanner(null);
+    });
+    screenGolden(
+      'pair camera off',
+      (spec, scale) => phone(
+        spec: spec,
+        scale: scale,
+        providers: [
+          BlocProvider<PairingCubit>(
+            create: (_) => _SeededPairing(const PairingState()),
+          ),
+        ],
+        const PairView(),
+      ),
+      pump: precacheThenPump(8),
+    );
+  });
+
   screenGolden(
     'pair waiting',
     (spec, scale) => phone(

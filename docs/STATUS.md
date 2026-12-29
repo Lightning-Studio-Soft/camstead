@@ -37,6 +37,10 @@ service. Nothing checked only against fakes is claimed to work on the real one.
   how the app uses location. The policy now has a "Location" paragraph, and
   it went back for review the same day. Play approved it, and 1.0.6 has been
   live on Google Play since 2026-12-16.
+- **On main, not released:** Restore looks for the home on the four /24s around
+  the phone, not one (eero and Deco networks); an iPhone that finds nothing
+  names its Local Network switch; a scanner refused the camera says so. Both
+  open the phone's settings. Not checked on a real phone.
 - **1.0.12 fixes** an iPhone set up from a backup, stuck on Restore with its home
   "On this device" and no way on (#46). 1.0.10 still has it, so 1.0.12 took its
   place in App Review on 2026-12-28. 46 of 46 journeys passed, and signing in

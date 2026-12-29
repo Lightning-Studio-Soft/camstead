@@ -149,7 +149,8 @@ void registerHomes(GetIt getIt) {
     ..registerFactory<AskHomeCubit>(
       () => AskHomeCubit(
         homes: getIt<HomesRepository>(),
-        find: (except) => getIt<NearbyHubFinder>().find(except: except),
+        find: (except, {required wider}) =>
+            getIt<NearbyHubFinder>().find(except: except, wider: wider),
         pairedIds: () => getIt<HubSessions>().hubs.map((h) => h.id),
         publicKey: getIt<PushCipher>().publicKey,
         deviceName: getIt<DeviceIdentity>().name,

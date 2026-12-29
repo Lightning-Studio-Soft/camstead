@@ -91,13 +91,20 @@ class AskHomeState extends Equatable {
   ];
 }
 
+/// Looks for hubs once, on the phone's /24 or on what is `wider` around it
+/// (`NearbyHubFinder.find`).
+typedef FindHubs = Future<List<NearbyHub>> Function(
+  Set<String> except, {
+  required bool wider,
+});
+
 /// Signed in, and no hub knows this account (contracts/homes.md §2a): finds
 /// the home on this network, asks its owner, waits for the answer and joins
 /// by itself. A request made earlier is picked up where it was.
 class AskHomeCubit extends Cubit<AskHomeState> {
   AskHomeCubit({
     required HomesRepository homes,
-    required Future<List<NearbyHub>> Function(Set<String> except) find,
+    required FindHubs find,
     required Iterable<String> Function() pairedIds,
     required Future<String> Function() publicKey,
     required Future<String> Function() deviceName,
@@ -114,7 +121,7 @@ class AskHomeCubit extends Cubit<AskHomeState> {
        super(const AskHomeState());
 
   final HomesRepository _homes;
-  final Future<List<NearbyHub>> Function(Set<String> except) _find;
+  final FindHubs _find;
   final Iterable<String> Function() _pairedIds;
   final Future<String> Function() _publicKey;
   final Future<String> Function() _deviceName;
@@ -122,7 +129,8 @@ class AskHomeCubit extends Cubit<AskHomeState> {
   final Future<Result<PairedHub>> Function(PairLink link) _pair;
 
   /// The first look only makes an iPhone ask to use the local network:
-  /// nothing answers until the person says yes, so it looks again.
+  /// nothing answers until the person says yes, so it looks again. Every
+  /// second look is the wider one.
   static const looks = 4;
   static const lookEvery = Duration(seconds: 2);
 
@@ -174,7 +182,7 @@ class AskHomeCubit extends Cubit<AskHomeState> {
     for (var i = 0; i < times; i++) {
       if (i > 0) await Future<void>.delayed(lookEvery);
       if (_stale(run)) return;
-      final hubs = await _find(_pairedIds().toSet());
+      final hubs = await _find(_pairedIds().toSet(), wider: i.isOdd);
       if (_stale(run)) return;
       if (hubs.isNotEmpty) {
         emit(state.copyWith(step: AskHomeStep.found, hubs: hubs));

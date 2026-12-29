@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:camstead/core/design/design.dart';
+import 'package:camstead/core/platform/system_settings.dart';
 import 'package:camstead/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -24,14 +25,39 @@ class MobileScannerView extends StatefulWidget {
   State<MobileScannerView> createState() => _MobileScannerViewState();
 }
 
-class _MobileScannerViewState extends State<MobileScannerView> {
+class _MobileScannerViewState extends State<MobileScannerView>
+    with WidgetsBindingObserver {
   final _controller = MobileScannerController(
     formats: const [BarcodeFormat.qrCode],
     detectionSpeed: DetectionSpeed.noDuplicates,
   );
 
+  /// Sent to the phone's settings to allow the camera: try again on the way
+  /// back. mobile_scanner doesn't without the permission, and trying on
+  /// every return would ask again and again on Android.
+  var _allowing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_allowing) return;
+    _allowing = false;
+    unawaited(_controller.start());
+  }
+
+  void _allow() {
+    _allowing = true;
+    unawaited(openSystemSettings(SettingsPage.camera));
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     unawaited(_controller.dispose());
     super.dispose();
   }
@@ -48,7 +74,10 @@ class _MobileScannerViewState extends State<MobileScannerView> {
         }
       }
     },
-    errorBuilder: (context, error) => const ScannerUnavailable(),
+    errorBuilder: (context, error) =>
+        error.errorCode == MobileScannerErrorCode.permissionDenied
+        ? ScannerUnavailable(onAllow: _allow)
+        : const ScannerUnavailable(),
     placeholderBuilder: (context) => ColoredBox(color: context.cs.colors.scrim),
   );
 }
@@ -74,7 +103,11 @@ class ScannerFallback extends InheritedWidget {
 
 /// What the viewfinder shows when there's no camera (or no permission).
 class ScannerUnavailable extends StatelessWidget {
-  const ScannerUnavailable({super.key});
+  const ScannerUnavailable({this.onAllow, super.key});
+
+  /// Set when the person refused the app the camera: opens the settings page
+  /// that gives it back.
+  final VoidCallback? onAllow;
 
   @override
   Widget build(BuildContext context) {
@@ -95,18 +128,32 @@ class ScannerUnavailable extends StatelessWidget {
                 Icon(CsIcons.cameraSlash, size: 40, color: t.colors.onScrim),
                 const SizedBox(height: CsSpace.s12),
                 Text(
-                  l.pairingCameraUnavailable,
+                  onAllow == null
+                      ? l.pairingCameraUnavailable
+                      : l.pairingCameraOff,
                   style: t.text.headline.copyWith(color: t.colors.onScrim),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: CsSpace.s4),
-                Text(
-                  ScannerFallback.of(context) ?? l.pairingCameraHelper,
-                  style: t.text.caption.copyWith(
-                    color: t.colors.onScrim.withValues(alpha: 0.8),
+                // One way out: the page's own buttons are the other.
+                if (onAllow != null) ...[
+                  const SizedBox(height: CsSpace.s16),
+                  CsButton(
+                    key: const Key('scanner.settings'),
+                    label: l.commonOpenSettings,
+                    size: CsButtonSize.compact,
+                    expand: false,
+                    onPressed: onAllow,
                   ),
-                  textAlign: TextAlign.center,
-                ),
+                ] else ...[
+                  const SizedBox(height: CsSpace.s4),
+                  Text(
+                    ScannerFallback.of(context) ?? l.pairingCameraHelper,
+                    style: t.text.caption.copyWith(
+                      color: t.colors.onScrim.withValues(alpha: 0.8),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ],
             ),
           ),

@@ -5542,6 +5542,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get commonRetry;
 
+  /// Opens the phone's own settings, on this app's page
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get commonOpenSettings;
+
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
@@ -9033,6 +9039,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect to home Wi-Fi, then retry.'**
   String get homesNearbyNothingHelper;
+
+  /// iPhone only, under "Connect to home Wi-Fi, then retry.". Local Network is the name of iOS's own switch, on the page Open settings opens
+  ///
+  /// In en, this message translates to:
+  /// **'Already on it? Turn on Local Network.'**
+  String get homesNearbyLocalNetwork;
 
   /// Under a hub on this Wi-Fi that isn't linked to anyone's account, so there is nobody to ask
   ///
@@ -12543,6 +12555,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Camera unavailable'**
   String get pairingCameraUnavailable;
+
+  /// In the viewfinder when the person refused the app the camera, over an Open settings button
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off'**
+  String get pairingCameraOff;
 
   /// No description provided for @pairingCameraHelper.
   ///
