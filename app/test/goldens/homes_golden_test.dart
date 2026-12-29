@@ -7,6 +7,7 @@ import 'package:camstead/core/hub/demo_hub.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/hub_repository.dart';
 import 'package:camstead/core/hub/nearby_hubs.dart';
+import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/storage/local_prefs.dart';
 import 'package:camstead/core/storage/secret_store.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
@@ -106,7 +107,7 @@ class _SeededAsk extends AskHomeCubit {
   _SeededAsk(AskHomeState s)
     : super(
         homes: FakeHomesRepository(),
-        find: (_) async => const [],
+        find: (_, {required wider}) async => const [],
         pairedIds: () => const [],
         publicKey: () async => '',
         deviceName: () async => '',
@@ -396,6 +397,38 @@ void main() {
       pump: state.step == AskHomeStep.waiting ? precacheThenPump(4) : null,
     );
   }
+
+  // An iPhone may have refused the app the local network.
+  group('on an iPhone', () {
+    late VoidCallback reset;
+    setUp(
+      () => reset = PlatformCaps.debugOverride(
+        const PlatformCaps(AppOs.ios, native: false),
+      ),
+    );
+    tearDown(() => reset());
+    screenGolden(
+      'restore ask nothing iphone',
+      (spec, scale) => phone(
+        spec: spec,
+        scale: scale,
+        providers: [
+          BlocProvider<AccountCubit>(
+            create: (_) =>
+                SeededAccount(AccountState(loaded: true, account: sam)),
+          ),
+          BlocProvider<HomesCubit>(
+            create: (_) => _SeededHomes(const HomesState(homes: [])),
+          ),
+          BlocProvider<AskHomeCubit>(
+            create: (_) =>
+                _SeededAsk(const AskHomeState(step: AskHomeStep.nothing)),
+          ),
+        ],
+        const RestoreView(),
+      ),
+    );
+  });
 
   // The first run's question (ADR 0126), before a hub and after pairing.
   for (final paired in [false, true]) {

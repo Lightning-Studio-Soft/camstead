@@ -74,6 +74,8 @@
   "pairingScanAgain": "Scan again",
   "pairingPinHelper": "Scan the code on your own hub",
   "pairingCameraUnavailable": "Camera unavailable",
+  "pairingCameraOff": "Camera access is off",
+  "@pairingCameraOff": { "description": "In the viewfinder when the person refused the app the camera, over an Open settings button" },
   "pairingCameraHelper": "Paste the link instead",
   "pairingWaitingTitle": "Waiting for approval",
   "@pairingWaitingTitle": { "description": "Pair screen headline (ADR 0107): the hub has an owner, who or an admin must let this phone in" },

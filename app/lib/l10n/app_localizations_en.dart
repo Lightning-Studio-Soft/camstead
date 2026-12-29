@@ -3141,6 +3141,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonRetry => 'Retry';
 
   @override
+  String get commonOpenSettings => 'Open settings';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -5100,6 +5103,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homesNearbyNothingHelper => 'Connect to home Wi-Fi, then retry.';
+
+  @override
+  String get homesNearbyLocalNetwork => 'Already on it? Turn on Local Network.';
 
   @override
   String get homesNearbyClosed => 'Only an invite works here';
@@ -7076,6 +7082,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairingCameraUnavailable => 'Camera unavailable';
+
+  @override
+  String get pairingCameraOff => 'Camera access is off';
 
   @override
   String get pairingCameraHelper => 'Paste the link instead';

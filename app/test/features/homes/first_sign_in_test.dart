@@ -272,7 +272,7 @@ void main() {
     GetIt.I.registerFactory<AskHomeCubit>(
       () => AskHomeCubit(
         homes: homes,
-        find: (_) async => nearby,
+        find: (_, {required wider}) async => nearby,
         pairedIds: () => const [],
         publicKey: () async => 'key',
         deviceName: () async => "Sam's Pixel",

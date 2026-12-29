@@ -21,6 +21,8 @@
   "homesNearbyLooking": "Looking for your home",
   "homesNearbyNothing": "No home found here",
   "homesNearbyNothingHelper": "Connect to home Wi-Fi, then retry.",
+  "homesNearbyLocalNetwork": "Already on it? Turn on Local Network.",
+  "@homesNearbyLocalNetwork": { "description": "iPhone only, under \"Connect to home Wi-Fi, then retry.\". Local Network is the name of iOS's own switch, on the page Open settings opens" },
   "homesNearbyClosed": "Only an invite works here",
   "@homesNearbyClosed": { "description": "Under a hub on this Wi-Fi that isn't linked to anyone's account, so there is nobody to ask" },
   "homesAskWaiting": "Waiting for the owner",

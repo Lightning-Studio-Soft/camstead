@@ -22,6 +22,7 @@ void main() {
   late FakeHomesRepository homes;
   late List<List<NearbyHub>> found;
   late int looks;
+  late List<bool> wides;
   late List<PairLink> paired;
   late Result<PairedHub> pairs;
   String? invite;
@@ -58,6 +59,7 @@ void main() {
       [home],
     ];
     looks = 0;
+    wides = [];
     paired = [];
     pairs = Ok(hub);
     invite = link;
@@ -65,8 +67,9 @@ void main() {
 
   AskHomeCubit build() => AskHomeCubit(
     homes: homes,
-    find: (except) async {
+    find: (except, {required wider}) async {
       expect(except, {'mine'});
+      wides.add(wider);
       return found[looks++ < found.length ? looks - 1 : found.length - 1];
     },
     pairedIds: () => const ['mine'],
@@ -139,11 +142,13 @@ void main() {
     });
     found = [[]];
     looks = 0;
+    wides.clear();
     run((async, cubit) {
       cubit.start().ignore();
       async.elapse(const Duration(seconds: 30));
       expect(cubit.state.step, AskHomeStep.nothing);
       expect(looks, AskHomeCubit.looks);
+      expect(wides, [false, true, false, true]);
       found = [
         [home],
       ];

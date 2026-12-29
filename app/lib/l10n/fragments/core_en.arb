@@ -7,6 +7,8 @@
   "navHistory": "History",
   "navSettings": "Settings",
   "commonRetry": "Retry",
+  "commonOpenSettings": "Open settings",
+  "@commonOpenSettings": { "description": "Opens the phone's own settings, on this app's page" },
   "commonCancel": "Cancel",
   "commonDone": "Done",
   "commonSave": "Save",

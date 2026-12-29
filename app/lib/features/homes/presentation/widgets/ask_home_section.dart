@@ -5,6 +5,8 @@ import 'package:camstead/core/hub/hub_sessions.dart';
 import 'package:camstead/core/hub/nearby_hubs.dart';
 import 'package:camstead/core/hub/phone_only.dart';
 import 'package:camstead/core/i18n/labels.dart';
+import 'package:camstead/core/platform/platform_caps.dart';
+import 'package:camstead/core/platform/system_settings.dart';
 import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/features/homes/presentation/cubit/ask_home_cubit.dart';
 import 'package:camstead/l10n/l10n.dart';
@@ -73,6 +75,7 @@ class _AskHomeSectionState extends State<AskHomeSection> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cubit = context.read<AskHomeCubit>();
+    final asksLocalNetwork = PlatformCaps.current.asksLocalNetwork;
     return BlocConsumer<AskHomeCubit, AskHomeState>(
       listenWhen: (a, b) => a.effectId != b.effectId,
       listener: _effect,
@@ -100,6 +103,8 @@ class _AskHomeSectionState extends State<AskHomeSection> {
                 title: l.homesNearbyNothing,
                 subtitle: l.homesNearbyNothingHelper,
               ),
+              // iOS says nothing to the app when it is refused.
+              asksLocalNetwork ? l.homesNearbyLocalNetwork : null,
             ),
             [
               CsButton.secondary(
@@ -107,6 +112,15 @@ class _AskHomeSectionState extends State<AskHomeSection> {
                 label: l.commonRetry,
                 onPressed: () => unawaited(cubit.look()),
               ),
+              if (asksLocalNetwork)
+                CsButton.ghost(
+                  key: const Key('askHome.settings'),
+                  label: l.commonOpenSettings,
+                  expand: true,
+                  size: CsButtonSize.large,
+                  onPressed: () =>
+                      unawaited(openSystemSettings(SettingsPage.app)),
+                ),
             ],
           ),
           AskHomeStep.waiting => (

@@ -7,6 +7,7 @@ import 'package:camstead/core/errors/result.dart';
 import 'package:camstead/core/hub/fake_hub_repository.dart';
 import 'package:camstead/core/hub/nearby_hubs.dart';
 import 'package:camstead/core/hub/paired_hub.dart';
+import 'package:camstead/core/platform/platform_caps.dart';
 import 'package:camstead/core/router/routes.dart';
 import 'package:camstead/core/storage/secret_store.dart';
 import 'package:camstead/features/account/presentation/cubit/account_cubit.dart';
@@ -27,6 +28,7 @@ import 'package:camstead/features/homes/presentation/screens/restore_screen.dart
 import 'package:camstead/features/homes/presentation/widgets/claim_sheet.dart';
 import 'package:camstead/features/homes/presentation/widgets/hub_homes_rows.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -386,7 +388,7 @@ void main() {
       addTearDown(cubit.close);
       final ask = AskHomeCubit(
         homes: homes,
-        find: (_) async => nearby,
+        find: (_, {required wider}) async => nearby,
         pairedIds: () => const [],
         publicKey: () async => 'key',
         deviceName: () async => "Sam's Pixel",
@@ -482,6 +484,7 @@ void main() {
       await tester.pump(const Duration(seconds: 20));
       await frames(tester);
       expect(find.text('No home found here'), findsOneWidget);
+      expect(find.byKey(const Key('askHome.settings')), findsNothing);
       nearby = const [NearbyHub(id: 'h1', name: 'Home')];
       await tester.tap(find.byKey(const Key('askHome.retry')));
       await frames(tester);
@@ -489,6 +492,40 @@ void main() {
       await tester.tap(find.byKey(const Key('restore.invite')));
       await frames(tester);
       expect(went, [AppRoutes.pair]);
+    });
+
+    // An iPhone that refused the app its network finds nothing, and iOS
+    // doesn't tell the app.
+    testWidgets('on an iPhone: says which switch, and opens its page', (
+      tester,
+    ) async {
+      addTearDown(PlatformCaps.debugOverride(const PlatformCaps(AppOs.ios)));
+      final opened = <String>[];
+      const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        opened.add(call.method);
+        return true;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      nearby = const [];
+      await open(tester);
+      expect(find.text('Open settings'), findsNothing);
+      await tester.pump(const Duration(seconds: 20));
+      await frames(tester);
+      expect(
+        find.text('Already on it? Turn on Local Network.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('askHome.settings')));
+      await frames(tester);
+      expect(opened, ['openAppSettings']);
     });
 
     testWidgets("a hub nobody linked can't be asked", (tester) async {

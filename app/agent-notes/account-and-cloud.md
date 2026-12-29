@@ -45,7 +45,10 @@ Read before working on the optional account (sign-in, phones, delete), homes (re
   register it. Journeys never look at the real network (`Walk.nearby`,
   `atHome`).
 - **An iPhone's first look at the network finds nothing**: it is what makes iOS
-  ask. The cubit looks `looks` times before it says so.
+  ask. The cubit looks `looks` times before it says so, every second time at
+  the rest of the /22 (`wider`: a hub at 192.168.4.x, the phone at 192.168.5.x).
+  Refused, iOS says nothing to the app: the page names Local Network
+  (`PlatformCaps.asksLocalNetwork`) and opens the app's settings.
 - **A saved hub isn't a paired one without its key.** The list of hubs is in the
   app's database, which an iPhone's backup carries to a new phone; the keys are
   in the Keychain, which stays behind. `HubSessions.load` leaves a hub without

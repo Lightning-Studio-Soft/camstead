@@ -193,7 +193,7 @@ hub, and its owner account is asked through the cloud. The hub does nothing
 new: its owner's app makes an ordinary invite there and seals it.
 
 ```
-app ──GET /v1/hub──▶ each address of this Wi-Fi's /24               (no token)
+app ──GET /v1/hub──▶ each address of this Wi-Fi's /24, then the /22 (no token)
 app ──POST /v1/me/join-requests {hubId,…}──▶ cloud                  → the owner is emailed
 owner's app ──POST /v1/invites──▶ hub                               the access they chose
 owner's app ──POST /v1/me/join-requests/{id}/invite──▶ cloud        sealed to the asker's key
@@ -201,7 +201,9 @@ app ──GET /v1/me/join-requests?homes=1──▶ cloud                     op
 ```
 
 - It looks on port 8443 (a hub, or a computer that is one) and 47443 (an old
-  phone that is the home's hub).
+  phone that is the home's hub). A phone can't read its network's size, so
+  every second look asks the rest of the /22 around it: eero and Deco routers
+  give a home that much. `POST /v1/rejoin` still wants the hub's own /24 (§2).
 - **What the app reads from the network is only a name to show.** It isn't
   authenticated: the certificate is pinned from the invite, which the owner's
   app sealed. The app sends the hubs it finds nothing but that `GET`.

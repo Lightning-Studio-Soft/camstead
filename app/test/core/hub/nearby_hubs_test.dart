@@ -95,6 +95,28 @@ void main() {
     expect(await broken.find(), isEmpty);
   });
 
+  // eero and Deco routers give a home four /24s: the hub at 192.168.4.20,
+  // the phone at 192.168.5.9.
+  test('a wider look covers the rest of the four networks around', () {
+    final near = NearbyHubFinder.hostsAround(['192.168.5.9'], wider: false);
+    expect(near, hasLength(254));
+    expect(near.first, '192.168.5.1');
+    expect(near.last, '192.168.5.254');
+    final wider = NearbyHubFinder.hostsAround(['192.168.5.9'], wider: true);
+    expect(wider, hasLength(3 * 254));
+    expect(wider, contains('192.168.4.20'));
+    expect(wider.first, '192.168.4.1');
+    expect(wider.last, '192.168.7.254');
+    expect(wider.toSet().intersection(near.toSet()), isEmpty);
+    // A cable and Wi-Fi side by side: nothing is asked twice.
+    final both = ['10.0.0.2', '10.0.3.4'];
+    expect(
+      NearbyHubFinder.hostsAround(both, wider: true).toSet(),
+      hasLength(2 * 254),
+    );
+    expect(NearbyHubFinder.hostsAround(const [], wider: true), isEmpty);
+  });
+
   test('which networks count as home', () {
     for (final name in ['en0', 'wlan0', 'eth0', 'enp4s0', 'Wi-Fi', 'wlp3s0']) {
       expect(NearbyHubFinder.isHomeInterface(name), isTrue, reason: name);
