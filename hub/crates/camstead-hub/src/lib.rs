@@ -130,8 +130,8 @@ pub struct HubOptions {
     /// How old the relay status may be before the video rule asks the
     /// helper again (`relay::DEFAULT_STATUS_TTL`; shorter for QA).
     pub relay_status_ttl: Duration,
-    /// Ranges that count as the home network besides the hub's own /24s, for
-    /// rejoining as owner (`--home-network`; `contracts/homes.md` §2).
+    /// Ranges that count as the home network besides the networks the hub is
+    /// on, for rejoining (`--home-network`; `contracts/homes.md` §2).
     pub home_networks: Vec<net::Cidr>,
     /// The hub can restart itself after a restore (`crate::backup`): the
     /// binary re-execs; the hub inside the app can't.

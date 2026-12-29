@@ -59,7 +59,7 @@ async fn hub(fake: &Fake) -> Hub {
         data_dir: dir.clone(),
         interfaces: Interfaces {
             lan: vec![IpAddr::V4(Ipv4Addr::LOCALHOST)],
-            vpn: Vec::new(),
+            ..Default::default()
         },
         watch_network: false,
         watch_disk: false,

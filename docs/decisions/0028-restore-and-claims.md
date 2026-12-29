@@ -25,6 +25,13 @@ never read what a hub keeps private.
    (the old owner becomes admin), logs `rejoined` and notifies the other
    owners and admins. A stolen account alone isn't enough: it also takes
    the home network.
+   *Amended 2026-12-29:* its own home network, not only the /24s. An eero
+   or a Deco hands out a /22, so a phone three /24s away is on the same
+   Wi-Fi and was refused. The hub takes the network its adapter's mask says,
+   only around a private address and at most a /16; a public address (a hub
+   on a rented server) keeps its /24. Trusting every private address was
+   turned down: a VPN's or a neighbour's network behind another router isn't
+   the home.
 3. **Camera claims** are a salted SHA-256 of brand and serial, made on the
    hub. Another account's hub gets "elsewhere" and a ticket to ask the
    owner; the owner's app approves on its hub, which seals an invite

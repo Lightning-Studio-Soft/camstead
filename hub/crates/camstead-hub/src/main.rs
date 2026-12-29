@@ -95,9 +95,9 @@ struct Cli {
     /// Home Assistant's MQTT discovery prefix [default: homeassistant].
     #[arg(long, env = "CAMSTEAD_MQTT_DISCOVERY_PREFIX")]
     mqtt_discovery_prefix: Option<String>,
-    /// Address ranges that count as the home network for rejoining as owner
-    /// with the linked Camstead account, besides the hub's own /24s
-    /// (comma separated CIDRs, e.g. a home network wider than a /24).
+    /// Address ranges that count as the home network for rejoining by signing
+    /// in to a Camstead account, besides the networks the hub is on itself
+    /// (comma separated CIDRs, e.g. a second network at home).
     #[arg(long = "home-network", env = "CAMSTEAD_HOME_NETWORKS", value_delimiter = ',')]
     home_networks: Vec<String>,
     #[command(subcommand)]

@@ -50,7 +50,7 @@ async fn hub(dir: &std::path::Path, fake: &FakeNest) -> Hub {
         data_dir: dir.to_path_buf(),
         interfaces: Interfaces {
             lan: vec![IpAddr::V4(Ipv4Addr::LOCALHOST)],
-            vpn: Vec::new(),
+            ..Default::default()
         },
         watch_network: false,
         watch_disk: false,

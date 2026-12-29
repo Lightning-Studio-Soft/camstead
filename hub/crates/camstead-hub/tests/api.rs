@@ -787,7 +787,7 @@ async fn new_hub(clock: Arc<dyn Clock>, configure: impl FnOnce(&mut HubOptions))
         data_dir: dir.clone(),
         interfaces: Interfaces {
             lan: vec![IpAddr::V4(Ipv4Addr::LOCALHOST)],
-            vpn: Vec::new(),
+            ..Default::default()
         },
         watch_network: false,
         watch_disk: false,

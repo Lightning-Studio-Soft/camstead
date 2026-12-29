@@ -24,7 +24,7 @@ use camstead_core::api::*;
 use camstead_core::clock::{Clock, FakeClock};
 use camstead_core::driver::{CameraDriver, ConnectRequest, DriverError, DriverEvent, DriverFactory, DriverInfo, StreamSource};
 use camstead_hub::cameras::Notifier;
-use camstead_hub::net::Interfaces;
+use camstead_hub::net::{Cidr, Interfaces};
 use camstead_hub::state::AppState;
 use camstead_hub::{HubOptions, api};
 use chrono::{DateTime, Utc};
@@ -429,6 +429,7 @@ async fn hub_with(setup: Setup) -> Hub {
         interfaces: Interfaces {
             lan: vec![IpAddr::V4(HUB_LAN)],
             vpn: vec![IpAddr::V4(Ipv4Addr::new(100, 101, 102, 103))],
+            ..Default::default()
         },
         watch_network: false,
         watch_disk: false,
@@ -842,6 +843,41 @@ async fn rejoin_only_from_home_with_a_good_token_once() {
     }
     let (status, _) = rejoin(good(), Some(HOME_PHONE), false).await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+}
+
+/// An eero or a Deco hands out a /22: a phone on another of its /24s is at
+/// home too, and one past it isn't.
+#[tokio::test]
+async fn a_phone_rejoins_from_anywhere_on_the_hubs_own_network() {
+    let h = hub().await;
+    let owner = h.pair("Old phone").await;
+    h.link(&owner).await;
+    h.state.reach.set_interfaces(Interfaces {
+        lan_ranges: vec![Cidr::parse("192.168.0.0/22").unwrap()],
+        ..h.state.reach.interfaces()
+    });
+    let rejoin = |jti: &str, from: &'static str| {
+        let dpk = device_key();
+        let token = h.token(&claims(&h.state.identity.hub_id, h.clock.now(), &dpk, jti));
+        h.send(Call {
+            method: Method::POST,
+            path: "/v1/rejoin",
+            token: None,
+            body: Some(json!({ "token": token, "deviceName": "New phone", "platform": "ios", "publicKey": dpk })),
+            from: Some(from),
+            tunnel: false,
+        })
+    };
+    for (jti, from) in [("r1", "192.168.4.20"), ("r2", "10.0.0.20"), ("r3", "100.101.102.20")] {
+        let (status, err) = rejoin(jti, from).await;
+        assert_eq!(
+            (status, err["error"]["code"].as_str()),
+            (StatusCode::FORBIDDEN, Some("not_home")),
+            "{from}"
+        );
+    }
+    let (status, paired) = rejoin("r4", "192.168.3.20").await;
+    assert_eq!((status, paired["role"].as_str()), (StatusCode::OK, Some("owner")), "{paired}");
 }
 
 const ANA: &str = "0192d3a4-0000-7000-8000-000000000b02";

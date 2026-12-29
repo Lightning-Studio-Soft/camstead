@@ -125,7 +125,7 @@ async fn hub() -> Hub {
         data_dir: dir.clone(),
         interfaces: Interfaces {
             lan: vec![IpAddr::V4(Ipv4Addr::new(192, 168, 1, 76))],
-            vpn: Vec::new(),
+            ..Default::default()
         },
         watch_network: false,
         watch_disk: false,

@@ -189,6 +189,7 @@ mod tests {
             Interfaces {
                 lan: vec!["192.168.1.76".parse().unwrap()],
                 vpn: vec!["100.101.102.103".parse().unwrap()],
+                ..Interfaces::default()
             },
         )
     }
