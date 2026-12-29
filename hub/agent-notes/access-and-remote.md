@@ -184,8 +184,10 @@ From `hub/`:
   `POST /v1/rejoin` checks the home network first (the TCP peer from
   `ConnectInfo`: the servers use `into_make_service_with_connect_info`; a
   request without one, through the tunnel, from a VPN or loopback is
-  `not_home`), then the token by hand (aws-lc-rs Ed25519, no JWT crate),
-  then `used_tokens` (a `jti` works once; pruned hourly once expired). The
+  `not_home`; home is `net::is_home`: the /24s of `Interfaces::lan`, and
+  `lan_ranges`, the wider networks their adapters' masks say), then the
+  token by hand (aws-lc-rs Ed25519, no JWT crate), then `used_tokens` (a
+  `jti` works once; pruned hourly once expired). The
   new owner and the demotion are one transaction (`Store::rejoin_owner`);
   the notice goes through `AppState::notices` (a `PushClient` with no
   pictures or history).

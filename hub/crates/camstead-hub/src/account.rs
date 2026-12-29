@@ -41,7 +41,7 @@ use crate::audit::Actor;
 use crate::cloud::Cloud;
 use crate::error::{ApiError, ApiResult};
 use crate::identity::Identity;
-use crate::net::Cidr;
+use crate::net::{Cidr, Interfaces};
 use crate::pairing;
 use crate::state::AppState;
 
@@ -129,7 +129,8 @@ pub struct Homes {
     identity: Arc<Identity>,
     clock: Arc<dyn Clock>,
     store: Arc<Store>,
-    /// `--home-network`: ranges that count as home besides the hub's /24s.
+    /// `--home-network`: ranges that count as home besides the hub's own
+    /// networks.
     home_networks: Vec<Cidr>,
     /// The owner's plan as the cloud last told it (`cloud_plan`).
     pub plan: crate::cloud_plan::PlanView,
@@ -213,8 +214,8 @@ impl Homes {
     }
 
     /// Whether a connection from `peer` comes from the home network.
-    pub fn is_home(&self, peer: IpAddr, lan: &[IpAddr]) -> bool {
-        crate::net::is_home(peer, lan, &self.home_networks)
+    pub fn is_home(&self, peer: IpAddr, hub: &Interfaces) -> bool {
+        crate::net::is_home(peer, hub, &self.home_networks)
     }
 
     pub fn account_link(&self) -> AccountLink {
@@ -523,8 +524,8 @@ fn refused(why: &str) -> ApiError {
 /// any other the hub knows as what its phone is (ADR 0126).
 pub async fn rejoin(State(s): State<AppState>, peer: Peer, body: axum::body::Bytes) -> ApiResult<Json<PairResponse>> {
     // 1. From the home network, over HTTPS (never through a remote session).
-    let lan = s.reach.interfaces().lan;
-    let home = !peer.tunnel && peer.addr.is_some_and(|a| s.homes.is_home(a.ip(), &lan));
+    let hub = s.reach.interfaces();
+    let home = !peer.tunnel && peer.addr.is_some_and(|a| s.homes.is_home(a.ip(), &hub));
     if !home {
         info!(peer = ?peer.addr.map(|a| a.ip()), tunnel = peer.tunnel, "rejoin refused: not from the home network");
         return Err(not_home());

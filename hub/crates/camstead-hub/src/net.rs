@@ -17,6 +17,10 @@ pub struct Interfaces {
     /// The owner's VPN: Tailscale, WireGuard or ZeroTier interfaces, and
     /// Tailscale's 100.64.0.0/10 range on any interface.
     pub vpn: Vec<IpAddr>,
+    /// The networks `lan` is on where they're wider than a /24
+    /// ([`home_range`]): with each address's own /24, the home network a
+    /// phone may rejoin from ([`is_home`]).
+    pub lan_ranges: Vec<Cidr>,
 }
 
 impl Interfaces {
@@ -32,7 +36,38 @@ pub fn interfaces() -> Interfaces {
     let Ok(ifaces) = if_addrs::get_if_addrs() else {
         return Interfaces::default();
     };
-    classify(ifaces.into_iter().map(|i| (i.name.clone(), i.ip())))
+    let mut out = classify(ifaces.iter().map(|i| (i.name.clone(), i.ip())));
+    // A point-to-point link is a VPN's or a carrier's, whatever its name.
+    let adapters = ifaces.iter().filter(|i| !i.is_p2p()).filter_map(|i| match &i.addr {
+        if_addrs::IfAddr::V4(a) => Some((a.ip, a.prefixlen)),
+        if_addrs::IfAddr::V6(_) => None,
+    });
+    out.lan_ranges = lan_ranges(&out.lan, adapters);
+    out
+}
+
+/// The ranges of the `lan` addresses, by their adapters' (address, prefix).
+fn lan_ranges(lan: &[IpAddr], adapters: impl Iterator<Item = (Ipv4Addr, u8)>) -> Vec<Cidr> {
+    let mut out: Vec<Cidr> = adapters
+        .filter(|(ip, _)| lan.contains(&IpAddr::V4(*ip)))
+        .filter_map(|(ip, prefix)| home_range(ip, prefix))
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// The widest network taken as a home's. It also keeps a range inside the
+/// private block its address is in: the narrowest of them is a /16.
+const WIDEST_HOME: u8 = 16;
+
+/// The network an adapter at `ip` is on, as its mask says (eero and Deco
+/// hand out a /22), when that adds to the address's own /24. None for a
+/// public address (a hub on a rented server: its neighbours aren't home) and
+/// where the system gave no mask (0). Wider than a /16 counts as the /16
+/// around the hub.
+fn home_range(ip: Ipv4Addr, prefix: u8) -> Option<Cidr> {
+    (ip.is_private() && (1..24).contains(&prefix)).then(|| Cidr::around(ip, prefix.max(WIDEST_HOME)))
 }
 
 /// The hub's LAN IPv4 addresses.
@@ -138,13 +173,22 @@ pub fn advertised(raw: &str, api_port: u16) -> Option<String> {
 }
 
 /// An address range (`192.168.0.0/16`, `127.0.0.1/32`, or a bare address).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Cidr {
     net: IpAddr,
     prefix: u8,
 }
 
 impl Cidr {
+    /// The `/prefix` (1 to 32) that `ip` is in.
+    fn around(ip: Ipv4Addr, prefix: u8) -> Self {
+        let net = u32::from(ip) & (u32::MAX << (32 - prefix));
+        Self {
+            net: IpAddr::V4(net.into()),
+            prefix,
+        }
+    }
+
     pub fn parse(raw: &str) -> Option<Self> {
         let raw = raw.trim();
         let (ip, prefix) = match raw.split_once('/') {
@@ -189,9 +233,10 @@ fn unmapped(ip: IpAddr) -> IpAddr {
 
 /// Whether a connection from `peer` comes from the home network
 /// (`contracts/homes.md` §2): an IPv4 address on one of the /24s of the
-/// hub's home-network addresses `lan` (VPN interfaces aren't in it), or in
-/// one of the `extra` ranges (`--home-network`).
-pub fn is_home(peer: IpAddr, lan: &[IpAddr], extra: &[Cidr]) -> bool {
+/// hub's home-network addresses, on the wider network one of them is on
+/// (VPN interfaces are in neither), or in one of the `extra` ranges
+/// (`--home-network`).
+pub fn is_home(peer: IpAddr, hub: &Interfaces, extra: &[Cidr]) -> bool {
     let peer = unmapped(peer);
     if extra.iter().any(|c| c.contains(peer)) {
         return true;
@@ -200,10 +245,11 @@ pub fn is_home(peer: IpAddr, lan: &[IpAddr], extra: &[Cidr]) -> bool {
     if p.is_loopback() || p.is_unspecified() || p.is_broadcast() {
         return false;
     }
-    lan.iter().any(|ip| match ip {
+    let near = |ip: &IpAddr| match ip {
         IpAddr::V4(own) => own.octets()[..3] == p.octets()[..3],
         IpAddr::V6(_) => false,
-    })
+    };
+    hub.lan.iter().any(near) || hub.lan_ranges.iter().any(|c| c.contains(peer))
 }
 
 /// Every host on the hub's /24 subnets that accepts a TCP connection on `port`.
@@ -402,7 +448,10 @@ mod tests {
 
     #[test]
     fn home_is_the_hubs_slash_24s_or_given_ranges() {
-        let lan = [ip("192.168.1.76"), ip("10.0.0.5")];
+        let lan = Interfaces {
+            lan: vec![ip("192.168.1.76"), ip("10.0.0.5")],
+            ..Interfaces::default()
+        };
         assert!(is_home(ip("192.168.1.20"), &lan, &[]));
         assert!(is_home(ip("::ffff:192.168.1.20"), &lan, &[]), "v4-mapped");
         assert!(is_home(ip("10.0.0.200"), &lan, &[]));
@@ -418,17 +467,71 @@ mod tests {
         ] {
             assert!(!is_home(ip(away), &lan, &[]), "{away}");
         }
-        // Wider home networks and QA (`--home-network`).
+        // Ranges the owner gives, and QA (`--home-network`).
         let wide = [Cidr::parse("192.168.0.0/16").unwrap(), Cidr::parse("127.0.0.1").unwrap()];
         assert!(is_home(ip("192.168.2.20"), &lan, &wide));
         assert!(is_home(ip("127.0.0.1"), &lan, &wide));
         assert!(!is_home(ip("127.0.0.2"), &lan, &wide));
-        assert!(!is_home(ip("100.101.102.103"), &[], &wide));
+        assert!(!is_home(ip("100.101.102.103"), &Interfaces::default(), &wide));
         assert_eq!(Cidr::parse("10.0.0.0/8").unwrap().to_string(), "10.0.0.0/8");
         assert!(Cidr::parse("fd00::/8").unwrap().contains(ip("fd12::1")));
         assert!(Cidr::parse("0.0.0.0/0").unwrap().contains(ip("8.8.8.8")));
         for bad in ["", "10.0.0.0/33", "hub.lan", "10.0.0/8", "::/129"] {
             assert_eq!(Cidr::parse(bad), None, "{bad}");
+        }
+    }
+
+    fn cidr(s: &str) -> Cidr {
+        Cidr::parse(s).unwrap()
+    }
+
+    /// An eero or a Deco: one home network of four /24s.
+    #[test]
+    fn home_is_the_whole_network_the_hub_is_on() {
+        let lan = vec![ip("192.168.4.20"), ip("10.0.0.5")];
+        let adapters = [
+            (Ipv4Addr::new(192, 168, 4, 20), 22),
+            (Ipv4Addr::new(10, 0, 0, 5), 24),
+            // Not one of the hub's home addresses (its VPN's, a container's).
+            (Ipv4Addr::new(10, 8, 0, 2), 16),
+        ];
+        let hub = Interfaces {
+            lan_ranges: lan_ranges(&lan, adapters.into_iter()),
+            lan,
+            vpn: vec![ip("10.8.0.2")],
+        };
+        assert_eq!(hub.lan_ranges, vec![cidr("192.168.4.0/22")]);
+        for home in ["192.168.4.1", "192.168.5.31", "192.168.7.254", "::ffff:192.168.6.9", "10.0.0.9"] {
+            assert!(is_home(ip(home), &hub, &[]), "{home}");
+        }
+        for away in [
+            "192.168.3.255",
+            "192.168.8.1",
+            "192.168.1.20",
+            "10.0.1.9",
+            "10.8.0.9",
+            "8.8.8.8",
+            "127.0.0.1",
+        ] {
+            assert!(!is_home(ip(away), &hub, &[]), "{away}");
+        }
+    }
+
+    #[test]
+    fn a_home_range_is_private_and_a_slash_16_at_most() {
+        let range = |a: &str, prefix| home_range(a.parse().unwrap(), prefix);
+        assert_eq!(range("192.168.4.20", 22), Some(cidr("192.168.4.0/22")));
+        assert_eq!(range("192.168.7.20", 23), Some(cidr("192.168.6.0/23")));
+        assert_eq!(range("172.16.9.9", 16), Some(cidr("172.16.0.0/16")));
+        // Wider: the /16 around the hub, so never past the private block.
+        assert_eq!(range("10.20.30.40", 8), Some(cidr("10.20.0.0/16")));
+        assert_eq!(range("192.168.1.5", 1), Some(cidr("192.168.0.0/16")));
+        // The address's own /24 counts already; 0 is no mask at all.
+        for prefix in [0, 24, 25, 32] {
+            assert_eq!(range("192.168.4.20", prefix), None, "/{prefix}");
+        }
+        for public in ["8.8.4.4", "100.64.0.1", "172.32.0.1", "192.169.1.1", "169.254.1.1"] {
+            assert_eq!(range(public, 20), None, "{public}");
         }
     }
 

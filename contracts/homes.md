@@ -164,9 +164,12 @@ The token (`rejoin_vector.json` has one, with its public key):
 (`fixtures/hub/rejoin_request.json`). The hub checks, in order:
 1. **From the home network:** the request came over HTTPS (not through a
    remote session), from an IPv4 address on one of the hub's home-network
-   /24s (`lanAddresses`; VPN interfaces don't count), or a range given
-   with `--home-network <cidr>` (networks wider than a /24, QA).
-   Otherwise `403 not_home`.
+   /24s (`lanAddresses`), on the wider network one of those addresses is on,
+   or in a range given with `--home-network <cidr>` (a second network at
+   home, QA). Wider is what the hub's own adapter says (its mask: an eero's
+   or a Deco's /22), only for a private address, and at most the /16 around
+   it. VPN and point-to-point interfaces don't count. Otherwise `403
+   not_home`. A hub up to 1.0.12 takes the /24s only.
 2. 10 attempts a minute (`429 rate_limited`).
 3. The hub is linked (`409 not_linked`).
 4. The token: EdDSA with a pinned key (`kid`), `typ` `rejoin+jwt`, `iss`

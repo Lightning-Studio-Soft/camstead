@@ -33,6 +33,9 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 - **Age:** the terms allow 13 and over, with a parent's permission under 18.
   Google Play's target audience stays 18 and over (decided 2026-12-16): adding
   13 to 15 would bring Google's Families policy, which isn't checked yet.
+- **On main, not released (hub):** a phone rejoins from anywhere on the hub's own
+  home network, not only its /24 (eero and Deco networks). Checked with a
+  /22 on a Linux adapter, not on a real phone.
 - **Google Play** sent 1.0.6 back on 2026-12-16: the privacy policy didn't say
   how the app uses location. The policy now has a "Location" paragraph, and
   it went back for review the same day. Play approved it, and 1.0.6 has been

@@ -225,9 +225,9 @@ with a short-lived token from the cloud
 ```json
 { "token": "<rejoin JWT>", "deviceName": "Pixel 9", "platform": "android", "publicKey": "base64url" }
 ```
-- Only from the home network: over HTTPS, from an IPv4 address on one of
-  the hub's home-network /24s or a `--home-network` range; never through a
-  remote session or from a VPN address (`403 not_home`).
+- Only from the home network: over HTTPS, from an IPv4 address on the
+  network the hub is on (`homes.md` §2) or in a `--home-network` range; never
+  through a remote session or from a VPN address (`403 not_home`).
 - 10 tries a minute (`429`); `409 not_linked`; `401 rejoin_refused` when
   the token doesn't check out against the keys the hub pinned at linking
   (signature, issuer, this hub, an account it knows, its lifetime, this
