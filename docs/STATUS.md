@@ -11,6 +11,7 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 
 | Version | Date | State |
 |---|---|---|
+| 1.0.13 (44) | 2026-12-29 | The iPhone app only, on TestFlight: 1.0.12 plus #51, #52 and #53. Built on a maintainer's Mac (GitHub had none free) from the code of `f71bdda`. Not tagged, no downloads, not on Google Play, not sent for review |
 | 1.0.12 (43) | 2026-12-28 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.12 (tag `9e9e4df`), the first with no approval on the way (#44). On Google Play's internal track and TestFlight. In review at the App Store since 2026-12-28, in 1.0.10's place (released by hand after approval). Sent to Google Play for review the same day (live by itself when approved). The production cloud runs its code |
 | 1.0.11 (42) | 2026-12-27 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.11 (tag `34c4c97`). On Google Play's internal track and TestFlight. Not sent for review at either store |
 | 1.0.10 (41) | 2026-12-26 | Released: the desktop app, the Android APK and the hub on mycamstead.com and in the GitHub release v1.0.10 (tag `96057a1`). On Google Play's internal track and TestFlight. Not on the App Store: 1.0.12 took its place in App Review. On Google Play since 2026-12-26 |
@@ -33,20 +34,20 @@ service. Nothing checked only against fakes is claimed to work on the real one.
 - **Age:** the terms allow 13 and over, with a parent's permission under 18.
   Google Play's target audience stays 18 and over (decided 2026-12-16): adding
   13 to 15 would bring Google's Families policy, which isn't checked yet.
-- **On main, not released (hub):** a phone rejoins from anywhere on the hub's own
+- **On main, not in a hub download yet:** a phone rejoins from anywhere on the hub's own
   home network, not only its /24 (eero and Deco networks). Checked with a
   /22 on a Linux adapter, not on a real phone.
 - **Google Play** sent 1.0.6 back on 2026-12-16: the privacy policy didn't say
   how the app uses location. The policy now has a "Location" paragraph, and
   it went back for review the same day. Play approved it, and 1.0.6 has been
   live on Google Play since 2026-12-16.
-- **On main, not released:** Restore looks for the home on the four /24s around
+- **1.0.13, on TestFlight only:** Restore looks for the home on the four /24s around
   the phone, not one (eero and Deco networks); an iPhone that finds nothing
   names its Local Network switch; a scanner refused the camera says so. Both
   open the phone's settings. Not checked on a real phone.
-- **On main, not released (homes):** a phone with a hub can add another home:
+- **1.0.13, on TestFlight only (homes):** a phone with a hub can add another home:
   a second hub, or Phone only for a place with none, on iPhone and Android.
-  Switch home lists them. Not checked on a real phone.
+  Switch home lists them. 46 of 46 journeys passed. Not checked on a real phone.
 - **1.0.12 fixes** an iPhone set up from a backup, stuck on Restore with its home
   "On this device" and no way on (#46). 1.0.10 still has it, so 1.0.12 took its
   place in App Review on 2026-12-28. 46 of 46 journeys passed, and signing in
