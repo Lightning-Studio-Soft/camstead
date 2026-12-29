@@ -46,7 +46,7 @@ class _DonePhoneSetup extends PhoneSetupCubit {
   int started = 0;
 
   @override
-  Future<void> setUp() async {
+  Future<void> setUp({String? name}) async {
     started++;
     emit(const PhoneSetupState(status: PhoneSetupStatus.done));
   }

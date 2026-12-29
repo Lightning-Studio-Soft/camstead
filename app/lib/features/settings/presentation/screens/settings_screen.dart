@@ -27,6 +27,7 @@ import 'package:camstead/features/local_ai/local_ai_paths.dart';
 import 'package:camstead/features/local_ai/presentation/widgets/local_ai_name.dart';
 import 'package:camstead/features/lock/lock_routes.dart';
 import 'package:camstead/features/onboarding/presentation/cubit/setup_guide_cubit.dart';
+import 'package:camstead/features/pairing/presentation/widgets/add_home.dart';
 import 'package:camstead/features/plans/presentation/widgets/plan_row.dart';
 import 'package:camstead/features/settings/presentation/widgets/needs_hub_sheet.dart';
 import 'package:camstead/features/settings/settings_panes.dart';
@@ -338,17 +339,15 @@ class SettingsList extends StatelessWidget {
                     ),
                     CsRow(
                       key: const Key('settings.pair'),
-                      icon: CsIconsBold.qrCode,
-                      // One hub paired: this adds another.
-                      title: sessions.hasHub && !sessions.isDemo && !phoneOnly()
-                          ? l.settingsAddHub
+                      // A hub paired: this adds another home. None at home
+                      // yet: the guide first (2026-12-05).
+                      icon: HubSetupPaths.addsAnother(sessions)
+                          ? CsIconsBold.plus
+                          : CsIconsBold.qrCode,
+                      title: HubSetupPaths.addsAnother(sessions)
+                          ? l.pairingAddHome
                           : l.settingsPairHub,
-                      onTap: () => unawaited(
-                        context.push(
-                          // No hub at home yet: the guide first (2026-12-05).
-                          HubSetupPaths.pairOrGuide(sessions),
-                        ),
-                      ),
+                      onTap: () => unawaited(addHome(context)),
                     ),
                     if (sessions.isDemo)
                       CsRow(

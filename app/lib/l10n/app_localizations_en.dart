@@ -1668,10 +1668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get camerasQuiet => 'All quiet';
 
   @override
-  String get camerasSwitchHub => 'Switch hub';
-
-  @override
-  String get camerasPairAnother => 'Pair another hub';
+  String get camerasSwitchHub => 'Switch home';
 
   @override
   String get camerasAddTitle => 'Add a camera';
@@ -6985,6 +6982,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingPhoneFailed => 'Couldn\'t start on this phone';
 
   @override
+  String get pairingAddHome => 'Add another home';
+
+  @override
+  String get pairingAddHomeHubHelper => 'Scan the code it shows';
+
+  @override
+  String get pairingAddHomePhoneHelper => 'Watch on their Wi-Fi, no hub needed';
+
+  @override
+  String get pairingNameHome => 'Name this home';
+
+  @override
+  String get pairingAddHomeAction => 'Add home';
+
+  @override
   String get pairingMoveTitle => 'Move your cameras?';
 
   @override
@@ -8100,9 +8112,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPairHub => 'Pair a hub';
-
-  @override
-  String get settingsAddHub => 'Add another hub';
 
   @override
   String get settingsLeaveDemo => 'Leave demo';

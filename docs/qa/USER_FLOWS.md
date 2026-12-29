@@ -161,6 +161,7 @@ taps on what's already chosen. A new one fails the run.
 | Ask to join: denied, taken back, a hub nobody linked | new phone at home | Ask owner | says so; Scan invite still works | W `ask_home_cubit_test.dart`, `homes_screens_test.dart` |
 | "Get started" tapped first on a new phone | phone only, no camera | Cameras, Sign in, Rejoin | the home opens | W `empty_scan_test.dart`, `homes_screens_test.dart` |
 | Move from Phone only to a hub | P to H | Move to a hub | cameras on the hub | I `phone_to_hub_test.dart` |
+| Phone only beside a hub | H and P | Settings, Add another home, Phone only, a name | both homes on the phone | W `add_home_test.dart` |
 | Hub email | H, owner | Settings, Email | sends | W |
 
 ## Plans (Plus, bundles, store)

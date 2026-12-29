@@ -54,11 +54,13 @@ class PhoneSetupCubit extends Cubit<PhoneSetupState> {
     required HubSessions sessions,
     required Future<Result<PairedHub>> Function(PairLink link) pair,
     this.home = false,
+    Future<void> Function(String name)? rename,
     Future<LocalHub?> Function()? findLocal,
     Future<bool> Function()? allowIncoming,
   }) : _phone = phoneHub,
        _sessions = sessions,
        _pair = pair,
+       _rename = rename,
        _findLocal = findLocal,
        _allowIncoming = allowIncoming,
        super(const PhoneSetupState());
@@ -69,10 +71,14 @@ class PhoneSetupCubit extends Cubit<PhoneSetupState> {
 
   /// It becomes the hub of the home once paired (a computer).
   final bool home;
+
+  /// Names the hub that was just set up.
+  final Future<void> Function(String name)? _rename;
   final Future<LocalHub?> Function()? _findLocal;
   final Future<bool> Function()? _allowIncoming;
 
-  Future<void> setUp() async {
+  /// [name]: what the new home is called; a hub starts as "Home".
+  Future<void> setUp({String? name}) async {
     if (state.status == PhoneSetupStatus.working) return;
     emit(const PhoneSetupState(status: PhoneSetupStatus.working));
     try {
@@ -98,7 +104,10 @@ class PhoneSetupCubit extends Cubit<PhoneSetupState> {
       // its owner again.
       if (info.devices > 0) await _phone.unpairAll();
       final r = await _pair(PairLink.parse(await _phone.pairLink()));
-      if (r is Ok) await _becomeHome();
+      if (r is Ok) {
+        await _becomeHome();
+        if (name != null) await _rename?.call(name);
+      }
       _finish(r.map((_) {}));
     } on Object catch (e) {
       Log.w('phone-hub', 'setup failed', e);
@@ -141,6 +150,7 @@ PhoneSetupCubit thisDeviceSetup({
     sessions: getIt<HubSessions>(),
     pair: pair ?? getIt<PairingRepository>().pair,
     home: computer,
+    rename: nameActiveHub,
     findLocal: computer && getIt.isRegistered<LocalHubProbe>()
         ? () => getIt<LocalHubProbe>().find(except: phone.hubId)
         : null,
@@ -148,4 +158,19 @@ PhoneSetupCubit thisDeviceSetup({
         ? getIt<HubKeepAlive>().allowIncoming
         : null,
   );
+}
+
+/// Names the hub that is showing, there and on this phone. A failure leaves
+/// "Home": Settings renames it.
+Future<void> nameActiveHub(String name) async {
+  final sessions = GetIt.I<HubSessions>();
+  final hub = sessions.active;
+  final id = sessions.activeHub?.id;
+  if (hub == null || id == null) return;
+  switch (await hub.renameHub(name)) {
+    case Ok(:final value):
+      await sessions.renamed(id, value.name);
+    case Err(:final failure):
+      Log.w('phone-hub', 'the new home keeps its first name: ${failure.kind}');
+  }
 }

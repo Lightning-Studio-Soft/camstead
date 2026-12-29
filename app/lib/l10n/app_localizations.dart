@@ -3097,14 +3097,8 @@ abstract class AppLocalizations {
   /// No description provided for @camerasSwitchHub.
   ///
   /// In en, this message translates to:
-  /// **'Switch hub'**
+  /// **'Switch home'**
   String get camerasSwitchHub;
-
-  /// No description provided for @camerasPairAnother.
-  ///
-  /// In en, this message translates to:
-  /// **'Pair another hub'**
-  String get camerasPairAnother;
 
   /// No description provided for @camerasAddTitle.
   ///
@@ -12430,6 +12424,36 @@ abstract class AppLocalizations {
   /// **'Couldn\'t start on this phone'**
   String get pairingPhoneFailed;
 
+  /// Settings' row, Switch home's last row and the title of the sheet they open, once a hub is paired: another hub, or Phone only
+  ///
+  /// In en, this message translates to:
+  /// **'Add another home'**
+  String get pairingAddHome;
+
+  /// No description provided for @pairingAddHomeHubHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the code it shows'**
+  String get pairingAddHomeHubHelper;
+
+  /// Under Phone only in Add another home: 'their' is the cameras'
+  ///
+  /// In en, this message translates to:
+  /// **'Watch on their Wi-Fi, no hub needed'**
+  String get pairingAddHomePhoneHelper;
+
+  /// No description provided for @pairingNameHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this home'**
+  String get pairingNameHome;
+
+  /// No description provided for @pairingAddHomeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add home'**
+  String get pairingAddHomeAction;
+
   /// No description provided for @pairingMoveTitle.
   ///
   /// In en, this message translates to:
@@ -14343,12 +14367,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pair a hub'**
   String get settingsPairHub;
-
-  /// No description provided for @settingsAddHub.
-  ///
-  /// In en, this message translates to:
-  /// **'Add another hub'**
-  String get settingsAddHub;
 
   /// No description provided for @settingsLeaveDemo.
   ///

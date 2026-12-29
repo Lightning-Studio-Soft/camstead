@@ -22,11 +22,15 @@ abstract final class HubSetupPaths {
   /// The query that marks [fromPair].
   static bool isFromPair(Uri uri) => uri.queryParameters['from'] == 'pair';
 
-  /// Where "Pair hub" goes: Pair when a real hub is already paired (this
-  /// adds another), else this guide first (2026-12-05). Demo mode
-  /// and Phone only have no hub at home yet.
+  /// A real hub is paired, so a new pairing adds another home. Not in demo
+  /// mode, and not with Phone only as the one home: no hub at home yet.
+  static bool addsAnother(HubSessions sessions) =>
+      sessions.hasHub &&
+      !sessions.isDemo &&
+      (!phoneOnlyActive() || sessions.hubs.length > 1);
+
+  /// Where "Pair hub" goes: Pair when a real hub is already paired
+  /// ([addsAnother]), else this guide first (2026-12-05).
   static String pairOrGuide(HubSessions sessions) =>
-      sessions.hasHub && !sessions.isDemo && !phoneOnlyActive()
-      ? AppRoutes.pair
-      : root;
+      addsAnother(sessions) ? AppRoutes.pair : root;
 }

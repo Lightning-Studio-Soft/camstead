@@ -36,6 +36,7 @@ void main() {
   late FakePhoneHub phone;
   late HubSessions sessions;
   late List<PairLink> paired;
+  late List<String> renamed;
   Result<PairedHub> pairResult = Ok(_paired('phone-hub'));
 
   setUp(() async {
@@ -44,6 +45,7 @@ void main() {
     sessions = GetIt.I<HubSessions>();
     phone = FakePhoneHub();
     paired = [];
+    renamed = [];
     pairResult = Ok(_paired('phone-hub'));
   });
   tearDown(GetIt.I.reset);
@@ -58,6 +60,7 @@ void main() {
       }
       return pairResult;
     },
+    rename: (name) async => renamed.add('$name on ${sessions.activeHub?.id}'),
   );
 
   group('PhoneSetupCubit', () {
@@ -73,6 +76,31 @@ void main() {
         expect(phone.calls, ['start', 'pairLink']);
         expect(paired.single.addresses.single.toString(), '127.0.0.1:47443');
         expect(sessions.activeHub?.id, 'phone-hub');
+      },
+    );
+
+    blocTest<PhoneSetupCubit, PhoneSetupState>(
+      'a name for the new home, once it is paired',
+      build: build,
+      act: (c) => c.setUp(name: 'Cabin'),
+      skip: 1,
+      expect: () => [const PhoneSetupState(status: PhoneSetupStatus.done)],
+      verify: (_) => expect(renamed, ['Cabin on phone-hub']),
+    );
+
+    blocTest<PhoneSetupCubit, PhoneSetupState>(
+      'no name given, or no pairing: nothing is renamed',
+      setUp: () =>
+          pairResult = const Err(AppFailure(FailureKind.pairingCodeInvalid)),
+      build: build,
+      act: (c) async {
+        await c.setUp(name: 'Cabin');
+        pairResult = Ok(_paired('phone-hub'));
+        await c.setUp();
+      },
+      verify: (c) {
+        expect(c.state.status, PhoneSetupStatus.done);
+        expect(renamed, isEmpty);
       },
     );
 
